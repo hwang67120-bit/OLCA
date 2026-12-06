@@ -69,3 +69,12 @@ dependencies {
 tasks.named('test') {
 	useJUnitPlatform()
 }
+
+// 서버 없이 과제 하나를 실행한다. 예: ./gradlew -q codingRun --args="--task java-dedupe-first-occurrence --model qwen2.5"
+tasks.register('codingRun', JavaExec) {
+	group = 'application'
+	description = 'Run one coding task from the command line without starting the server.'
+	classpath = sourceSets.main.runtimeClasspath
+	mainClass = 'com.example.olca.coding.cli.CodingRunCli'
+	workingDir = rootDir
+}

@@ -41,6 +41,24 @@ curl -sS -X POST http://localhost:8080/api/coding/runs \
   -d '{"taskId":"java-dedupe-first-occurrence"}'
 ```
 
+## 서버 없이 명령줄로 실행
+
+실험을 반복해서 돌릴 때는 서버를 띄우지 않고 과제 하나를 바로 실행합니다. 판정, 실패 전달, 재시도, 근거, 증적은 서버로 실행할 때와 같은 코드이고, 스프링·데이터베이스·서비스 계층은 거치지 않습니다. 필요한 것은 Ollama와 Docker뿐입니다.
+
+```bash
+./gradlew -q codingRun --args="--task java-dedupe-first-occurrence --model qwen2.5"
+```
+
+- 진행 상황은 표준 오류로, 최종 결과(`result.json`과 같은 내용 한 줄)는 표준 출력으로 나옵니다. 둘 다 UTF-8입니다.
+- 종료 코드: 0은 실행이 끝나 결과가 기록됨(통과 여부와 무관), 2는 인자 오류, 1은 그 밖의 오류.
+- `--no-evidence`: 공식 문서 근거 없이 과제 글만으로 답안을 요청합니다. 근거 있을 때와 없을 때를 비교하는 실험에 씁니다.
+- `--model`, `--ollama-url`: 모델과 Ollama 주소. 없으면 환경 변수 `OLLAMA_MODEL`, `OLLAMA_BASE_URL`을 씁니다.
+- `--runtime docker|local`: 판정 환경. `local`은 격리되지 않는 개발용입니다.
+- `--inject-1 <파일>`, `--inject-2 <파일>`: 해당 시도의 답안을 파일 내용으로 대체합니다(검증용, 결과에 표시됨).
+- `--tasks-dir`, `--runs-dir`, `--evidence-dir`, `--root`, `--quiet`
+
+펫과 앱 창은 서버의 진행 기록을 읽으므로 명령줄 실행은 표시하지 않습니다.
+
 ## 공식 문서 근거
 
 답안을 요청하기 전에 공식 문서의 예제 코드에서 과제와 관련된 것을 찾아 프롬프트에 넣습니다. 기존 지식 검색(47개 평가셋 대상)과는 자료도 검색 방식도 따로이며, 기존 쪽은 건드리지 않습니다.
