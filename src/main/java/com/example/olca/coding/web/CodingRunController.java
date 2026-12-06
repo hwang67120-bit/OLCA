@@ -39,7 +39,8 @@ public class CodingRunController {
     public Mono<ResponseEntity<CodingRunArchive.RunDetail>> detail(@PathVariable String runId) {
         return codingRunService.detail(runId)
                 .map(ResponseEntity::ok)
-                .defaultIfEmpty(ResponseEntity.notFound().build());
+                .defaultIfEmpty(ResponseEntity.notFound().build())
+                .onErrorReturn(IllegalArgumentException.class, ResponseEntity.badRequest().build());
     }
 
     /**

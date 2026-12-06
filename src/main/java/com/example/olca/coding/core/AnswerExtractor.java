@@ -53,13 +53,14 @@ public final class AnswerExtractor {
 
         boolean echoedTemplate = code.contains(CodingTask.BODY_BEGIN) || code.contains(CodingTask.BODY_END);
         if (echoedTemplate) {
-            // 모델이 답안 파일 전체를 되돌려 보낸 경우다. 본문 구간 밖이 템플릿과 같을 때만 본문을 꺼내 쓴다.
+            // 모델이 답안 파일의 전체나 본문 주변 일부를 되돌려 보낸 경우다.
+            // 표시 밖에 적은 줄이 템플릿의 같은 자리 줄과 하나도 다르지 않을 때만 본문을 꺼내 쓴다.
             String[] echoed = splitAtMarkers(code);
             String[] template = splitAtMarkers(task.template());
             if (echoed == null) {
                 return new Violation("본문 경계 표시를 지우거나 여러 번 썼습니다.");
             }
-            if (!sameIgnoringLayout(echoed[0], template[0]) || !sameIgnoringLayout(echoed[2], template[2])) {
+            if (!endsWithLines(template[0], echoed[0]) || !startsWithLines(template[2], echoed[2])) {
                 return new Violation("본문 구간 밖의 내용을 템플릿과 다르게 보냈습니다.");
             }
             code = echoed[1];
@@ -112,9 +113,18 @@ public final class AnswerExtractor {
 
     /**
      * 줄 앞뒤 공백과 빈 줄의 차이만 무시하고 비교한다. 그 밖의 차이는 변경으로 본다.
+     * 되돌려 보낸 줄은 표시 바로 앞(뒤)에서부터 템플릿과 이어져야 한다. 파일 전체일 수도, 표시 줄만일 수도 있다.
      */
-    private static boolean sameIgnoringLayout(String left, String right) {
-        return significantLines(left).equals(significantLines(right));
+    private static boolean endsWithLines(String template, String echoed) {
+        List<String> whole = significantLines(template);
+        List<String> part = significantLines(echoed);
+        return part.size() <= whole.size() && whole.subList(whole.size() - part.size(), whole.size()).equals(part);
+    }
+
+    private static boolean startsWithLines(String template, String echoed) {
+        List<String> whole = significantLines(template);
+        List<String> part = significantLines(echoed);
+        return part.size() <= whole.size() && whole.subList(0, part.size()).equals(part);
     }
 
     private static List<String> significantLines(String text) {

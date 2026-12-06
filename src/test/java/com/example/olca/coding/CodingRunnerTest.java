@@ -230,6 +230,34 @@ class CodingRunnerTest {
     }
 
     @Test
+    void acceptsMarkersOrTheMethodEchoedAroundTheBody() throws Exception {
+        String body = "        int total = 0;\n        for (int value : input) {\n            total += value;\n        }\n"
+                + "        return total;\n";
+        String markersOnly = "```java\n// OLCA_BODY_BEGIN\n" + body + "// OLCA_BODY_END\n```";
+        String methodOnly = "```java\npublic static int sum(List<Integer> input) {\n    // OLCA_BODY_BEGIN\n" + body
+                + "    // OLCA_BODY_END\n}\n```";
+
+        for (String response : List.of(markersOnly, methodOnly)) {
+            CodingRunResult result = run(TEST_TASKS, "java-sum", "local", response);
+            assertThat(result.status()).as(response).isEqualTo(Status.PASS_FIRST_TRY);
+        }
+    }
+
+    @Test
+    void stopsWhenAPartialEchoAltersTheLinesAroundTheBody() throws Exception {
+        String renamed = "```java\npublic static int sum(List<Integer> numbers) {\n    // OLCA_BODY_BEGIN\n"
+                + "    return 0;\n    // OLCA_BODY_END\n}\n```";
+        String extraMethod = "```java\n// OLCA_BODY_BEGIN\nreturn 0;\n// OLCA_BODY_END\n}\n"
+                + "static int helper() {\n    return 1;\n}\n```";
+
+        for (String response : List.of(renamed, extraMethod)) {
+            CodingRunResult result = run(TEST_TASKS, "java-sum", "local", response);
+            assertThat(result.status()).as(response).isEqualTo(Status.RULE_VIOLATION);
+            assertThat(result.attempts()).hasSize(1);
+        }
+    }
+
+    @Test
     void stopsWhenTheEchoedFileChangesAnythingOutsideTheBody() throws Exception {
         String changed = "```java\nimport java.util.*;\n\npublic final class Solution {\n\n    private Solution() {\n    }\n\n"
                 + "    static int cache = 0;\n\n"
