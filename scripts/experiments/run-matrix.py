@@ -315,7 +315,7 @@ def markdown(summary, runs, conditions):
               "- 모델 digest: %s" % listed(setup["modelDigests"]),
               "- 시드: %s (온도 0)" % listed(setup["seeds"]),
               "- 판정 환경: %s · 이미지 %s" % (listed(setup["runtimes"]), listed(setup["judgeImages"])),
-              "- 기록된 실행 %d회 중 판정까지 간 실행 %d회, 제외 %d회(환경 문제·실행 오류. 사유는 맨 아래)" % (
+              "- 기록된 실행 %d회 중 집계 대상 실행 %d회(답안 실행 전에 중단된 규칙 위반 포함), 제외 %d회(환경 문제·실행 오류. 사유는 맨 아래)" % (
                   completion["runs"], completion["judged"], completion["excluded"])]
     if completion.get("planned") is not None:
         lines.append("- 계획한 실행 %d회 중 아직 기록이 없는 실행 %d회" % (completion["planned"], completion["missing"]))
