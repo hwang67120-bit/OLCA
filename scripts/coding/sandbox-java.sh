@@ -1,41 +1,39 @@
 #!/usr/bin/env bash
-# 격리 환경 안에서 실행된다. 답안 한 개를 컴파일하고 판정기를 한 번 돌린다.
-# 종료 코드: 0 판정 완료(통과 여부는 judge-result.json), 10 환경 문제,
-#            20 답안 컴파일 오류, 30 시간 초과, 40 판정 결과 없이 종료
+# 답안 실행 단계. 격리 환경 안에서 돌며, 기대값이 없는 입력 파일만 받는다.
+# 답안을 컴파일하고 입력마다 한 번씩 호출해 반환값을 raw.tsv에 기록할 뿐, 통과 여부는 정하지 않는다.
+# 종료 코드: 0 실행 완료, 10 환경 문제, 20 답안 컴파일 오류, 30 시간 초과
 set -u
 
-TASK_DIR="$1"
+HARNESS_DIR="$1"
 ANSWER_FILE="$2"
-OUT_DIR="$3"
-ANSWER_NAME="${4:-Solution.java}"
-JUDGE_NAME="${5:-Judge.java}"
+INPUTS_FILE="$3"
+RUN_DIR="$4"
+ANSWER_NAME="$5"
+RUNNER_NAME="$6"
 RUN_TIMEOUT_SECONDS="${JUDGE_RUN_TIMEOUT_SECONDS:-10}"
 
 WORK="$(mktemp -d)" || exit 10
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/pre-src" "$WORK/pre-out" "$WORK/src" "$WORK/out" || exit 10
 
-# 1) 환경 확인: 손대지 않은 템플릿과 판정기가 컴파일되는지 본다.
-cp "$TASK_DIR/$ANSWER_NAME" "$TASK_DIR/$JUDGE_NAME" "$WORK/pre-src/" || exit 10
-(cd "$WORK/pre-src" && javac -encoding UTF-8 -d "$WORK/pre-out" "$ANSWER_NAME" "$JUDGE_NAME") \
-  > "$OUT_DIR/preflight.log" 2>&1 || exit 10
+# 1) 환경 확인: 손대지 않은 템플릿과 실행 도우미가 컴파일되는지 본다.
+cp "$HARNESS_DIR/$ANSWER_NAME" "$HARNESS_DIR/$RUNNER_NAME" "$WORK/pre-src/" || exit 10
+(cd "$WORK/pre-src" && javac -encoding UTF-8 -d "$WORK/pre-out" "$ANSWER_NAME" "$RUNNER_NAME") \
+  > "$RUN_DIR/preflight.log" 2>&1 || exit 10
 
 # 2) 답안 컴파일
 cp "$ANSWER_FILE" "$WORK/src/$ANSWER_NAME" || exit 10
-cp "$TASK_DIR/$JUDGE_NAME" "$WORK/src/" || exit 10
-(cd "$WORK/src" && javac -encoding UTF-8 -d "$WORK/out" "$ANSWER_NAME" "$JUDGE_NAME") \
-  > "$OUT_DIR/compile.log" 2>&1 || exit 20
+cp "$HARNESS_DIR/$RUNNER_NAME" "$WORK/src/" || exit 10
+(cd "$WORK/src" && javac -encoding UTF-8 -d "$WORK/out" "$ANSWER_NAME" "$RUNNER_NAME") \
+  > "$RUN_DIR/compile.log" 2>&1 || exit 20
 
-# 3) 전체 테스트 실행
-rm -f "$OUT_DIR/judge-result.json"
-timeout -k 2 "$RUN_TIMEOUT_SECONDS" java -Xmx256m -Dfile.encoding=UTF-8 -cp "$WORK/out" "${JUDGE_NAME%.java}" \
-  "$OUT_DIR/judge-result.json" > "$OUT_DIR/run-stdout.log" 2> "$OUT_DIR/run-stderr.log"
+# 3) 전체 입력 실행
+rm -f "$RUN_DIR/raw.tsv"
+timeout -k 2 "$RUN_TIMEOUT_SECONDS" java -Xmx256m -Dfile.encoding=UTF-8 -cp "$WORK/out" "${RUNNER_NAME%.java}" \
+  "$INPUTS_FILE" "$RUN_DIR/raw.tsv" > "$RUN_DIR/run-stdout.log" 2> "$RUN_DIR/run-stderr.log"
 RC=$?
 
 if [ "$RC" -eq 124 ] || [ "$RC" -eq 137 ]; then
   exit 30
-fi
-if [ ! -s "$OUT_DIR/judge-result.json" ]; then
-  exit 40
 fi
 exit 0

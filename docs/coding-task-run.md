@@ -5,7 +5,7 @@ OLCA가 함수(메서드) 하나의 본문을 작성하고, 실행 결과를 보
 ## 역할
 
 - 답안 본문: 실행 시점에 OLCA(Ollama 모델)만 작성합니다. 저장소에 정답 구현은 없습니다.
-- 판정: `coding-tasks/<과제>/`의 판정기(`Judge.java` 또는 `judge.py`)가 소유합니다. 기대값과 호출 전후 입력 비교가 여기에 고정돼 있습니다.
+- 판정: `coding-tasks/<과제>/cases.tsv`의 고정된 기대값과 `scripts/coding/judge-tool.py`가 소유합니다. 반환값 비교와 호출 전후 입력 비교를 여기서 합니다.
 - 실행기: 템플릿의 `OLCA_BODY_BEGIN`~`OLCA_BODY_END` 구간에만 답안을 넣습니다. 모델은 파일에 접근하지 않습니다.
 
 ## 과제
@@ -16,6 +16,18 @@ OLCA가 함수(메서드) 하나의 본문을 작성하고, 실행 결과를 보
 | `python-dedupe-first-occurrence` | Python 3 | `def dedupe_keep_first(values: list[int]) -> list[int]:` |
 
 두 과제의 요구사항과 판정 사례(공개 6개, 비공개 4개)는 같습니다. Python은 컴파일 단계 대신 문법 검사를 하고, 들여쓰기를 본문 깊이로 다시 맞추기 때문에 본문이 함수 밖으로 나갈 수 없습니다.
+
+## 판정 단계
+
+답안 코드가 기대값을 읽거나 판정 결과를 직접 쓰지 못하도록, 시도 한 번을 세 단계로 나눠 각각 새 컨테이너에서 돌립니다.
+
+| 단계 | 하는 일 | 답안 코드 실행 | 볼 수 있는 것 |
+|---|---|---|---|
+| prepare | 본문 구간 밖이 템플릿과 같은지 확인, 기대값을 뺀 입력 파일 생성 | 없음 | 과제 폴더, 답안 파일 |
+| run | 답안을 컴파일하고 입력마다 호출해 반환값과 호출 후 입력을 기록 | 있음 | 템플릿, 실행 도우미, 입력 파일, 기록 폴더 |
+| compare | 기록을 기대값과 비교해 `judge-result.json` 작성 | 없음 | 과제 폴더, 기록(읽기 전용) |
+
+run 단계에는 `cases.tsv`와 결과 폴더가 마운트되지 않습니다. 답안이 기록을 조작하더라도, 통과하려면 모든 입력에 대해 올바른 값을 적어야 합니다.
 
 ## 실행
 
@@ -45,7 +57,7 @@ curl -sS -X POST http://localhost:8080/api/coding/runs \
 bash scripts/coding/judge-attempt.sh coding-tasks/java-dedupe-first-occurrence <답안 Solution.java> <결과 폴더>
 ```
 
-종료 코드는 0 판정 완료, 20 답안 컴파일 오류, 30 시간 초과, 40 결과 없이 종료, 10·90 환경 문제입니다. `JUDGE_RUNTIME=local`은 컨테이너 없이 같은 스크립트를 돌리는 개발용이며 격리되지 않습니다.
+종료 코드는 0 판정 완료, 20 답안 컴파일/문법 오류, 30 시간 초과, 40 실행 기록 없음, 50 본문 구간 밖 변경, 10·90 환경 문제입니다. 답안 파일은 템플릿의 본문 구간만 바꾼 것이어야 합니다. `JUDGE_RUNTIME=local`은 컨테이너 없이 같은 단계를 돌리는 개발용이며 격리되지 않습니다.
 
 ## 최종 상태
 
@@ -71,7 +83,9 @@ coding-runs/<runId>/
     raw-response.txt     모델 응답 원문
     body.txt             꺼낸 본문
     Solution.java        본문을 반영한 답안 파일 (Python은 solution.py)
-    judge/               컴파일·실행 로그, judge-result.json, 실행 명령, 이미지 ID
+    judge/               judge-result.json, 실행 명령, 이미지 ID
+      stage/inputs.tsv   답안 실행 단계에 준 입력 (기대값 없음)
+      run/               컴파일·실행 로그와 답안이 남긴 기록(raw.tsv)
 ```
 
 ## 테스트

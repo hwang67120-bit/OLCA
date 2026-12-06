@@ -2,10 +2,18 @@
 # 답안 파일 하나를 깨끗한 환경에서 판정한다. LLM 없이 단독으로도 실행할 수 있다.
 #
 # 사용법: judge-attempt.sh <과제 폴더> <답안 파일> <결과 폴더>
-# 종료 코드: sandbox-<언어>.sh의 코드(0/10/20/30/40) 또는 90(격리 환경을 띄우지 못함)
+#
+# 세 단계로 나뉜다.
+#   1) prepare: 본문 구간 밖이 템플릿과 같은지 확인하고, 기대값을 뺀 입력 파일을 만든다. (답안 실행 없음)
+#   2) run:     답안을 실행해 반환값만 기록한다. 이 단계에는 기대값과 판정 결과 폴더가 없다.
+#   3) compare: 기록을 고정된 기대값과 비교해 judge-result.json을 쓴다. (답안 실행 없음)
+# 답안 코드는 2단계에서만 돌기 때문에 기대값을 읽거나 판정 결과를 직접 쓸 수 없다.
+#
+# 종료 코드: 0 판정 완료(통과 여부는 judge-result.json), 20 답안 컴파일/문법 오류, 30 시간 초과,
+#            40 실행 기록 없음, 50 본문 구간 밖 변경, 10·90 환경 문제
 #
 # JUDGE_RUNTIME=docker(기본) | local
-#   local은 컨테이너 없이 같은 스크립트를 돌리는 개발용이며 격리되지 않는다.
+#   local은 컨테이너 없이 같은 단계를 돌리는 개발용이며 격리되지 않는다.
 set -u
 
 if [ "$#" -ne 3 ]; then
@@ -17,43 +25,65 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 TASK_DIR="$(cd "$1" && pwd)" || exit 2
 ANSWER_FILE="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"
 mkdir -p "$3" && OUT_DIR="$(cd "$3" && pwd)" || exit 2
+STAGE_DIR="$OUT_DIR/stage"
+RUN_DIR="$OUT_DIR/run"
+rm -rf "$STAGE_DIR" "$RUN_DIR" "$OUT_DIR/judge-result.json"
+mkdir -p "$STAGE_DIR" "$RUN_DIR" || exit 90
 
 RUNTIME="${JUDGE_RUNTIME:-docker}"
 IMAGE_NAME="${VERIFY_IMAGE_NAME:-olca-verifier:local}"
 DOCKERFILE="${VERIFY_DOCKERFILE:-scripts/dev/ai-verification-sandbox.Dockerfile}"
+JUDGE_TOOL="$ROOT_DIR/scripts/coding/judge-tool.py"
 
 prop() {
   sed -n "s/^$1=//p" "$TASK_DIR/task.properties" | head -n 1
 }
 ANSWER_NAME="$(prop answerFile)"
-JUDGE_NAME="$(prop judgeFile)"
+RUNNER_NAME="$(prop runnerFile)"
 LANGUAGE="$(prop language)"
+
+printf '%s\n' "$RUNTIME" > "$OUT_DIR/runtime.txt"
+
+environment_error() {
+  printf '%s\n' "$1" >> "$OUT_DIR/environment-error.log"
+  exit 90
+}
 
 case "$LANGUAGE" in
   java) VERSION_COMMAND=(java -version) ;;
   python) VERSION_COMMAND=(python3 --version) ;;
-  *)
-    echo "Unsupported task language: $LANGUAGE" > "$OUT_DIR/environment-error.log"
-    exit 90
-    ;;
+  *) environment_error "Unsupported task language: $LANGUAGE" ;;
 esac
 SANDBOX_NAME="sandbox-$LANGUAGE.sh"
 SANDBOX_SCRIPT="$ROOT_DIR/scripts/coding/$SANDBOX_NAME"
 
-printf '%s\n' "$RUNTIME" > "$OUT_DIR/runtime.txt"
-
-if [ ! -f "$ANSWER_FILE" ] || [ -z "$ANSWER_NAME" ] || [ -z "$JUDGE_NAME" ]; then
-  echo "Missing answer file or task.properties entries." > "$OUT_DIR/environment-error.log"
-  exit 90
+if [ ! -f "$ANSWER_FILE" ] || [ -z "$ANSWER_NAME" ] || [ -z "$RUNNER_NAME" ]; then
+  environment_error "Missing answer file or task.properties entries."
 fi
 
 case "$RUNTIME" in
   local)
-    printf 'bash scripts/coding/%s <task> <answer> <out> %s %s\n' "$SANDBOX_NAME" "$ANSWER_NAME" "$JUDGE_NAME" \
-      > "$OUT_DIR/command.txt"
-    "${VERSION_COMMAND[@]}" > "$OUT_DIR/toolchain-version.txt" 2>&1 || exit 90
-    bash "$SANDBOX_SCRIPT" "$TASK_DIR" "$ANSWER_FILE" "$OUT_DIR" "$ANSWER_NAME" "$JUDGE_NAME"
-    exit $?
+    {
+      echo "python3 scripts/coding/judge-tool.py prepare <task> <answer> <out>/stage"
+      echo "bash scripts/coding/$SANDBOX_NAME <task> <answer> <out>/stage/inputs.tsv <out>/run $ANSWER_NAME $RUNNER_NAME"
+      echo "python3 scripts/coding/judge-tool.py compare <task> <out>/run/raw.tsv <out>/judge-result.json"
+    } > "$OUT_DIR/command.txt"
+    "${VERSION_COMMAND[@]}" > "$OUT_DIR/toolchain-version.txt" 2>&1 || environment_error "Toolchain is not available."
+
+    python3 -I -B "$JUDGE_TOOL" prepare "$TASK_DIR" "$ANSWER_FILE" "$STAGE_DIR" > "$OUT_DIR/prepare.log" 2>&1
+    RC=$?
+    [ "$RC" -eq 50 ] && exit 50
+    [ "$RC" -eq 0 ] || { cp "$OUT_DIR/prepare.log" "$OUT_DIR/environment-error.log"; exit 90; }
+
+    bash "$SANDBOX_SCRIPT" "$TASK_DIR" "$ANSWER_FILE" "$STAGE_DIR/inputs.tsv" "$RUN_DIR" "$ANSWER_NAME" "$RUNNER_NAME"
+    RC=$?
+    [ "$RC" -eq 0 ] || exit "$RC"
+
+    python3 -I -B "$JUDGE_TOOL" compare "$TASK_DIR" "$RUN_DIR/raw.tsv" "$OUT_DIR/judge-result.json" \
+      > "$OUT_DIR/compare.log" 2>&1
+    RC=$?
+    [ "$RC" -eq 0 ] || [ "$RC" -eq 40 ] || { cp "$OUT_DIR/compare.log" "$OUT_DIR/environment-error.log"; exit 90; }
+    exit "$RC"
     ;;
   docker)
     if ! docker info > /dev/null 2> "$OUT_DIR/environment-error.log"; then
@@ -64,9 +94,10 @@ case "$RUNTIME" in
       cp "$OUT_DIR/docker-build.log" "$OUT_DIR/environment-error.log"
       exit 90
     fi
-    docker image inspect --format '{{.Id}}' "$IMAGE_NAME" > "$OUT_DIR/image-id.txt" 2>/dev/null || exit 90
+    docker image inspect --format '{{.Id}}' "$IMAGE_NAME" > "$OUT_DIR/image-id.txt" 2>/dev/null \
+      || environment_error "Cannot read the image id."
 
-    DOCKER_ARGS=(
+    COMMON_ARGS=(
       run --rm
       --network none
       --read-only
@@ -75,28 +106,63 @@ case "$RUNTIME" in
       --cpus 1
       --pids-limit 256
       --user "$(id -u):$(id -g)"
+    )
+    PREPARE_ARGS=(
+      "${COMMON_ARGS[@]}"
       -v "$TASK_DIR:/task:ro"
+      -v "$JUDGE_TOOL:/tool/judge-tool.py:ro"
+      -v "$ANSWER_FILE:/answer/$ANSWER_NAME:ro"
+      -v "$STAGE_DIR:/stage"
+      "$IMAGE_NAME"
+      python3 -I -B /tool/judge-tool.py prepare /task "/answer/$ANSWER_NAME" /stage
+    )
+    # 답안 실행 단계: 템플릿과 실행 도우미, 입력 파일만 보인다. 기대값(cases)과 결과 폴더는 마운트하지 않는다.
+    RUN_ARGS=(
+      "${COMMON_ARGS[@]}"
+      -v "$TASK_DIR/$ANSWER_NAME:/harness/$ANSWER_NAME:ro"
+      -v "$TASK_DIR/$RUNNER_NAME:/harness/$RUNNER_NAME:ro"
       -v "$SANDBOX_SCRIPT:/sandbox/$SANDBOX_NAME:ro"
       -v "$ANSWER_FILE:/answer/$ANSWER_NAME:ro"
+      -v "$STAGE_DIR/inputs.tsv:/stage/inputs.tsv:ro"
+      -v "$RUN_DIR:/run-out"
+      "$IMAGE_NAME"
+      bash "/sandbox/$SANDBOX_NAME" /harness "/answer/$ANSWER_NAME" /stage/inputs.tsv /run-out "$ANSWER_NAME" "$RUNNER_NAME"
+    )
+    COMPARE_ARGS=(
+      "${COMMON_ARGS[@]}"
+      -v "$TASK_DIR:/task:ro"
+      -v "$JUDGE_TOOL:/tool/judge-tool.py:ro"
+      -v "$RUN_DIR:/run-out:ro"
       -v "$OUT_DIR:/out"
       "$IMAGE_NAME"
-      bash "/sandbox/$SANDBOX_NAME" /task "/answer/$ANSWER_NAME" /out "$ANSWER_NAME" "$JUDGE_NAME"
+      python3 -I -B /tool/judge-tool.py compare /task /run-out/raw.tsv /out/judge-result.json
     )
-    printf 'docker %s\n' "${DOCKER_ARGS[*]}" > "$OUT_DIR/command.txt"
-
-    docker "${DOCKER_ARGS[@]}" > "$OUT_DIR/docker-run.log" 2>&1
-    RC=$?
+    {
+      printf 'docker %s\n' "${PREPARE_ARGS[*]}"
+      printf 'docker %s\n' "${RUN_ARGS[*]}"
+      printf 'docker %s\n' "${COMPARE_ARGS[*]}"
+    } > "$OUT_DIR/command.txt"
     docker run --rm --network none "$IMAGE_NAME" "${VERSION_COMMAND[@]}" > "$OUT_DIR/toolchain-version.txt" 2>&1 || true
+
+    docker "${PREPARE_ARGS[@]}" > "$OUT_DIR/prepare.log" 2>&1
+    RC=$?
+    [ "$RC" -eq 50 ] && exit 50
+    [ "$RC" -eq 0 ] || { cp "$OUT_DIR/prepare.log" "$OUT_DIR/environment-error.log"; exit 90; }
+
+    docker "${RUN_ARGS[@]}" > "$OUT_DIR/docker-run.log" 2>&1
+    RC=$?
     case "$RC" in
-      0|10|20|30|40) exit "$RC" ;;
-      *)
-        cp "$OUT_DIR/docker-run.log" "$OUT_DIR/environment-error.log"
-        exit 90
-        ;;
+      0) ;;
+      10|20|30) exit "$RC" ;;
+      *) cp "$OUT_DIR/docker-run.log" "$OUT_DIR/environment-error.log"; exit 90 ;;
     esac
+
+    docker "${COMPARE_ARGS[@]}" > "$OUT_DIR/compare.log" 2>&1
+    RC=$?
+    [ "$RC" -eq 0 ] || [ "$RC" -eq 40 ] || { cp "$OUT_DIR/compare.log" "$OUT_DIR/environment-error.log"; exit 90; }
+    exit "$RC"
     ;;
   *)
-    echo "Unknown JUDGE_RUNTIME: $RUNTIME" > "$OUT_DIR/environment-error.log"
-    exit 90
+    environment_error "Unknown JUDGE_RUNTIME: $RUNTIME"
     ;;
 esac

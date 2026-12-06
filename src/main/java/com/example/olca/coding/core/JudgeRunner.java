@@ -43,7 +43,10 @@ public final class JudgeRunner {
 
     public JudgeOutcome judge(CodingTask task, Path answerFile, Path outDir) {
         Path script = projectRoot.resolve("scripts/coding/judge-attempt.sh");
-        List<Path> scripts = List.of(script, projectRoot.resolve("scripts/coding/sandbox-" + task.language() + ".sh"));
+        List<Path> scripts = List.of(
+                script,
+                projectRoot.resolve("scripts/coding/sandbox-" + task.language() + ".sh"),
+                projectRoot.resolve("scripts/coding/judge-tool.py"));
 
         int exitCode;
         Map<String, String> before;
@@ -80,13 +83,16 @@ public final class JudgeRunner {
 
         return switch (exitCode) {
             case 0 -> readResult(outDir, exitCode);
-            case 20 -> new JudgeOutcome(Kind.COMPILE_ERROR, readLog(outDir.resolve("compile.log")), null, exitCode);
+            case 20 -> new JudgeOutcome(Kind.COMPILE_ERROR, readLog(outDir.resolve("run/compile.log")), null, exitCode);
             case 30 -> new JudgeOutcome(Kind.TIMEOUT, "제한 시간 안에 테스트가 끝나지 않았습니다.", null, exitCode);
             case 40 -> new JudgeOutcome(Kind.CRASHED,
-                    "판정 결과를 남기지 못하고 프로그램이 종료되었습니다.\n" + readLog(outDir.resolve("run-stderr.log")),
+                    "한 사례도 실행 결과를 남기지 못하고 프로그램이 종료되었습니다.\n"
+                            + readLog(outDir.resolve("run/run-stderr.log")),
                     null, exitCode);
-            case 10 -> environmentError("템플릿과 판정기를 컴파일하지 못했습니다.\n"
-                    + readLog(outDir.resolve("preflight.log")), exitCode);
+            case 50 -> new JudgeOutcome(Kind.RULE_VIOLATION,
+                    "답안 파일이 템플릿의 본문 구간 밖을 바꿨습니다.", null, exitCode);
+            case 10 -> environmentError("템플릿과 실행 도우미를 컴파일하지 못했습니다.\n"
+                    + readLog(outDir.resolve("run/preflight.log")), exitCode);
             default -> environmentError("격리 환경을 준비하지 못했습니다.\n"
                     + readLog(outDir.resolve("environment-error.log")), exitCode);
         };
@@ -100,11 +106,6 @@ public final class JudgeRunner {
             return environmentError("판정 결과 파일을 읽지 못했습니다: " + e, exitCode);
         }
 
-        JsonNode violation = result.get("structureViolation");
-        if (violation != null && !violation.isNull()) {
-            return new JudgeOutcome(Kind.RULE_VIOLATION,
-                    "답안 파일에 허용되지 않은 멤버가 있습니다: " + violation.asString(), result, exitCode);
-        }
         JsonNode allPassed = result.get("allPassed");
         if (allPassed == null || !allPassed.isBoolean() || !result.path("cases").isArray()) {
             return environmentError("판정 결과 형식이 올바르지 않습니다.", exitCode);

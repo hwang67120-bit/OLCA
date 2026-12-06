@@ -126,6 +126,27 @@ class CodingRunnerTest {
     }
 
     @Test
+    void exitingMidRunCannotProduceAPass() throws Exception {
+        String exitsEarly = "```java\nif (!input.isEmpty()) {\n    System.exit(0);\n}\nreturn 0;\n```";
+        CodingRunResult result = run(TEST_TASKS, "java-sum", "local", exitsEarly, exitsEarly);
+
+        assertThat(result.status()).isEqualTo(Status.FAIL_AFTER_RETRY);
+        assertThat(result.attempts().get(0).outcome()).isEqualTo("TESTS_FAILED");
+        assertThat(Files.readString(runDir(result).resolve("feedback-1.txt"))).contains("결과 없음");
+    }
+
+    @Test
+    void answerRunStageNeverReceivesExpectedValues() throws Exception {
+        CodingRunResult result = run(TEST_TASKS, "java-sum", "local", CORRECT);
+
+        Path judgeDir = runDir(result).resolve("attempt-1/judge");
+        assertThat(Files.readString(judgeDir.resolve("stage/inputs.tsv")))
+                .isEqualTo("1\t[]\n2\t[1, 2, 3]\n3\t[-5, 5, 10]\n")
+                .doesNotContain("holdout", "public");
+        assertThat(Files.readString(judgeDir.resolve("command.txt"))).doesNotContain("cases.tsv");
+    }
+
+    @Test
     void environmentFailureDoesNotConsumeTheRetry() throws Exception {
         RecordingProvider provider = new RecordingProvider(CORRECT, CORRECT);
         CodingRunResult result = runner(TEST_TASKS, "no-such-runtime").run("java-sum", provider);
