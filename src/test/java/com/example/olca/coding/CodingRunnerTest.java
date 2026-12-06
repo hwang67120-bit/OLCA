@@ -98,6 +98,39 @@ class CodingRunnerTest {
     }
 
     @Test
+    void acceptsTheWholeFileEchoedBackWhenOnlyTheBodyDiffers() throws Exception {
+        String echoed = "```java\nimport java.util.*;\n\npublic final class Solution {\n\n    private Solution() {\n    }\n\n"
+                + "    public static int sum(List<Integer> input) {\n        // OLCA_BODY_BEGIN\n"
+                + "        int total = 0;\n        for (int value : input) {\n            total += value;\n        }\n        return total;\n"
+                + "        // OLCA_BODY_END\n    }\n}\n```";
+        CodingRunResult result = run(TEST_TASKS, "java-sum", "local", echoed);
+
+        assertThat(result.status()).isEqualTo(Status.PASS_FIRST_TRY);
+        assertThat(result.attempts().get(0).unwrappedFromDeclaration()).isTrue();
+        assertThat(Files.readString(runDir(result).resolve("attempt-1/body.txt"))).startsWith("int total = 0;");
+    }
+
+    @Test
+    void stopsWhenTheEchoedFileChangesAnythingOutsideTheBody() throws Exception {
+        String changed = "```java\nimport java.util.*;\n\npublic final class Solution {\n\n    private Solution() {\n    }\n\n"
+                + "    static int cache = 0;\n\n"
+                + "    public static int sum(List<Integer> input) {\n        // OLCA_BODY_BEGIN\n        return 0;\n"
+                + "        // OLCA_BODY_END\n    }\n}\n```";
+        CodingRunResult result = run(TEST_TASKS, "java-sum", "local", changed, CORRECT);
+
+        assertThat(result.status()).isEqualTo(Status.RULE_VIOLATION);
+        assertThat(result.attempts()).hasSize(1);
+    }
+
+    @Test
+    void stopsWhenTheEchoedFileDropsABodyMarker() throws Exception {
+        CodingRunResult result = run(TEST_TASKS, "java-sum", "local",
+                "```java\n// OLCA_BODY_BEGIN\nreturn 0;\n```", CORRECT);
+
+        assertThat(result.status()).isEqualTo(Status.RULE_VIOLATION);
+    }
+
+    @Test
     void stopsWhenTheAnswerEscapesTheMethodBody() throws Exception {
         CodingRunResult result = run(TEST_TASKS, "java-sum", "local",
                 "```java\nreturn 6;\n}\n\npublic static int extra() {\n    return 0;\n```", CORRECT);

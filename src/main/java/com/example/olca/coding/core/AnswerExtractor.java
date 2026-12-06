@@ -50,15 +50,75 @@ public final class AnswerExtractor {
         if (code.isBlank()) {
             return new FormatError("코드 블록이 비어 있습니다.");
         }
-        if (code.contains(CodingTask.BODY_BEGIN) || code.contains(CodingTask.BODY_END)) {
-            return new Violation("본문 경계 표시를 응답에 포함했습니다.");
+
+        boolean echoedTemplate = code.contains(CodingTask.BODY_BEGIN) || code.contains(CodingTask.BODY_END);
+        if (echoedTemplate) {
+            // 모델이 답안 파일 전체를 되돌려 보낸 경우다. 본문 구간 밖이 템플릿과 같을 때만 본문을 꺼내 쓴다.
+            String[] echoed = splitAtMarkers(code);
+            String[] template = splitAtMarkers(task.template());
+            if (echoed == null) {
+                return new Violation("본문 경계 표시를 지우거나 여러 번 썼습니다.");
+            }
+            if (!sameIgnoringLayout(echoed[0], template[0]) || !sameIgnoringLayout(echoed[2], template[2])) {
+                return new Violation("본문 구간 밖의 내용을 템플릿과 다르게 보냈습니다.");
+            }
+            code = echoed[1];
+            if (code.isBlank()) {
+                return new FormatError("본문 구간이 비어 있습니다.");
+            }
         }
 
-        return switch (task.language()) {
+        Extraction extraction = switch (task.language()) {
             case "java" -> extractJava(code, task);
             case "python" -> extractPython(code, task);
             default -> throw new IllegalStateException("Unsupported task language: " + task.language());
         };
+        if (echoedTemplate && extraction instanceof Body body) {
+            return new Body(body.body(), true);
+        }
+        return extraction;
+    }
+
+    /**
+     * 경계 표시가 있는 두 줄을 기준으로 [앞부분(시작 표시 줄 포함), 본문, 뒷부분(끝 표시 줄 포함)]으로 나눈다.
+     * 표시가 각각 정확히 한 번, 올바른 순서로 있지 않으면 null.
+     */
+    private static String[] splitAtMarkers(String text) {
+        String[] lines = text.split("\\R", -1);
+        int begin = -1;
+        int end = -1;
+        for (int i = 0; i < lines.length; i++) {
+            boolean hasBegin = lines[i].contains(CodingTask.BODY_BEGIN);
+            boolean hasEnd = lines[i].contains(CodingTask.BODY_END);
+            if ((hasBegin && begin >= 0) || (hasEnd && end >= 0) || (hasBegin && hasEnd)) {
+                return null;
+            }
+            if (hasBegin) {
+                begin = i;
+            }
+            if (hasEnd) {
+                end = i;
+            }
+        }
+        if (begin < 0 || end < begin) {
+            return null;
+        }
+        return new String[]{
+                String.join("\n", List.of(lines).subList(0, begin + 1)),
+                String.join("\n", List.of(lines).subList(begin + 1, end)),
+                String.join("\n", List.of(lines).subList(end, lines.length))
+        };
+    }
+
+    /**
+     * 줄 앞뒤 공백과 빈 줄의 차이만 무시하고 비교한다. 그 밖의 차이는 변경으로 본다.
+     */
+    private static boolean sameIgnoringLayout(String left, String right) {
+        return significantLines(left).equals(significantLines(right));
+    }
+
+    private static List<String> significantLines(String text) {
+        return text.lines().map(String::strip).filter(line -> !line.isEmpty()).toList();
     }
 
     private static Extraction extractJava(String code, CodingTask task) {

@@ -38,10 +38,12 @@ public final class PromptFactory {
                 %s
 
                 [답안 파일]
-                아래 파일에서 본문 구간에 들어갈 코드만 작성하세요.
+                아래 파일에서 %s 줄과 %s 줄 사이에 들어갈 코드만 작성하세요.
+                파일 전체나 선언을 다시 쓰지 말고, 두 표시 줄도 답에 넣지 마세요.
 
                 %s
-                """.formatted(task.requirement(), task.signature(), task.template());
+                """.formatted(task.requirement(), task.signature(),
+                CodingTask.BODY_BEGIN, CodingTask.BODY_END, task.template());
     }
 
     public static String retryPrompt(CodingTask task, String previousAnswer, String feedback) {

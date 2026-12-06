@@ -61,6 +61,15 @@ class PythonCodingRunnerTest {
     }
 
     @Test
+    void acceptsTheWholeFileEchoedBackWhenOnlyTheBodyDiffers() throws Exception {
+        CodingRunResult result = run(TEST_TASKS, "python-sum",
+                "```python\ndef total(values: list[int]) -> int:\n    # OLCA_BODY_BEGIN\n    return sum(values)\n    # OLCA_BODY_END\n```");
+
+        assertThat(result.status()).isEqualTo(Status.PASS_FIRST_TRY);
+        assertThat(result.attempts().get(0).unwrappedFromDeclaration()).isTrue();
+    }
+
+    @Test
     void deliversRuntimeErrorAndRejudgesTheFix() throws Exception {
         CodingRunResult result = run(TEST_TASKS, "python-sum",
                 "```python\nreturn values[0] + undefined_name\n```", CORRECT);
