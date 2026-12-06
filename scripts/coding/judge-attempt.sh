@@ -27,7 +27,7 @@ ANSWER_FILE="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"
 mkdir -p "$3" && OUT_DIR="$(cd "$3" && pwd)" || exit 2
 STAGE_DIR="$OUT_DIR/stage"
 RUN_DIR="$OUT_DIR/run"
-rm -rf "$STAGE_DIR" "$RUN_DIR" "$OUT_DIR/judge-result.json"
+rm -rf "$STAGE_DIR" "$RUN_DIR" "$OUT_DIR/judge-result.json" "$OUT_DIR/stage.txt"
 mkdir -p "$STAGE_DIR" "$RUN_DIR" || exit 90
 
 RUNTIME="${JUDGE_RUNTIME:-docker}"
@@ -43,6 +43,11 @@ RUNNER_NAME="$(prop runnerFile)"
 LANGUAGE="$(prop language)"
 
 printf '%s\n' "$RUNTIME" > "$OUT_DIR/runtime.txt"
+
+# 진행 표시용. 판정에는 쓰이지 않는다.
+stage() {
+  printf '%s\n' "$1" >> "$OUT_DIR/stage.txt"
+}
 
 environment_error() {
   printf '%s\n' "$1" >> "$OUT_DIR/environment-error.log"
@@ -70,15 +75,18 @@ case "$RUNTIME" in
     } > "$OUT_DIR/command.txt"
     "${VERSION_COMMAND[@]}" > "$OUT_DIR/toolchain-version.txt" 2>&1 || environment_error "Toolchain is not available."
 
+    stage prepare
     python3 -I -B "$JUDGE_TOOL" prepare "$TASK_DIR" "$ANSWER_FILE" "$STAGE_DIR" > "$OUT_DIR/prepare.log" 2>&1
     RC=$?
     [ "$RC" -eq 50 ] && exit 50
     [ "$RC" -eq 0 ] || { cp "$OUT_DIR/prepare.log" "$OUT_DIR/environment-error.log"; exit 90; }
 
+    stage run
     bash "$SANDBOX_SCRIPT" "$TASK_DIR" "$ANSWER_FILE" "$STAGE_DIR/inputs.tsv" "$RUN_DIR" "$ANSWER_NAME" "$RUNNER_NAME"
     RC=$?
     [ "$RC" -eq 0 ] || exit "$RC"
 
+    stage compare
     python3 -I -B "$JUDGE_TOOL" compare "$TASK_DIR" "$RUN_DIR/raw.tsv" "$OUT_DIR/judge-result.json" \
       > "$OUT_DIR/compare.log" 2>&1
     RC=$?
@@ -86,6 +94,7 @@ case "$RUNTIME" in
     exit "$RC"
     ;;
   docker)
+    stage image
     if ! docker info > /dev/null 2> "$OUT_DIR/environment-error.log"; then
       exit 90
     fi
@@ -144,11 +153,13 @@ case "$RUNTIME" in
     } > "$OUT_DIR/command.txt"
     docker run --rm --network none "$IMAGE_NAME" "${VERSION_COMMAND[@]}" > "$OUT_DIR/toolchain-version.txt" 2>&1 || true
 
+    stage prepare
     docker "${PREPARE_ARGS[@]}" > "$OUT_DIR/prepare.log" 2>&1
     RC=$?
     [ "$RC" -eq 50 ] && exit 50
     [ "$RC" -eq 0 ] || { cp "$OUT_DIR/prepare.log" "$OUT_DIR/environment-error.log"; exit 90; }
 
+    stage run
     docker "${RUN_ARGS[@]}" > "$OUT_DIR/docker-run.log" 2>&1
     RC=$?
     case "$RC" in
@@ -157,6 +168,7 @@ case "$RUNTIME" in
       *) cp "$OUT_DIR/docker-run.log" "$OUT_DIR/environment-error.log"; exit 90 ;;
     esac
 
+    stage compare
     docker "${COMPARE_ARGS[@]}" > "$OUT_DIR/compare.log" 2>&1
     RC=$?
     [ "$RC" -eq 0 ] || [ "$RC" -eq 40 ] || { cp "$OUT_DIR/compare.log" "$OUT_DIR/environment-error.log"; exit 90; }

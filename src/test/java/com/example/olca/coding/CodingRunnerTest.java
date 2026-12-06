@@ -180,6 +180,32 @@ class CodingRunnerTest {
     }
 
     @Test
+    void reportsEachStepInOrderWhileRunning() throws Exception {
+        List<String> phases = new ArrayList<>();
+        CodingRunResult result = runner(TEST_TASKS, "local").run("java-sum", new RecordingProvider(WRONG, CORRECT),
+                (runId, taskId, phase, attempt, message) -> phases.add(phase + "#" + attempt));
+
+        assertThat(result.status()).isEqualTo(Status.PASS_AFTER_FIX);
+        assertThat(phases).containsExactly(
+                "RUN_STARTED#0",
+                "ASKING_MODEL#1", "ANSWER_RECEIVED#1", "JUDGE_PREPARE#1", "JUDGE_RUN#1", "JUDGE_COMPARE#1",
+                "ATTEMPT_RESULT#1", "FEEDBACK_SENT#1",
+                "ASKING_MODEL#2", "ANSWER_RECEIVED#2", "JUDGE_PREPARE#2", "JUDGE_RUN#2", "JUDGE_COMPARE#2",
+                "ATTEMPT_RESULT#2",
+                "RUN_FINISHED#2");
+    }
+
+    @Test
+    void brokenProgressListenerDoesNotAffectTheVerdict() throws Exception {
+        CodingRunResult result = runner(TEST_TASKS, "local").run("java-sum", new RecordingProvider(CORRECT),
+                (runId, taskId, phase, attempt, message) -> {
+                    throw new IllegalStateException("listener failed");
+                });
+
+        assertThat(result.status()).isEqualTo(Status.PASS_FIRST_TRY);
+    }
+
+    @Test
     void environmentFailureDoesNotConsumeTheRetry() throws Exception {
         RecordingProvider provider = new RecordingProvider(CORRECT, CORRECT);
         CodingRunResult result = runner(TEST_TASKS, "no-such-runtime").run("java-sum", provider);

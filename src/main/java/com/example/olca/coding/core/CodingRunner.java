@@ -9,6 +9,7 @@ import com.example.olca.coding.core.CodingRunResult.Attempt;
 import com.example.olca.coding.core.CodingRunResult.Status;
 import com.example.olca.coding.core.JudgeRunner.JudgeOutcome;
 import com.example.olca.coding.core.JudgeRunner.Kind;
+import com.example.olca.coding.core.RunProgressListener.Phase;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
@@ -49,11 +50,24 @@ public final class CodingRunner {
     }
 
     public CodingRunResult run(String taskId, AnswerProvider provider) throws IOException {
+        return run(taskId, provider, RunProgressListener.NONE);
+    }
+
+    public CodingRunResult run(String taskId, AnswerProvider provider, RunProgressListener listener)
+            throws IOException {
         CodingTask task = CodingTask.load(tasksRoot, taskId);
         Instant startedAt = Instant.now();
         String runId = RUN_ID_TIME.format(startedAt) + "-" + taskId + "-" + randomSuffix();
         Path runDir = runsRoot.resolve(runId);
         Files.createDirectories(runDir);
+        RunProgressListener progress = (id, tid, phase, attempt, message) -> {
+            try {
+                listener.onProgress(id, tid, phase, attempt, message);
+            } catch (RuntimeException ignored) {
+                // 진행 표시가 실패해도 실행과 판정은 계속한다.
+            }
+        };
+        progress.onProgress(runId, taskId, Phase.RUN_STARTED, 0, "과제 " + taskId + " 실행을 시작합니다.");
 
         List<Attempt> attempts = new ArrayList<>();
         List<Path> answerFiles = new ArrayList<>();
@@ -76,21 +90,27 @@ public final class CodingRunner {
             write(attemptDir.resolve("prompt.txt"),
                     "[system]\n" + PromptFactory.systemPrompt(task) + "\n[user]\n" + userPrompt);
 
+            progress.onProgress(runId, taskId, Phase.ASKING_MODEL, number,
+                    number + "차 답안을 요청하고 있습니다. (출처: " + source + ")");
             String response;
             try {
                 response = provider.answer(new AnswerRequest(number, PromptFactory.systemPrompt(task), userPrompt));
             } catch (Exception e) {
                 detail = "답안을 받아 오지 못했습니다: " + e;
                 attempts.add(attempt(number, source, "ANSWER_UNAVAILABLE", detail, false, null, attemptDir));
+                progress.onProgress(runId, taskId, Phase.ATTEMPT_RESULT, number, "답안을 받아 오지 못했습니다.");
                 status = Status.ENV_UNVERIFIABLE;
                 break;
             }
             write(attemptDir.resolve("raw-response.txt"), response == null ? "" : response);
+            progress.onProgress(runId, taskId, Phase.ANSWER_RECEIVED, number,
+                    "응답을 받았습니다. 본문을 꺼내고 허용 범위를 확인합니다.");
 
             Extraction extraction = AnswerExtractor.extract(response, task);
             if (extraction instanceof Violation violation) {
                 detail = violation.reason();
                 attempts.add(attempt(number, source, "RULE_VIOLATION", detail, false, null, attemptDir));
+                progress.onProgress(runId, taskId, Phase.ATTEMPT_RESULT, number, "규칙 위반: " + detail);
                 status = Status.RULE_VIOLATION;
                 break;
             }
@@ -103,6 +123,7 @@ public final class CodingRunner {
                 failureFeedback = PromptFactory.formatErrorFeedback(formatError.reason());
                 previousAnswer = response;
                 attempts.add(attempt(number, source, outcomeName, detail, false, null, attemptDir));
+                progress.onProgress(runId, taskId, Phase.ATTEMPT_RESULT, number, "응답 형식 오류: " + detail);
             } else {
                 Body body = (Body) extraction;
                 write(attemptDir.resolve("body.txt"), body.body() + "\n");
@@ -111,11 +132,15 @@ public final class CodingRunner {
                 answerFiles.add(answerFile);
                 previousAnswer = body.body();
 
-                JudgeOutcome outcome = judgeRunner.judge(task, answerFile, attemptDir.resolve("judge"));
+                final int attemptNumber = number;
+                JudgeOutcome outcome = judgeRunner.judge(task, answerFile, attemptDir.resolve("judge"),
+                        stage -> progress.onProgress(runId, taskId, judgePhase(stage), attemptNumber, judgeMessage(stage)));
                 outcomeName = outcome.kind().name();
                 detail = outcome.detail();
                 failureFeedback = PromptFactory.judgeFeedback(outcome);
                 attempts.add(attempt(number, source, outcomeName, detail, body.unwrapped(), outcome.result(), attemptDir));
+                progress.onProgress(runId, taskId, Phase.ATTEMPT_RESULT, number,
+                        number + "차 판정: " + outcomeName + " - " + firstLine(detail));
 
                 if (outcome.kind() == Kind.PASSED) {
                     status = number == 1 ? Status.PASS_FIRST_TRY : Status.PASS_AFTER_FIX;
@@ -138,6 +163,8 @@ public final class CodingRunner {
                 Path feedbackPath = runDir.resolve("feedback-" + number + ".txt");
                 write(feedbackPath, feedback);
                 feedbackFile = runDir.relativize(feedbackPath).toString();
+                progress.onProgress(runId, taskId, Phase.FEEDBACK_SENT, number,
+                        "실패 내용을 정리해 다음 시도에 전달합니다.");
             }
         }
 
@@ -162,7 +189,31 @@ public final class CodingRunner {
         write(runDir.resolve("result.json"),
                 OBJECT_MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(result) + "\n");
         write(runsRoot.resolve("latest-run.txt"), runId + "\n");
+        progress.onProgress(runId, taskId, Phase.RUN_FINISHED, attempts.size(),
+                "최종 결과: " + status.label() + " (" + status.name() + ")");
         return result;
+    }
+
+    private static Phase judgePhase(String stage) {
+        return switch (stage) {
+            case "image" -> Phase.JUDGE_IMAGE;
+            case "prepare" -> Phase.JUDGE_PREPARE;
+            case "compare" -> Phase.JUDGE_COMPARE;
+            default -> Phase.JUDGE_RUN;
+        };
+    }
+
+    private static String judgeMessage(String stage) {
+        return switch (stage) {
+            case "image" -> "격리 환경 이미지를 준비하고 있습니다.";
+            case "prepare" -> "답안 파일이 본문 구간만 바꿨는지 확인하고 입력을 준비합니다.";
+            case "compare" -> "실행 기록을 기대값과 비교하고 있습니다.";
+            default -> "격리 환경에서 답안을 컴파일하고 전체 입력으로 실행하고 있습니다.";
+        };
+    }
+
+    private static String firstLine(String text) {
+        return text == null ? "" : text.lines().findFirst().orElse("");
     }
 
     private Attempt attempt(int number, String source, String outcome, String detail, boolean unwrapped,

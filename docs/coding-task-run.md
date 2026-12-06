@@ -39,6 +39,29 @@ curl -sS -X POST http://localhost:8080/api/coding/runs \
   -d '{"taskId":"java-dedupe-first-occurrence"}'
 ```
 
+## 진행 상황 펫
+
+바탕화면 위에 작은 캐릭터를 띄우고, 실행이 어느 단계에 있는지 말풍선으로 보여 줍니다. 누가 실행을 시작했는지와 무관해서, Codex가 `curl`로 시작한 실행도 그대로 나타납니다.
+
+서버를 띄운 뒤 실행합니다. Python 3만 있으면 되고 추가 설치는 없습니다.
+
+```bash
+python scripts/pet/olca_pet.py
+```
+
+Windows에서는 `scripts\pet\run-pet.bat`을 더블클릭해도 됩니다. 서버 주소가 다르면 `--url http://주소:포트`를 붙입니다.
+
+- 말풍선: 지금 하는 일, 과제 이름, 몇 차 시도인지, 단계(답안 요청, 본문 확인, 입력 준비, 컴파일·실행, 기대값 비교, 판정, 실패 내용 전달)
+- 캐릭터 동작: 답안을 기다릴 때 생각, 판정 중 노트북, 실패 내용 전달 때 달리기, 통과하면 환호
+- 조작: 끌어서 이동, 두 번 눌러 말풍선 숨기기/보이기, 오른쪽 버튼 메뉴(기록 화면 열기, 종료)
+- 서버가 꺼져 있으면 연결할 수 없다고 알려 주고, 다시 뜨면 자동으로 이어집니다.
+
+전체 기록을 시간순으로 보려면 브라우저에서 `http://localhost:8080/pet.html`을 엽니다. 이 화면에서는 과제를 직접 실행하거나 검증용 1차 답안을 넣을 수도 있습니다.
+
+진행 기록은 서버 메모리에 최근 300건만 남고 서버를 다시 띄우면 비워집니다. 판정 근거는 `coding-runs/`의 증적입니다. 펫과 화면이 읽는 API는 `GET /api/coding/progress?since=<번호>`입니다.
+
+캐릭터 그림을 바꾸려면 `src/main/resources/static/pet/sprites.webp`를 같은 배치(가로 8칸)로 교체하고 `python scripts/pet/build-sprites.py`를 실행합니다(Pillow 필요).
+
 ## 실패 경로만 따로 시험하기
 
 `injectedAnswers`에 시도 번호별 응답을 넣으면 그 시도는 모델 대신 이 텍스트를 씁니다. 아래는 1차에 순서가 틀린 답안을 넣고, 2차는 실제 OLCA가 고치게 하는 예입니다.

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OLCA 코딩 과제 진행 상황</title>
+<style>
+  :root {
+    --bg: #f6f7fb; --panel: #ffffff; --line: #e1e4ee; --text: #1f2430; --muted: #6b7285;
+    --accent: #4f7cf7; --ok: #1f9d68; --bad: #d1435b; --warn: #b7791f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14161c; --panel: #1d2029; --line: #2e3340; --text: #e8eaf1; --muted: #9aa1b4;
+            --accent: #7c9dff; --ok: #4ccb94; --bad: #f0778c; --warn: #e0b060; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 16px; }
+  h1 { font-size: 20px; margin: 0; }
+  .sub { color: var(--muted); margin: 2px 0 0; font-size: 13px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .stage { display: grid; grid-template-columns: 180px 1fr; gap: 16px; align-items: center; }
+  canvas { width: 170px; height: 176px; image-rendering: auto; }
+  .bubble { position: relative; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+            min-height: 96px; background: var(--bg); }
+  .bubble::before { content: ""; position: absolute; left: -9px; top: 40px; width: 16px; height: 16px;
+                    background: var(--bg); border-left: 1px solid var(--line); border-bottom: 1px solid var(--line);
+                    transform: rotate(45deg); }
+  .now { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+  .meta { color: var(--muted); font-size: 13px; margin-top: 6px; overflow-wrap: anywhere; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+           border: 1px solid var(--line); color: var(--muted); margin-right: 6px; }
+  .badge.run { color: var(--accent); border-color: var(--accent); }
+  .badge.ok { color: var(--ok); border-color: var(--ok); }
+  .badge.bad { color: var(--bad); border-color: var(--bad); }
+  .badge.warn { color: var(--warn); border-color: var(--warn); }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .step { font-size: 12px; padding: 3px 9px; border-radius: 6px; border: 1px solid var(--line); color: var(--muted); }
+  .step.done { color: var(--text); }
+  .step.active { color: #fff; background: var(--accent); border-color: var(--accent); }
+  form { display: grid; gap: 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  label { font-size: 13px; color: var(--muted); }
+  select, textarea, button { font: inherit; color: var(--text); background: var(--bg);
+                             border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+  textarea { width: 100%; min-height: 84px; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  button { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+  ol.log { list-style: none; margin: 0; padding: 0; max-height: 380px; overflow: auto; }
+  ol.log li { display: grid; grid-template-columns: 96px 150px 1fr; gap: 10px; padding: 7px 4px;
+              border-top: 1px solid var(--line); font-size: 13px; }
+  ol.log li:first-child { border-top: 0; }
+  ol.log .t { color: var(--muted); font-variant-numeric: tabular-nums; }
+  ol.log .p { color: var(--muted); font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  ol.log .m { overflow-wrap: anywhere; }
+  ol.log li.sep { display: block; color: var(--muted); font-size: 12px; padding-top: 12px; }
+  .empty { color: var(--muted); font-size: 13px; }
+  .error { color: var(--bad); font-size: 13px; }
+  @media (max-width: 640px) {
+    .stage { grid-template-columns: 1fr; justify-items: center; }
+    .bubble { width: 100%; } .bubble::before { display: none; }
+    ol.log li { grid-template-columns: 92px 1fr; } ol.log .p { display: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>OLCA 코딩 과제 진행 상황</h1>
+    <p class="sub">다른 도구(Codex 등)가 실행을 시작해도 이 화면에 그대로 나타납니다. 판정 근거는 <code>coding-runs/</code> 폴더의 증적입니다.</p>
+  </header>
+
+  <section class="panel stage" aria-live="polite">
+    <canvas id="pet" width="340" height="352" aria-hidden="true"></canvas>
+    <div class="bubble">
+      <div><span id="badge" class="badge">대기 중</span><span id="attempt" class="badge" hidden></span></div>
+      <div id="now" class="now">아직 실행된 과제가 없습니다.</div>
+      <div id="meta" class="meta"></div>
+      <div id="steps" class="steps"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <form id="runForm">
+      <div class="row">
+        <label for="task">과제</label>
+        <select id="task">
+          <option value="java-dedupe-first-occurrence">java-dedupe-first-occurrence</option>
+          <option value="python-dedupe-first-occurrence">python-dedupe-first-occurrence</option>
+        </select>
+        <button id="runButton" type="submit">실행</button>
+        <span id="runState" class="empty"></span>
+      </div>
+      <details>
+        <summary>검증용: 1차 답안을 직접 넣기 (비우면 OLCA가 답합니다)</summary>
+        <textarea id="inject" placeholder="예) ```java&#10;return new ArrayList<>(new TreeSet<>(input));&#10;```"></textarea>
+      </details>
+    </form>
+  </section>
+
+  <section class="panel">
+    <ol id="log" class="log"><li class="empty">진행 기록이 여기에 쌓입니다.</li></ol>
+    <div id="pollError" class="error" hidden></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  // 스프라이트 시트: 가로 8칸, 줄마다 높이가 다르다. [y, 높이, 프레임 수]
+  const SHEET_WIDTH = 1231, COLUMNS = 8, CELL = SHEET_WIDTH / COLUMNS;
+  const ROWS = {
+    laptop: [35, 128, 8], runA: [170, 160, 8], runB: [337, 159, 8], wave: [504, 159, 4],
+    cheer: [673, 157, 8], think: [837, 159, 8], talk: [1004, 159, 6], idle: [1337, 159, 8]
+  };
+  const PHASE_ROW = {
+    RUN_STARTED: "wave", ASKING_MODEL: "think", ANSWER_RECEIVED: "talk",
+    JUDGE_IMAGE: "laptop", JUDGE_PREPARE: "laptop", JUDGE_RUN: "laptop", JUDGE_COMPARE: "laptop",
+    ATTEMPT_RESULT: "talk", FEEDBACK_SENT: "runA"
+  };
+  const STEPS = [
+    ["ASKING_MODEL", "답안 요청"], ["ANSWER_RECEIVED", "본문 확인"], ["JUDGE_PREPARE", "입력 준비"],
+    ["JUDGE_RUN", "컴파일·실행"], ["JUDGE_COMPARE", "기대값 비교"], ["ATTEMPT_RESULT", "판정"]
+  ];
+  const STEP_ORDER = { ASKING_MODEL: 0, ANSWER_RECEIVED: 1, JUDGE_IMAGE: 2, JUDGE_PREPARE: 2, JUDGE_RUN: 3,
+                       JUDGE_COMPARE: 4, ATTEMPT_RESULT: 5, FEEDBACK_SENT: 5 };
+
+  const canvas = document.getElementById("pet"), ctx = canvas.getContext("2d");
+  const sheet = new Image();
+  sheet.src = "pet/sprites.webp";
+  let row = "idle", frame = 0;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function draw() {
+    const [y, h, count] = ROWS[row];
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (!sheet.complete || !sheet.naturalWidth) return;
+    const scale = canvas.width / CELL / 1.02;
+    const dw = CELL * scale, dh = h * scale;
+    ctx.drawImage(sheet, (frame % count) * CELL, y, CELL, h, (canvas.width - dw) / 2, canvas.height - dh, dw, dh);
+  }
+  sheet.onload = draw;
+  setInterval(function () { if (!reduceMotion) { frame++; } draw(); }, 140);
+
+  const el = (id) => document.getElementById(id);
+  let since = 0, current = null, logEmpty = true, lastRunId = null;
+
+  function setBadge(text, kind) {
+    el("badge").textContent = text;
+    el("badge").className = "badge" + (kind ? " " + kind : "");
+  }
+
+  function renderSteps(activeIndex, finished) {
+    el("steps").replaceChildren(...STEPS.map(function (step, index) {
+      const span = document.createElement("span");
+      span.textContent = step[1];
+      span.className = "step" + (finished || index < activeIndex ? " done" : index === activeIndex ? " active" : "");
+      return span;
+    }));
+  }
+
+  function apply(event) {
+    current = event;
+    el("now").textContent = event.message;
+    el("meta").textContent = event.taskId + " · " + event.runId;
+    el("attempt").hidden = event.attempt < 1;
+    el("attempt").textContent = event.attempt + "차 시도";
+
+    if (event.phase === "RUN_FINISHED") {
+      const passed = event.message.includes("PASS_");
+      const environment = event.message.includes("ENV_UNVERIFIABLE");
+      row = passed ? "cheer" : environment ? "wave" : "runB";
+      setBadge(passed ? "통과" : environment ? "검증 불가" : "실패", passed ? "ok" : environment ? "warn" : "bad");
+      el("attempt").textContent = "시도 " + event.attempt + "회";
+      renderSteps(STEPS.length, true);
+      el("runButton").disabled = false;
+      el("runState").textContent = "";
+    } else {
+      row = PHASE_ROW[event.phase] || "idle";
+      setBadge("진행 중", "run");
+      renderSteps(STEP_ORDER[event.phase] === undefined ? -1 : STEP_ORDER[event.phase], false);
+    }
+    frame = 0;
+  }
+
+  function appendLog(event) {
+    const log = el("log");
+    if (logEmpty) { log.replaceChildren(); logEmpty = false; }
+    if (event.runId !== lastRunId) {
+      const sep = document.createElement("li");
+      sep.className = "sep";
+      sep.textContent = event.runId;
+      log.appendChild(sep);
+      lastRunId = event.runId;
+    }
+    const item = document.createElement("li");
+    const cells = [["t", new Date(event.time).toLocaleTimeString()],
+                   ["p", event.phase + (event.attempt > 0 ? " #" + event.attempt : "")], ["m", event.message]];
+    cells.forEach(function (cell) {
+      const span = document.createElement("span");
+      span.className = cell[0];
+      span.textContent = cell[1];
+      item.appendChild(span);
+    });
+    log.appendChild(item);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  async function poll() {
+    try {
+      const response = await fetch("api/coding/progress?since=" + since, { cache: "no-store" });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const snapshot = await response.json();
+      el("pollError").hidden = true;
+      snapshot.events.forEach(function (event) { appendLog(event); apply(event); });
+      since = snapshot.latestSeq;
+    } catch (error) {
+      el("pollError").hidden = false;
+      el("pollError").textContent = "서버에서 진행 상황을 읽지 못했습니다: " + error.message;
+    }
+    setTimeout(poll, 700);
+  }
+  poll();
+
+  el("runForm").addEventListener("submit", async function (submitEvent) {
+    submitEvent.preventDefault();
+    const body = { taskId: el("task").value };
+    const injected = el("inject").value.trim();
+    if (injected) body.injectedAnswers = { "1": injected };
+    el("runButton").disabled = true;
+    el("runState").textContent = "실행을 요청했습니다.";
+    try {
+      const response = await fetch("api/coding/runs", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+      });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+    } catch (error) {
+      el("runState").textContent = "실행 요청이 실패했습니다: " + error.message;
+    } finally {
+      el("runButton").disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

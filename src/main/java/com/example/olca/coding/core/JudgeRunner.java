@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 /**
@@ -42,6 +43,14 @@ public final class JudgeRunner {
     }
 
     public JudgeOutcome judge(CodingTask task, Path answerFile, Path outDir) {
+        return judge(task, answerFile, outDir, stage -> {
+        });
+    }
+
+    /**
+     * stageListener에는 판정 스크립트가 들어간 단계 이름(image, prepare, run, compare)이 순서대로 전달된다.
+     */
+    public JudgeOutcome judge(CodingTask task, Path answerFile, Path outDir, Consumer<String> stageListener) {
         Path script = projectRoot.resolve("scripts/coding/judge-attempt.sh");
         List<Path> scripts = List.of(
                 script,
@@ -63,10 +72,16 @@ public final class JudgeRunner {
             builder.environment().put("JUDGE_RUNTIME", runtime);
 
             Process process = builder.start();
-            if (!process.waitFor(timeoutSeconds, TimeUnit.SECONDS)) {
-                process.destroyForcibly();
-                return environmentError("판정 스크립트가 " + timeoutSeconds + "초 안에 끝나지 않았습니다.", -1);
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(timeoutSeconds);
+            int reportedStages = 0;
+            while (!process.waitFor(200, TimeUnit.MILLISECONDS)) {
+                reportedStages = reportStages(outDir, reportedStages, stageListener);
+                if (System.nanoTime() > deadline) {
+                    process.destroyForcibly();
+                    return environmentError("판정 스크립트가 " + timeoutSeconds + "초 안에 끝나지 않았습니다.", -1);
+                }
             }
+            reportStages(outDir, reportedStages, stageListener);
             exitCode = process.exitValue();
             after = fingerprints(task.directory(), scripts, answerFile);
         } catch (InterruptedException e) {
@@ -96,6 +111,24 @@ public final class JudgeRunner {
             default -> environmentError("격리 환경을 준비하지 못했습니다.\n"
                     + readLog(outDir.resolve("environment-error.log")), exitCode);
         };
+    }
+
+    /**
+     * 판정 스크립트가 한 줄씩 덧붙이는 단계 이름 중 아직 알리지 않은 것을 순서대로 알린다.
+     */
+    private static int reportStages(Path outDir, int reported, Consumer<String> stageListener) {
+        try {
+            List<String> stages = Files.readAllLines(outDir.resolve("stage.txt"), StandardCharsets.UTF_8);
+            for (int i = reported; i < stages.size(); i++) {
+                if (!stages.get(i).isBlank()) {
+                    stageListener.accept(stages.get(i).strip());
+                }
+            }
+            return Math.max(reported, stages.size());
+        } catch (IOException | RuntimeException ignored) {
+            // 진행 표시용 파일이다. 읽지 못해도 판정에는 영향이 없다.
+            return reported;
+        }
     }
 
     private JudgeOutcome readResult(Path outDir, int exitCode) {
