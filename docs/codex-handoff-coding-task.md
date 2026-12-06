@@ -2,6 +2,13 @@
 
 Claude가 구현한 실행 흐름을 Codex가 독립적으로 검증하기 위한 전달 문서입니다. 구조와 사용법은 `docs/coding-task-run.md`에 있습니다.
 
+## 지금 상태 한눈에
+
+- 시험 기준: 작업 브랜치 `claude/pensive-mendel-wqjv1v`의 최신 커밋(`74bc535` 이후). 보고에 실제 시험한 커밋을 적어 주세요.
+- OLCA가 쓴 답안이 판정까지 간 실행은 아직 한 번도 없습니다. 유일한 실제 실행(`2e61f34`)은 판정 전에 규칙 위반으로 끝났습니다.
+- 먼저 볼 순서: ① 3번(주입 없는 실제 실행이 판정까지 가는지) → ② 5~7번(실패 전달과 재검증) → ③ 17번(기대값·결과 보호) → ④ 나머지 → ⑤ 21~25번(앱과 읽기 API).
+- 진행 화면이 브라우저에서 앱으로 바뀌었습니다. `pet.html`은 삭제됐고, 바탕화면 펫과 앱 창만 남았습니다.
+
 ## 역할 구분
 
 - Claude: 실행 흐름(답안 반영, 판정 실행, 실패 전달, 재검증, 증적)을 구현했습니다.
@@ -12,7 +19,8 @@ Claude가 구현한 실행 흐름을 Codex가 독립적으로 검증하기 위�
 
 확인한 것 (Docker와 Ollama 없이, `JUDGE_RUNTIME=local`과 주입 답안으로):
 
-- `./gradlew test --tests '*CodingRunnerTest'` 29개 통과 (Java 19, Python 10)
+- `./gradlew test --tests '*CodingRunnerTest'` 30개 통과 (Java 20, Python 10)
+- 앱 창: 가짜 서버를 붙여 리눅스 가상 화면에서 실행 → 진행 기록 → 결과 표시까지 확인
 - 판정기 단독 실행에서 종료 코드 0, 20, 30, 40, 50, 90이 각각 의도한 상황에서 나옴
 
 확인하지 못한 것 (Codex가 실제 환경에서 봐야 하는 것):
@@ -21,6 +29,7 @@ Claude가 구현한 실행 흐름을 Codex가 독립적으로 검증하기 위�
 2. Ollama 호출. `OllamaAnswerProvider`의 호출별 옵션은 컴파일만 확인했습니다.
 3. 실제 모델이 응답 형식(본문만, 코드 블록 하나)을 지키는지.
 4. 검증 이미지(`gradle:jdk21-jammy` 기반)의 Python 버전에서 `runner.py`와 `judge-tool.py`가 도는지. 로컬 확인은 Python 3.13에서만 했습니다.
+5. 실제 서버에 붙인 앱 창과 Windows에서의 펫·창 모양(투명 배경, 한글 글꼴).
 
 ## 1차 실행 결과와 그 뒤 변경
 
@@ -65,6 +74,11 @@ Codex가 `2e61f34`에서 `qwen2.5:latest`로 Java 과제를 실행했을 때, �
 | 18 | 네트워크 차단 | 답안 본문에서 외부 접속 시도 | 접속 실패 |
 | 19 | 증적 연결 | 5번 실행 폴더 | 첫 답안, 실패 증거, `answer.diff`, 최종 결과가 한 폴더에 있음 |
 | 20 | 기존 기능 영향 없음 | `bash scripts/dev/verify-rag.sh` | 정리 전과 같은 47개 결과 |
+| 21 | 과제 목록 API | `GET /api/coding/tasks` | 두 과제의 id, 언어, 선언, 요구사항만 있음. 판정 사례와 기대값 없음 |
+| 22 | 실행 기록 API | 5번 실행의 `GET /api/coding/runs/<runId>` | `result.json` 내용, 시도별 답안, `feedback-1.txt`, `answer.diff`가 폴더의 파일과 같음. 없는 runId는 404 |
+| 23 | 실행 기록 API의 경로 제한 | runId 자리에 `..`이나 `/`가 든 값 | 실행 폴더 밖 파일을 읽지 못함 |
+| 24 | 앱 창이 판정에 끼어들지 않음 | `scripts/pet/olca_window.py` 확인, 창에서 실행 | 창은 `taskId`만 보냄. 답안 주입·수정 기능 없음. 창에서 시작한 실행도 `containsInjectedAnswer: false` |
+| 25 | 앱 창 표시 (Windows) | `scripts\pet\run-pet.bat` 실행 후 펫을 두 번 눌러 창을 열고 실행 | 진행 기록이 단계 순서대로 쌓이고, 끝나면 결과·답안·실패 내용·수정 차이 탭이 실행 폴더의 파일과 같음. API로 시작한 실행도 표시됨 |
 
 ## 주입 방법
 
@@ -88,7 +102,9 @@ curl -sS -X POST http://localhost:8080/api/coding/runs \
 그 밖에 알려 둘 점:
 
 - 응답이 고정 선언과 다른 선언을 담으면 규칙 위반으로 즉시 중단합니다. 작은 모델이 매개변수 이름을 자주 바꾸면 이 규칙이 실험을 막을 수 있습니다. 실제 빈도를 기록해 주세요.
-- `POST /api/coding/runs`에는 인증이 없습니다. 로컬 실험용입니다.
+- `POST /api/coding/runs`와 읽기 API에는 인증이 없습니다. 로컬 실험용입니다.
+- 실행 기록 API는 비공개 사례의 실패 개수는 보여 주지만 입력은 돌려주지 않습니다. 사람이 보는 화면용이며 모델에는 전달되지 않습니다.
+- 검색 평가가 Codex 1차 실행에서 한 번 시간 초과됐습니다(재실행은 47/47). 원인은 모릅니다. 다시 나오면 기록해 주세요.
 - 배포용 이미지(`Dockerfile`)에는 `coding-tasks/`와 `scripts/coding/`이 들어가지 않아, 그 안에서는 `ENV_UNVERIFIABLE`만 나옵니다.
 - Rust는 추가하지 않았습니다.
 
