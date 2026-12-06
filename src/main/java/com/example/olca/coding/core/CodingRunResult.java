@@ -21,6 +21,8 @@ public record CodingRunResult(
         String answerDiffFile,
         int evidenceCount,
         String evidenceFile,
+        /** 0이면 기존 흐름(판정 후 재시도 1회). 1 이상이면 자체 검증 흐름이고 값은 스스로 고칠 수 있는 최대 횟수다. */
+        int selfCheckFixLimit,
         List<Attempt> attempts
 ) {
     public enum Status {

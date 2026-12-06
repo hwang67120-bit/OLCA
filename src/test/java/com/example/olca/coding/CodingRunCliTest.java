@@ -163,6 +163,7 @@ class CodingRunCliTest {
         Path out = runsRoot.resolve("seeded");
         List<String> command = new ArrayList<>(List.of("python3", "scripts/experiments/run-matrix.py",
                 "--models", "test-model", "--seeds", "7,1234", "--tasks", "java-sum", "--runtime", "local",
+                "--self-check", "both",
                 "--out", out.toString(), "--classpath", System.getProperty("java.class.path"),
                 "--ollama-url", "http://127.0.0.1:" + ollama.getAddress().getPort(),
                 "--tasks-dir", PROJECT_ROOT.resolve("src/test/resources/coding-tasks").toString(),
@@ -177,7 +178,9 @@ class CodingRunCliTest {
         }
         // 같은 시드의 근거 없음과 있음이 이어서 돈다.
         assertThat(runs).extracting(run -> run.path("seed").asInt() + ":" + run.path("evidence").asBoolean())
-                .containsExactly("7:false", "7:true", "1234:false", "1234:true");
+                .containsExactly("7:false", "7:false", "7:true", "7:true", "1234:false", "1234:false", "1234:true", "1234:true");
+        assertThat(runs).extracting(run -> run.path("selfCheck").asBoolean())
+                .containsExactly(false, true, false, true, false, true, false, true);
         assertThat(runs).allSatisfy(run -> {
             assertThat(run.path("status").asString()).isEqualTo("PASS_FIRST_TRY");
             assertThat(run.path("modelDigest").asString()).isEqualTo("abc123");
@@ -188,7 +191,7 @@ class CodingRunCliTest {
         // 요청에 실린 시드: 근거 없음은 답안 1회, 근거 있음은 검색어와 답안 2회.
         synchronized (requests) {
             assertThat(requests).extracting(request -> request.path("options").path("seed").asInt())
-                    .containsExactly(7, 7, 7, 1234, 1234, 1234);
+                    .containsExactly(7, 7, 7, 7, 7, 7, 1234, 1234, 1234, 1234, 1234, 1234);
         }
         JsonNode conditions = OBJECT_MAPPER.readTree(Files.readString(out.resolve("conditions.json")));
         assertThat(conditions.path("models").path("test-model").asString()).isEqualTo("abc123");
@@ -196,7 +199,9 @@ class CodingRunCliTest {
 
         String summary = Files.readString(out.resolve("summary.md"));
         assertThat(summary).contains("- 모델 digest: abc123", "- 시드: 1234, 7 (온도 0)",
-                "기록된 실행 4회 중 집계 대상 실행 4회(답안 실행 전에 중단된 규칙 위반 포함), 제외 0회", "계획한 실행 4회 중 아직 기록이 없는 실행 0회",
+                "기록된 실행 8회 중 집계 대상 실행 8회(답안 실행 전에 중단된 규칙 위반 포함), 제외 0회", "계획한 실행 8회 중 아직 기록이 없는 실행 0회",
+                "## 자체 검증 있음과 없음 비교", "| test-model | 근거 없음 | 2 | 최종 통과 | 2 | 0 | 0 | 0 |",
+                "| test-model · 자체 검증 | 근거 있음 | 전체 |",
                 "모델에 실제로 나간 요청의 시드가 설정한 시드와 같음을",
                 "| 7 | 1 | 최종 통과 | 1 | 0 | 0 | 0 |", "| 전체 | 2 | 1차 통과 | 2 | 0 | 0 | 0 |",
                 "| java-sum | 1차 통과 → 1차 통과 | 1차 통과 → 1차 통과 |");
@@ -230,8 +235,8 @@ class CodingRunCliTest {
 
         String summary = Files.readString(out.resolve("summary.md"));
         assertThat(summary).contains(
-                "| m | 근거 없음 | 0 | 1 | 0 | 1 | 1 | 0 | 0 | 0 | 0 |",
-                "| m | 근거 있음 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 1 | 0 |",
+                "| m | 근거 없음 | 0 | 1 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |",
+                "| m | 근거 있음 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 1 | 0 | 0 |",
                 "| java-a | 형식 오류 후 통과 → 고쳐서 통과 | 같은 본문 반복 후 실패 → 형식 오류 두 번 |",
                 "| java-b | 고쳤지만 실패 → 규칙 위반 | 환경 문제 → 1차 통과 |",
                 "기록된 실행 8회 중 집계 대상 실행 7회(답안 실행 전에 중단된 규칙 위반 포함), 제외 1회",

@@ -42,14 +42,34 @@ public final class CodingRunner {
     private final JudgeRunner judgeRunner;
     private final String runtime;
     private final EvidenceFinder evidenceFinder;
+    private final int selfCheckFixLimit;
 
     public CodingRunner(Path tasksRoot, Path runsRoot, JudgeRunner judgeRunner, String runtime) {
         this(tasksRoot, runsRoot, judgeRunner, runtime, null);
     }
 
+    /**
+     * 자체 검증 흐름으로 바꾼 실행기를 돌려준다. 답안을 제출하기 전에 격리 환경에서 직접 실행해 보고,
+     * 형식·컴파일·허용 연산·공개 사례에서 문제가 나오면 그 결과를 받아 최대 fixLimit번 스스로 고친다.
+     * 공개 사례가 모두 맞은 답안만 제출된 것으로 보고, 그 실행의 비공개 사례 결과가 공식 판정이다.
+     * 공식 판정 뒤의 재시도는 없다. 비공개 사례의 결과는 고치는 동안 모델에 전달되지 않는다.
+     */
+    public CodingRunner withSelfCheck(int fixLimit) {
+        if (fixLimit < 1) {
+            throw new IllegalArgumentException("자체 검증의 수정 횟수는 1 이상이어야 합니다.");
+        }
+        return new CodingRunner(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, fixLimit);
+    }
+
     /** evidenceFinder가 null이면 근거 검색 없이 과제 글만으로 답안을 요청한다. */
     public CodingRunner(Path tasksRoot, Path runsRoot, JudgeRunner judgeRunner, String runtime,
                         EvidenceFinder evidenceFinder) {
+        this(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, 0);
+    }
+
+    private CodingRunner(Path tasksRoot, Path runsRoot, JudgeRunner judgeRunner, String runtime,
+                         EvidenceFinder evidenceFinder, int selfCheckFixLimit) {
+        this.selfCheckFixLimit = selfCheckFixLimit;
         this.evidenceFinder = evidenceFinder;
         this.tasksRoot = tasksRoot.toAbsolutePath().normalize();
         this.runsRoot = runsRoot.toAbsolutePath().normalize();
@@ -111,7 +131,9 @@ public final class CodingRunner {
                     : "근거 " + evidence.size() + "건을 찾았습니다. 검색어: " + String.join(", ", found.terms()));
         }
 
-        for (int number = 1; number <= MAX_ATTEMPTS && status == null; number++) {
+        boolean selfCheck = selfCheckFixLimit > 0;
+        int maxAttempts = selfCheck ? 1 + selfCheckFixLimit : MAX_ATTEMPTS;
+        for (int number = 1; number <= maxAttempts && status == null; number++) {
             Path attemptDir = runDir.resolve("attempt-" + number);
             Files.createDirectories(attemptDir);
             String source = provider.source(number);
@@ -119,6 +141,7 @@ public final class CodingRunner {
 
             String userPrompt = feedback == null
                     ? PromptFactory.firstPrompt(task, evidence)
+                    : selfCheck ? PromptFactory.selfCheckPrompt(task, evidence, previousAnswer, feedback)
                     : PromptFactory.retryPrompt(task, evidence, previousAnswer, feedback);
             write(attemptDir.resolve("prompt.txt"),
                     "[system]\n" + PromptFactory.systemPrompt(task) + "\n[user]\n" + userPrompt);
@@ -171,9 +194,12 @@ public final class CodingRunner {
                 final int attemptNumber = number;
                 JudgeOutcome outcome = judgeRunner.judge(task, answerFile, attemptDir.resolve("judge"), imagePin,
                         stage -> progress.onProgress(runId, taskId, judgePhase(stage), attemptNumber, judgeMessage(stage)));
-                outcomeName = outcome.kind().name();
+                // 자체 검증에서는 허용되지 않은 연산도 고칠 수 있는 실행 결과로 본다(판정 스크립트의 종료 코드 51).
+                boolean operationBlocked = selfCheck && outcome.kind() == Kind.RULE_VIOLATION && outcome.exitCode() == 51;
+                outcomeName = operationBlocked ? "OPERATION_BLOCKED" : outcome.kind().name();
                 detail = outcome.detail();
-                failureFeedback = PromptFactory.judgeFeedback(outcome);
+                failureFeedback = selfCheck ? PromptFactory.selfCheckFeedback(outcome)
+                        : PromptFactory.judgeFeedback(outcome);
                 attempts.add(attempt(number, source, outcomeName, detail, body.unwrapped(), outcome.result(), attemptDir,
                         repeated));
                 progress.onProgress(runId, taskId, Phase.ATTEMPT_RESULT, number,
@@ -187,13 +213,25 @@ public final class CodingRunner {
                     status = Status.ENV_UNVERIFIABLE;
                     break;
                 }
-                if (outcome.kind() == Kind.RULE_VIOLATION) {
+                if (outcome.kind() == Kind.RULE_VIOLATION && !operationBlocked) {
                     status = Status.RULE_VIOLATION;
+                    break;
+                }
+                if (selfCheck && outcome.kind() == Kind.TESTS_FAILED && failedCount(outcome.result(), true) == 0) {
+                    // 공개 사례가 모두 맞아 제출된 답안이다. 비공개 사례에서 틀렸으므로 공식 판정은 실패이고 더 고치지 않는다.
+                    detail = "자체 검증(공개 사례)은 통과했지만 공식 판정의 비공개 사례 "
+                            + failedCount(outcome.result(), false) + "개가 실패했습니다.";
+                    status = Status.FAIL_AFTER_RETRY;
+                    break;
+                }
+                if (selfCheck && repeated) {
+                    detail = "실행 결과를 받고도 같은 본문을 다시 보내 자체 검증을 멈췄습니다. " + firstLine(detail);
+                    status = Status.FAIL_AFTER_RETRY;
                     break;
                 }
             }
 
-            if (number == MAX_ATTEMPTS) {
+            if (number == maxAttempts) {
                 status = Status.FAIL_AFTER_RETRY;
             } else {
                 feedback = failureFeedback;
@@ -201,11 +239,13 @@ public final class CodingRunner {
                 write(feedbackPath, feedback);
                 feedbackFile = runDir.relativize(feedbackPath).toString();
                 progress.onProgress(runId, taskId, Phase.FEEDBACK_SENT, number,
-                        "실패 내용을 정리해 다음 시도에 전달합니다.");
+                        selfCheck ? "직접 실행해 본 결과를 정리해 스스로 고치게 합니다."
+                                : "실패 내용을 정리해 다음 시도에 전달합니다.");
             }
         }
 
-        String diffFile = answerFiles.size() == 2 ? writeDiff(runDir, answerFiles.get(0), answerFiles.get(1)) : null;
+        String diffFile = answerFiles.size() >= 2 ? writeDiff(runDir, answerFiles.get(answerFiles.size() - 2),
+                answerFiles.get(answerFiles.size() - 1)) : null;
 
         CodingRunResult result = new CodingRunResult(
                 runId,
@@ -223,6 +263,7 @@ public final class CodingRunner {
                 diffFile,
                 evidence.size(),
                 evidenceFile,
+                selfCheckFixLimit,
                 List.copyOf(attempts)
         );
         write(runDir.resolve("result.json"),
@@ -231,6 +272,17 @@ public final class CodingRunner {
         progress.onProgress(runId, taskId, Phase.RUN_FINISHED, attempts.size(),
                 "최종 결과: " + status.label() + " (" + status.name() + ")");
         return result;
+    }
+
+    private static int failedCount(JsonNode judgeResult, boolean publicCases) {
+        int failed = 0;
+        for (JsonNode testCase : judgeResult == null ? List.<JsonNode>of() : judgeResult.path("cases")) {
+            if (!testCase.path("passed").asBoolean()
+                    && publicCases == "public".equals(testCase.path("visibility").asString())) {
+                failed++;
+            }
+        }
+        return failed;
     }
 
     private static Phase judgePhase(String stage) {

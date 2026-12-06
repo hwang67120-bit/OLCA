@@ -34,6 +34,9 @@ public final class CodingRunCli {
               --ollama-url <주소>     기본: 환경 변수 OLLAMA_BASE_URL 또는 http://localhost:11434
               --runtime docker|local  판정 환경 (기본 docker. local은 격리되지 않는 개발용)
               --no-evidence           공식 문서 근거 없이 과제 글만으로 답안을 요청
+              --self-check            제출 전에 답안을 직접 실행해 보고 문제가 나오면 스스로 고친다(공개 사례 기준).
+                                      공식 판정 뒤의 재시도는 없다
+              --self-check-fixes <n>  자체 검증에서 스스로 고칠 수 있는 최대 횟수 (기본 3)
               --seed <정수>           모델 요청에 넣을 시드 (기본 42). 실제로 보낸 값은 model-requests.json에 남는다
               --inject-1 <파일>       1차 답안을 모델 대신 이 파일의 응답으로 대체 (검증용)
               --inject-2 <파일>       2차 답안을 대체
@@ -59,8 +62,8 @@ public final class CodingRunCli {
             for (int index = 0; index < args.length; index++) {
                 String name = args[index];
                 switch (name) {
-                    case "--no-evidence", "--quiet" -> options.put(name, "true");
-                    case "--task", "--model", "--seed", "--ollama-url", "--runtime", "--inject-1", "--inject-2", "--root",
+                    case "--no-evidence", "--quiet", "--self-check" -> options.put(name, "true");
+                    case "--task", "--model", "--seed", "--self-check-fixes", "--ollama-url", "--runtime", "--inject-1", "--inject-2", "--root",
                          "--tasks-dir", "--runs-dir", "--evidence-dir" -> {
                         if (++index >= args.length) {
                             throw new IllegalArgumentException(name + " 뒤에 값이 필요합니다.");
@@ -111,6 +114,13 @@ public final class CodingRunCli {
                     directory(options, "--tasks-dir", root, "coding-tasks"),
                     directory(options, "--runs-dir", root, "coding-runs"),
                     new JudgeRunner(root, runtime, 600), runtime, evidence);
+            if (options.containsKey("--self-check")) {
+                try {
+                    runner = runner.withSelfCheck(Integer.parseInt(options.getOrDefault("--self-check-fixes", "3")));
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException("--self-check-fixes는 1 이상의 정수여야 합니다.");
+                }
+            }
 
             RunProgressListener listener = options.containsKey("--quiet") ? RunProgressListener.NONE
                     : (runId, taskId, phase, attempt, message) ->

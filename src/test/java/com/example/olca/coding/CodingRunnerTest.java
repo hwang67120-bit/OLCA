@@ -554,6 +554,70 @@ class CodingRunnerTest {
         assertThat(Files.readString(runDir(result).resolve("feedback-1.txt"))).contains("입력 목록이 호출 후에 바뀌었습니다");
     }
 
+    private static String java(String body) {
+        return "```java\n" + body + "\n```";
+    }
+
+    @Test
+    void selfCheckRunsTheAnswerBeforeSubmittingAndLetsTheModelFixWhatTheRunShows() throws Exception {
+        CodingRunner checking = runner(TEST_TASKS, "local").withSelfCheck(3);
+        String blocked = java("List<Integer> copy = new ArrayList<>(input);\ncopy.removeIf(value -> value == 0);\n"
+                + "int total = 0;\nfor (int value : copy) {\n    total += value;\n}\nreturn total;");
+        String doesNotCompile = java("int total = 0;\nfor (int value : input) {\n    total += value;\n}");
+
+        // 허용되지 않은 연산, 컴파일 오류, 공개 사례 오답을 차례로 실행해 보고 고친 뒤에야 제출된다.
+        RecordingProvider provider = new RecordingProvider(blocked, doesNotCompile, WRONG, CORRECT);
+        CodingRunResult result = checking.run("java-sum", provider);
+        assertThat(result.status()).isEqualTo(Status.PASS_AFTER_FIX);
+        assertThat(result.selfCheckFixLimit()).isEqualTo(3);
+        assertThat(result.attempts()).extracting(CodingRunResult.Attempt::outcome)
+                .containsExactly("OPERATION_BLOCKED", "COMPILE_ERROR", "TESTS_FAILED", "PASSED");
+        assertThat(provider.userPrompts.get(1)).contains("[제출 전에 이전 답안을 직접 실행해 본 결과]",
+                "허용되지 않은 연산을 써서 실행하지 않았습니다", "removeIf");
+        assertThat(provider.userPrompts.get(2)).contains("missing return statement");
+        assertThat(provider.userPrompts.get(3)).contains("입력: [1, 2, 3]", "기대값: 6");
+        // 고치는 동안 비공개 사례에 대해서는 개수도 알리지 않는다.
+        assertThat(provider.userPrompts).allSatisfy(prompt ->
+                assertThat(prompt).doesNotContain("공개되지 않은").doesNotContain("[-5, 5, 10]"));
+
+        // 한 번에 맞으면 고치는 과정 없이 첫 시도 통과다.
+        assertThat(checking.run("java-sum", new RecordingProvider(CORRECT)).status()).isEqualTo(Status.PASS_FIRST_TRY);
+    }
+
+    @Test
+    void selfCheckDoesNotUseHiddenCasesAndStopsWhenItCannotHelp() throws Exception {
+        CodingRunner checking = runner(TEST_TASKS, "local").withSelfCheck(3);
+
+        // 공개 사례는 모두 맞고 비공개 사례만 틀리면 제출된 것으로 보고, 더 고치지 않고 실패로 끝낸다.
+        String positivesOnly = java("int total = 0;\nfor (int value : input) {\n    if (value > 0) {\n        total += value;\n    }\n}\nreturn total;");
+        RecordingProvider hidden = new RecordingProvider(positivesOnly, CORRECT);
+        CodingRunResult publicOnly = checking.run("java-sum", hidden);
+        assertThat(publicOnly.status()).isEqualTo(Status.FAIL_AFTER_RETRY);
+        assertThat(publicOnly.attempts()).hasSize(1);
+        assertThat(publicOnly.attempts().get(0).hardcodingSuspected()).isTrue();
+        assertThat(publicOnly.detail()).contains("비공개 사례 1개가 실패");
+        assertThat(hidden.userPrompts).hasSize(1);
+
+        // 실행 결과를 받고도 같은 본문을 다시 보내면 남은 횟수를 쓰지 않고 멈춘다.
+        CodingRunResult repeated = checking.run("java-sum", new RecordingProvider(WRONG, WRONG, CORRECT));
+        assertThat(repeated.status()).isEqualTo(Status.FAIL_AFTER_RETRY);
+        assertThat(repeated.attempts()).hasSize(2);
+        assertThat(repeated.detail()).contains("같은 본문");
+
+        // 고칠 수 있는 횟수를 다 쓰면 실패다. 형식 오류도 한 번으로 센다.
+        CodingRunResult exhausted = checking.run("java-sum", new RecordingProvider(WRONG, java("return 0;") + "\n" + java("return 3;"),
+                java("return 1;"), java("return 2;"), CORRECT));
+        assertThat(exhausted.status()).isEqualTo(Status.FAIL_AFTER_RETRY);
+        assertThat(exhausted.attempts()).extracting(CodingRunResult.Attempt::outcome)
+                .containsExactly("TESTS_FAILED", "FORMAT_ERROR", "TESTS_FAILED", "TESTS_FAILED");
+
+        // 고정 선언 변경은 자체 검증에서도 즉시 중단이다.
+        CodingRunResult declaration = checking.run("java-sum", new RecordingProvider(
+                java("public static long sum(List<Integer> input) {\n    return 0;\n}"), CORRECT));
+        assertThat(declaration.status()).isEqualTo(Status.RULE_VIOLATION);
+        assertThat(declaration.attempts()).hasSize(1);
+    }
+
     private CodingRunResult run(Path tasksRoot, String taskId, String runtime, String... responses) throws Exception {
         return runner(tasksRoot, runtime).run(taskId, new RecordingProvider(responses));
     }

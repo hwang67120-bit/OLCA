@@ -40,6 +40,9 @@ def parse_arguments():
     parser.add_argument("--models", default="", help="쉼표로 구분한 Ollama 모델 이름")
     parser.add_argument("--tasks", default="", help="쉼표로 구분한 과제 id. 비우면 전체")
     parser.add_argument("--evidence", choices=("both", "on", "off"), default="both", help="근거 조건 (기본 both)")
+    parser.add_argument("--self-check", choices=("off", "on", "both"), default="off",
+                        help="자체 검증 조건. on이면 제출 전에 답안을 직접 실행해 보고 스스로 고친다 (기본 off)")
+    parser.add_argument("--self-check-fixes", type=int, default=3, help="자체 검증에서 고칠 수 있는 최대 횟수 (기본 3)")
     parser.add_argument("--seeds", default="42", help="쉼표로 구분한 서로 다른 정수 시드 (기본 42)")
     parser.add_argument("--runtime", choices=("docker", "local"), default="docker",
                         help="판정 환경. local은 격리되지 않는 개발용이라 결과를 근거로 쓰면 안 된다")
@@ -73,11 +76,23 @@ def task_ids(tasks_dir, chosen):
     return wanted
 
 
+SELF_CHECK_MARK = " · 자체 검증"
+
+
+def variant(model, self_check):
+    """자체 검증을 켠 실행은 표에서 다른 조건으로 보이도록 모델 이름 뒤에 표시를 붙인다."""
+    return model + SELF_CHECK_MARK if self_check else model
+
+
 def read_runs(path):
     if not path.is_file():
         return []
     with path.open(encoding="utf-8") as handle:
-        return [json.loads(line) for line in handle if line.strip()]
+        runs = [json.loads(line) for line in handle if line.strip()]
+    for run in runs:
+        run["baseModel"] = run["model"]
+        run["model"] = variant(run["model"], run.get("selfCheck"))
+    return runs
 
 
 def seed_of(run):
@@ -127,7 +142,7 @@ def sent_seeds(run_directory):
         return None
 
 
-def run_one(args, class_path, model, evidence, task, seed, runs_dir, fixed):
+def run_one(args, class_path, model, evidence, task, seed, runs_dir, fixed, self_check):
     command = ["java", "-cp", class_path, "com.example.olca.coding.cli.CodingRunCli", "--task", task,
                "--model", model, "--seed", str(seed), "--ollama-url", args.ollama_url,
                "--runtime", args.runtime, "--quiet",
@@ -135,8 +150,11 @@ def run_one(args, class_path, model, evidence, task, seed, runs_dir, fixed):
                "--evidence-dir", args.evidence_dir]
     if not evidence:
         command.append("--no-evidence")
+    if self_check:
+        command += ["--self-check", "--self-check-fixes", str(args.self_check_fixes)]
     record = {"model": model, "evidence": evidence, "taskId": task, "seed": seed, "runtime": args.runtime,
-              "temperature": 0, "commit": fixed["commit"], "modelDigest": fixed["models"][model]}
+              "temperature": 0, "commit": fixed["commit"], "modelDigest": fixed["models"][model],
+              "selfCheck": self_check}
     started = time.time()
     try:
         done = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -179,7 +197,7 @@ def violation_kind(run):
 
 
 PATHS = ("1차 통과", "형식 오류 후 통과", "고쳐서 통과", "같은 본문 반복 후 실패", "고쳤지만 실패",
-         "형식 오류 후 실패", "형식 오류 두 번", "규칙 위반", "연산 제한 위반")
+         "형식 오류 후 실패", "형식 오류 두 번", "규칙 위반", "연산 제한 위반", "공개 사례만 통과")
 
 
 def path(run):
@@ -191,6 +209,8 @@ def path(run):
     if status == "PASS_AFTER_FIX":
         return "형식 오류 후 통과" if first == "FORMAT_ERROR" else "고쳐서 통과"
     if status == "FAIL_AFTER_RETRY":
+        if run.get("lastPublicFailed") == 0 and run.get("lastHoldoutFailed", 0) > 0:
+            return "공개 사례만 통과"
         if first == "FORMAT_ERROR":
             return "형식 오류 두 번" if outcomes[1:] == ["FORMAT_ERROR"] else "형식 오류 후 실패"
         return "같은 본문 반복 후 실패" if run.get("repeatedAnswer") else "고쳤지만 실패"
@@ -301,6 +321,28 @@ def summarize(runs):
             {"taskId": task, "cells": [{"seed": seed, "without": cell(without, (task, seed)),
                                         "with": cell(with_evidence, (task, seed))} for seed in all_seeds]}
             for task in tasks]})
+    summary["selfCheckPairs"] = []
+    for base in sorted({run["baseModel"] for run in runs}):
+        for evidence in (False, True):
+            cell = lambda r: (r["taskId"], str(seed_of(r)))
+            chosen = [r for r in runs if r["baseModel"] == base and r["evidence"] == evidence and counted(r)]
+            checked = {cell(r): r for r in chosen if r.get("selfCheck")}
+            plain = {cell(r): r for r in chosen if not r.get("selfCheck")}
+            shared = sorted(k for k in checked if k in plain)
+            if not shared:
+                continue
+            passed = lambda run: run["status"] in PASS_STATUSES
+            first = lambda run: run["status"] == "PASS_FIRST_TRY"
+            tally = lambda test: {
+                "both": sum(1 for k in shared if test(checked[k]) and test(plain[k])),
+                "onlyWith": sum(1 for k in shared if test(checked[k]) and not test(plain[k])),
+                "onlyWithout": sum(1 for k in shared if test(plain[k]) and not test(checked[k])),
+                "neither": sum(1 for k in shared if not test(checked[k]) and not test(plain[k]))}
+            summary["selfCheckPairs"].append({
+                "model": base, "evidence": evidence, "pairs": len(shared), "firstTry": tally(first),
+                "final": tally(passed),
+                "gained": [k[0] for k in shared if passed(checked[k]) and not passed(plain[k])],
+                "lost": [k[0] for k in shared if passed(plain[k]) and not passed(checked[k])]})
     return summary, runs, conditions
 
 
@@ -390,6 +432,23 @@ def markdown(summary, runs, conditions):
             d = pair["delivered"]
             lines += ["", "근거 예제가 실제로 들어간 짝 %d개만 보면(최종 통과): 둘 다 통과 %d, 근거 있을 때만 %d, 근거 없을 때만 %d, 둘 다 실패 %d" % (
                 d["pairs"], d["final"]["both"], d["final"]["onlyWith"], d["final"]["onlyWithout"], d["final"]["neither"]), ""]
+    if summary["selfCheckPairs"]:
+        lines += ["", "## 자체 검증 있음과 없음 비교", "",
+                  "같은 모델, 같은 근거 조건, 같은 과제, 같은 시드를 짝지었습니다. 자체 검증은 제출 전에 답안을 직접 실행해 보고 "
+                  "형식·컴파일·허용 연산·공개 사례에서 나온 문제를 스스로 고치는 흐름이고, 공식 판정 뒤의 재시도는 없습니다.", "",
+                  "| 모델 | 근거 | 짝 | 기준 | 둘 다 통과 | 자체 검증 있을 때만 | 없을 때만 | 둘 다 실패 |", "|---|---|---|---|---|---|---|---|"]
+        for item in summary["selfCheckPairs"]:
+            for title, name in (("1차 통과", "firstTry"), ("최종 통과", "final")):
+                t = item[name]
+                lines.append("| %s | %s | %d | %s | %d | %d | %d | %d |" % (
+                    item["model"], label(item["evidence"]), item["pairs"], title, t["both"], t["onlyWith"],
+                    t["onlyWithout"], t["neither"]))
+        for item in summary["selfCheckPairs"]:
+            names = lambda tasks: ", ".join(tasks) if tasks else "없음"
+            lines += ["", "- %s · %s: 자체 검증으로 최종 통과가 된 과제 %d개: %s" % (
+                item["model"], label(item["evidence"]), len(item["gained"]), names(item["gained"])),
+                      "- %s · %s: 자체 검증으로 최종 통과를 잃은 과제 %d개: %s" % (
+                item["model"], label(item["evidence"]), len(item["lost"]), names(item["lost"]))]
     for table in summary["taskPairs"]:
         lines += ["", "## 과제별·시드별 짝 비교 (%s)" % table["model"], "",
                   "칸은 \"근거 없음 → 근거 있음\" 순서입니다.", "",
@@ -445,11 +504,12 @@ def main():
             print("주의: 커밋되지 않은 변경이 있습니다. 기록되는 커밋과 실제 코드가 다를 수 있습니다.", file=sys.stderr)
         fixed = {"commit": commit, "uncommittedChanges": dirty, "models": digests, "ollamaVersion": ollama_version,
                  "seeds": seeds, "temperature": 0, "runtime": args.runtime, "tasks": tasks,
-                 "evidence": args.evidence}
+                 "evidence": args.evidence, "selfCheck": args.self_check, "selfCheckFixes": args.self_check_fixes}
         conditions_file = out / "conditions.json"
         if conditions_file.is_file():
             before = json.loads(conditions_file.read_text(encoding="utf-8"))
-            changed = [name for name in ("commit", "models", "seeds", "runtime") if before.get(name) != fixed[name]]
+            changed = [name for name in ("commit", "models", "seeds", "runtime", "selfCheckFixes")
+                       if before.get(name, fixed[name] if name == "selfCheckFixes" else None) != fixed[name]]
             if changed:
                 sys.exit("이 폴더의 이전 실행과 조건이 다릅니다(%s). 짝 비교가 섞이지 않게 다른 --out 폴더를 쓰세요."
                          % ", ".join(changed))
@@ -457,17 +517,18 @@ def main():
         class_path = args.classpath or classpath()
         done = {key(run) for run in read_runs(runs_file) if counted(run)}
         # 같은 과제, 같은 시드의 근거 없음과 있음을 이어서 돌린다.
-        plan = [(model, evidence, task, seed) for model in models for task in tasks for seed in seeds
-                for evidence in evidence_options]
-        todo = [item for item in plan if (item[0], item[1], item[2], str(item[3])) not in done]
+        self_check_options = {"off": [False], "on": [True], "both": [False, True]}[args.self_check]
+        plan = [(model, evidence, task, seed, self_check) for model in models for task in tasks for seed in seeds
+                for evidence in evidence_options for self_check in self_check_options]
+        todo = [item for item in plan if (variant(item[0], item[4]), item[1], item[2], str(item[3])) not in done]
         print("실행할 조건 %d개 (이미 끝난 %d개는 건너뜀)" % (len(todo), len(plan) - len(todo)), file=sys.stderr)
         with runs_file.open("a", encoding="utf-8") as handle:
-            for number, (model, evidence, task, seed) in enumerate(todo, 1):
-                record = run_one(args, class_path, model, evidence, task, seed, out / "coding-runs", fixed)
+            for number, (model, evidence, task, seed, self_check) in enumerate(todo, 1):
+                record = run_one(args, class_path, model, evidence, task, seed, out / "coding-runs", fixed, self_check)
                 handle.write(json.dumps(record, ensure_ascii=False) + "\n")
                 handle.flush()
                 print("[%d/%d] %s · %s · 시드 %d · %s → %s (%.0f초)" % (
-                    number, len(todo), model, task, seed, "근거 있음" if evidence else "근거 없음",
+                    number, len(todo), variant(model, self_check), task, seed, "근거 있음" if evidence else "근거 없음",
                     path(record), record["seconds"]), file=sys.stderr)
         if model_conditions(args.ollama_url, models)[0] != digests:
             print("주의: 실행하는 동안 모델 digest가 바뀌었습니다. 이 결과는 짝 비교에 쓰면 안 됩니다.", file=sys.stderr)
@@ -479,6 +540,7 @@ def main():
     if (out / "conditions.json").is_file():
         planned = json.loads((out / "conditions.json").read_text(encoding="utf-8"))
         per_task = {"both": 2, "on": 1, "off": 1}.get(planned.get("evidence"), 2)
+        per_task *= 2 if planned.get("selfCheck") == "both" else 1
         total = len(planned.get("models", {})) * len(planned.get("tasks", [])) * len(planned.get("seeds", [])) * per_task
         summary["completion"].update(planned=total, missing=max(0, total - len(latest)))
     (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

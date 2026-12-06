@@ -97,6 +97,34 @@ public final class PromptFactory {
                 """.formatted(previousAnswer.strip(), feedback.strip());
     }
 
+    /** 자체 검증에서 고칠 때 쓰는 요청. 공식 판정 전에 직접 실행해 본 결과만 담는다. */
+    public static String selfCheckPrompt(CodingTask task, List<Evidence> evidence, String previousAnswer,
+                                         String feedback) {
+        return firstPrompt(task, evidence) + """
+
+                [이전 답안]
+                %s
+
+                [제출 전에 이전 답안을 직접 실행해 본 결과]
+                %s
+
+                이 답안은 아직 제출되지 않았습니다. 위 실행 결과가 보여 주는 문제를 고쳐서, 고친 본문 전체를 코드 블록 하나로 다시 보내세요.
+                이전 답안과 같은 코드를 다시 보내면 같은 결과가 나옵니다. 실패한 사례의 기대값이 나오도록 동작을 바꿔야 합니다.
+                """.formatted(previousAnswer.strip(), feedback.strip());
+    }
+
+    /** 자체 검증의 실행 결과. 공개 사례만 담고, 비공개 사례에 대해서는 개수조차 알리지 않는다. */
+    public static String selfCheckFeedback(JudgeOutcome outcome) {
+        if (outcome.kind() == JudgeRunner.Kind.RULE_VIOLATION) {
+            return "허용되지 않은 연산을 써서 실행하지 않았습니다: " + outcome.detail().strip()
+                    + "\n이 연산을 쓰지 말고, 허용된 목록·집합·사전 연산과 반복문으로 같은 동작을 구현하세요.";
+        }
+        if (outcome.kind() == JudgeRunner.Kind.TESTS_FAILED || outcome.kind() == JudgeRunner.Kind.PASSED) {
+            return failedCases(outcome.result(), false);
+        }
+        return judgeFeedback(outcome);
+    }
+
     public static String formatErrorFeedback(String reason) {
         return "응답에서 메서드 본문을 꺼낼 수 없었습니다: " + reason
                 + "\n이 응답은 실행하지 않았습니다. 고정 선언을 유지하고 본문만 다시 보내세요."
@@ -108,12 +136,12 @@ public final class PromptFactory {
             case COMPILE_ERROR -> "컴파일(문법) 오류가 발생했습니다.\n" + outcome.detail();
             case TIMEOUT -> "테스트가 제한 시간 안에 끝나지 않았습니다. 무한 반복이나 지나치게 느린 처리가 없는지 확인하세요.";
             case CRASHED -> outcome.detail();
-            case TESTS_FAILED -> failedCases(outcome.result());
+            case TESTS_FAILED -> failedCases(outcome.result(), true);
             default -> outcome.detail();
         };
     }
 
-    private static String failedCases(JsonNode result) {
+    private static String failedCases(JsonNode result, boolean mentionHidden) {
         StringBuilder feedback = new StringBuilder("실행은 됐지만 일부 사례가 실패했습니다.\n");
         int hiddenFailures = 0;
         for (JsonNode testCase : result.path("cases")) {
@@ -141,7 +169,7 @@ public final class PromptFactory {
                 feedback.append("  입력 목록이 호출 후에 바뀌었습니다. 입력은 변경하면 안 됩니다.\n");
             }
         }
-        if (hiddenFailures > 0) {
+        if (hiddenFailures > 0 && mentionHidden) {
             feedback.append("- 공개되지 않은 추가 확인 사례 ").append(hiddenFailures)
                     .append("개가 실패했습니다. 세부 내용은 제공하지 않습니다. 특정 입력이 아니라 요구사항 전체를 만족해야 합니다.\n");
         }
