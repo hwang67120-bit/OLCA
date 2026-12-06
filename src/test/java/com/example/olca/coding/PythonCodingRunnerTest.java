@@ -33,6 +33,14 @@ class PythonCodingRunnerTest {
     Path runsRoot;
 
     @Test
+    void rejectsFileAccessBeforeAnyCaseIsRun() throws Exception {
+        CodingRunResult result = run(TEST_TASKS, "python-sum", "```python\nreturn open('unused')\n```");
+        assertThat(result.status()).isEqualTo(Status.RULE_VIOLATION);
+        assertThat(result.attempts()).hasSize(1);
+        assertThat(Files.exists(runDir(result).resolve("attempt-1/judge/run/raw.tsv"))).isFalse();
+    }
+
+    @Test
     void passesOnFirstTry() throws Exception {
         CodingRunResult result = run(TEST_TASKS, "python-sum", CORRECT);
 

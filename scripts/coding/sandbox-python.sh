@@ -32,6 +32,14 @@ cp "$ANSWER_FILE" "$WORK/src/$ANSWER_NAME" || exit 10
 cp "$HARNESS_DIR/$RUNNER_NAME" "$WORK/src/" || exit 10
 (cd "$WORK/src" && compile_check "$ANSWER_NAME") > "$RUN_DIR/compile.log" 2>&1 || exit 20
 
+python3 -I -B "$(dirname "$0")/answer-policy.py" "$WORK/src/$ANSWER_NAME" > "$RUN_DIR/policy.log" 2>&1
+status=$?
+case "$status" in
+  0) ;;
+  51) exit 51 ;;
+  *) cat "$RUN_DIR/policy.log" >> "$RUN_DIR/preflight.log"; exit 10 ;;
+esac
+
 # 3) 전체 입력 실행
 rm -f "$RUN_DIR/raw.tsv"
 (cd "$WORK/src" && timeout -k 2 "$RUN_TIMEOUT_SECONDS" python3 -I -B "$RUNNER_NAME" "$INPUTS_FILE" "$RUN_DIR/raw.tsv") \
@@ -41,4 +49,5 @@ RC=$?
 if [ "$RC" -eq 124 ] || [ "$RC" -eq 137 ]; then
   exit 30
 fi
+[ "$RC" -eq 0 ] || exit 40
 exit 0

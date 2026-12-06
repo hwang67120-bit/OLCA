@@ -16,7 +16,7 @@
 #   local은 컨테이너 없이 같은 단계를 돌리는 개발용이며 격리되지 않는다.
 set -u
 
-if [ "$#" -ne 3 ]; then
+if [ "$#" -lt 3 ] || [ "$#" -gt 4 ]; then
   echo "Usage: $0 <task-dir> <answer-file> <out-dir>" >&2
   exit 2
 fi
@@ -98,13 +98,31 @@ case "$RUNTIME" in
     if ! docker info > /dev/null 2> "$OUT_DIR/environment-error.log"; then
       exit 90
     fi
-    if ! docker build -q -f "$ROOT_DIR/$DOCKERFILE" -t "$IMAGE_NAME" "$ROOT_DIR" \
-        > "$OUT_DIR/docker-build.log" 2>&1; then
-      cp "$OUT_DIR/docker-build.log" "$OUT_DIR/environment-error.log"
-      exit 90
+    # A run owns this pin. A standalone invocation owns its own output directory.
+    pin="${4:-$OUT_DIR/image-id.txt}"
+    if [ "$#" -eq 3 ] || [ ! -s "$pin" ]; then
+      iid=$(mktemp "$OUT_DIR/build-id.XXXXXX") || exit 90
+      tags=(-t "$IMAGE_NAME")
+      if [ -n "${JUDGE_RUN_IMAGE_TAG:-}" ]; then
+        tags+=(-t "$JUDGE_RUN_IMAGE_TAG")
+      fi
+      if ! docker build -q --iidfile "$iid" -f "$ROOT_DIR/$DOCKERFILE" "${tags[@]}" "$ROOT_DIR" \
+          > "$OUT_DIR/docker-build.log" 2>&1; then
+        cp "$OUT_DIR/docker-build.log" "$OUT_DIR/environment-error.log"
+        exit 90
+      fi
+      # Inspect the build's own result, never the concurrently mutable tag.
+      image=$(docker image inspect --format '{{.Id}}' "$(cat "$iid")") || environment_error "Cannot resolve built image."
+      printf '%s\n' "$image" > "$iid" && mv "$iid" "$pin" || exit 90
     fi
-    docker image inspect --format '{{.Id}}' "$IMAGE_NAME" > "$OUT_DIR/image-id.txt" 2>/dev/null \
-      || environment_error "Cannot read the image id."
+    IMAGE_ID=$(cat "$pin") || exit 90
+    [[ "$IMAGE_ID" =~ ^sha256:[0-9a-f]{64}$ ]] || environment_error "Invalid pinned image id."
+    docker image inspect "$IMAGE_ID" >/dev/null 2>&1 || environment_error "Pinned image is unavailable."
+    if [ "$pin" != "$OUT_DIR/image-id.txt" ]; then
+      printf '%s\n' "$IMAGE_ID" > "$OUT_DIR/image-id.txt" || exit 90
+    fi
+    POLICY_FILE=answer-policy.py
+    [ "$LANGUAGE" = java ] && POLICY_FILE=AnswerPolicy.java
 
     COMMON_ARGS=(
       run --rm
@@ -122,7 +140,7 @@ case "$RUNTIME" in
       -v "$JUDGE_TOOL:/tool/judge-tool.py:ro"
       -v "$ANSWER_FILE:/answer/$ANSWER_NAME:ro"
       -v "$STAGE_DIR:/stage"
-      "$IMAGE_NAME"
+      "$IMAGE_ID"
       python3 -I -B /tool/judge-tool.py prepare /task "/answer/$ANSWER_NAME" /stage
     )
     # 답안 실행 단계: 템플릿과 실행 도우미, 입력 파일만 보인다. 기대값(cases)과 결과 폴더는 마운트하지 않는다.
@@ -133,9 +151,17 @@ case "$RUNTIME" in
       -v "$SANDBOX_SCRIPT:/sandbox/$SANDBOX_NAME:ro"
       -v "$ANSWER_FILE:/answer/$ANSWER_NAME:ro"
       -v "$STAGE_DIR/inputs.tsv:/stage/inputs.tsv:ro"
-      -v "$RUN_DIR:/run-out"
-      "$IMAGE_NAME"
-      bash "/sandbox/$SANDBOX_NAME" /harness "/answer/$ANSWER_NAME" /stage/inputs.tsv /run-out "$ANSWER_NAME" "$RUNNER_NAME"
+      -v "$ROOT_DIR/scripts/coding/$POLICY_FILE:/sandbox/$POLICY_FILE:ro"
+      -v "$ROOT_DIR/scripts/coding/run-isolated.sh:/sandbox/run-isolated.sh:ro"
+      -v "$ROOT_DIR/scripts/coding/run-output.py:/sandbox/run-output.py:ro"
+      "$IMAGE_ID"
+      bash /sandbox/run-isolated.sh "/sandbox/$SANDBOX_NAME" /harness "/answer/$ANSWER_NAME" /stage/inputs.tsv "$ANSWER_NAME" "$RUNNER_NAME"
+    )
+    COLLECT_ARGS=(
+      "${COMMON_ARGS[@]}" -i
+      -v "$ROOT_DIR/scripts/coding/run-output.py:/tool/run-output.py:ro"
+      -v "$RUN_DIR:/evidence"
+      "$IMAGE_ID" python3 -I -B /tool/run-output.py collect /evidence
     )
     COMPARE_ARGS=(
       "${COMMON_ARGS[@]}"
@@ -143,15 +169,15 @@ case "$RUNTIME" in
       -v "$JUDGE_TOOL:/tool/judge-tool.py:ro"
       -v "$RUN_DIR:/run-out:ro"
       -v "$OUT_DIR:/out"
-      "$IMAGE_NAME"
+      "$IMAGE_ID"
       python3 -I -B /tool/judge-tool.py compare /task /run-out/raw.tsv /out/judge-result.json
     )
     {
       printf 'docker %s\n' "${PREPARE_ARGS[*]}"
-      printf 'docker %s\n' "${RUN_ARGS[*]}"
+      printf 'docker %s | docker %s\n' "${RUN_ARGS[*]}" "${COLLECT_ARGS[*]}"
       printf 'docker %s\n' "${COMPARE_ARGS[*]}"
     } > "$OUT_DIR/command.txt"
-    docker run --rm --network none "$IMAGE_NAME" "${VERSION_COMMAND[@]}" > "$OUT_DIR/toolchain-version.txt" 2>&1 || true
+    docker run --rm --network none "$IMAGE_ID" "${VERSION_COMMAND[@]}" > "$OUT_DIR/toolchain-version.txt" 2>&1 || true
 
     stage prepare
     docker "${PREPARE_ARGS[@]}" > "$OUT_DIR/prepare.log" 2>&1
@@ -160,11 +186,13 @@ case "$RUNTIME" in
     [ "$RC" -eq 0 ] || { cp "$OUT_DIR/prepare.log" "$OUT_DIR/environment-error.log"; exit 90; }
 
     stage run
-    docker "${RUN_ARGS[@]}" > "$OUT_DIR/docker-run.log" 2>&1
-    RC=$?
+    docker "${RUN_ARGS[@]}" 2> "$OUT_DIR/docker-run.log" | docker "${COLLECT_ARGS[@]}" 2>> "$OUT_DIR/docker-run.log"
+    statuses=("${PIPESTATUS[@]}")
+    RC=${statuses[0]}
+    [ "${statuses[1]}" -eq 0 ] || { cp "$OUT_DIR/docker-run.log" "$OUT_DIR/environment-error.log"; exit 90; }
     case "$RC" in
       0) ;;
-      10|20|30) exit "$RC" ;;
+      10|20|30|40|51) exit "$RC" ;;
       *) cp "$OUT_DIR/docker-run.log" "$OUT_DIR/environment-error.log"; exit 90 ;;
     esac
 

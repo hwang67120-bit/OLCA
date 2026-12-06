@@ -23,17 +23,28 @@ public final class Runner {
                 String kind;
                 String value;
                 try {
-                    value = String.valueOf(Solution.dedupeKeepFirst(input));
+                    value = integerListText(Solution.dedupeKeepFirst(input));
                     kind = "ok";
                 } catch (Throwable t) {
                     kind = "error";
                     value = t.getClass().getName() + (t.getMessage() == null ? "" : ": " + t.getMessage());
                 }
-                out.write(parts[0] + "\t" + kind + "\t" + clean(value) + "\t" + clean(String.valueOf(input)));
+                out.write(parts[0] + "\t" + kind + "\t" + clean(value) + "\t" + clean(integerListText(input)));
                 out.newLine();
                 out.flush();
             }
         }
+    }
+
+    private static String integerListText(List<?> values) {
+        List<Integer> snapshot = new ArrayList<>();
+        for (Object value : values) {
+            if (!(value instanceof Integer number)) {
+                throw new IllegalArgumentException("Expected a list of integers");
+            }
+            snapshot.add(number);
+        }
+        return snapshot.toString();
     }
 
     private static List<Integer> parse(String text) {

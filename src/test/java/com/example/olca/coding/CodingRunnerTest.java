@@ -10,6 +10,7 @@ import com.example.olca.coding.core.InjectedAnswerProvider;
 import com.example.olca.coding.core.JudgeRunner;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -37,6 +38,29 @@ class CodingRunnerTest {
 
     @TempDir
     Path runsRoot;
+
+    @Test
+    @EnabledIfEnvironmentVariable(named = "OLCA_TEST_DOCKER", matches = "1")
+    void retryUsesPinnedImageAndOnlyReadOnlyAnswerMounts() throws Exception {
+        CodingRunResult result = run(TEST_TASKS, "java-sum", "docker", WRONG, CORRECT);
+        assertThat(result.status()).isEqualTo(Status.PASS_AFTER_FIX);
+        String pin = Files.readString(runDir(result).resolve("image-id.txt")).strip();
+        assertThat(pin).matches("sha256:[a-f0-9]{64}");
+        for (var attempt : result.attempts()) {
+            assertThat(attempt.imageId()).isEqualTo(pin);
+            for (String command : attempt.command().split(" [|] |\n")) {
+                assertThat(command).contains(pin);
+                if (command.contains("bash /sandbox/run-isolated.sh")) {
+                    String[] mounts = command.split(" -v ");
+                    assertThat(mounts.length).isGreaterThan(1);
+                    for (int i = 1; i < mounts.length; i++) {
+                        assertThat(mounts[i].split(" ")[0]).endsWith(":ro");
+                    }
+                }
+            }
+        }
+        assertThat(runDir(result).resolve("attempt-2/judge/docker-build.log")).doesNotExist();
+    }
 
     @Test
     void passesOnFirstTryWithoutClaimingRepair() throws Exception {
@@ -221,9 +245,9 @@ class CodingRunnerTest {
         String exitsEarly = "```java\nif (!input.isEmpty()) {\n    System.exit(0);\n}\nreturn 0;\n```";
         CodingRunResult result = run(TEST_TASKS, "java-sum", "local", exitsEarly, exitsEarly);
 
-        assertThat(result.status()).isEqualTo(Status.FAIL_AFTER_RETRY);
-        assertThat(result.attempts().get(0).outcome()).isEqualTo("TESTS_FAILED");
-        assertThat(Files.readString(runDir(result).resolve("feedback-1.txt"))).contains("결과 없음");
+        assertThat(result.status()).isEqualTo(Status.RULE_VIOLATION);
+        assertThat(result.attempts()).hasSize(1);
+        assertThat(result.attempts().get(0).detail()).contains("java/lang/System.exit");
     }
 
     @Test

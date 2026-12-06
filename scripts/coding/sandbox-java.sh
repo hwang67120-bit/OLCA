@@ -14,26 +14,38 @@ RUN_TIMEOUT_SECONDS="${JUDGE_RUN_TIMEOUT_SECONDS:-10}"
 
 WORK="$(mktemp -d)" || exit 10
 trap 'rm -rf "$WORK"' EXIT
-mkdir -p "$WORK/pre-src" "$WORK/pre-out" "$WORK/src" "$WORK/out" || exit 10
+mkdir -p "$WORK/answer" "$WORK/pre-src" "$WORK/pre-out" "$WORK/src" "$WORK/out" || exit 10
 
 # 1) 환경 확인: 손대지 않은 템플릿과 실행 도우미가 컴파일되는지 본다.
 cp "$HARNESS_DIR/$ANSWER_NAME" "$HARNESS_DIR/$RUNNER_NAME" "$WORK/pre-src/" || exit 10
-(cd "$WORK/pre-src" && javac -encoding UTF-8 -d "$WORK/pre-out" "$ANSWER_NAME" "$RUNNER_NAME") \
+(cd "$WORK/pre-src" && javac -proc:none -encoding UTF-8 -d "$WORK/pre-out" "$ANSWER_NAME" "$RUNNER_NAME") \
   > "$RUN_DIR/preflight.log" 2>&1 || exit 10
 
 # 2) 답안 컴파일
 cp "$ANSWER_FILE" "$WORK/src/$ANSWER_NAME" || exit 10
 cp "$HARNESS_DIR/$RUNNER_NAME" "$WORK/src/" || exit 10
-(cd "$WORK/src" && javac -encoding UTF-8 -d "$WORK/out" "$ANSWER_NAME" "$RUNNER_NAME") \
+(cd "$WORK/src" && javac -proc:none -encoding UTF-8 -d "$WORK/answer" "$ANSWER_NAME") \
   > "$RUN_DIR/compile.log" 2>&1 || exit 20
+
+java --add-exports java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED \
+  "$(dirname "$0")/AnswerPolicy.java" "$WORK/answer" > "$RUN_DIR/policy.log" 2>&1
+status=$?
+case "$status" in
+  0) ;;
+  51) exit 51 ;;
+  *) cat "$RUN_DIR/policy.log" >> "$RUN_DIR/preflight.log"; exit 10 ;;
+esac
+(cd "$WORK/src" && javac -proc:none -encoding UTF-8 -sourcepath '' -cp "$WORK/answer" -d "$WORK/out" "$RUNNER_NAME") \
+  >> "$RUN_DIR/compile.log" 2>&1 || exit 20
 
 # 3) 전체 입력 실행
 rm -f "$RUN_DIR/raw.tsv"
-timeout -k 2 "$RUN_TIMEOUT_SECONDS" java -Xmx256m -Dfile.encoding=UTF-8 -cp "$WORK/out" "${RUNNER_NAME%.java}" \
+timeout -k 2 "$RUN_TIMEOUT_SECONDS" java -Xmx256m -Dfile.encoding=UTF-8 -cp "$WORK/out:$WORK/answer" "${RUNNER_NAME%.java}" \
   "$INPUTS_FILE" "$RUN_DIR/raw.tsv" > "$RUN_DIR/run-stdout.log" 2> "$RUN_DIR/run-stderr.log"
 RC=$?
 
 if [ "$RC" -eq 124 ] || [ "$RC" -eq 137 ]; then
   exit 30
 fi
+[ "$RC" -eq 0 ] || exit 40
 exit 0

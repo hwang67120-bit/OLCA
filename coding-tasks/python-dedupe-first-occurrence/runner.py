@@ -17,6 +17,12 @@ def clean(text):
     return text.replace("\t", " ").replace("\n", " ").replace("\r", " ")
 
 
+def integer_list_text(values):
+    if type(values) is not list or any(type(value) is not int for value in values):
+        raise ValueError("Expected a list of integers")
+    return repr(values)
+
+
 def main():
     import solution
 
@@ -27,7 +33,7 @@ def main():
             index, raw_input = line.split("\t", 1)
             values = parse(raw_input)
             try:
-                kind, value = "ok", repr(solution.dedupe_keep_first(values))
+                kind, value = "ok", integer_list_text(solution.dedupe_keep_first(values))
             except BaseException as exc:  # SystemExit 등도 답안의 실행 오류로 기록한다.
                 message = str(exc)
                 kind, value = "error", type(exc).__name__ + (": " + message if message else "")
