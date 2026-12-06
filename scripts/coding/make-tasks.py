@@ -77,6 +77,12 @@ public final class Runner {
                 } catch (Throwable t) {
                     kind = "error";
                     value = t.getClass().getName() + (t.getMessage() == null ? "" : ": " + t.getMessage());
+                    for (StackTraceElement frame : t.getStackTrace()) {
+                        if (frame.getClassName().equals("Solution") && frame.getLineNumber() > 0) {
+                            value += " [Solution.java:" + frame.getLineNumber() + "]";
+                            break;
+                        }
+                    }
                 }
                 out.write(parts[0] + "\\t" + kind + "\\t" + clean(value) + "\\t" + clean(%(after)s));
                 out.newLine();
@@ -126,6 +132,7 @@ PYTHON_RUNNER = '''"""답안을 입력마다 한 번씩 호출하고 반환값�
 """
 import os
 import sys
+import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -171,6 +178,10 @@ def main():
             except BaseException as exc:  # SystemExit 등도 답안의 실행 오류로 기록한다.
                 message = str(exc)
                 kind, value = "error", type(exc).__name__ + (": " + message if message else "")
+                frames = [frame for frame in traceback.extract_tb(exc.__traceback__)
+                          if frame.filename.endswith("solution.py")]
+                if frames:
+                    value += " [solution.py:%%d]" %% frames[-1].lineno
             out.write("\\t".join((index, kind, clean(value), clean(%(after)s))) + "\\n")
             out.flush()
 

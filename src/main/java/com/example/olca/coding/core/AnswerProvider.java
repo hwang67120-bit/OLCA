@@ -15,6 +15,14 @@ public interface AnswerProvider {
 
     String answer(AnswerRequest request) throws Exception;
 
+    /**
+     * 고치기 전에 이전 답안이 왜 틀렸는지 글로 쓰게 하는 요청. 답안이 아니라 분석 글을 돌려준다.
+     * 지원하지 않는 구현은 null을 돌려주고, 그러면 분석 없이 바로 고치게 한다.
+     */
+    default String analysis(AnswerRequest request) throws Exception {
+        return null;
+    }
+
     record AnswerRequest(int attempt, String systemPrompt, String userPrompt) {
     }
 }

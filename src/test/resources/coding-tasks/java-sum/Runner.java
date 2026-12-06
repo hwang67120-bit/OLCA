@@ -28,6 +28,12 @@ public final class Runner {
                 } catch (Throwable t) {
                     kind = "error";
                     value = t.getClass().getName() + (t.getMessage() == null ? "" : ": " + t.getMessage());
+                    for (StackTraceElement frame : t.getStackTrace()) {
+                        if (frame.getClassName().equals("Solution") && frame.getLineNumber() > 0) {
+                            value += " [Solution.java:" + frame.getLineNumber() + "]";
+                            break;
+                        }
+                    }
                 }
                 out.write(parts[0] + "\t" + kind + "\t" + clean(value) + "\t" + clean(String.valueOf(input)));
                 out.newLine();

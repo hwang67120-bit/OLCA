@@ -22,6 +22,11 @@ public final class InjectedAnswerProvider implements AnswerProvider {
     }
 
     @Override
+    public String analysis(AnswerRequest request) throws Exception {
+        return fallback.analysis(request);
+    }
+
+    @Override
     public String answer(AnswerRequest request) throws Exception {
         String injected = injectedByAttempt.get(request.attempt());
         return injected != null ? injected : fallback.answer(request);

@@ -22,6 +22,7 @@ public class OllamaHttpModel implements AnswerProvider {
 
     private static final int MAX_ANSWER_TOKENS = 1024;
     private static final int MAX_KEYWORD_TOKENS = 96;
+    private static final int MAX_ANALYSIS_TOKENS = 400;
     /** 시드를 지정하지 않았을 때 쓰는 값. 온도 0에 시드를 고정해도 실행 환경에 따라 답이 달라질 수 있다. */
     public static final int DEFAULT_SEED = 42;
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
@@ -57,6 +58,11 @@ public class OllamaHttpModel implements AnswerProvider {
     @Override
     public String answer(AnswerRequest request) throws Exception {
         return ask("answer-" + request.attempt(), request.systemPrompt(), request.userPrompt(), MAX_ANSWER_TOKENS);
+    }
+
+    @Override
+    public String analysis(AnswerRequest request) throws Exception {
+        return ask("analysis-" + request.attempt(), request.systemPrompt(), request.userPrompt(), MAX_ANALYSIS_TOKENS);
     }
 
     public String keywords(String systemPrompt, String userPrompt) throws Exception {

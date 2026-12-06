@@ -113,6 +113,38 @@ public final class PromptFactory {
                 """.formatted(previousAnswer.strip(), feedback.strip());
     }
 
+    public static final String ANALYSIS_SYSTEM_PROMPT =
+            "당신은 코드가 입력을 처리하는 과정을 한 단계씩 따라가며 틀린 원인을 찾는 검토자입니다. 코드를 고치지 않고 원인만 씁니다.";
+
+    /** 고치기 전에 원인을 먼저 쓰게 하는 요청. 어떻게 고칠지는 묻지 않는다. */
+    public static String analysisPrompt(CodingTask task, String previousAnswer, String feedback) {
+        return """
+                [요구사항]
+                %s
+
+                [고정된 선언]
+                %s
+
+                [이전 답안의 본문]
+                %s
+
+                [이전 답안을 직접 실행해 본 결과]
+                %s
+
+                코드를 고치지 마세요. 코드 블록도 쓰지 마세요.
+                실패한 사례 중 입력이 가장 짧은 것 하나를 골라, 이전 답안이 그 입력을 처리하는 과정을 한 단계씩 따라가세요.
+                그런 다음 (1) 어느 줄이나 조건에서 결과가 기대값과 달라지는지, (2) 그 부분이 요구사항의 어느 문장과 어긋나는지를 다섯 문장 이내로 쓰세요.
+                """.formatted(task.requirement(), task.signature(), previousAnswer.strip(), feedback.strip());
+    }
+
+    /** 자체 검증의 실행 결과에 예외가 난 줄까지 붙인 것. answerFile은 실행한 답안 파일이다. */
+    public static String selfCheckFeedback(JudgeOutcome outcome, java.nio.file.Path answerFile) {
+        if (outcome.kind() == JudgeRunner.Kind.TESTS_FAILED || outcome.kind() == JudgeRunner.Kind.PASSED) {
+            return failedCases(outcome.result(), false, answerFile);
+        }
+        return selfCheckFeedback(outcome);
+    }
+
     /** 자체 검증의 실행 결과. 공개 사례만 담고, 비공개 사례에 대해서는 개수조차 알리지 않는다. */
     public static String selfCheckFeedback(JudgeOutcome outcome) {
         if (outcome.kind() == JudgeRunner.Kind.RULE_VIOLATION) {
@@ -120,7 +152,7 @@ public final class PromptFactory {
                     + "\n이 연산을 쓰지 말고, 허용된 목록·집합·사전 연산과 반복문으로 같은 동작을 구현하세요.";
         }
         if (outcome.kind() == JudgeRunner.Kind.TESTS_FAILED || outcome.kind() == JudgeRunner.Kind.PASSED) {
-            return failedCases(outcome.result(), false);
+            return failedCases(outcome.result(), false, null);
         }
         return judgeFeedback(outcome);
     }
@@ -136,12 +168,12 @@ public final class PromptFactory {
             case COMPILE_ERROR -> "컴파일(문법) 오류가 발생했습니다.\n" + outcome.detail();
             case TIMEOUT -> "테스트가 제한 시간 안에 끝나지 않았습니다. 무한 반복이나 지나치게 느린 처리가 없는지 확인하세요.";
             case CRASHED -> outcome.detail();
-            case TESTS_FAILED -> failedCases(outcome.result(), true);
+            case TESTS_FAILED -> failedCases(outcome.result(), true, null);
             default -> outcome.detail();
         };
     }
 
-    private static String failedCases(JsonNode result, boolean mentionHidden) {
+    private static String failedCases(JsonNode result, boolean mentionHidden, java.nio.file.Path answerFile) {
         StringBuilder feedback = new StringBuilder("실행은 됐지만 일부 사례가 실패했습니다.\n");
         int hiddenFailures = 0;
         for (JsonNode testCase : result.path("cases")) {
@@ -163,7 +195,12 @@ public final class PromptFactory {
                     feedback.append("  차이: ").append(difference).append('\n');
                 }
             } else {
-                feedback.append("  실행 중 예외: ").append(testCase.path("error").asString()).append('\n');
+                String error = testCase.path("error").asString();
+                feedback.append("  실행 중 예외: ").append(SelfCheckGuide.withoutLocation(error)).append('\n');
+                String failingLine = SelfCheckGuide.failingLine(error, answerFile);
+                if (failingLine != null) {
+                    feedback.append("  예외가 난 줄: ").append(failingLine).append('\n');
+                }
             }
             if (testCase.path("inputMutated").asBoolean()) {
                 feedback.append("  입력 목록이 호출 후에 바뀌었습니다. 입력은 변경하면 안 됩니다.\n");

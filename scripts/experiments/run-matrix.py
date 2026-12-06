@@ -40,8 +40,10 @@ def parse_arguments():
     parser.add_argument("--models", default="", help="쉼표로 구분한 Ollama 모델 이름")
     parser.add_argument("--tasks", default="", help="쉼표로 구분한 과제 id. 비우면 전체")
     parser.add_argument("--evidence", choices=("both", "on", "off"), default="both", help="근거 조건 (기본 both)")
-    parser.add_argument("--self-check", choices=("off", "on", "both"), default="off",
-                        help="자체 검증 조건. on이면 제출 전에 답안을 직접 실행해 보고 스스로 고친다 (기본 off)")
+    parser.add_argument("--self-check", default="off",
+                        help="자체 검증 조건을 쉼표로 구분해 적는다: off(기존 흐름), basic(실행 결과만 주고 다시 받음), "
+                             "guided(나아졌는지 비교, 나빠진 수정 버림, 예외 줄, 사례 값 베끼기 차단), "
+                             "diagnose(guided + 고치기 전에 원인 쓰기). 예: off,basic,guided,diagnose (기본 off)")
     parser.add_argument("--self-check-fixes", type=int, default=3, help="자체 검증에서 고칠 수 있는 최대 횟수 (기본 3)")
     parser.add_argument("--seeds", default="42", help="쉼표로 구분한 서로 다른 정수 시드 (기본 42)")
     parser.add_argument("--runtime", choices=("docker", "local"), default="docker",
@@ -76,12 +78,19 @@ def task_ids(tasks_dir, chosen):
     return wanted
 
 
-SELF_CHECK_MARK = " · 자체 검증"
+SELF_CHECK_MODES = ("basic", "guided", "diagnose")
+SELF_CHECK_MARK = {"basic": " · 자체 검증", "guided": " · 자체 검증+방향", "diagnose": " · 자체 검증+방향+원인"}
 
 
-def variant(model, self_check):
-    """자체 검증을 켠 실행은 표에서 다른 조건으로 보이도록 모델 이름 뒤에 표시를 붙인다."""
-    return model + SELF_CHECK_MARK if self_check else model
+def mode_of(run):
+    """기록에 남은 자체 검증 방식. 꺼져 있으면 None. 방식을 나누기 전의 기록(true)은 basic이다."""
+    value = run.get("selfCheck")
+    return None if not value else "basic" if value is True else value
+
+
+def variant(model, mode):
+    """자체 검증을 켠 실행은 표에서 다른 조건으로 보이도록 모델 이름 뒤에 방식을 붙인다."""
+    return model + SELF_CHECK_MARK[mode] if mode else model
 
 
 def read_runs(path):
@@ -91,7 +100,7 @@ def read_runs(path):
         runs = [json.loads(line) for line in handle if line.strip()]
     for run in runs:
         run["baseModel"] = run["model"]
-        run["model"] = variant(run["model"], run.get("selfCheck"))
+        run["model"] = variant(run["model"], mode_of(run))
     return runs
 
 
@@ -151,10 +160,11 @@ def run_one(args, class_path, model, evidence, task, seed, runs_dir, fixed, self
     if not evidence:
         command.append("--no-evidence")
     if self_check:
-        command += ["--self-check", "--self-check-fixes", str(args.self_check_fixes)]
+        command += ["--self-check", "--self-check-mode", self_check,
+                    "--self-check-fixes", str(args.self_check_fixes)]
     record = {"model": model, "evidence": evidence, "taskId": task, "seed": seed, "runtime": args.runtime,
               "temperature": 0, "commit": fixed["commit"], "modelDigest": fixed["models"][model],
-              "selfCheck": self_check}
+              "selfCheck": self_check or False}
     started = time.time()
     try:
         done = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -325,24 +335,25 @@ def summarize(runs):
     for base in sorted({run["baseModel"] for run in runs}):
         for evidence in (False, True):
             cell = lambda r: (r["taskId"], str(seed_of(r)))
-            chosen = [r for r in runs if r["baseModel"] == base and r["evidence"] == evidence and counted(r)]
-            checked = {cell(r): r for r in chosen if r.get("selfCheck")}
-            plain = {cell(r): r for r in chosen if not r.get("selfCheck")}
-            shared = sorted(k for k in checked if k in plain)
-            if not shared:
-                continue
-            passed = lambda run: run["status"] in PASS_STATUSES
-            first = lambda run: run["status"] == "PASS_FIRST_TRY"
-            tally = lambda test: {
-                "both": sum(1 for k in shared if test(checked[k]) and test(plain[k])),
-                "onlyWith": sum(1 for k in shared if test(checked[k]) and not test(plain[k])),
-                "onlyWithout": sum(1 for k in shared if test(plain[k]) and not test(checked[k])),
-                "neither": sum(1 for k in shared if not test(checked[k]) and not test(plain[k]))}
-            summary["selfCheckPairs"].append({
-                "model": base, "evidence": evidence, "pairs": len(shared), "firstTry": tally(first),
-                "final": tally(passed),
-                "gained": [k[0] for k in shared if passed(checked[k]) and not passed(plain[k])],
-                "lost": [k[0] for k in shared if passed(plain[k]) and not passed(checked[k])]})
+            for mode in SELF_CHECK_MODES:
+                chosen = [r for r in runs if r["baseModel"] == base and r["evidence"] == evidence and counted(r)]
+                checked = {cell(r): r for r in chosen if mode_of(r) == mode}
+                plain = {cell(r): r for r in chosen if not mode_of(r)}
+                shared = sorted(k for k in checked if k in plain)
+                if not shared:
+                    continue
+                passed = lambda run: run["status"] in PASS_STATUSES
+                first = lambda run: run["status"] == "PASS_FIRST_TRY"
+                tally = lambda test: {
+                    "both": sum(1 for k in shared if test(checked[k]) and test(plain[k])),
+                    "onlyWith": sum(1 for k in shared if test(checked[k]) and not test(plain[k])),
+                    "onlyWithout": sum(1 for k in shared if test(plain[k]) and not test(checked[k])),
+                    "neither": sum(1 for k in shared if not test(checked[k]) and not test(plain[k]))}
+                summary["selfCheckPairs"].append({
+                    "model": variant(base, mode), "evidence": evidence, "pairs": len(shared), "firstTry": tally(first),
+                    "final": tally(passed),
+                    "gained": [k[0] for k in shared if passed(checked[k]) and not passed(plain[k])],
+                    "lost": [k[0] for k in shared if passed(plain[k]) and not passed(checked[k])]})
     return summary, runs, conditions
 
 
@@ -434,9 +445,10 @@ def markdown(summary, runs, conditions):
                 d["pairs"], d["final"]["both"], d["final"]["onlyWith"], d["final"]["onlyWithout"], d["final"]["neither"]), ""]
     if summary["selfCheckPairs"]:
         lines += ["", "## 자체 검증 있음과 없음 비교", "",
-                  "같은 모델, 같은 근거 조건, 같은 과제, 같은 시드를 짝지었습니다. 자체 검증은 제출 전에 답안을 직접 실행해 보고 "
-                  "형식·컴파일·허용 연산·공개 사례에서 나온 문제를 스스로 고치는 흐름이고, 공식 판정 뒤의 재시도는 없습니다.", "",
-                  "| 모델 | 근거 | 짝 | 기준 | 둘 다 통과 | 자체 검증 있을 때만 | 없을 때만 | 둘 다 실패 |", "|---|---|---|---|---|---|---|---|"]
+                  "같은 모델, 같은 근거 조건, 같은 과제, 같은 시드에서 기존 흐름(판정 후 재시도 1회)과 짝지었습니다. 자체 검증은 제출 전에 "
+                  "답안을 직접 실행해 보고 형식·컴파일·허용 연산·공개 사례에서 나온 문제를 스스로 고치는 흐름이고, 공식 판정 뒤의 재시도는 없습니다.",
+                  "\"+방향\"은 고친 답안이 나아졌는지 비교해 알려 주고 나빠진 수정을 버리는 방식, \"+원인\"은 고치기 전에 원인을 먼저 쓰게 하는 방식입니다.", "",
+                  "| 조건 | 근거 | 짝 | 기준 | 둘 다 통과 | 자체 검증 있을 때만 | 없을 때만 | 둘 다 실패 |", "|---|---|---|---|---|---|---|---|"]
         for item in summary["selfCheckPairs"]:
             for title, name in (("1차 통과", "firstTry"), ("최종 통과", "final")):
                 t = item[name]
@@ -517,7 +529,11 @@ def main():
         class_path = args.classpath or classpath()
         done = {key(run) for run in read_runs(runs_file) if counted(run)}
         # 같은 과제, 같은 시드의 근거 없음과 있음을 이어서 돌린다.
-        self_check_options = {"off": [False], "on": [True], "both": [False, True]}[args.self_check]
+        named = {"on": ["basic"], "both": ["off", "basic"]}.get(args.self_check)
+        chosen_modes = named or [mode.strip() for mode in args.self_check.split(",") if mode.strip()]
+        if not chosen_modes or any(mode not in ("off",) + SELF_CHECK_MODES for mode in chosen_modes):
+            sys.exit("--self-check에는 off, basic, guided, diagnose를 쉼표로 구분해 적습니다.")
+        self_check_options = [None if mode == "off" else mode for mode in dict.fromkeys(chosen_modes)]
         plan = [(model, evidence, task, seed, self_check) for model in models for task in tasks for seed in seeds
                 for evidence in evidence_options for self_check in self_check_options]
         todo = [item for item in plan if (variant(item[0], item[4]), item[1], item[2], str(item[3])) not in done]
@@ -540,7 +556,8 @@ def main():
     if (out / "conditions.json").is_file():
         planned = json.loads((out / "conditions.json").read_text(encoding="utf-8"))
         per_task = {"both": 2, "on": 1, "off": 1}.get(planned.get("evidence"), 2)
-        per_task *= 2 if planned.get("selfCheck") == "both" else 1
+        setting = {"on": "basic", "both": "off,basic"}.get(planned.get("selfCheck"), planned.get("selfCheck") or "off")
+        per_task *= len({mode.strip() for mode in setting.split(",") if mode.strip()})
         total = len(planned.get("models", {})) * len(planned.get("tasks", [])) * len(planned.get("seeds", [])) * per_task
         summary["completion"].update(planned=total, missing=max(0, total - len(latest)))
     (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

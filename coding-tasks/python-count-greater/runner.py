@@ -4,6 +4,7 @@
 """
 import os
 import sys
+import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -51,6 +52,10 @@ def main():
             except BaseException as exc:  # SystemExit 등도 답안의 실행 오류로 기록한다.
                 message = str(exc)
                 kind, value = "error", type(exc).__name__ + (": " + message if message else "")
+                frames = [frame for frame in traceback.extract_tb(exc.__traceback__)
+                          if frame.filename.endswith("solution.py")]
+                if frames:
+                    value += " [solution.py:%d]" % frames[-1].lineno
             out.write("\t".join((index, kind, clean(value), clean(repr(values) + " | " + repr(limit)))) + "\n")
             out.flush()
 

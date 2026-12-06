@@ -43,6 +43,17 @@ public final class CodingRunner {
     private final String runtime;
     private final EvidenceFinder evidenceFinder;
     private final int selfCheckFixLimit;
+    private final SelfCheckMode selfCheckMode;
+
+    /**
+     * BASIC: 실행 결과를 주고 다시 받기만 한다.
+     * GUIDED: 고친 답안이 나아졌는지 실행 결과로 비교해 알려 주고, 나빠진 수정은 버리고 가장 나았던 답안에서 다시
+     * 고치게 한다. 예외가 난 줄을 알려 주고, 공개 사례의 값을 그대로 적은 본문은 실행하지 않는다.
+     * DIAGNOSE: GUIDED에 더해, 고치기 전에 원인을 글로 먼저 쓰게 하고 그 글을 고치는 요청에 붙인다.
+     */
+    public enum SelfCheckMode {
+        BASIC, GUIDED, DIAGNOSE
+    }
 
     public CodingRunner(Path tasksRoot, Path runsRoot, JudgeRunner judgeRunner, String runtime) {
         this(tasksRoot, runsRoot, judgeRunner, runtime, null);
@@ -55,21 +66,26 @@ public final class CodingRunner {
      * 공식 판정 뒤의 재시도는 없다. 비공개 사례의 결과는 고치는 동안 모델에 전달되지 않는다.
      */
     public CodingRunner withSelfCheck(int fixLimit) {
+        return withSelfCheck(fixLimit, SelfCheckMode.BASIC);
+    }
+
+    public CodingRunner withSelfCheck(int fixLimit, SelfCheckMode mode) {
         if (fixLimit < 1) {
             throw new IllegalArgumentException("자체 검증의 수정 횟수는 1 이상이어야 합니다.");
         }
-        return new CodingRunner(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, fixLimit);
+        return new CodingRunner(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, fixLimit, mode);
     }
 
     /** evidenceFinder가 null이면 근거 검색 없이 과제 글만으로 답안을 요청한다. */
     public CodingRunner(Path tasksRoot, Path runsRoot, JudgeRunner judgeRunner, String runtime,
                         EvidenceFinder evidenceFinder) {
-        this(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, 0);
+        this(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, 0, null);
     }
 
     private CodingRunner(Path tasksRoot, Path runsRoot, JudgeRunner judgeRunner, String runtime,
-                         EvidenceFinder evidenceFinder, int selfCheckFixLimit) {
+                         EvidenceFinder evidenceFinder, int selfCheckFixLimit, SelfCheckMode selfCheckMode) {
         this.selfCheckFixLimit = selfCheckFixLimit;
+        this.selfCheckMode = selfCheckMode;
         this.evidenceFinder = evidenceFinder;
         this.tasksRoot = tasksRoot.toAbsolutePath().normalize();
         this.runsRoot = runsRoot.toAbsolutePath().normalize();
@@ -132,6 +148,13 @@ public final class CodingRunner {
         }
 
         boolean selfCheck = selfCheckFixLimit > 0;
+        boolean guided = selfCheck && selfCheckMode != SelfCheckMode.BASIC;
+        boolean diagnose = selfCheck && selfCheckMode == SelfCheckMode.DIAGNOSE;
+        // GUIDED에서 다음 수정의 출발점이 되는 답안(지금까지 가장 나았던 것)과 그 실행 결과.
+        java.util.Map<String, Boolean> basePublic = null;
+        int baseScore = Integer.MIN_VALUE;
+        String baseFeedback = null;
+        boolean caseFailuresShown = false;
         int maxAttempts = selfCheck ? 1 + selfCheckFixLimit : MAX_ATTEMPTS;
         for (int number = 1; number <= maxAttempts && status == null; number++) {
             Path attemptDir = runDir.resolve("attempt-" + number);
@@ -139,6 +162,24 @@ public final class CodingRunner {
             String source = provider.source(number);
             injected |= !AnswerProvider.SOURCE_OLCA.equals(source);
 
+            if (diagnose && feedback != null && caseFailuresShown) {
+                // 바로 고치게 하지 않고, 이전 답안이 왜 틀렸는지부터 쓰게 한다. 쓴 글은 고치는 요청에 그대로 붙인다.
+                String analysisPrompt = PromptFactory.analysisPrompt(task, previousAnswer, feedback);
+                write(attemptDir.resolve("analysis-prompt.txt"),
+                        "[system]\n" + PromptFactory.ANALYSIS_SYSTEM_PROMPT + "\n[user]\n" + analysisPrompt);
+                progress.onProgress(runId, taskId, Phase.ASKING_MODEL, number, "고치기 전에 원인을 먼저 쓰게 합니다.");
+                String analysis = null;
+                try {
+                    analysis = provider.analysis(
+                            new AnswerRequest(number, PromptFactory.ANALYSIS_SYSTEM_PROMPT, analysisPrompt));
+                } catch (Exception e) {
+                    write(attemptDir.resolve("analysis-error.txt"), String.valueOf(e));
+                }
+                if (analysis != null && !analysis.isBlank()) {
+                    write(attemptDir.resolve("analysis.txt"), analysis);
+                    feedback = feedback.strip() + "\n\n[고치기 전에 직접 쓴 원인 분석]\n" + analysis.strip();
+                }
+            }
             String userPrompt = feedback == null
                     ? PromptFactory.firstPrompt(task, evidence)
                     : selfCheck ? PromptFactory.selfCheckPrompt(task, evidence, previousAnswer, feedback)
@@ -173,6 +214,11 @@ public final class CodingRunner {
 
             String outcomeName;
             String failureFeedback;
+            String baseBefore = previousAnswer;
+            java.util.Map<String, Boolean> attemptPublic = null;
+            String attemptBody = null;
+            String copied = guided && extraction instanceof Body candidate
+                    ? SelfCheckGuide.copiedCaseValues(task, candidate.body()) : null;
             if (extraction instanceof FormatError formatError) {
                 outcomeName = "FORMAT_ERROR";
                 detail = formatError.reason();
@@ -180,8 +226,21 @@ public final class CodingRunner {
                 previousAnswer = response;
                 attempts.add(attempt(number, source, outcomeName, detail, false, null, attemptDir));
                 progress.onProgress(runId, taskId, Phase.ATTEMPT_RESULT, number, "응답 형식 오류: " + detail);
+            } else if (copied != null) {
+                // 공개 사례의 값을 본문에 그대로 적어 맞추려는 답안은 실행하지 않고 돌려보낸다.
+                Body body = (Body) extraction;
+                write(attemptDir.resolve("body.txt"), body.body() + "\n");
+                attemptBody = body.body();
+                previousAnswer = body.body();
+                outcomeName = "CASE_HARDCODED";
+                detail = "공개 사례의 값 " + copied + "을(를) 본문에 그대로 적었습니다.";
+                failureFeedback = detail + "\n이 답안은 실행하지 않았습니다. 특정 입력을 알아보고 답을 돌려주는 코드는 허용되지 않습니다."
+                        + "\n어떤 입력이 와도 요구사항대로 계산하도록 본문을 다시 쓰세요.";
+                attempts.add(attempt(number, source, outcomeName, detail, body.unwrapped(), null, attemptDir));
+                progress.onProgress(runId, taskId, Phase.ATTEMPT_RESULT, number, detail);
             } else {
                 Body body = (Body) extraction;
+                attemptBody = body.body();
                 write(attemptDir.resolve("body.txt"), body.body() + "\n");
                 Path answerFile = attemptDir.resolve(task.answerFileName());
                 write(answerFile, AnswerApplier.apply(task, body.body()));
@@ -198,8 +257,10 @@ public final class CodingRunner {
                 boolean operationBlocked = selfCheck && outcome.kind() == Kind.RULE_VIOLATION && outcome.exitCode() == 51;
                 outcomeName = operationBlocked ? "OPERATION_BLOCKED" : outcome.kind().name();
                 detail = outcome.detail();
-                failureFeedback = selfCheck ? PromptFactory.selfCheckFeedback(outcome)
+                failureFeedback = guided ? PromptFactory.selfCheckFeedback(outcome, answerFile)
+                        : selfCheck ? PromptFactory.selfCheckFeedback(outcome)
                         : PromptFactory.judgeFeedback(outcome);
+                attemptPublic = SelfCheckGuide.publicResults(outcome.result());
                 attempts.add(attempt(number, source, outcomeName, detail, body.unwrapped(), outcome.result(), attemptDir,
                         repeated));
                 progress.onProgress(runId, taskId, Phase.ATTEMPT_RESULT, number,
@@ -228,6 +289,33 @@ public final class CodingRunner {
                     detail = "실행 결과를 받고도 같은 본문을 다시 보내 자체 검증을 멈췄습니다. " + firstLine(detail);
                     status = Status.FAIL_AFTER_RETRY;
                     break;
+                }
+            }
+
+            caseFailuresShown = attemptPublic != null;
+            if (guided) {
+                // 고친 답안이 직전 출발점보다 나아졌는지 실행 결과로만 판단한다.
+                int score = SelfCheckGuide.score(attemptPublic);
+                if (baseScore == Integer.MIN_VALUE || score >= baseScore) {
+                    if (basePublic != null && attemptPublic != null) {
+                        failureFeedback = failureFeedback.strip() + "\n\n"
+                                + SelfCheckGuide.progress(basePublic, attemptPublic);
+                    }
+                    basePublic = attemptPublic;
+                    baseScore = score;
+                    baseFeedback = failureFeedback;
+                } else {
+                    // 나빠진 수정은 버리고, 가장 나았던 답안과 그 실행 결과에서 다시 고치게 한다.
+                    String reason = attemptPublic == null
+                            ? "실행되지 못했습니다(" + outcomeName + ")."
+                            : "맞은 공개 사례가 " + baseScore + "개에서 " + score + "개로 줄었습니다.";
+                    failureFeedback = baseFeedback.strip() + "\n\n[버린 수정]\n직전에 보낸 수정은 위 답안보다 나빠져서 버렸습니다: "
+                            + reason + (attemptBody == null ? "" : "\n버린 본문:\n" + attemptBody.strip())
+                            + "\n같은 방식으로 고치지 말고, 위의 이전 답안에서 다시 고치세요.";
+                    previousAnswer = baseBefore;
+                    caseFailuresShown = basePublic != null;
+                    progress.onProgress(runId, taskId, Phase.ATTEMPT_RESULT, number,
+                            "고친 답안이 더 나빠져 버리고 이전 답안에서 다시 고치게 합니다. " + reason);
                 }
             }
 
@@ -264,6 +352,7 @@ public final class CodingRunner {
                 evidence.size(),
                 evidenceFile,
                 selfCheckFixLimit,
+                selfCheckMode == null ? null : selfCheckMode.name().toLowerCase(),
                 List.copyOf(attempts)
         );
         write(runDir.resolve("result.json"),

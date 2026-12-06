@@ -618,6 +618,60 @@ class CodingRunnerTest {
         assertThat(declaration.attempts()).hasSize(1);
     }
 
+    @Test
+    void guidedSelfCheckTellsWhetherAFixHelpedAndDropsFixesThatMadeItWorse() throws Exception {
+        CodingRunner guided = runner(TEST_TASKS, "local").withSelfCheck(3, CodingRunner.SelfCheckMode.GUIDED);
+        String worse = java("return input.get(0);");
+        String copiesACase = java("if (input.equals(List.of(1, 2, 3))) {\n    return 6;\n}\nreturn 0;");
+
+        // 1차는 공개 사례 하나를 맞힌다. 2차는 하나도 못 맞혀 버려지고, 3차는 사례 값을 그대로 적어 실행되지 않는다.
+        RecordingProvider provider = new RecordingProvider(WRONG, worse, copiesACase, CORRECT);
+        CodingRunResult result = guided.run("java-sum", provider);
+        assertThat(result.status()).isEqualTo(Status.PASS_AFTER_FIX);
+        assertThat(result.selfCheckMode()).isEqualTo("guided");
+        assertThat(result.attempts()).extracting(CodingRunResult.Attempt::outcome)
+                .containsExactly("TESTS_FAILED", "TESTS_FAILED", "CASE_HARDCODED", "PASSED");
+        // 버린 뒤의 요청은 가장 나았던 1차 답안에서 다시 출발하고, 무엇을 왜 버렸는지 알려 준다.
+        assertThat(provider.userPrompts.get(2)).contains("[이전 답안]\nreturn input.size();", "[버린 수정]",
+                "맞은 공개 사례가 1개에서 0개로 줄었습니다", "버린 본문:\nreturn input.get(0);");
+        assertThat(provider.userPrompts.get(3)).contains("[이전 답안]\nreturn input.size();",
+                "실행되지 못했습니다(CASE_HARDCODED)");
+        assertThat(result.attempts().get(2).detail()).contains("[1, 2, 3]");
+        assertThat(Files.exists(runDir(result).resolve("attempt-3/judge"))).isFalse();
+
+        // 예외가 난 줄을 알려 주고, 고쳐서 나아지면 무엇이 새로 맞았는지 알려 준다.
+        RecordingProvider improving = new RecordingProvider(java("int first = input.get(0);\nreturn first;"), WRONG, CORRECT);
+        CodingRunResult improved = guided.run("java-sum", improving);
+        assertThat(improved.status()).isEqualTo(Status.PASS_AFTER_FIX);
+        assertThat(improving.userPrompts.get(1)).contains("실행 중 예외: java.lang.IndexOutOfBoundsException",
+                "예외가 난 줄: int first = input.get(0);").doesNotContain("[Solution.java:");
+        assertThat(improving.userPrompts.get(2)).contains(
+                "직전 답안과 비교: 맞은 공개 사례가 0개에서 1개가 됐습니다. 새로 맞은 사례: 빈 입력.");
+
+        // 기존 흐름의 실패 내용은 위치 표시가 붙지 않은 전과 같은 문구다.
+        RecordingProvider plain = new RecordingProvider(java("int first = input.get(0);\nreturn first;"), CORRECT);
+        runner(TEST_TASKS, "local").run("java-sum", plain);
+        assertThat(plain.userPrompts.get(1)).contains("실행 중 예외: java.lang.IndexOutOfBoundsException")
+                .doesNotContain("Solution.java:").doesNotContain("예외가 난 줄");
+    }
+
+    @Test
+    void diagnoseModeAsksForTheCauseBeforeAskingForAFix() throws Exception {
+        CodingRunner diagnosing = runner(TEST_TASKS, "local").withSelfCheck(3, CodingRunner.SelfCheckMode.DIAGNOSE);
+        RecordingProvider provider = new RecordingProvider(DOES_NOT_COMPILE, WRONG, CORRECT);
+        CodingRunResult result = diagnosing.run("java-sum", provider);
+
+        assertThat(result.status()).isEqualTo(Status.PASS_AFTER_FIX);
+        // 컴파일 오류 뒤에는 따라가 볼 사례가 없어 묻지 않고, 사례가 틀린 뒤에만 원인을 묻는다.
+        assertThat(provider.analysisPrompts).hasSize(1);
+        assertThat(provider.analysisPrompts.get(0)).contains("코드를 고치지 마세요", "return input.size();",
+                "입력: [1, 2, 3]").doesNotContain("[-5, 5, 10]").doesNotContain("공개되지 않은");
+        assertThat(provider.userPrompts.get(1)).doesNotContain("원인 분석");
+        assertThat(provider.userPrompts.get(2)).contains("[고치기 전에 직접 쓴 원인 분석]",
+                "분석: 합이 아니라 목록의 크기를 반환하고 있습니다.");
+        assertThat(Files.readString(runDir(result).resolve("attempt-3/analysis.txt"))).contains("목록의 크기");
+    }
+
     private CodingRunResult run(Path tasksRoot, String taskId, String runtime, String... responses) throws Exception {
         return runner(tasksRoot, runtime).run(taskId, new RecordingProvider(responses));
     }
@@ -634,6 +688,13 @@ class CodingRunnerTest {
     private static final class RecordingProvider implements AnswerProvider {
         private final InjectedAnswerProvider delegate;
         private final List<String> userPrompts = new ArrayList<>();
+        private final List<String> analysisPrompts = new ArrayList<>();
+
+        @Override
+        public String analysis(AnswerRequest request) {
+            analysisPrompts.add(request.userPrompt());
+            return "분석: 합이 아니라 목록의 크기를 반환하고 있습니다.";
+        }
 
         RecordingProvider(String... responses) {
             Map<Integer, String> byAttempt = new java.util.HashMap<>();
