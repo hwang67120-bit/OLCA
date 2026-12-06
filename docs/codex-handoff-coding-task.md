@@ -23,7 +23,7 @@ Claude가 구현한 실행 흐름을 Codex가 독립적으로 검증하기 위�
 
 확인한 것 (Docker와 Ollama 없이, `JUDGE_RUNTIME=local`과 주입 답안으로):
 
-- `./gradlew test --tests '*CodingRun*'` 41개 통과 (Java 26, Python 12, 명령줄 3)
+- `./gradlew test --tests '*CodingRun*'` 42개 통과 (Java 26, Python 12, 명령줄·실험 4)
 - 앱 창: 가짜 서버를 붙여 리눅스 가상 화면에서 실행 → 진행 기록 → 결과 표시까지 확인
 - 근거 수집과 문법 확인: 실제 공식 문서에서 후보 801개 중 727개 통과(Java 139, Python 588). 실행 확인 단계는 돌리지 못함
 - 새 과제 24개의 판정 사례: 저장소 밖에 둔 확인용 답안(Java, Python 따로 작성)으로 전부 첫 시도 통과. 확인용 답안은 저장소에 없음
@@ -89,6 +89,7 @@ Codex가 `2e61f34`에서 `qwen2.5:latest`로 Java 과제를 실행했을 때, �
 | 31 | 실패 종류 문구 | 5번 실행의 `feedback-1.txt` | "차이: 들어 있는 값은 같고 순서만 다릅니다." 한 줄. 기대값 밖의 답은 없음 |
 | 32 | 근거와 연산 제한의 충돌 | 근거가 들어간 실행에서 답안이 연산 제한 위반(종료 코드 51)으로 끝나는지 관찰 | 근거가 허용되지 않은 API(예: Python의 `itertools`, `collections`)를 권해 규칙 위반이 나면, 어떤 근거가 원인인지 `evidence.json`과 함께 기록 (관찰 항목) |
 | 33 | 새 과제 24개 | 과제마다 주입 없이 1회 실행(명령줄 `codingRun` 권장) | 모두 다섯 상태 중 하나로 끝남. 과제별 최종 상태, 1차 결과, 규칙 위반이면 그 이유를 표로 기록. 판정 사례의 기대값이 요구사항 글과 어긋나 보이는 것이 있으면 따로 보고 (관찰 항목) |
+| 34 | 실험 스크립트 | `python3 scripts/experiments/run-matrix.py --models <모델> --out experiments/<이름>` (33번을 이것으로 대신해도 됨) | 52번 실행이 끝나고 `summary.md` 생성. 표의 숫자가 `runs.jsonl`과 각 실행의 `result.json`에서 다시 세어도 같음. 중간에 멈추고 다시 돌리면 끝난 조건을 건너뜀. `summary.md` 전문을 보고에 첨부 |
 | 21 | 과제 목록 API | `GET /api/coding/tasks` | 두 과제의 id, 언어, 선언, 요구사항만 있음. 판정 사례와 기대값 없음 |
 | 22 | 실행 기록 API | 5번 실행의 `GET /api/coding/runs/<runId>` | `result.json` 내용, 시도별 답안, `feedback-1.txt`, `answer.diff`가 폴더의 파일과 같음. 없는 runId는 404 |
 | 23 | 실행 기록 API의 경로 제한 | runId 자리에 `..`이나 `/`가 든 값 | 실행 폴더 밖 파일을 읽지 못함 |

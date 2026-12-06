@@ -78,3 +78,11 @@ tasks.register('codingRun', JavaExec) {
 	mainClass = 'com.example.olca.coding.cli.CodingRunCli'
 	workingDir = rootDir
 }
+
+// 실험 스크립트가 JVM을 직접 띄울 때 쓰는 클래스패스를 한 줄로 낸다.
+tasks.register('codingClasspath') {
+	group = 'application'
+	description = 'Print the runtime classpath used by codingRun.'
+	dependsOn 'classes'
+	doLast { println 'CODING_CLASSPATH=' + sourceSets.main.runtimeClasspath.asPath }
+}

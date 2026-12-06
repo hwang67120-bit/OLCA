@@ -115,6 +115,39 @@ class CodingRunCliTest {
         assertThat(err.toString(StandardCharsets.UTF_8)).contains("사용법");
     }
 
+    @Test
+    void experimentScriptSummarizesRecordedRuns() throws Exception {
+        Path out = runsRoot.resolve("experiment");
+        Files.createDirectories(out);
+        Files.writeString(out.resolve("runs.jsonl"), String.join("\n",
+                run("java-a", false, "PASS_AFTER_FIX", 0),
+                run("java-b", false, "FAIL_AFTER_RETRY", 0),
+                run("python-a", false, "ENV_UNVERIFIABLE", 0),
+                run("python-a", false, "RULE_VIOLATION", 0),
+                run("java-a", true, "PASS_FIRST_TRY", 2),
+                run("java-b", true, "PASS_AFTER_FIX", 1),
+                run("python-a", true, "PASS_FIRST_TRY", 0)) + "\n");
+
+        Process script = new ProcessBuilder("python3", "scripts/experiments/run-matrix.py", "--summarize-only",
+                "--out", out.toString()).directory(PROJECT_ROOT.toFile()).redirectErrorStream(true).start();
+        String output = new String(script.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        assertThat(script.waitFor()).as(output).isZero();
+
+        String summary = Files.readString(out.resolve("summary.md"));
+        // 근거 없음: 환경 문제였던 python-a는 뒤의 재실행 기록으로 대체되어 판정된 실행은 3개다.
+        assertThat(summary).contains("| m | 근거 없음 | 전체 | 0/3 (0%) | 1/3 (33%) | 1 | 1 | 1 | 0 | 0 | 0 |");
+        assertThat(summary).contains("| m | 근거 있음 | 전체 | 2/3 (67%) | 3/3 (100%) | 1 | 0 | 0 | 0 | 2 | 0 |");
+        assertThat(summary).contains("근거를 넣어 1차 통과로 바뀐 과제 2개: java-a, python-a",
+                "근거를 넣어 최종 통과로 바뀐 과제 2개: java-b, python-a",
+                "근거를 넣어 최종 통과를 잃은 과제 0개: 없음");
+    }
+
+    private static String run(String task, boolean evidence, String status, int evidenceCount) {
+        return "{\"model\":\"m\",\"evidence\":" + evidence + ",\"taskId\":\"" + task
+                + "\",\"repeat\":1,\"runtime\":\"docker\",\"status\":\"" + status
+                + "\",\"evidenceCount\":" + evidenceCount + ",\"detail\":\"사유\"}";
+    }
+
     private String[] arguments(String... head) {
         List<String> all = new ArrayList<>(List.of(head));
         all.addAll(List.of("--runtime", "local",
