@@ -19,6 +19,8 @@ public record CodingRunResult(
         String detail,
         String feedbackFile,
         String answerDiffFile,
+        int evidenceCount,
+        String evidenceFile,
         List<Attempt> attempts
 ) {
     public enum Status {

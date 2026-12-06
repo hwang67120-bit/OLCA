@@ -1,0 +1,45 @@
+# 근거를 모을 공식 문서 목록. 형식: 언어<TAB>주소
+# 특정 과제에 맞춰 고르지 않고, 언어 기초와 표준 자료구조 범위를 통째로 넣는다.
+# 허용 호스트(docs.python.org, docs.oracle.com) 밖의 주소는 수집 도구가 거부한다.
+python	https://docs.python.org/3/tutorial/introduction.html
+python	https://docs.python.org/3/tutorial/controlflow.html
+python	https://docs.python.org/3/tutorial/datastructures.html
+python	https://docs.python.org/3/tutorial/inputoutput.html
+python	https://docs.python.org/3/tutorial/errors.html
+python	https://docs.python.org/3/tutorial/classes.html
+python	https://docs.python.org/3/tutorial/stdlib.html
+python	https://docs.python.org/3/tutorial/stdlib2.html
+python	https://docs.python.org/3/library/stdtypes.html
+python	https://docs.python.org/3/library/functions.html
+python	https://docs.python.org/3/library/itertools.html
+python	https://docs.python.org/3/library/collections.html
+python	https://docs.python.org/3/library/functools.html
+python	https://docs.python.org/3/library/string.html
+python	https://docs.python.org/3/howto/sorting.html
+java	https://docs.oracle.com/javase/tutorial/java/nutsandbolts/variables.html
+java	https://docs.oracle.com/javase/tutorial/java/nutsandbolts/arrays.html
+java	https://docs.oracle.com/javase/tutorial/java/nutsandbolts/if.html
+java	https://docs.oracle.com/javase/tutorial/java/nutsandbolts/for.html
+java	https://docs.oracle.com/javase/tutorial/java/nutsandbolts/while.html
+java	https://docs.oracle.com/javase/tutorial/java/nutsandbolts/switch.html
+java	https://docs.oracle.com/javase/tutorial/java/data/numbers.html
+java	https://docs.oracle.com/javase/tutorial/java/data/strings.html
+java	https://docs.oracle.com/javase/tutorial/java/data/manipstrings.html
+java	https://docs.oracle.com/javase/tutorial/java/data/buffers.html
+java	https://docs.oracle.com/javase/tutorial/java/generics/types.html
+java	https://docs.oracle.com/javase/tutorial/java/generics/methods.html
+java	https://docs.oracle.com/javase/tutorial/collections/interfaces/collection.html
+java	https://docs.oracle.com/javase/tutorial/collections/interfaces/set.html
+java	https://docs.oracle.com/javase/tutorial/collections/interfaces/list.html
+java	https://docs.oracle.com/javase/tutorial/collections/interfaces/queue.html
+java	https://docs.oracle.com/javase/tutorial/collections/interfaces/deque.html
+java	https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html
+java	https://docs.oracle.com/javase/tutorial/collections/interfaces/order.html
+java	https://docs.oracle.com/javase/tutorial/collections/interfaces/sorted-set.html
+java	https://docs.oracle.com/javase/tutorial/collections/interfaces/sorted-map.html
+java	https://docs.oracle.com/javase/tutorial/collections/implementations/set.html
+java	https://docs.oracle.com/javase/tutorial/collections/implementations/list.html
+java	https://docs.oracle.com/javase/tutorial/collections/implementations/map.html
+java	https://docs.oracle.com/javase/tutorial/collections/algorithms/index.html
+java	https://docs.oracle.com/javase/tutorial/collections/streams/index.html
+java	https://docs.oracle.com/javase/tutorial/collections/streams/reduction.html

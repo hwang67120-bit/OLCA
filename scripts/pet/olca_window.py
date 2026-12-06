@@ -11,8 +11,8 @@ import urllib.request
 from tkinter import ttk
 
 TONE_COLOR = {"ok": "#1f9d68", "bad": "#d1435b", "wait": "#b7791f", "run": "#4f7cf7", "idle": "#6b7285"}
-TABS = [("result", "결과"), ("first", "1차 답안"), ("feedback", "실패 내용"), ("second", "2차 답안"), ("diff", "수정 차이")]
-EMPTY = {"result": "아직 끝난 실행이 없습니다.", "first": "", "feedback": "", "second": "", "diff": ""}
+TABS = [("result", "결과"), ("evidence", "근거"), ("first", "1차 답안"), ("feedback", "실패 내용"), ("second", "2차 답안"), ("diff", "수정 차이")]
+EMPTY = {"result": "아직 끝난 실행이 없습니다.", "evidence": "", "first": "", "feedback": "", "second": "", "diff": ""}
 
 
 def status_tone(status):
@@ -192,6 +192,7 @@ class AppWindow:
                                                               attempt.get("holdoutFailed", 0)))
             if attempt.get("hardcodingSuspected"):
                 lines.append("  공개 사례만 통과해 하드코딩이 의심됩니다.")
+        lines.insert(4, "참고한 공식 문서 근거: %d건" % result.get("evidenceCount", 0))
         lines += ["", "증적 폴더: %s" % result.get("runDirectory", "")]
 
         answers = {attempt["attempt"]: attempt for attempt in detail.get("attempts", [])}
@@ -202,10 +203,26 @@ class AppWindow:
                 return "%d차 시도는 없었습니다." % number
             return files.get("answer") or "답안 파일이 만들어지지 않았습니다. 모델 응답:\n\n%s" % (files.get("rawResponse") or "")
 
-        self.fill_views({"result": "\n".join(lines), "first": answer(1), "second": answer(2),
+        self.fill_views({"result": "\n".join(lines), "evidence": self.evidence_text(detail.get("evidence")), "first": answer(1), "second": answer(2),
                          "feedback": detail.get("feedback") or "모델에 전달한 실패 내용이 없습니다.",
                          "diff": detail.get("answerDiff") or "수정 차이가 없습니다."})
         self.notebook.select(0)
+
+    @staticmethod
+    def evidence_text(raw):
+        if not raw:
+            return "이 실행은 근거 검색을 하지 않았습니다."
+        found = json.loads(raw)
+        lines = ["검색어: %s" % (", ".join(found.get("terms") or []) or "(없음)")]
+        if found.get("note"):
+            lines.append("근거 없이 진행: %s" % found["note"])
+        for number, item in enumerate(found.get("items") or [], 1):
+            level = "실행 확인됨" if item.get("verified") == "executed" else "문법만 확인됨"
+            lines += ["", "(%d) %s — %s" % (number, item.get("heading", ""), level), item.get("sourceUrl", "")]
+            if item.get("context"):
+                lines.append("설명: %s" % item["context"])
+            lines += ["", item.get("code", "")]
+        return "\n".join(lines)
 
     def fill_views(self, texts):
         for key, view in self.views.items():

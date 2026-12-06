@@ -27,12 +27,12 @@ CELL_W, CELL_H = 96, 100
 ROWS = [("laptop", 8), ("run_a", 8), ("run_b", 8), ("wave", 4), ("cheer", 8), ("think", 8), ("talk", 6), ("idle", 8)]
 
 PHASE_ROW = {
-    "RUN_STARTED": "wave", "ASKING_MODEL": "think", "ANSWER_RECEIVED": "talk",
+    "RUN_STARTED": "wave", "SEARCHING_EVIDENCE": "think", "ASKING_MODEL": "think", "ANSWER_RECEIVED": "talk",
     "JUDGE_IMAGE": "laptop", "JUDGE_PREPARE": "laptop", "JUDGE_RUN": "laptop", "JUDGE_COMPARE": "laptop",
     "ATTEMPT_RESULT": "talk", "FEEDBACK_SENT": "run_a",
 }
 PHASE_LABEL = {
-    "RUN_STARTED": "시작", "ASKING_MODEL": "답안 요청", "ANSWER_RECEIVED": "본문 확인",
+    "RUN_STARTED": "시작", "SEARCHING_EVIDENCE": "근거 찾기", "ASKING_MODEL": "답안 요청", "ANSWER_RECEIVED": "본문 확인",
     "JUDGE_IMAGE": "환경 준비", "JUDGE_PREPARE": "입력 준비", "JUDGE_RUN": "컴파일·실행",
     "JUDGE_COMPARE": "기대값 비교", "ATTEMPT_RESULT": "판정", "FEEDBACK_SENT": "실패 내용 전달",
     "RUN_FINISHED": "종료",

@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 public class OllamaAnswerProvider implements AnswerProvider {
 
     private static final int MAX_ANSWER_TOKENS = 1024;
+    private static final int MAX_KEYWORD_TOKENS = 96;
 
     private final ChatClient client;
 
@@ -27,12 +28,21 @@ public class OllamaAnswerProvider implements AnswerProvider {
 
     @Override
     public String answer(AnswerRequest request) {
+        return ask(request.systemPrompt(), request.userPrompt(), MAX_ANSWER_TOKENS);
+    }
+
+    /** 근거 검색어를 정할 때 쓴다. 답안과 같은 모델, 같은 온도다. */
+    public String keywords(String systemPrompt, String userPrompt) {
+        return ask(systemPrompt, userPrompt, MAX_KEYWORD_TOKENS);
+    }
+
+    private String ask(String systemPrompt, String userPrompt, int maxTokens) {
         return client.prompt()
                 .options(OllamaChatOptions.builder()
-                        .numPredict(MAX_ANSWER_TOKENS)
+                        .numPredict(maxTokens)
                         .temperature(0.0))
-                .system(request.systemPrompt())
-                .user(request.userPrompt())
+                .system(systemPrompt)
+                .user(userPrompt)
                 .call()
                 .content();
     }

@@ -23,7 +23,8 @@ public class CodingRunArchive {
     public record AttemptFiles(int attempt, String rawResponse, String answer) {
     }
 
-    public record RunDetail(JsonNode result, List<AttemptFiles> attempts, String feedback, String answerDiff) {
+    public record RunDetail(JsonNode result, List<AttemptFiles> attempts, String feedback, String answerDiff,
+                            String evidence) {
     }
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
@@ -78,7 +79,8 @@ public class CodingRunArchive {
         }
         return new RunDetail(result, attempts,
                 readOrNull(runDir.resolve("feedback-1.txt")),
-                readOrNull(runDir.resolve("answer.diff")));
+                readOrNull(runDir.resolve("answer.diff")),
+                readOrNull(runDir.resolve("evidence.json")));
     }
 
     private static String readOrNull(Path path) throws IOException {

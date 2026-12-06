@@ -4,6 +4,7 @@ import com.example.olca.coding.core.AnswerProvider;
 import com.example.olca.coding.core.CodingRunArchive;
 import com.example.olca.coding.core.CodingRunResult;
 import com.example.olca.coding.core.CodingRunner;
+import com.example.olca.coding.core.EvidenceFinder;
 import com.example.olca.coding.core.InjectedAnswerProvider;
 import com.example.olca.coding.core.JudgeRunner;
 import org.springframework.beans.factory.annotation.Value;
@@ -39,7 +40,8 @@ public class CodingRunService {
                 projectRoot.resolve("coding-tasks"),
                 projectRoot.resolve("coding-runs"),
                 new JudgeRunner(projectRoot, runtime, JUDGE_TIMEOUT_SECONDS),
-                runtime
+                runtime,
+                new EvidenceFinder(projectRoot.resolve("coding-evidence"), ollamaAnswerProvider::keywords)
         );
     }
 

@@ -1,7 +1,11 @@
 package com.example.olca.coding.core;
 
+import com.example.olca.coding.core.EvidenceFinder.Evidence;
 import com.example.olca.coding.core.JudgeRunner.JudgeOutcome;
 import tools.jackson.databind.JsonNode;
+
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * 답안 요청 프롬프트와, 실패 결과를 다음 시도에 넘기는 피드백 문장을 만든다.
@@ -29,6 +33,34 @@ public final class PromptFactory {
                 """.formatted(languageRule, task.language());
     }
 
+    public static String firstPrompt(CodingTask task, List<Evidence> evidence) {
+        return firstPrompt(task) + evidenceSection(evidence);
+    }
+
+    /** 공식 문서에서 찾은 근거. 없으면 빈 문자열이라 프롬프트가 근거 없이 그대로 나간다. */
+    static String evidenceSection(List<Evidence> evidence) {
+        if (evidence.isEmpty()) {
+            return "";
+        }
+        StringBuilder section = new StringBuilder("""
+
+                [참고 근거]
+                아래는 공식 문서에서 찾은 예제입니다. 과제의 답이 아니라 참고 자료이며, 과제와 맞지 않는 것은 무시하세요.
+                그대로 옮기지 말고, 고정된 선언과 요구사항에 맞는 본문을 직접 작성하세요.
+                """);
+        int number = 1;
+        for (Evidence item : evidence) {
+            section.append("\n(").append(number++).append(") 출처: ").append(item.sourceUrl())
+                    .append(" — ").append(item.heading())
+                    .append("executed".equals(item.verified()) ? " (실행 확인됨)" : " (문법만 확인됨)").append('\n');
+            if (!item.context().isBlank()) {
+                section.append("설명: ").append(item.context()).append('\n');
+            }
+            section.append(item.code().strip()).append('\n');
+        }
+        return section.toString();
+    }
+
     public static String firstPrompt(CodingTask task) {
         return """
                 [과제]
@@ -46,8 +78,9 @@ public final class PromptFactory {
                 CodingTask.BODY_BEGIN, CodingTask.BODY_END, task.template());
     }
 
-    public static String retryPrompt(CodingTask task, String previousAnswer, String feedback) {
-        return firstPrompt(task) + """
+    public static String retryPrompt(CodingTask task, List<Evidence> evidence, String previousAnswer,
+                                     String feedback) {
+        return firstPrompt(task, evidence) + """
 
                 [이전 답안]
                 %s
@@ -89,9 +122,12 @@ public final class PromptFactory {
                     .append("  입력: ").append(testCase.path("input").asString()).append('\n')
                     .append("  기대값: ").append(testCase.path("expected").asString()).append('\n');
             if (testCase.path("error").isNull()) {
-                feedback.append("  실제값: ")
-                        .append(testCase.path("actual").isNull() ? "null" : testCase.path("actual").asString())
-                        .append('\n');
+                String actual = testCase.path("actual").isNull() ? "null" : testCase.path("actual").asString();
+                feedback.append("  실제값: ").append(actual).append('\n');
+                String difference = listDifference(testCase.path("expected").asString(), actual);
+                if (difference != null) {
+                    feedback.append("  차이: ").append(difference).append('\n');
+                }
             } else {
                 feedback.append("  실행 중 예외: ").append(testCase.path("error").asString()).append('\n');
             }
@@ -104,5 +140,32 @@ public final class PromptFactory {
                     .append("개가 실패했습니다. 세부 내용은 제공하지 않습니다. 특정 입력이 아니라 요구사항 전체를 만족해야 합니다.\n");
         }
         return feedback.toString();
+    }
+
+    /** 기대값과 실제값이 둘 다 목록일 때, 어떤 종류로 틀렸는지만 알려 준다. 답은 알려 주지 않는다. */
+    static String listDifference(String expected, String actual) {
+        List<String> expectedItems = listItems(expected);
+        List<String> actualItems = listItems(actual);
+        if (expectedItems == null || actualItems == null || expectedItems.equals(actualItems)) {
+            return null;
+        }
+        if (expectedItems.stream().sorted().toList().equals(actualItems.stream().sorted().toList())) {
+            return "들어 있는 값은 같고 순서만 다릅니다.";
+        }
+        if (expectedItems.stream().distinct().sorted().toList()
+                .equals(actualItems.stream().distinct().sorted().toList())) {
+            return "값의 종류는 같지만 개수가 다릅니다. (기대 " + expectedItems.size() + "개, 실제 "
+                    + actualItems.size() + "개)";
+        }
+        return null;
+    }
+
+    private static List<String> listItems(String text) {
+        String trimmed = text == null ? "" : text.strip();
+        if (!trimmed.startsWith("[") || !trimmed.endsWith("]")) {
+            return null;
+        }
+        String inner = trimmed.substring(1, trimmed.length() - 1).strip();
+        return inner.isEmpty() ? List.of() : Arrays.stream(inner.split(",")).map(String::strip).toList();
     }
 }

@@ -5,6 +5,7 @@ import com.example.olca.coding.core.CodingRunArchive;
 import com.example.olca.coding.core.CodingRunResult;
 import com.example.olca.coding.core.CodingRunResult.Status;
 import com.example.olca.coding.core.CodingRunner;
+import com.example.olca.coding.core.EvidenceFinder;
 import com.example.olca.coding.core.InjectedAnswerProvider;
 import com.example.olca.coding.core.JudgeRunner;
 import org.junit.jupiter.api.Test;
@@ -27,6 +28,7 @@ class CodingRunnerTest {
 
     private static final Path PROJECT_ROOT = Path.of("").toAbsolutePath();
     private static final Path TEST_TASKS = PROJECT_ROOT.resolve("src/test/resources/coding-tasks");
+    private static final Path TEST_EVIDENCE = PROJECT_ROOT.resolve("src/test/resources/coding-evidence");
     private static final Path REAL_TASKS = PROJECT_ROOT.resolve("coding-tasks");
 
     private static final String CORRECT = "```java\nint total = 0;\nfor (int value : input) {\n    total += value;\n}\nreturn total;\n```";
@@ -64,6 +66,41 @@ class CodingRunnerTest {
 
         assertThat(archive.detail("20990101-000000-java-sum-none")).isNull();
         assertThatThrownBy(() -> archive.detail("../" + result.runId())).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void putsOfficialEvidenceIntoThePromptAndRecordsIt() throws Exception {
+        EvidenceFinder finder = new EvidenceFinder(TEST_EVIDENCE, (system, user) -> "for loop, total, numbers");
+        RecordingProvider provider = new RecordingProvider(WRONG, CORRECT);
+        CodingRunResult result = new CodingRunner(TEST_TASKS, runsRoot, new JudgeRunner(PROJECT_ROOT, "local", 120),
+                "local", finder).run("java-sum", provider);
+
+        assertThat(result.status()).isEqualTo(Status.PASS_AFTER_FIX);
+        assertThat(result.evidenceCount()).isEqualTo(1);
+        assertThat(provider.userPrompts).hasSize(2).allSatisfy(prompt -> assertThat(prompt)
+                .contains("[참고 근거]", "https://docs.example.test/for.html#enhanced", "total += item;", "문법만 확인됨")
+                .doesNotContain("concat"));
+        assertThat(Files.readString(runDir(result).resolve("evidence.json")))
+                .contains("for loop, total, numbers", "t-loop");
+    }
+
+    @Test
+    void runsWithoutEvidenceWhenTheKeywordStepFailsOrNothingMatches() throws Exception {
+        EvidenceFinder broken = new EvidenceFinder(TEST_EVIDENCE, (system, user) -> {
+            throw new IllegalStateException("model down");
+        });
+        EvidenceFinder unrelated = new EvidenceFinder(TEST_EVIDENCE, (system, user) -> "socket, thread");
+
+        for (EvidenceFinder finder : List.of(broken, unrelated)) {
+            RecordingProvider provider = new RecordingProvider(CORRECT);
+            CodingRunResult result = new CodingRunner(TEST_TASKS, runsRoot,
+                    new JudgeRunner(PROJECT_ROOT, "local", 120), "local", finder).run("java-sum", provider);
+
+            assertThat(result.status()).isEqualTo(Status.PASS_FIRST_TRY);
+            assertThat(result.evidenceCount()).isZero();
+            assertThat(provider.userPrompts.get(0)).doesNotContain("[참고 근거]");
+            assertThat(Files.readString(runDir(result).resolve("evidence.json"))).contains("\"note\"");
+        }
     }
 
     @Test
@@ -263,6 +300,7 @@ class CodingRunnerTest {
         assertThat(result.status()).isEqualTo(Status.FAIL_AFTER_RETRY);
         String feedback = Files.readString(runDir(result).resolve("feedback-1.txt"));
         assertThat(feedback).contains("입력: [3, 1, 2]", "기대값: [3, 1, 2]", "실제값: [1, 2, 3]");
+        assertThat(feedback).contains("차이: 들어 있는 값은 같고 순서만 다릅니다.");
         assertThat(feedback).doesNotContain("1000000");
         assertThat(Files.readString(runDir(result).resolve("attempt-1/prompt.txt")))
                 .doesNotContain("[3, 1, 3, 2, 1]").doesNotContain("Judge");

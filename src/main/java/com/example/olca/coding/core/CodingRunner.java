@@ -41,8 +41,16 @@ public final class CodingRunner {
     private final Path runsRoot;
     private final JudgeRunner judgeRunner;
     private final String runtime;
+    private final EvidenceFinder evidenceFinder;
 
     public CodingRunner(Path tasksRoot, Path runsRoot, JudgeRunner judgeRunner, String runtime) {
+        this(tasksRoot, runsRoot, judgeRunner, runtime, null);
+    }
+
+    /** evidenceFinder가 null이면 근거 검색 없이 과제 글만으로 답안을 요청한다. */
+    public CodingRunner(Path tasksRoot, Path runsRoot, JudgeRunner judgeRunner, String runtime,
+                        EvidenceFinder evidenceFinder) {
+        this.evidenceFinder = evidenceFinder;
         this.tasksRoot = tasksRoot.toAbsolutePath().normalize();
         this.runsRoot = runsRoot.toAbsolutePath().normalize();
         this.judgeRunner = judgeRunner;
@@ -78,6 +86,20 @@ public final class CodingRunner {
         String feedbackFile = null;
         String previousAnswer = null;
 
+        List<EvidenceFinder.Evidence> evidence = List.of();
+        String evidenceFile = null;
+        if (evidenceFinder != null) {
+            progress.onProgress(runId, taskId, Phase.SEARCHING_EVIDENCE, 0, "공식 문서 근거를 찾고 있습니다.");
+            EvidenceFinder.Found found = evidenceFinder.find(task);
+            evidence = found.items();
+            evidenceFile = runDir.resolve("evidence.json").toString();
+            write(Path.of(evidenceFile),
+                    OBJECT_MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(found) + "\n");
+            progress.onProgress(runId, taskId, Phase.SEARCHING_EVIDENCE, 0, evidence.isEmpty()
+                    ? "근거 없이 진행합니다. (" + found.note() + ")"
+                    : "근거 " + evidence.size() + "건을 찾았습니다. 검색어: " + String.join(", ", found.terms()));
+        }
+
         for (int number = 1; number <= MAX_ATTEMPTS && status == null; number++) {
             Path attemptDir = runDir.resolve("attempt-" + number);
             Files.createDirectories(attemptDir);
@@ -85,8 +107,8 @@ public final class CodingRunner {
             injected |= !AnswerProvider.SOURCE_OLCA.equals(source);
 
             String userPrompt = feedback == null
-                    ? PromptFactory.firstPrompt(task)
-                    : PromptFactory.retryPrompt(task, previousAnswer, feedback);
+                    ? PromptFactory.firstPrompt(task, evidence)
+                    : PromptFactory.retryPrompt(task, evidence, previousAnswer, feedback);
             write(attemptDir.resolve("prompt.txt"),
                     "[system]\n" + PromptFactory.systemPrompt(task) + "\n[user]\n" + userPrompt);
 
@@ -184,6 +206,8 @@ public final class CodingRunner {
                 detail,
                 feedbackFile,
                 diffFile,
+                evidence.size(),
+                evidenceFile,
                 List.copyOf(attempts)
         );
         write(runDir.resolve("result.json"),
