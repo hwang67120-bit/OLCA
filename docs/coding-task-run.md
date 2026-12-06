@@ -10,12 +10,29 @@ OLCA가 함수(메서드) 하나의 본문을 작성하고, 실행 결과를 보
 
 ## 과제
 
-| 과제 ID | 언어 | 고정된 선언 |
-|---|---|---|
-| `java-dedupe-first-occurrence` | Java 21 | `public static List<Integer> dedupeKeepFirst(List<Integer> input)` |
-| `python-dedupe-first-occurrence` | Python 3 | `def dedupe_keep_first(values: list[int]) -> list[int]:` |
+문제 13개가 각각 Java 과제와 Python 과제로 있어 과제는 모두 26개입니다. 과제 ID는 `java-<이름>`, `python-<이름>`입니다.
 
-두 과제의 요구사항과 판정 사례(공개 6개, 비공개 4개)는 같습니다. Python은 컴파일 단계 대신 문법 검사를 하고, 들여쓰기를 본문 깊이로 다시 맞추기 때문에 본문이 함수 밖으로 나갈 수 없습니다.
+| 이름 | 하는 일 | 입력 | 반환 |
+|---|---|---|---|
+| `dedupe-first-occurrence` | 처음 등장한 값만 남기기 | 목록 | 목록 |
+| `sum-evens` | 짝수의 합 | 목록 | 정수 |
+| `running-sum` | 누적 합 | 목록 | 목록 |
+| `rotate-left` | 왼쪽으로 k칸 돌리기 | 목록, k | 목록 |
+| `second-largest` | 서로 다른 값 중 두 번째로 큰 값 | 목록 | 정수 |
+| `most-frequent` | 가장 많이 나온 값(동률이면 먼저 나온 값) | 목록 | 정수 |
+| `chunk-sums` | k개씩 묶은 합 | 목록, k | 목록 |
+| `two-sum-indices` | 더해서 target이 되는 두 위치 | 목록, target | 목록 |
+| `is-sorted` | 오름차순인지 | 목록 | 참/거짓 |
+| `longest-run` | 같은 값이 이어진 가장 긴 길이 | 목록 | 정수 |
+| `unique-only` | 한 번만 나온 값만 남기기 | 목록 | 목록 |
+| `evens-first` | 짝수를 앞으로, 순서 유지 | 목록 | 목록 |
+| `insert-position` | 정렬된 목록에 넣을 가장 앞 위치 | 목록, target | 정수 |
+
+과제마다 판정 사례는 공개 6개, 비공개 4개이고, 모든 과제에서 입력 목록을 바꾸면 실패입니다. 입력이 두 개인 과제는 사례와 실패 내용에 `[1, 2, 3] | 2`처럼 적습니다. 참/거짓은 두 언어 모두 `true`, `false`로 기록합니다.
+
+`dedupe-first-occurrence`를 뺀 12개는 `scripts/coding/task-specs.json`의 정의에서 `python3 scripts/coding/make-tasks.py`로 만든 것입니다. 과제를 늘리거나 고칠 때는 정의를 고치고 다시 만듭니다. 정의에는 요구사항, 이름, 사례만 있고 정답 구현은 없습니다. 답안이 쓸 수 있는 연산은 정수와 목록·집합·사전 범위로 제한되어 있어, 과제도 그 범위 안에서만 만들었습니다.
+
+같은 이름의 Java 과제와 Python 과제는 요구사항과 판정 사례가 같습니다. Python은 컴파일 단계 대신 문법 검사를 하고, 들여쓰기를 본문 깊이로 다시 맞추기 때문에 본문이 함수 밖으로 나갈 수 없습니다.
 
 ## 판정 단계
 

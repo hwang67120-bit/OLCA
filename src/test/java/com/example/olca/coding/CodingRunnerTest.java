@@ -128,6 +128,43 @@ class CodingRunnerTest {
     }
 
     @Test
+    void everyRealTaskLoadsAndHasPublicAndHoldoutCases() throws Exception {
+        List<CodingRunArchive.TaskSummary> tasks = new CodingRunArchive(REAL_TASKS, runsRoot).tasks();
+
+        assertThat(tasks).hasSizeGreaterThanOrEqualTo(26);
+        for (CodingRunArchive.TaskSummary task : tasks) {
+            List<String> rows = Files.readAllLines(REAL_TASKS.resolve(task.id()).resolve("cases.tsv"));
+            assertThat(rows).as(task.id()).allSatisfy(row -> assertThat(row.split("\t")).hasSize(4));
+            assertThat(rows.stream().filter(row -> row.split("\t")[1].equals("public")).count())
+                    .as(task.id()).isGreaterThanOrEqualTo(5);
+            assertThat(rows.stream().filter(row -> row.split("\t")[1].equals("holdout")).count())
+                    .as(task.id()).isGreaterThanOrEqualTo(4);
+            assertThat(task.requirement()).as(task.id()).doesNotContain("[1,").doesNotContain("공개 ");
+        }
+    }
+
+    @Test
+    void generatedTaskFoldersMatchTheirDefinitions() throws Exception {
+        Process check = new ProcessBuilder("python3", "scripts/coding/make-tasks.py", "--check")
+                .directory(PROJECT_ROOT.toFile()).redirectErrorStream(true).start();
+        String output = new String(check.getInputStream().readAllBytes());
+
+        assertThat(check.waitFor()).as(output).isZero();
+    }
+
+    @Test
+    void realTaskWithTwoArgumentsReportsBothInFeedback() throws Exception {
+        String unchanged = "```java\nreturn new ArrayList<>(input);\n```";
+        CodingRunResult result = run(REAL_TASKS, "java-rotate-left", "local", unchanged, unchanged);
+
+        assertThat(result.status()).isEqualTo(Status.FAIL_AFTER_RETRY);
+        String feedback = Files.readString(runDir(result).resolve("feedback-1.txt"));
+        assertThat(feedback).contains("입력: [1, 2, 3, 4, 5] | 2", "기대값: [3, 4, 5, 1, 2]",
+                "실제값: [1, 2, 3, 4, 5]", "순서만 다릅니다");
+        assertThat(feedback).doesNotContain("| 11");
+    }
+
+    @Test
     void deliversFailedCasesAndRejudgesTheFix() throws Exception {
         RecordingProvider provider = new RecordingProvider(WRONG, CORRECT);
         CodingRunResult result = runner(TEST_TASKS, "local").run("java-sum", provider);

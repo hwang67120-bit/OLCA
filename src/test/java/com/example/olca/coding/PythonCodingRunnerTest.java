@@ -120,6 +120,16 @@ class PythonCodingRunnerTest {
     }
 
     @Test
+    void realTaskReturningABooleanIsJudged() throws Exception {
+        String alwaysTrue = "```python\nreturn True\n```";
+        CodingRunResult result = run(REAL_TASKS, "python-is-sorted", alwaysTrue, alwaysTrue);
+
+        assertThat(result.status()).isEqualTo(Status.FAIL_AFTER_RETRY);
+        String feedback = Files.readString(runDir(result).resolve("feedback-1.txt"));
+        assertThat(feedback).contains("입력: [2, 1]", "기대값: false", "실제값: true");
+    }
+
+    @Test
     void realTaskReportsWrongOrderWithInputExpectedAndActual() throws Exception {
         String sorted = "```python\nreturn sorted(set(values))\n```";
         CodingRunResult result = run(REAL_TASKS, "python-dedupe-first-occurrence", sorted, sorted);
