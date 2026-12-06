@@ -229,6 +229,9 @@ def summarize(runs):
             "hardcodingSuspected": count(lambda run: run.get("hardcodingSuspected")),
             "repeatedAnswer": count(lambda run: run.get("repeatedAnswer")),
             "withEvidence": count(lambda run: run.get("evidenceCount", 0) > 0),
+            "formatErrorSeen": count(lambda run: "FORMAT_ERROR" in (run.get("outcomes") or [])),
+            "testsRan": count(lambda run: any(outcome in ("PASSED", "TESTS_FAILED", "TIMEOUT")
+                                              for outcome in (run.get("outcomes") or []))),
             "notCounted": len(selected) - len(judged),
         }
 
@@ -288,6 +291,9 @@ def summarize(runs):
                         "firstTry": tally(first, [k for k in shared if k[1] == seed]),
                         "final": tally(passed, [k for k in shared if k[1] == seed])} for seed in seeds],
             "total": {"firstTry": tally(first, shared), "final": tally(passed, shared)},
+            # 근거 기능을 켰어도 예제가 하나도 들어가지 않은 실행은 근거 없음과 같은 프롬프트다.
+            "delivered": {"pairs": sum(1 for k in shared if with_evidence[k].get("evidenceCount", 0) > 0),
+                          "final": tally(passed, [k for k in shared if with_evidence[k].get("evidenceCount", 0) > 0])},
         })
         all_seeds = sorted({k[1] for k in list(with_evidence) + list(without)})
         cell = lambda found, k: path(found[k]) if k in found else "-"
@@ -303,7 +309,8 @@ def markdown(summary, runs, conditions):
     lines = ["# 코딩 과제 실험 결과", "",
              "\"1차 통과\"와 \"최종 통과\"의 분모는 환경 문제와 실행 오류(마지막 열)를 뺀 전체 실행입니다. 규칙 위반도 분모에 들어갑니다.",
              "\"1차 통과\"는 재시도 없이 통과한 비율, \"최종 통과\"는 한 번 고친 뒤까지 포함한 비율입니다.",
-             "\"형식 위반\"은 응답 모양 때문에 답안이 실행되기 전에 멈춘 실행, \"연산 제한 위반\"은 허용되지 않은 연산을 쓴 실행입니다.",
+             "\"형식 위반\"은 고정 선언을 바꾸거나 경계 표시를 없애 즉시 중단된 실행, \"연산 제한 위반\"은 허용되지 않은 연산을 쓴 실행입니다.",
+             "재시도로 넘어간 형식 오류는 \"형식 위반\"에 들어가지 않습니다. 아래 \"답안이 어디까지 갔는지\" 표에서 따로 셉니다.",
              "\"실행된 답안 중 통과\"는 형식 위반을 분모에서 뺀 최종 통과율로, 응답 형식과 풀이 능력을 따로 보기 위한 값입니다.",
              "\"재시도에서 같은 답\"은 실패 내용을 받고도 이전과 같은 본문을 다시 낸 실행 수입니다.", ""]
     if any(run["runtime"] != "docker" for run in runs):
@@ -346,6 +353,16 @@ def markdown(summary, runs, conditions):
     for entry in summary["conditions"]:
         lines.append("| %s | %s | %s |" % (entry["model"], label(entry["evidence"]),
                                          " | ".join(str(entry["paths"][name]) for name in PATHS)))
+    lines += ["", "## 답안이 어디까지 갔는지", "",
+              "\"형식 오류를 겪은 실행\"은 1차나 2차 응답이 형식 오류로 실행되지 않은 실행입니다(재시도로 통과한 것 포함).",
+              "\"답안 테스트가 돈 실행\"은 답안이 한 번이라도 판정 사례로 실행된 실행입니다. 나머지는 풀이를 재지 못했습니다.", "",
+              "| 모델 | 근거 | 집계 대상 | 형식 오류를 겪은 실행 | 답안 테스트가 돈 실행 | 근거 예제가 들어간 실행 | 최종 통과 |",
+              "|---|---|---|---|---|---|---|"]
+    for entry in summary["conditions"]:
+        a = entry["all"]
+        lines.append("| %s | %s | %d | %d | %d | %d | %d |" % (
+            entry["model"], label(entry["evidence"]), a["judged"], a["formatErrorSeen"], a["testsRan"],
+            a["withEvidence"], a["finalPass"]))
     lines += ["", "## 시드별 요약", "", "| 모델 | 시드 | 근거 | 1차 통과 | 최종 통과 | 제외 |", "|---|---|---|---|---|---|"]
     for s in sorted(summary["seeds"], key=lambda s: (s["model"], s["seed"], s["evidence"])):
         lines.append("| %s | %s | %s | %s | %s | %d |" % (
@@ -353,7 +370,8 @@ def markdown(summary, runs, conditions):
             rate(s["finalPass"], s["judged"]), s["notCounted"]))
     if summary["pairs"]:
         lines += ["", "## 근거 있음과 없음 비교", "",
-                  "같은 모델, 같은 과제, 같은 시드에서 두 조건이 모두 판정까지 간 경우만 짝지었습니다.", ""]
+                  "같은 모델, 같은 과제, 같은 시드에서 두 조건이 모두 집계 대상인 경우를 짝지었습니다. "
+                  "형식 오류나 규칙 위반으로 답안 테스트가 한 번도 돌지 않은 실행도 짝에 들어갑니다.", ""]
         for pair in summary["pairs"]:
             names = lambda tasks: ", ".join(tasks) if tasks else "없음"
             lines += ["### %s (짝 %d개)" % (pair["model"], pair["pairs"]), "",
@@ -369,7 +387,9 @@ def markdown(summary, runs, conditions):
                     t = item[name]
                     lines.append("| %s | %d | %s | %d | %d | %d | %d |" % (
                         seed, count, title, t["both"], t["onlyWith"], t["onlyWithout"], t["neither"]))
-            lines.append("")
+            d = pair["delivered"]
+            lines += ["", "근거 예제가 실제로 들어간 짝 %d개만 보면(최종 통과): 둘 다 통과 %d, 근거 있을 때만 %d, 근거 없을 때만 %d, 둘 다 실패 %d" % (
+                d["pairs"], d["final"]["both"], d["final"]["onlyWith"], d["final"]["onlyWithout"], d["final"]["neither"]), ""]
     for table in summary["taskPairs"]:
         lines += ["", "## 과제별·시드별 짝 비교 (%s)" % table["model"], "",
                   "칸은 \"근거 없음 → 근거 있음\" 순서입니다.", "",
