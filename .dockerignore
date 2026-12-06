@@ -10,3 +10,4 @@ verification-runs
 *.log
 .env
 .DS_Store
+coding-runs

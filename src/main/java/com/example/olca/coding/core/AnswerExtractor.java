@@ -1,0 +1,169 @@
+package com.example.olca.coding.core;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * 모델 응답에서 메서드 본문만 꺼내고, 허용 범위를 벗어난 내용을 가려낸다.
+ */
+public final class AnswerExtractor {
+
+    public sealed interface Extraction permits Body, FormatError, Violation {
+    }
+
+    /** 반영 가능한 본문. unwrapped는 응답이 메서드 전체를 감싸 보내서 본문만 떼어 냈다는 뜻이다. */
+    public record Body(String body, boolean unwrapped) implements Extraction {
+    }
+
+    /** 본문을 꺼낼 수 없는 응답. 답안 실패로 처리한다. */
+    public record FormatError(String reason) implements Extraction {
+    }
+
+    /** 허용 범위 밖을 바꾸려는 응답. 규칙 위반으로 중단한다. */
+    public record Violation(String reason) implements Extraction {
+    }
+
+    private static final Pattern FENCED_BLOCK = Pattern.compile("```[a-zA-Z0-9_-]*[ \\t]*\\R(.*?)```", Pattern.DOTALL);
+
+    private AnswerExtractor() {
+    }
+
+    public static Extraction extract(String response, CodingTask task) {
+        if (response == null || response.isBlank()) {
+            return new FormatError("응답이 비어 있습니다.");
+        }
+
+        List<String> blocks = new ArrayList<>();
+        Matcher fenced = FENCED_BLOCK.matcher(response);
+        while (fenced.find()) {
+            blocks.add(fenced.group(1));
+        }
+        if (blocks.size() > 1) {
+            return new FormatError("코드 블록이 " + blocks.size() + "개입니다. 하나만 보내야 합니다.");
+        }
+        String code = blocks.isEmpty() ? response : blocks.get(0);
+        if (code.contains("```")) {
+            return new FormatError("코드 블록이 닫히지 않았습니다.");
+        }
+        if (code.isBlank()) {
+            return new FormatError("코드 블록이 비어 있습니다.");
+        }
+        if (code.contains(CodingTask.BODY_BEGIN) || code.contains(CodingTask.BODY_END)) {
+            return new Violation("본문 경계 표시를 응답에 포함했습니다.");
+        }
+
+        boolean unwrapped = false;
+        Matcher exact = exactDeclaration(task.signature()).matcher(code);
+        if (exact.find()) {
+            int open = exact.end() - 1;
+            int close = matchingBrace(code, open);
+            if (close < 0) {
+                return new FormatError("메서드의 닫는 중괄호를 찾지 못했습니다.");
+            }
+            code = code.substring(open + 1, close);
+            unwrapped = true;
+        } else if (anyDeclaration(task.methodName()).matcher(code).find()) {
+            return new Violation("고정된 메서드 선언을 다른 형태로 바꿔 보냈습니다.");
+        }
+
+        if (minimumDepth(code) < 0) {
+            return new Violation("본문이 메서드 범위를 닫고 그 밖의 코드를 추가하려 합니다.");
+        }
+        return new Body(code.strip(), unwrapped);
+    }
+
+    private static Pattern exactDeclaration(String signature) {
+        StringBuilder regex = new StringBuilder();
+        boolean previousWasWord = false;
+        Matcher tokens = Pattern.compile("[\\w.]+|[^\\w\\s]").matcher(signature);
+        while (tokens.find()) {
+            String token = tokens.group();
+            boolean word = Character.isLetterOrDigit(token.charAt(0)) || token.charAt(0) == '_';
+            if (regex.length() > 0) {
+                regex.append(word && previousWasWord ? "\\s+" : "\\s*");
+            }
+            regex.append(Pattern.quote(token));
+            previousWasWord = word;
+        }
+        return Pattern.compile(regex + "\\s*\\{");
+    }
+
+    private static Pattern anyDeclaration(String methodName) {
+        return Pattern.compile("[\\w>\\]]\\s+" + Pattern.quote(methodName) + "\\s*\\([^)]*\\)\\s*(throws[^{;]*)?\\{");
+    }
+
+    /**
+     * 문자열, 문자, 주석 안의 중괄호를 무시하고 가장 낮아진 중괄호 깊이를 구한다.
+     */
+    static int minimumDepth(String code) {
+        int[] state = scan(code, -1);
+        return state[0];
+    }
+
+    /**
+     * open 위치의 여는 중괄호와 짝이 되는 닫는 중괄호 위치. 없으면 -1.
+     */
+    static int matchingBrace(String code, int open) {
+        return scan(code, open)[1];
+    }
+
+    private static int[] scan(String code, int matchFrom) {
+        int depth = 0;
+        int minDepth = 0;
+        int match = -1;
+        int start = Math.max(matchFrom, 0);
+        int i = start;
+        while (i < code.length()) {
+            char c = code.charAt(i);
+            if (code.startsWith("//", i)) {
+                int end = code.indexOf('\n', i);
+                i = end < 0 ? code.length() : end;
+                continue;
+            }
+            if (code.startsWith("/*", i)) {
+                int end = code.indexOf("*/", i + 2);
+                i = end < 0 ? code.length() : end + 2;
+                continue;
+            }
+            if (code.startsWith("\"\"\"", i)) {
+                int end = code.indexOf("\"\"\"", i + 3);
+                i = end < 0 ? code.length() : end + 3;
+                continue;
+            }
+            if (c == '"' || c == '\'') {
+                i = skipQuoted(code, i, c);
+                continue;
+            }
+            if (c == '{') {
+                depth++;
+            } else if (c == '}') {
+                depth--;
+                minDepth = Math.min(minDepth, depth);
+                if (matchFrom >= 0 && depth == 0) {
+                    match = i;
+                    break;
+                }
+            }
+            i++;
+        }
+        return new int[]{minDepth, match};
+    }
+
+    private static int skipQuoted(String code, int from, char quote) {
+        int i = from + 1;
+        while (i < code.length()) {
+            char c = code.charAt(i);
+            if (c == '\\') {
+                i += 2;
+                continue;
+            }
+            if (c == quote || c == '\n') {
+                return i + 1;
+            }
+            i++;
+        }
+        return code.length();
+    }
+}

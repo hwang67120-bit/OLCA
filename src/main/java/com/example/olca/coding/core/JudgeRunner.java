@@ -1,0 +1,162 @@
+package com.example.olca.coding.core;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
+
+/**
+ * 답안 파일 하나를 판정 스크립트에 넘기고 결과를 분류한다. 통과 기준은 판정기(Judge)가 소유한다.
+ */
+public final class JudgeRunner {
+
+    public enum Kind {
+        PASSED, TESTS_FAILED, COMPILE_ERROR, TIMEOUT, CRASHED, ENVIRONMENT_ERROR, RULE_VIOLATION
+    }
+
+    public record JudgeOutcome(Kind kind, String detail, JsonNode result, int exitCode) {
+    }
+
+    private static final int MAX_DETAIL_LENGTH = 2000;
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
+    private final Path projectRoot;
+    private final String runtime;
+    private final long timeoutSeconds;
+
+    public JudgeRunner(Path projectRoot, String runtime, long timeoutSeconds) {
+        this.projectRoot = projectRoot.toAbsolutePath().normalize();
+        this.runtime = runtime;
+        this.timeoutSeconds = timeoutSeconds;
+    }
+
+    public JudgeOutcome judge(CodingTask task, Path answerFile, Path outDir) {
+        Path script = projectRoot.resolve("scripts/coding/judge-attempt.sh");
+        List<Path> scripts = List.of(script, projectRoot.resolve("scripts/coding/sandbox-java.sh"));
+
+        int exitCode;
+        Map<String, String> before;
+        Map<String, String> after;
+        try {
+            Files.createDirectories(outDir);
+            before = fingerprints(task.directory(), scripts, answerFile);
+
+            ProcessBuilder builder = new ProcessBuilder(
+                    "bash", script.toString(), task.directory().toString(), answerFile.toString(), outDir.toString())
+                    .directory(projectRoot.toFile())
+                    .redirectErrorStream(true)
+                    .redirectOutput(outDir.resolve("judge-script.log").toFile());
+            builder.environment().put("JUDGE_RUNTIME", runtime);
+
+            Process process = builder.start();
+            if (!process.waitFor(timeoutSeconds, TimeUnit.SECONDS)) {
+                process.destroyForcibly();
+                return environmentError("판정 스크립트가 " + timeoutSeconds + "초 안에 끝나지 않았습니다.", -1);
+            }
+            exitCode = process.exitValue();
+            after = fingerprints(task.directory(), scripts, answerFile);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return environmentError("판정 실행이 중단되었습니다.", -1);
+        } catch (Exception e) {
+            return environmentError("판정 스크립트를 실행하지 못했습니다: " + e, -1);
+        }
+
+        if (!before.equals(after)) {
+            return new JudgeOutcome(Kind.RULE_VIOLATION,
+                    "실행 중에 판정 파일 또는 답안 파일이 바뀌었습니다: " + changedKeys(before, after), null, exitCode);
+        }
+
+        return switch (exitCode) {
+            case 0 -> readResult(outDir, exitCode);
+            case 20 -> new JudgeOutcome(Kind.COMPILE_ERROR, readLog(outDir.resolve("compile.log")), null, exitCode);
+            case 30 -> new JudgeOutcome(Kind.TIMEOUT, "제한 시간 안에 테스트가 끝나지 않았습니다.", null, exitCode);
+            case 40 -> new JudgeOutcome(Kind.CRASHED,
+                    "판정 결과를 남기지 못하고 프로그램이 종료되었습니다.\n" + readLog(outDir.resolve("run-stderr.log")),
+                    null, exitCode);
+            case 10 -> environmentError("템플릿과 판정기를 컴파일하지 못했습니다.\n"
+                    + readLog(outDir.resolve("preflight.log")), exitCode);
+            default -> environmentError("격리 환경을 준비하지 못했습니다.\n"
+                    + readLog(outDir.resolve("environment-error.log")), exitCode);
+        };
+    }
+
+    private JudgeOutcome readResult(Path outDir, int exitCode) {
+        JsonNode result;
+        try {
+            result = OBJECT_MAPPER.readTree(Files.readString(outDir.resolve("judge-result.json"), StandardCharsets.UTF_8));
+        } catch (Exception e) {
+            return environmentError("판정 결과 파일을 읽지 못했습니다: " + e, exitCode);
+        }
+
+        JsonNode violation = result.get("structureViolation");
+        if (violation != null && !violation.isNull()) {
+            return new JudgeOutcome(Kind.RULE_VIOLATION,
+                    "답안 파일에 허용되지 않은 멤버가 있습니다: " + violation.asString(), result, exitCode);
+        }
+        JsonNode allPassed = result.get("allPassed");
+        if (allPassed == null || !allPassed.isBoolean() || !result.path("cases").isArray()) {
+            return environmentError("판정 결과 형식이 올바르지 않습니다.", exitCode);
+        }
+        return allPassed.asBoolean()
+                ? new JudgeOutcome(Kind.PASSED, "전체 테스트 통과", result, exitCode)
+                : new JudgeOutcome(Kind.TESTS_FAILED, "기대값과 다른 사례가 있습니다.", result, exitCode);
+    }
+
+    private static JudgeOutcome environmentError(String detail, int exitCode) {
+        return new JudgeOutcome(Kind.ENVIRONMENT_ERROR, detail.strip(), null, exitCode);
+    }
+
+    private static Map<String, String> fingerprints(Path taskDirectory, List<Path> scripts, Path answerFile)
+            throws Exception {
+        Map<String, String> fingerprints = new TreeMap<>();
+        try (Stream<Path> files = Files.walk(taskDirectory)) {
+            for (Path file : files.filter(Files::isRegularFile).toList()) {
+                fingerprints.put("task/" + taskDirectory.relativize(file), sha256(file));
+            }
+        }
+        for (Path script : scripts) {
+            fingerprints.put("script/" + script.getFileName(), sha256(script));
+        }
+        fingerprints.put("answer", sha256(answerFile));
+        return fingerprints;
+    }
+
+    private static String sha256(Path file) throws Exception {
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        try (InputStream in = Files.newInputStream(file)) {
+            digest.update(in.readAllBytes());
+        }
+        return HexFormat.of().formatHex(digest.digest());
+    }
+
+    private static List<String> changedKeys(Map<String, String> before, Map<String, String> after) {
+        Map<String, String> all = new TreeMap<>(before);
+        all.putAll(after);
+        return all.keySet().stream()
+                .filter(key -> !java.util.Objects.equals(before.get(key), after.get(key)))
+                .toList();
+    }
+
+    private static String readLog(Path path) {
+        try {
+            String text = Files.readString(path, StandardCharsets.UTF_8).lines()
+                    .filter(line -> !line.startsWith("Picked up "))
+                    .reduce("", (a, b) -> a.isEmpty() ? b : a + "\n" + b);
+            return text.length() <= MAX_DETAIL_LENGTH ? text : text.substring(0, MAX_DETAIL_LENGTH) + "\n...(생략)";
+        } catch (IOException e) {
+            return "(로그 없음)";
+        }
+    }
+}

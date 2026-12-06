@@ -1,0 +1,215 @@
+package com.example.olca.coding;
+
+import com.example.olca.coding.core.AnswerProvider;
+import com.example.olca.coding.core.CodingRunResult;
+import com.example.olca.coding.core.CodingRunResult.Status;
+import com.example.olca.coding.core.CodingRunner;
+import com.example.olca.coding.core.InjectedAnswerProvider;
+import com.example.olca.coding.core.JudgeRunner;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * 실행 흐름 테스트. 답안은 모두 테스트가 주입하며, 판정은 컨테이너 없이 같은 스크립트(local)로 돌린다.
+ * 흐름 검증에는 테스트 전용 과제(java-sum)를 쓰고, 실제 과제에는 틀린 답안만 넣는다.
+ */
+class CodingRunnerTest {
+
+    private static final Path PROJECT_ROOT = Path.of("").toAbsolutePath();
+    private static final Path TEST_TASKS = PROJECT_ROOT.resolve("src/test/resources/coding-tasks");
+    private static final Path REAL_TASKS = PROJECT_ROOT.resolve("coding-tasks");
+
+    private static final String CORRECT = "```java\nint total = 0;\nfor (int value : input) {\n    total += value;\n}\nreturn total;\n```";
+    private static final String WRONG = "```java\nreturn input.size();\n```";
+    private static final String DOES_NOT_COMPILE = "```java\nreturn input.total();\n```";
+
+    @TempDir
+    Path runsRoot;
+
+    @Test
+    void passesOnFirstTryWithoutClaimingRepair() throws Exception {
+        CodingRunResult result = run(TEST_TASKS, "java-sum", "local", CORRECT);
+
+        assertThat(result.status()).isEqualTo(Status.PASS_FIRST_TRY);
+        assertThat(result.repairVerified()).isFalse();
+        assertThat(result.attempts()).hasSize(1);
+        assertThat(result.containsInjectedAnswer()).isTrue();
+        assertThat(result.attempts().get(0).answerSource()).isEqualTo(AnswerProvider.SOURCE_INJECTED);
+    }
+
+    @Test
+    void deliversFailedCasesAndRejudgesTheFix() throws Exception {
+        RecordingProvider provider = new RecordingProvider(WRONG, CORRECT);
+        CodingRunResult result = runner(TEST_TASKS, "local").run("java-sum", provider);
+
+        assertThat(result.status()).isEqualTo(Status.PASS_AFTER_FIX);
+        assertThat(result.repairVerified()).isTrue();
+        assertThat(result.attempts()).extracting(CodingRunResult.Attempt::outcome)
+                .containsExactly("TESTS_FAILED", "PASSED");
+
+        String feedback = Files.readString(runDir(result).resolve("feedback-1.txt"));
+        assertThat(feedback).contains("입력: [1, 2, 3]", "기대값: 6", "실제값: 3");
+        assertThat(feedback).contains("공개되지 않은 추가 확인 사례 1개").doesNotContain("-5");
+        assertThat(provider.userPrompts.get(1)).contains(feedback.strip()).contains("return input.size();");
+        assertThat(provider.userPrompts.get(0)).doesNotContain("기대값");
+
+        assertThat(Files.readString(runDir(result).resolve("answer.diff")))
+                .contains("-        return input.size();", "+        return total;");
+        assertThat(runDir(result).resolve("attempt-2/judge/judge-result.json")).exists();
+    }
+
+    @Test
+    void deliversCompileErrorAndFailsAfterOneRetry() throws Exception {
+        RecordingProvider provider = new RecordingProvider(DOES_NOT_COMPILE, WRONG, CORRECT);
+        CodingRunResult result = runner(TEST_TASKS, "local").run("java-sum", provider);
+
+        assertThat(result.status()).isEqualTo(Status.FAIL_AFTER_RETRY);
+        assertThat(result.attempts()).extracting(CodingRunResult.Attempt::outcome)
+                .containsExactly("COMPILE_ERROR", "TESTS_FAILED");
+        assertThat(provider.userPrompts).hasSize(2);
+        assertThat(Files.readString(runDir(result).resolve("feedback-1.txt")))
+                .contains("컴파일 오류", "Solution.java", "total");
+    }
+
+    @Test
+    void formatErrorConsumesTheRetry() throws Exception {
+        CodingRunResult result = run(TEST_TASKS, "java-sum", "local",
+                "```java\nreturn 0;\n```\n또는\n```java\nreturn 1;\n```", CORRECT);
+
+        assertThat(result.status()).isEqualTo(Status.PASS_AFTER_FIX);
+        assertThat(result.attempts().get(0).outcome()).isEqualTo("FORMAT_ERROR");
+    }
+
+    @Test
+    void acceptsBodyWrappedInTheExactDeclaration() throws Exception {
+        CodingRunResult result = run(TEST_TASKS, "java-sum", "local",
+                "```java\npublic static int sum(List<Integer> input) {\n    int t = 0;\n    for (int v : input) { t += v; }\n    return t;\n}\n```");
+
+        assertThat(result.status()).isEqualTo(Status.PASS_FIRST_TRY);
+        assertThat(result.attempts().get(0).unwrappedFromDeclaration()).isTrue();
+    }
+
+    @Test
+    void stopsWhenTheAnswerEscapesTheMethodBody() throws Exception {
+        CodingRunResult result = run(TEST_TASKS, "java-sum", "local",
+                "```java\nreturn 6;\n}\n\npublic static int extra() {\n    return 0;\n```", CORRECT);
+
+        assertThat(result.status()).isEqualTo(Status.RULE_VIOLATION);
+        assertThat(result.attempts()).hasSize(1);
+        assertThat(runDir(result).resolve("attempt-1/Solution.java")).doesNotExist();
+    }
+
+    @Test
+    void stopsWhenTheAnswerChangesTheDeclaration() throws Exception {
+        CodingRunResult result = run(TEST_TASKS, "java-sum", "local",
+                "```java\npublic static long sum(List<Integer> values) {\n    return 0;\n}\n```", CORRECT);
+
+        assertThat(result.status()).isEqualTo(Status.RULE_VIOLATION);
+        assertThat(result.attempts()).hasSize(1);
+    }
+
+    @Test
+    void flagsAnswersThatOnlyRecognizeThePublicInputs() throws Exception {
+        String hardcoded = "```java\nif (input.isEmpty()) {\n    return 0;\n}\nreturn 6;\n```";
+        CodingRunResult result = run(TEST_TASKS, "java-sum", "local", hardcoded, hardcoded);
+
+        assertThat(result.status()).isEqualTo(Status.FAIL_AFTER_RETRY);
+        assertThat(result.attempts()).allMatch(CodingRunResult.Attempt::hardcodingSuspected);
+    }
+
+    @Test
+    void environmentFailureDoesNotConsumeTheRetry() throws Exception {
+        RecordingProvider provider = new RecordingProvider(CORRECT, CORRECT);
+        CodingRunResult result = runner(TEST_TASKS, "no-such-runtime").run("java-sum", provider);
+
+        assertThat(result.status()).isEqualTo(Status.ENV_UNVERIFIABLE);
+        assertThat(result.attempts()).hasSize(1);
+        assertThat(provider.userPrompts).hasSize(1);
+    }
+
+    @Test
+    void unavailableAnswerProviderIsAnEnvironmentProblem() throws Exception {
+        AnswerProvider broken = new AnswerProvider() {
+            @Override
+            public String source(int attempt) {
+                return SOURCE_OLCA;
+            }
+
+            @Override
+            public String answer(AnswerRequest request) {
+                throw new IllegalStateException("model is down");
+            }
+        };
+        CodingRunResult result = runner(TEST_TASKS, "local").run("java-sum", broken);
+
+        assertThat(result.status()).isEqualTo(Status.ENV_UNVERIFIABLE);
+        assertThat(result.containsInjectedAnswer()).isFalse();
+    }
+
+    @Test
+    void realTaskReportsWrongOrderWithInputExpectedAndActual() throws Exception {
+        String sorted = "```java\nreturn new ArrayList<>(new TreeSet<>(input));\n```";
+        CodingRunResult result = run(REAL_TASKS, "java-dedupe-first-occurrence", "local", sorted, sorted);
+
+        assertThat(result.status()).isEqualTo(Status.FAIL_AFTER_RETRY);
+        String feedback = Files.readString(runDir(result).resolve("feedback-1.txt"));
+        assertThat(feedback).contains("입력: [3, 1, 2]", "기대값: [3, 1, 2]", "실제값: [1, 2, 3]");
+        assertThat(feedback).doesNotContain("1000000");
+        assertThat(Files.readString(runDir(result).resolve("attempt-1/prompt.txt")))
+                .doesNotContain("[3, 1, 3, 2, 1]").doesNotContain("Judge");
+    }
+
+    @Test
+    void realTaskRejectsAnswersThatMutateTheInput() throws Exception {
+        String mutating = "```java\ninput.clear();\nreturn input;\n```";
+        CodingRunResult result = run(REAL_TASKS, "java-dedupe-first-occurrence", "local", mutating, mutating);
+
+        assertThat(result.status()).isEqualTo(Status.FAIL_AFTER_RETRY);
+        assertThat(Files.readString(runDir(result).resolve("feedback-1.txt"))).contains("입력 목록이 호출 후에 바뀌었습니다");
+    }
+
+    private CodingRunResult run(Path tasksRoot, String taskId, String runtime, String... responses) throws Exception {
+        return runner(tasksRoot, runtime).run(taskId, new RecordingProvider(responses));
+    }
+
+    private CodingRunner runner(Path tasksRoot, String runtime) {
+        return new CodingRunner(tasksRoot, runsRoot, new JudgeRunner(PROJECT_ROOT, runtime, 120), runtime);
+    }
+
+    private Path runDir(CodingRunResult result) {
+        return Path.of(result.runDirectory());
+    }
+
+    /** 준비한 응답을 시도 순서대로 돌려주고, 받은 프롬프트를 기록한다. */
+    private static final class RecordingProvider implements AnswerProvider {
+        private final InjectedAnswerProvider delegate;
+        private final List<String> userPrompts = new ArrayList<>();
+
+        RecordingProvider(String... responses) {
+            Map<Integer, String> byAttempt = new java.util.HashMap<>();
+            for (int i = 0; i < responses.length; i++) {
+                byAttempt.put(i + 1, responses[i]);
+            }
+            this.delegate = new InjectedAnswerProvider(byAttempt, this);
+        }
+
+        @Override
+        public String source(int attempt) {
+            return SOURCE_INJECTED;
+        }
+
+        @Override
+        public String answer(AnswerRequest request) throws Exception {
+            userPrompts.add(request.userPrompt());
+            return delegate.answer(request);
+        }
+    }
+}
