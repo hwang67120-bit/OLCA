@@ -238,14 +238,14 @@ class CodingRunCliTest {
         assertThat(summary).contains(
                 "| m | 근거 없음 | 0 | 1 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |",
                 "| m | 근거 있음 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 1 | 0 | 0 |",
-                "| java-a | 형식 오류 후 통과 → 고쳐서 통과 | 같은 본문 반복 후 실패 → 형식 오류 두 번 |",
+                "| java-a | 형식 오류 후 통과 → 고쳐서 통과 | 같은 본문 반복 후 실패 → 형식 오류만 반복 |",
                 "| java-b | 고쳤지만 실패 → 규칙 위반 | 환경 문제 → 1차 통과 |",
                 "기록된 실행 8회 중 집계 대상 실행 7회(답안 실행 전에 중단된 규칙 위반 포함), 제외 1회",
                 "| m | 2 | 근거 없음 | 0/1 (0%) | 0/1 (0%) | 1 |",
                 "- m · 근거 없음 · java-b · 시드 2 · 환경 문제: 사유",
-                // 집계 대상, 형식 오류를 겪은 실행, 답안 테스트가 돈 실행, 근거 예제가 들어간 실행, 최종 통과
-                "| m | 근거 없음 | 3 | 1 | 3 | 0 | 1 |",
-                "| m | 근거 있음 | 4 | 1 | 2 | 0 | 2 |",
+                // 집계 대상, 형식 오류를 겪은 실행, 연산이 차단된 적 있는 실행, 답안 테스트가 돈 실행, 근거 예제가 들어간 실행, 최종 통과, 테스트가 돈 실행 중 통과
+                "| m | 근거 없음 | 3 | 1 | 0 | 3 | 0 | 1 | 1/3 (33%) |",
+                "| m | 근거 있음 | 4 | 1 | 0 | 2 | 0 | 2 | 2/2 (100%) |",
                 "근거 예제가 실제로 들어간 짝 0개만 보면");
         // 환경 문제로 빠진 java-b 시드 2는 짝에 들어가지 않는다.
         assertThat(summary).contains("### m (짝 3개)", "| 전체 | 3 | 최종 통과 | 1 | 0 | 0 | 2 |");
@@ -257,6 +257,84 @@ class CodingRunCliTest {
                 + ",\"runtime\":\"docker\",\"status\":\"" + status + "\",\"repeatedAnswer\":" + repeated
                 + ",\"outcomes\":[" + (outcomes.length == 0 ? "" : "\"" + String.join("\",\"", outcomes) + "\"")
                 + "],\"detail\":\"사유\"}";
+    }
+
+    @Test
+    void fixPairsScriptRunsBothModesFromTheSameFailureAndAsksForTheAnalysisVerdictFirst() throws Exception {
+        Path source = runsRoot.resolve("fifth");
+        String sourceRun = "20260101T000000Z-java-sum-abc123";
+        Path sourceDir = Files.createDirectories(source.resolve("coding-runs").resolve(sourceRun).resolve("attempt-1")).getParent();
+        Files.writeString(sourceDir.resolve("attempt-1/body.txt"), "return input.size();\n");
+        Files.writeString(sourceDir.resolve("feedback-1.txt"), "실행은 됐지만 일부 사례가 실패했습니다.\n- 양수\n  입력: [1, 2, 3]\n  기대값: 6\n");
+        Files.writeString(sourceDir.resolve("result.json"), "{\"taskId\":\"java-sum\",\"attempts\":[{\"outcome\":\"TESTS_FAILED\","
+                + "\"publicFailed\":1,\"holdoutFailed\":1}]}");
+        Path out = runsRoot.resolve("sixth");
+        String port = "http://127.0.0.1:" + ollama.getAddress().getPort();
+        // guided 수정, diagnose 원인 분석, diagnose 수정 순서로 응답한다.
+        replies.add("```java\nreturn input.size();\n```");
+        replies.add("입력 [1, 2, 3]에서 합이 아니라 목록의 크기 3을 돌려줍니다.");
+        replies.add(SUM_BODY);
+
+        String ran = script("run", "--source", source.toString(), "--out", out.toString(), "--model", "test-model",
+                "--seed", "101", "--runtime", "local", "--runs", sourceRun + ",20260101T000000Z-java-sum-missing",
+                "--classpath", System.getProperty("java.class.path"), "--ollama-url", port,
+                "--tasks-dir", PROJECT_ROOT.resolve("src/test/resources/coding-tasks").toString());
+        assertThat(ran).contains("두 조건 실행 완료", "확인 불가").doesNotContain("PASS").doesNotContain("통과");
+        synchronized (requests) {
+            assertThat(requests).hasSize(3);
+            // 비공개 사례의 입력은 어느 요청에도 없다.
+            assertThat(requests).allSatisfy(request -> assertThat(request.toString()).doesNotContain("-5, 5, 10"));
+        }
+        String review = Files.readString(out.resolve("review/java-sum.md"));
+        assertThat(review).contains("return input.size();", "입력: [1, 2, 3]", "목록의 크기 3")
+                .doesNotContain("int total").doesNotContain("-5, 5, 10").doesNotContain("PASS");
+
+        // 평가를 적기 전에는 판단표를 만들지 않는다.
+        assertThat(scriptExit("summary", "--out", out.toString())).isNotZero();
+        assertThat(Files.exists(out.resolve("summary.md"))).isFalse();
+        Path reason = runsRoot.resolve("reason.txt");
+        Files.writeString(reason, "크기를 돌려주는 줄을 짚음\n");
+        script("judge", "--out", out.toString(), "--task", "java-sum", "--verdict", "correct", "--reason-file", reason.toString());
+        assertThat(scriptExit("judge", "--out", out.toString(), "--task", "java-sum", "--verdict", "wrong", "--reason", "changed"))
+                .isNotZero();
+
+        String summary = script("summary", "--out", out.toString());
+        assertThat(summary).contains(
+                "| java-sum | TESTS_FAILED (공개 실패 1 · 비공개 실패 1) | 실패 (공개 실패 1 · 비공개 실패 1) · 1차와 같은 본문 "
+                        + "| 정확 - 크기를 돌려주는 줄을 짚음 | 통과 (공개 실패 0 · 비공개 실패 0) | diagnose만 통과 · 수정 본문 다름 |",
+                "- diagnose만 통과: 1건 (java-sum)", "| 정확 | 1건 (java-sum) | 0건 |",
+                "- 확인 불가: 1건 (java-sum)",
+                "두 수정 요청이 원인 분석을 덧붙인 부분만 다름: 예", "모델 요청 1회", "모델 요청 2회", sourceRun,
+                "격리되지 않은 판정 환경");
+        JsonNode pairs = OBJECT_MAPPER.readTree(Files.readString(out.resolve("pairs.json")));
+        assertThat(pairs.get(0).path("guided").path("bodySha256").asString())
+                .isEqualTo(pairs.get(0).path("bodySha256").asString()).hasSize(64);
+        assertThat(pairs.get(0).path("diagnose").path("feedbackSha256").asString())
+                .isEqualTo(pairs.get(0).path("feedbackSha256").asString());
+        // 원본 폴더는 그대로다.
+        try (var files = Files.list(sourceDir)) {
+            assertThat(files.map(path -> path.getFileName().toString())).containsExactlyInAnyOrder(
+                    "attempt-1", "feedback-1.txt", "result.json");
+        }
+    }
+
+    private String script(String... arguments) throws Exception {
+        Process process = scriptProcess(arguments);
+        String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        assertThat(process.waitFor()).as(output).isZero();
+        return output;
+    }
+
+    private int scriptExit(String... arguments) throws Exception {
+        Process process = scriptProcess(arguments);
+        process.getInputStream().readAllBytes();
+        return process.waitFor();
+    }
+
+    private Process scriptProcess(String... arguments) throws Exception {
+        List<String> command = new ArrayList<>(List.of("python3", "scripts/experiments/run-fix-pairs.py"));
+        command.addAll(List.of(arguments));
+        return new ProcessBuilder(command).directory(PROJECT_ROOT.toFile()).redirectErrorStream(true).start();
     }
 
     private static void respond(com.sun.net.httpserver.HttpExchange exchange, Object value) throws java.io.IOException {

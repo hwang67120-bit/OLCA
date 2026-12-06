@@ -672,6 +672,60 @@ class CodingRunnerTest {
         assertThat(Files.readString(runDir(result).resolve("attempt-3/analysis.txt"))).contains("목록의 크기");
     }
 
+    @Test
+    void fixedStartSkipsTheFirstAnswerAndGivesBothModesTheSameFailedBodyAndFeedback() throws Exception {
+        Path source = runsRoot.resolve("20260101T000000Z-java-sum-abc123");
+        Files.createDirectories(source.resolve("attempt-1"));
+        Files.writeString(source.resolve("attempt-1/body.txt"), "return input.size();\n");
+        Files.writeString(source.resolve("feedback-1.txt"),
+                "실행은 됐지만 일부 사례가 실패했습니다.\n- 공개 1\n  입력: [1, 2, 3]\n  기대값: 6\n  실제값: 3\n");
+        CodingRunner.FixedStart start = CodingRunner.FixedStart.load(source);
+
+        RecordingProvider guidedProvider = new RecordingProvider("쓰이지 않는 1차", CORRECT);
+        CodingRunResult guided = runner(TEST_TASKS, "local")
+                .withFixedStart(start, CodingRunner.SelfCheckMode.GUIDED).run("java-sum", guidedProvider);
+        RecordingProvider diagnoseProvider = new RecordingProvider("쓰이지 않는 1차", WRONG);
+        CodingRunResult diagnose = runner(TEST_TASKS, "local")
+                .withFixedStart(start, CodingRunner.SelfCheckMode.DIAGNOSE).run("java-sum", diagnoseProvider);
+
+        // 조건마다 수정 요청은 한 번이고, 그 결과로 끝난다. 수정은 2차 시도로 기록된다.
+        assertThat(guided.status()).isEqualTo(Status.PASS_AFTER_FIX);
+        assertThat(guided.attempts()).hasSize(1);
+        assertThat(guided.attempts().get(0).attempt()).isEqualTo(2);
+        assertThat(guidedProvider.userPrompts).hasSize(1);
+        assertThat(guidedProvider.analysisPrompts).isEmpty();
+        assertThat(diagnose.status()).isEqualTo(Status.FAIL_AFTER_RETRY);
+        assertThat(diagnose.attempts()).hasSize(1);
+        assertThat(diagnose.attempts().get(0).repeatedPreviousAnswer()).isTrue();
+        assertThat(diagnoseProvider.userPrompts).hasSize(1);
+        assertThat(diagnoseProvider.analysisPrompts).hasSize(1);
+
+        // 두 수정 요청은 원인 분석을 덧붙인 부분만 다르다.
+        String appended = "\n\n[고치기 전에 직접 쓴 원인 분석]\n분석: 합이 아니라 목록의 크기를 반환하고 있습니다.";
+        assertThat(guidedProvider.userPrompts.get(0)).contains("return input.size();", "입력: [1, 2, 3]")
+                .doesNotContain("원인 분석");
+        assertThat(diagnoseProvider.userPrompts.get(0)).contains(appended);
+        assertThat(diagnoseProvider.userPrompts.get(0).replace(appended, "")).isEqualTo(guidedProvider.userPrompts.get(0));
+        assertThat(diagnoseProvider.analysisPrompts.get(0)).contains("return input.size();", "입력: [1, 2, 3]");
+
+        // 어디서 가져왔는지와 해시가 두 실행에 똑같이 남는다.
+        String guidedOrigin = Files.readString(runDir(guided).resolve("fixed-start.json"));
+        assertThat(guidedOrigin).contains("20260101T000000Z-java-sum-abc123", start.bodySha256(), start.feedbackSha256());
+        assertThat(Files.readString(runDir(diagnose).resolve("fixed-start.json")))
+                .contains(start.bodySha256(), start.feedbackSha256());
+        assertThat(start.bodySha256()).hasSize(64).isNotEqualTo(start.feedbackSha256());
+        assertThat(Files.readString(runDir(diagnose).resolve("attempt-2/analysis.txt"))).contains("목록의 크기");
+    }
+
+    @Test
+    void fixedStartNeedsTheSourceFilesAndAGuidedMode() throws Exception {
+        Path empty = Files.createDirectories(runsRoot.resolve("no-source"));
+        assertThatThrownBy(() -> CodingRunner.FixedStart.load(empty)).isInstanceOf(IllegalArgumentException.class);
+        CodingRunner.FixedStart start = new CodingRunner.FixedStart("x", "return 0;", "피드백", "a", "b");
+        assertThatThrownBy(() -> runner(TEST_TASKS, "local").withFixedStart(start, CodingRunner.SelfCheckMode.BASIC))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
     private CodingRunResult run(Path tasksRoot, String taskId, String runtime, String... responses) throws Exception {
         return runner(tasksRoot, runtime).run(taskId, new RecordingProvider(responses));
     }

@@ -42,6 +42,8 @@ public final class CodingRunCli {
                                       guided: 나아졌는지 비교해 알려 주고 나빠진 수정은 버린다. 예외가 난 줄을 알려 주고
                                               공개 사례의 값을 그대로 적은 본문은 실행하지 않는다
                                       diagnose: guided에 더해, 고치기 전에 원인을 먼저 쓰게 한다
+              --fix-from <실행 폴더>  1차 답안을 받지 않고 그 실행의 attempt-1/body.txt와 feedback-1.txt에서 출발해
+                                      한 번만 고치게 한다. --self-check-mode guided|diagnose와 함께 쓴다
               --seed <정수>           모델 요청에 넣을 시드 (기본 42). 실제로 보낸 값은 model-requests.json에 남는다
               --inject-1 <파일>       1차 답안을 모델 대신 이 파일의 응답으로 대체 (검증용)
               --inject-2 <파일>       2차 답안을 대체
@@ -68,7 +70,7 @@ public final class CodingRunCli {
                 String name = args[index];
                 switch (name) {
                     case "--no-evidence", "--quiet", "--self-check" -> options.put(name, "true");
-                    case "--task", "--model", "--seed", "--self-check-fixes", "--self-check-mode", "--ollama-url", "--runtime", "--inject-1", "--inject-2", "--root",
+                    case "--task", "--model", "--seed", "--self-check-fixes", "--self-check-mode", "--fix-from", "--ollama-url", "--runtime", "--inject-1", "--inject-2", "--root",
                          "--tasks-dir", "--runs-dir", "--evidence-dir" -> {
                         if (++index >= args.length) {
                             throw new IllegalArgumentException(name + " 뒤에 값이 필요합니다.");
@@ -129,6 +131,18 @@ public final class CodingRunCli {
                 } catch (IllegalArgumentException e) {
                     throw new IllegalArgumentException("--self-check-mode는 basic, guided, diagnose 중 하나여야 합니다.");
                 }
+            }
+
+            if (options.containsKey("--fix-from")) {
+                CodingRunner.SelfCheckMode mode;
+                try {
+                    mode = CodingRunner.SelfCheckMode.valueOf(options.getOrDefault("--self-check-mode", "").toUpperCase());
+                } catch (IllegalArgumentException e) {
+                    throw new IllegalArgumentException("--fix-from에는 --self-check-mode guided 또는 diagnose가 필요합니다.");
+                }
+                runner = runner.withFixedStart(
+                        CodingRunner.FixedStart.load(Path.of(options.get("--fix-from")).toAbsolutePath().normalize()),
+                        mode);
             }
 
             RunProgressListener listener = options.containsKey("--quiet") ? RunProgressListener.NONE

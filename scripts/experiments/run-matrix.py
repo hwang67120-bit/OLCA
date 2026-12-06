@@ -207,7 +207,7 @@ def violation_kind(run):
 
 
 PATHS = ("1차 통과", "형식 오류 후 통과", "고쳐서 통과", "같은 본문 반복 후 실패", "고쳤지만 실패",
-         "형식 오류 후 실패", "형식 오류 두 번", "규칙 위반", "연산 제한 위반", "공개 사례만 통과")
+         "형식 오류 후 실패", "형식 오류만 반복", "규칙 위반", "연산 제한 위반", "공개 사례만 통과")
 
 
 def path(run):
@@ -222,7 +222,7 @@ def path(run):
         if run.get("lastPublicFailed") == 0 and run.get("lastHoldoutFailed", 0) > 0:
             return "공개 사례만 통과"
         if first == "FORMAT_ERROR":
-            return "형식 오류 두 번" if outcomes[1:] == ["FORMAT_ERROR"] else "형식 오류 후 실패"
+            return "형식 오류만 반복" if set(outcomes) == {"FORMAT_ERROR"} else "형식 오류 후 실패"
         return "같은 본문 반복 후 실패" if run.get("repeatedAnswer") else "고쳤지만 실패"
     if status == "RULE_VIOLATION":
         return "연산 제한 위반" if violation_kind(run) == "operation" else "규칙 위반"
@@ -262,6 +262,7 @@ def summarize(runs):
             "formatErrorSeen": count(lambda run: "FORMAT_ERROR" in (run.get("outcomes") or [])),
             "testsRan": count(lambda run: any(outcome in ("PASSED", "TESTS_FAILED", "TIMEOUT")
                                               for outcome in (run.get("outcomes") or []))),
+            "operationBlockedSeen": count(lambda run: "OPERATION_BLOCKED" in (run.get("outcomes") or [])),
             "notCounted": len(selected) - len(judged),
         }
 
@@ -362,9 +363,11 @@ def markdown(summary, runs, conditions):
     lines = ["# 코딩 과제 실험 결과", "",
              "\"1차 통과\"와 \"최종 통과\"의 분모는 환경 문제와 실행 오류(마지막 열)를 뺀 전체 실행입니다. 규칙 위반도 분모에 들어갑니다.",
              "\"1차 통과\"는 재시도 없이 통과한 비율, \"최종 통과\"는 한 번 고친 뒤까지 포함한 비율입니다.",
-             "\"형식 위반\"은 고정 선언을 바꾸거나 경계 표시를 없애 즉시 중단된 실행, \"연산 제한 위반\"은 허용되지 않은 연산을 쓴 실행입니다.",
+             "\"형식 위반\"은 고정 선언을 바꾸거나 경계 표시를 없애 즉시 중단된 실행, \"연산 제한 위반\"은 허용되지 않은 연산을 써서 그대로 끝난 실행입니다.",
+             "자체 검증에서는 연산이 차단돼도 고칠 기회가 있어 여기에 들어가지 않습니다. 차단된 시도가 있었던 실행은 \"답안이 어디까지 갔는지\" 표에서 셉니다.",
              "재시도로 넘어간 형식 오류는 \"형식 위반\"에 들어가지 않습니다. 아래 \"답안이 어디까지 갔는지\" 표에서 따로 셉니다.",
-             "\"실행된 답안 중 통과\"는 형식 위반을 분모에서 뺀 최종 통과율로, 응답 형식과 풀이 능력을 따로 보기 위한 값입니다.",
+             "\"실행된 답안 중 통과\"는 형식 위반으로 즉시 중단된 실행만 분모에서 뺀 최종 통과율입니다. 형식 오류나 연산 차단만 반복해 테스트가 한 번도 돌지 않은 실행은 분모에 남습니다.",
+             "테스트가 한 번이라도 돈 실행만 분모로 한 값은 \"답안이 어디까지 갔는지\" 표의 \"테스트가 돈 실행 중 통과\"입니다.",
              "\"재시도에서 같은 답\"은 실패 내용을 받고도 이전과 같은 본문을 다시 낸 실행 수입니다.", ""]
     if any(run["runtime"] != "docker" for run in runs):
         lines += ["**주의: 격리되지 않은 판정 환경(local)에서 돌린 실행이 들어 있습니다. 근거 자료로 쓰면 안 됩니다.**", ""]
@@ -407,15 +410,16 @@ def markdown(summary, runs, conditions):
         lines.append("| %s | %s | %s |" % (entry["model"], label(entry["evidence"]),
                                          " | ".join(str(entry["paths"][name]) for name in PATHS)))
     lines += ["", "## 답안이 어디까지 갔는지", "",
-              "\"형식 오류를 겪은 실행\"은 1차나 2차 응답이 형식 오류로 실행되지 않은 실행입니다(재시도로 통과한 것 포함).",
+              "\"형식 오류를 겪은 실행\"은 어느 시도에서든 응답이 형식 오류로 실행되지 않은 적이 있는 실행입니다(뒤에 통과한 것 포함).",
+              "\"연산이 차단된 적 있는 실행\"은 자체 검증에서 허용되지 않은 연산 때문에 실행되지 않은 시도가 있었던 실행입니다(뒤에 통과한 것 포함).",
               "\"답안 테스트가 돈 실행\"은 답안이 한 번이라도 판정 사례로 실행된 실행입니다. 나머지는 풀이를 재지 못했습니다.", "",
-              "| 모델 | 근거 | 집계 대상 | 형식 오류를 겪은 실행 | 답안 테스트가 돈 실행 | 근거 예제가 들어간 실행 | 최종 통과 |",
-              "|---|---|---|---|---|---|---|"]
+              "| 모델 | 근거 | 집계 대상 | 형식 오류를 겪은 실행 | 연산이 차단된 적 있는 실행 | 답안 테스트가 돈 실행 | 근거 예제가 들어간 실행 | 최종 통과 | 테스트가 돈 실행 중 통과 |",
+              "|---|---|---|---|---|---|---|---|---|"]
     for entry in summary["conditions"]:
         a = entry["all"]
-        lines.append("| %s | %s | %d | %d | %d | %d | %d |" % (
-            entry["model"], label(entry["evidence"]), a["judged"], a["formatErrorSeen"], a["testsRan"],
-            a["withEvidence"], a["finalPass"]))
+        lines.append("| %s | %s | %d | %d | %d | %d | %d | %d | %s |" % (
+            entry["model"], label(entry["evidence"]), a["judged"], a["formatErrorSeen"], a["operationBlockedSeen"],
+            a["testsRan"], a["withEvidence"], a["finalPass"], rate(a["finalPass"], a["testsRan"])))
     lines += ["", "## 시드별 요약", "", "| 모델 | 시드 | 근거 | 1차 통과 | 최종 통과 | 제외 |", "|---|---|---|---|---|---|"]
     for s in sorted(summary["seeds"], key=lambda s: (s["model"], s["seed"], s["evidence"])):
         lines.append("| %s | %s | %s | %s | %s | %d |" % (

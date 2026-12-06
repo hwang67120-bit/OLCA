@@ -44,6 +44,7 @@ public final class CodingRunner {
     private final EvidenceFinder evidenceFinder;
     private final int selfCheckFixLimit;
     private final SelfCheckMode selfCheckMode;
+    private final FixedStart fixedStart;
 
     /**
      * BASIC: 실행 결과를 주고 다시 받기만 한다.
@@ -76,14 +77,63 @@ public final class CodingRunner {
         return new CodingRunner(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, fixLimit, mode);
     }
 
+    /**
+     * 1차 답안을 새로 받지 않고, 이전 실행에 남은 실패 본문과 그때의 공개 피드백에서 출발해 한 번만 고치게 하는 실행기를
+     * 돌려준다. 같은 실패 답안을 두 방식(guided, diagnose)에 넣어 고치는 단계만 비교하기 위한 것이다.
+     * 고친 답안은 공개·비공개 사례 전체로 판정하고 끝낸다. 기록에서 이 수정은 2차 시도로 남는다.
+     */
+    public CodingRunner withFixedStart(FixedStart start, SelfCheckMode mode) {
+        if (mode != SelfCheckMode.GUIDED && mode != SelfCheckMode.DIAGNOSE) {
+            throw new IllegalArgumentException("고정한 실패 답안에서 출발하는 실행은 guided 또는 diagnose여야 합니다.");
+        }
+        return new CodingRunner(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, 1, mode, start);
+    }
+
+    /** 이전 실행에서 가져온 실패 본문과 공개 피드백. 해시는 원본 파일의 바이트로 계산한다. */
+    public record FixedStart(String sourceRunId, String body, String feedback, String bodySha256,
+                             String feedbackSha256) {
+        public static FixedStart load(Path sourceRunDirectory) throws IOException {
+            Path bodyFile = sourceRunDirectory.resolve("attempt-1").resolve("body.txt");
+            Path feedbackFile = sourceRunDirectory.resolve("feedback-1.txt");
+            if (!Files.isRegularFile(bodyFile) || !Files.isRegularFile(feedbackFile)) {
+                throw new IllegalArgumentException("원본 실행에 attempt-1/body.txt 또는 feedback-1.txt가 없습니다: "
+                        + sourceRunDirectory);
+            }
+            byte[] body = Files.readAllBytes(bodyFile);
+            byte[] feedback = Files.readAllBytes(feedbackFile);
+            // body.txt는 본문 뒤에 줄바꿈 하나를 붙여 저장한 것이라, 원래 실행에서 쓰인 본문으로 되돌린다.
+            String bodyText = new String(body, StandardCharsets.UTF_8);
+            if (bodyText.endsWith("\n")) {
+                bodyText = bodyText.substring(0, bodyText.length() - 1);
+            }
+            return new FixedStart(sourceRunDirectory.getFileName().toString(), bodyText,
+                    new String(feedback, StandardCharsets.UTF_8), sha256(body), sha256(feedback));
+        }
+
+        private static String sha256(byte[] bytes) {
+            try {
+                return HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes));
+            } catch (java.security.NoSuchAlgorithmException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+    }
+
     /** evidenceFinder가 null이면 근거 검색 없이 과제 글만으로 답안을 요청한다. */
     public CodingRunner(Path tasksRoot, Path runsRoot, JudgeRunner judgeRunner, String runtime,
                         EvidenceFinder evidenceFinder) {
-        this(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, 0, null);
+        this(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, 0, null, null);
     }
 
     private CodingRunner(Path tasksRoot, Path runsRoot, JudgeRunner judgeRunner, String runtime,
                          EvidenceFinder evidenceFinder, int selfCheckFixLimit, SelfCheckMode selfCheckMode) {
+        this(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, selfCheckFixLimit, selfCheckMode, null);
+    }
+
+    private CodingRunner(Path tasksRoot, Path runsRoot, JudgeRunner judgeRunner, String runtime,
+                         EvidenceFinder evidenceFinder, int selfCheckFixLimit, SelfCheckMode selfCheckMode,
+                         FixedStart fixedStart) {
+        this.fixedStart = fixedStart;
         this.selfCheckFixLimit = selfCheckFixLimit;
         this.selfCheckMode = selfCheckMode;
         this.evidenceFinder = evidenceFinder;
@@ -156,7 +206,26 @@ public final class CodingRunner {
         String baseFeedback = null;
         boolean caseFailuresShown = false;
         int maxAttempts = selfCheck ? 1 + selfCheckFixLimit : MAX_ATTEMPTS;
-        for (int number = 1; number <= maxAttempts && status == null; number++) {
+        int firstNumber = 1;
+        if (fixedStart != null) {
+            // 1차 답안은 받지 않는다. 가져온 본문과 피드백을 그대로 남기고 2차(수정)부터 시작한다.
+            previousAnswer = fixedStart.body();
+            feedback = fixedStart.feedback();
+            caseFailuresShown = true;
+            firstNumber = 2;
+            Files.createDirectories(runDir.resolve("attempt-1"));
+            write(runDir.resolve("attempt-1").resolve("body.txt"), fixedStart.body() + "\n");
+            write(runDir.resolve("feedback-1.txt"), fixedStart.feedback());
+            feedbackFile = "feedback-1.txt";
+            java.util.Map<String, Object> origin = new java.util.LinkedHashMap<>();
+            origin.put("sourceRunId", fixedStart.sourceRunId());
+            origin.put("bodySha256", fixedStart.bodySha256());
+            origin.put("feedbackSha256", fixedStart.feedbackSha256());
+            origin.put("mode", selfCheckMode.name().toLowerCase());
+            write(runDir.resolve("fixed-start.json"),
+                    OBJECT_MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(origin) + "\n");
+        }
+        for (int number = firstNumber; number <= maxAttempts && status == null; number++) {
             Path attemptDir = runDir.resolve("attempt-" + number);
             Files.createDirectories(attemptDir);
             String source = provider.source(number);
