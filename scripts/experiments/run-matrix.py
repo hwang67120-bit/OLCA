@@ -314,7 +314,8 @@ def markdown(summary, runs, conditions):
               "- 시험한 커밋: %s" % listed(setup["commits"]),
               "- 모델 digest: %s" % listed(setup["modelDigests"]),
               "- 시드: %s (온도 0)" % listed(setup["seeds"]),
-              "- 판정 환경: %s · 이미지 %s" % (listed(setup["runtimes"]), listed(setup["judgeImages"])),
+              "- 판정 환경: %s · 판정 이미지 id %d가지(시도마다 새로 만든 이미지의 id라 실행마다 다릅니다. 목록은 summary.json)" % (
+                  listed(setup["runtimes"]), len(setup["judgeImages"])),
               "- 기록된 실행 %d회 중 집계 대상 실행 %d회(답안 실행 전에 중단된 규칙 위반 포함), 제외 %d회(환경 문제·실행 오류. 사유는 맨 아래)" % (
                   completion["runs"], completion["judged"], completion["excluded"])]
     if completion.get("planned") is not None:
