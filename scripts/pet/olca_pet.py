@@ -5,7 +5,7 @@
 누가 실행을 시작했는지와 무관하게(예: Codex가 API로 시작한 실행) 서버의 진행 기록을 읽어 표시한다.
 
 표준 라이브러리만 쓴다. 사용법: python olca_pet.py [--url http://localhost:8080]
-끌어서 옮기기, 두 번 눌러 말풍선 숨기기/보이기, 오른쪽 버튼으로 메뉴.
+끌어서 옮기기, 두 번 눌러 앱 창 열기(과제 실행·결과 보기), 오른쪽 버튼으로 메뉴.
 """
 import argparse
 import json
@@ -18,6 +18,8 @@ import tkinter.font as tkfont
 import urllib.error
 import urllib.request
 from pathlib import Path
+
+from olca_window import AppWindow
 
 SPRITES = Path(__file__).with_name("sprites.png")
 CELL_W, CELL_H = 96, 100
@@ -55,7 +57,7 @@ class Pet:
         self.frame = 0
         self.bubble_visible = True
         self.title = "대기 중이에요."
-        self.detail = "실행이 시작되면 여기서 알려 드릴게요."
+        self.detail = "펫을 두 번 누르면 창이 열려요."
         self.tone = "idle"
 
         self.root = tk.Tk()
@@ -85,8 +87,13 @@ class Pet:
 
         self.canvas.bind("<ButtonPress-1>", self.start_drag)
         self.canvas.bind("<B1-Motion>", self.drag)
-        self.canvas.bind("<Double-Button-1>", lambda event: self.toggle_bubble())
+        mono = "Consolas" if sys.platform.startswith("win") else "TkFixedFont"
+        self.window = AppWindow(self.root, self.base_url, lambda call: self.events.put(("call", call)),
+                                ((family, 10), (mono, 10)))
+        self.window.top.withdraw()
+        self.canvas.bind("<Double-Button-1>", lambda event: self.window.show())
         self.menu = tk.Menu(self.root, tearoff=0)
+        self.menu.add_command(label="창 열기", command=self.window.show)
         self.menu.add_command(label="말풍선 숨기기/보이기", command=self.toggle_bubble)
         self.menu.add_separator()
         self.menu.add_command(label="종료", command=self.root.destroy)
@@ -139,12 +146,19 @@ class Pet:
         try:
             while True:
                 kind, event = self.events.get_nowait()
+                if kind == "call":
+                    event()
+                    continue
                 if kind == "event":
                     self.apply(event)
+                    self.window.on_event(event)
                 elif kind == "disconnected":
+                    self.window.on_disconnected()
                     self.show("idle", "wait", "서버에 연결할 수 없어요.", self.base_url + " 이 떠 있는지 확인해 주세요.")
-                elif self.tone == "wait":
-                    self.show("idle", "idle", "대기 중이에요.", "실행이 시작되면 여기서 알려 드릴게요.")
+                else:
+                    self.window.on_connected()
+                    if self.tone == "wait":
+                        self.show("idle", "idle", "대기 중이에요.", "펫을 두 번 누르면 창이 열려요.")
                 changed = True
         except queue.Empty:
             pass

@@ -1,6 +1,7 @@
 package com.example.olca.coding.web;
 
 import com.example.olca.coding.core.AnswerProvider;
+import com.example.olca.coding.core.CodingRunArchive;
 import com.example.olca.coding.core.CodingRunResult;
 import com.example.olca.coding.core.CodingRunner;
 import com.example.olca.coding.core.InjectedAnswerProvider;
@@ -11,7 +12,9 @@ import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Service
 public class CodingRunService {
@@ -21,6 +24,7 @@ public class CodingRunService {
     private final OllamaAnswerProvider ollamaAnswerProvider;
     private final CodingRunner codingRunner;
     private final CodingRunMonitor monitor;
+    private final CodingRunArchive archive;
 
     public CodingRunService(
             OllamaAnswerProvider ollamaAnswerProvider,
@@ -30,12 +34,23 @@ public class CodingRunService {
         Path projectRoot = Path.of(System.getProperty("user.dir")).toAbsolutePath().normalize();
         this.ollamaAnswerProvider = ollamaAnswerProvider;
         this.monitor = monitor;
+        this.archive = new CodingRunArchive(projectRoot.resolve("coding-tasks"), projectRoot.resolve("coding-runs"));
         this.codingRunner = new CodingRunner(
                 projectRoot.resolve("coding-tasks"),
                 projectRoot.resolve("coding-runs"),
                 new JudgeRunner(projectRoot, runtime, JUDGE_TIMEOUT_SECONDS),
                 runtime
         );
+    }
+
+    public Mono<List<CodingRunArchive.TaskSummary>> tasks() {
+        return Mono.fromCallable(archive::tasks).subscribeOn(Schedulers.boundedElastic());
+    }
+
+    public Mono<CodingRunArchive.RunDetail> detail(String runId) {
+        return Mono.fromCallable(() -> Optional.ofNullable(archive.detail(runId)))
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMap(Mono::justOrEmpty);
     }
 
     public Mono<CodingRunResult> run(CodingRunRequest request) {

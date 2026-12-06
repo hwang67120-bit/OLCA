@@ -1,6 +1,7 @@
 package com.example.olca.coding;
 
 import com.example.olca.coding.core.AnswerProvider;
+import com.example.olca.coding.core.CodingRunArchive;
 import com.example.olca.coding.core.CodingRunResult;
 import com.example.olca.coding.core.CodingRunResult.Status;
 import com.example.olca.coding.core.CodingRunner;
@@ -16,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 실행 흐름 테스트. 답안은 모두 테스트가 주입하며, 판정은 컨테이너 없이 같은 스크립트(local)로 돌린다.
@@ -43,6 +45,25 @@ class CodingRunnerTest {
         assertThat(result.attempts()).hasSize(1);
         assertThat(result.containsInjectedAnswer()).isTrue();
         assertThat(result.attempts().get(0).answerSource()).isEqualTo(AnswerProvider.SOURCE_INJECTED);
+    }
+
+    @Test
+    void archiveListsTasksAndReadsFinishedRunForTheApp() throws Exception {
+        CodingRunResult result = runner(TEST_TASKS, "local").run("java-sum", new RecordingProvider(WRONG, CORRECT));
+        CodingRunArchive archive = new CodingRunArchive(TEST_TASKS, runsRoot);
+
+        assertThat(archive.tasks()).extracting(CodingRunArchive.TaskSummary::id).contains("java-sum", "python-sum");
+
+        CodingRunArchive.RunDetail detail = archive.detail(result.runId());
+        assertThat(detail.result().path("status").asString()).isEqualTo("PASS_AFTER_FIX");
+        assertThat(detail.attempts()).hasSize(2);
+        assertThat(detail.attempts().get(0).answer()).contains("return input.size();");
+        assertThat(detail.attempts().get(1).answer()).contains("total += value;");
+        assertThat(detail.feedback()).contains("기대값: 6");
+        assertThat(detail.answerDiff()).contains("-", "+");
+
+        assertThat(archive.detail("20990101-000000-java-sum-none")).isNull();
+        assertThatThrownBy(() -> archive.detail("../" + result.runId())).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
