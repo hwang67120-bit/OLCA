@@ -43,7 +43,7 @@ public final class JudgeRunner {
 
     public JudgeOutcome judge(CodingTask task, Path answerFile, Path outDir) {
         Path script = projectRoot.resolve("scripts/coding/judge-attempt.sh");
-        List<Path> scripts = List.of(script, projectRoot.resolve("scripts/coding/sandbox-java.sh"));
+        List<Path> scripts = List.of(script, projectRoot.resolve("scripts/coding/sandbox-" + task.language() + ".sh"));
 
         int exitCode;
         Map<String, String> before;

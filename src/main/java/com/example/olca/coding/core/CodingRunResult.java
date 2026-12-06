@@ -49,7 +49,7 @@ public record CodingRunResult(
             int holdoutFailed,
             boolean hardcodingSuspected,
             String imageId,
-            String javaVersion,
+            String toolchainVersion,
             String command,
             String directory
     ) {

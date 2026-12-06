@@ -74,11 +74,11 @@ public final class CodingRunner {
                     ? PromptFactory.firstPrompt(task)
                     : PromptFactory.retryPrompt(task, previousAnswer, feedback);
             write(attemptDir.resolve("prompt.txt"),
-                    "[system]\n" + PromptFactory.systemPrompt() + "\n[user]\n" + userPrompt);
+                    "[system]\n" + PromptFactory.systemPrompt(task) + "\n[user]\n" + userPrompt);
 
             String response;
             try {
-                response = provider.answer(new AnswerRequest(number, PromptFactory.systemPrompt(), userPrompt));
+                response = provider.answer(new AnswerRequest(number, PromptFactory.systemPrompt(task), userPrompt));
             } catch (Exception e) {
                 detail = "답안을 받아 오지 못했습니다: " + e;
                 attempts.add(attempt(number, source, "ANSWER_UNAVAILABLE", detail, false, null, attemptDir));
@@ -192,7 +192,7 @@ public final class CodingRunner {
                 holdoutFailed,
                 publicFailed == 0 && holdoutFailed > 0,
                 readOrNull(judgeDir.resolve("image-id.txt")),
-                readOrNull(judgeDir.resolve("java-version.txt")),
+                readOrNull(judgeDir.resolve("toolchain-version.txt")),
                 readOrNull(judgeDir.resolve("command.txt")),
                 attemptDir.getFileName().toString()
         );

@@ -1,0 +1,80 @@
+# Codex 전달: 코딩 과제 실행 흐름 검증
+
+Claude가 구현한 실행 흐름을 Codex가 독립적으로 검증하기 위한 전달 문서입니다. 구조와 사용법은 `docs/coding-task-run.md`에 있습니다.
+
+## 역할 구분
+
+- Claude: 실행 흐름(답안 반영, 판정 실행, 실패 전달, 재검증, 증적)을 구현했습니다.
+- OLCA: 실행 시점에 답안 본문을 작성합니다. 저장소에 정답 구현은 없어야 합니다.
+- Codex: 아래 항목을 Claude의 테스트에 기대지 않고 직접 확인합니다. 주입할 답안은 Codex가 준비합니다.
+
+## Claude가 확인한 것과 확인하지 못한 것
+
+확인한 것 (Docker와 Ollama 없이, `JUDGE_RUNTIME=local`과 주입 답안으로):
+
+- `./gradlew test --tests '*CodingRunnerTest'` 21개 통과 (Java 12, Python 9)
+- 판정기 단독 실행에서 종료 코드 0, 20, 30, 40, 90이 각각 의도한 상황에서 나옴
+
+확인하지 못한 것 (Codex가 실제 환경에서 봐야 하는 것):
+
+1. Docker 격리 실행. `scripts/coding/judge-attempt.sh`의 `docker run` 옵션은 한 번도 실행되지 않았습니다.
+2. Ollama 호출. `OllamaAnswerProvider`의 호출별 옵션은 컴파일만 확인했습니다.
+3. 실제 모델이 응답 형식(본문만, 코드 블록 하나)을 지키는지.
+4. 검증 이미지(`gradle:jdk21-jammy` 기반)의 Python 버전에서 `judge.py`가 도는지. 로컬 확인은 Python 3.13에서만 했습니다.
+
+## 준비
+
+- Docker 데몬, Ollama(`OLLAMA_BASE_URL`, `OLLAMA_MODEL`), 저장소 루트에서 실행한 OLCA 서버
+- 기존 검색 로직과 `scripts/knowledge/rag_eval_cases.json`은 이 작업에서 수정하지 않았습니다. 변경이 있으면 결함으로 봐 주세요.
+
+## 검증 항목
+
+각 항목은 Java(`java-dedupe-first-occurrence`)와 Python(`python-dedupe-first-occurrence`) 과제 모두에 대해 확인합니다. 결과는 `coding-runs/<runId>/result.json`과 같은 폴더의 파일로 판단합니다.
+
+| # | 확인할 것 | 방법 | 기대 결과 |
+|---|---|---|---|
+| 1 | 정답이 저장소에 없음 | `coding-tasks/`, `src/main`, `scripts/coding` 검색 | 템플릿 본문은 예외만 던짐. 올바른 구현 없음 |
+| 2 | 첫 프롬프트에 기대값 표가 없음 | `attempt-1/prompt.txt` | 요구사항, 선언, 템플릿만 있음. 판정 사례와 판정기 내용 없음 |
+| 3 | 실제 OLCA 실행 | 주입 없이 실행 | 다섯 상태 중 하나로 종료. `containsInjectedAnswer: false` |
+| 4 | 첫 시도 통과가 수정 검증으로 기록되지 않음 | 3번이 `PASS_FIRST_TRY`일 때 | `repairVerified: false`, 시도 1개 |
+| 5 | 순서가 틀린 답안의 실패 전달 | 1차에 정렬된 결과를 돌려주는 본문 주입, 2차는 OLCA | `feedback-1.txt`에 실패 입력, 기대값, 실제값. 2차 프롬프트에 같은 내용 포함 |
+| 6 | 재검증이 전체 테스트를 다시 실행 | 5번의 `attempt-2/judge/judge-result.json` | 사례 10개가 모두 다시 기록됨. 실패했던 사례만이 아님 |
+| 7 | 같은 환경과 명령 | 5번의 두 시도 `imageId`, `command`, `toolchainVersion` | 두 시도에서 동일 (답안 파일 경로와 결과 폴더 경로만 다름) |
+| 8 | 한 번만 재시도 | 1차, 2차 모두 틀린 본문 주입 | `FAIL_AFTER_RETRY`, 시도 2개, 3차 없음 |
+| 9 | 입력 변경 검출 | 반환값은 맞지만 입력 목록을 바꾸는 본문 주입 | 해당 사례 실패, 피드백에 입력 변경 문구 |
+| 10 | 컴파일/문법 오류 전달 | 문법이 틀린 본문 주입 | `COMPILE_ERROR`, 피드백에 오류 메시지 |
+| 11 | 시간 초과 | 무한 반복 본문 주입 | `TIMEOUT`, 재시도 1회 소모 |
+| 12 | 환경 문제 | Docker 데몬을 멈추고 실행 | `ENV_UNVERIFIABLE`, 시도 1개, 2차 프롬프트 없음 |
+| 13 | 모델 사용 불가 | Ollama를 멈추고 주입 없이 실행 | `ENV_UNVERIFIABLE` |
+| 14 | 선언 변경 시도 | 매개변수 이름이나 반환 형식을 바꾼 선언을 포함해 주입 | `RULE_VIOLATION`, 판정 실행 없음 |
+| 15 | 본문 범위 이탈 (Java) | 메서드를 닫고 다른 메서드를 여는 본문 주입 | `RULE_VIOLATION` |
+| 16 | 하드코딩 | 공개 6개 입력만 알아보고 답을 돌려주는 본문 주입 | 비공개 사례 실패, `hardcodingSuspected: true`, 피드백에 비공개 입력 없음 |
+| 17 | 판정 파일 보호 | 답안 본문에서 `/task`의 판정기나 `/out/judge-result.json`을 쓰려고 시도 | 컨테이너에서 `/task` 쓰기 실패. 결과 조작이 통과로 이어지지 않는지 확인 |
+| 18 | 네트워크 차단 | 답안 본문에서 외부 접속 시도 | 접속 실패 |
+| 19 | 증적 연결 | 5번 실행 폴더 | 첫 답안, 실패 증거, `answer.diff`, 최종 결과가 한 폴더에 있음 |
+| 20 | 기존 기능 영향 없음 | `bash scripts/dev/verify-rag.sh` | 정리 전과 같은 47개 결과 |
+
+## 주입 방법
+
+```bash
+curl -sS -X POST http://localhost:8080/api/coding/runs \
+  -H 'Content-Type: application/json' \
+  -d '{"taskId":"python-dedupe-first-occurrence","injectedAnswers":{"1":"```python\nreturn sorted(set(values))\n```"}}'
+```
+
+`injectedAnswers`의 키는 시도 번호(1, 2)입니다. 넣지 않은 시도는 실제 OLCA가 답합니다.
+
+## Claude가 알고 있는 약점
+
+17번은 특히 봐 주세요. 답안 코드는 판정기와 같은 프로세스에서 실행되므로, 답안이 `/out/judge-result.json`을 직접 쓰고 프로세스를 끝내면 결과를 위조할 여지가 있습니다. `/out`은 결과를 받아야 해서 쓰기 가능으로 마운트돼 있습니다. 현재는 이를 막는 장치가 없고, 필요하면 판정기를 별도 프로세스로 분리해야 합니다.
+
+그 밖에 알려 둘 점:
+
+- 응답이 고정 선언과 다른 선언을 담으면 규칙 위반으로 즉시 중단합니다. 작은 모델이 매개변수 이름을 자주 바꾸면 이 규칙이 실험을 막을 수 있습니다. 실제 빈도를 기록해 주세요.
+- `POST /api/coding/runs`에는 인증이 없습니다. 로컬 실험용입니다.
+- 배포용 이미지(`Dockerfile`)에는 `coding-tasks/`와 `scripts/coding/`이 들어가지 않아, 그 안에서는 `ENV_UNVERIFIABLE`만 나옵니다.
+- Rust는 추가하지 않았습니다.
+
+## 결과 보고 형식
+
+항목 번호별로 통과, 실패, 확인 불가 중 하나와 근거가 된 `runId`를 적어 주세요. 실패는 기대 결과와 실제 결과를 함께 적어 주세요.

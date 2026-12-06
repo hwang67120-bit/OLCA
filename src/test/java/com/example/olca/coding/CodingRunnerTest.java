@@ -76,7 +76,7 @@ class CodingRunnerTest {
                 .containsExactly("COMPILE_ERROR", "TESTS_FAILED");
         assertThat(provider.userPrompts).hasSize(2);
         assertThat(Files.readString(runDir(result).resolve("feedback-1.txt")))
-                .contains("컴파일 오류", "Solution.java", "total");
+                .contains("컴파일(문법) 오류", "Solution.java", "total");
     }
 
     @Test

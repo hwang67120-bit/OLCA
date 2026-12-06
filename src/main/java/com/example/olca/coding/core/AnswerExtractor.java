@@ -54,8 +54,16 @@ public final class AnswerExtractor {
             return new Violation("본문 경계 표시를 응답에 포함했습니다.");
         }
 
+        return switch (task.language()) {
+            case "java" -> extractJava(code, task);
+            case "python" -> extractPython(code, task);
+            default -> throw new IllegalStateException("Unsupported task language: " + task.language());
+        };
+    }
+
+    private static Extraction extractJava(String code, CodingTask task) {
         boolean unwrapped = false;
-        Matcher exact = exactDeclaration(task.signature()).matcher(code);
+        Matcher exact = exactDeclaration(task.signature(), "\\s*\\{").matcher(code);
         if (exact.find()) {
             int open = exact.end() - 1;
             int close = matchingBrace(code, open);
@@ -64,17 +72,82 @@ public final class AnswerExtractor {
             }
             code = code.substring(open + 1, close);
             unwrapped = true;
-        } else if (anyDeclaration(task.methodName()).matcher(code).find()) {
+        } else if (anyJavaDeclaration(task.methodName()).matcher(code).find()) {
             return new Violation("고정된 메서드 선언을 다른 형태로 바꿔 보냈습니다.");
         }
 
         if (minimumDepth(code) < 0) {
             return new Violation("본문이 메서드 범위를 닫고 그 밖의 코드를 추가하려 합니다.");
         }
-        return new Body(code.strip(), unwrapped);
+        return body(code, unwrapped);
     }
 
-    private static Pattern exactDeclaration(String signature) {
+    /**
+     * 파이썬은 들여쓰기가 범위다. 본문의 공통 들여쓰기를 없앤 뒤 템플릿의 본문 깊이로 다시 넣으므로,
+     * 본문의 어떤 줄도 함수 밖 깊이로 나갈 수 없다.
+     */
+    private static Extraction extractPython(String code, CodingTask task) {
+        boolean unwrapped = false;
+        String[] lines = code.split("\\R", -1);
+        Pattern exact = exactDeclaration(task.signature(), "\\s*(#.*)?");
+        Pattern anyDeclaration = Pattern.compile("\\s*(async\\s+)?def\\s+" + Pattern.quote(task.methodName()) + "\\s*\\(.*");
+
+        for (int i = 0; i < lines.length; i++) {
+            if (exact.matcher(lines[i].strip()).matches()) {
+                int declarationIndent = indentWidth(lines[i]);
+                StringBuilder functionBody = new StringBuilder();
+                for (int j = i + 1; j < lines.length; j++) {
+                    if (!lines[j].isBlank() && indentWidth(lines[j]) <= declarationIndent) {
+                        break;
+                    }
+                    functionBody.append(lines[j]).append('\n');
+                }
+                code = functionBody.toString();
+                unwrapped = true;
+                break;
+            }
+            if (anyDeclaration.matcher(lines[i]).matches()) {
+                return new Violation("고정된 함수 선언을 다른 형태로 바꿔 보냈습니다.");
+            }
+        }
+        if (code.isBlank()) {
+            return new FormatError("함수 본문이 비어 있습니다.");
+        }
+        return body(code, unwrapped);
+    }
+
+    /**
+     * 앞뒤 빈 줄과 공통 들여쓰기를 없앤다. 줄 사이의 상대 들여쓰기는 그대로 둔다.
+     */
+    private static Body body(String code, boolean unwrapped) {
+        List<String> lines = new ArrayList<>(List.of(code.split("\\R", -1)));
+        while (!lines.isEmpty() && lines.get(0).isBlank()) {
+            lines.remove(0);
+        }
+        while (!lines.isEmpty() && lines.get(lines.size() - 1).isBlank()) {
+            lines.remove(lines.size() - 1);
+        }
+        int common = lines.stream()
+                .filter(line -> !line.isBlank())
+                .mapToInt(AnswerExtractor::indentWidth)
+                .min()
+                .orElse(0);
+        StringBuilder normalized = new StringBuilder();
+        for (String line : lines) {
+            normalized.append(line.isBlank() ? "" : line.substring(common).stripTrailing()).append('\n');
+        }
+        return new Body(normalized.toString().stripTrailing(), unwrapped);
+    }
+
+    private static int indentWidth(String line) {
+        int width = 0;
+        while (width < line.length() && (line.charAt(width) == ' ' || line.charAt(width) == '\t')) {
+            width++;
+        }
+        return width;
+    }
+
+    private static Pattern exactDeclaration(String signature, String suffix) {
         StringBuilder regex = new StringBuilder();
         boolean previousWasWord = false;
         Matcher tokens = Pattern.compile("[\\w.]+|[^\\w\\s]").matcher(signature);
@@ -87,10 +160,10 @@ public final class AnswerExtractor {
             regex.append(Pattern.quote(token));
             previousWasWord = word;
         }
-        return Pattern.compile(regex + "\\s*\\{");
+        return Pattern.compile(regex + suffix);
     }
 
-    private static Pattern anyDeclaration(String methodName) {
+    private static Pattern anyJavaDeclaration(String methodName) {
         return Pattern.compile("[\\w>\\]]\\s+" + Pattern.quote(methodName) + "\\s*\\([^)]*\\)\\s*(throws[^{;]*)?\\{");
     }
 

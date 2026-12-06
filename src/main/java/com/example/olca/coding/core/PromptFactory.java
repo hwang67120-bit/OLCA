@@ -12,17 +12,21 @@ public final class PromptFactory {
     private PromptFactory() {
     }
 
-    public static String systemPrompt() {
+    public static String systemPrompt(CodingTask task) {
+        String languageRule = switch (task.language()) {
+            case "python" -> "본문의 들여쓰기는 본문 첫 줄을 기준으로 맞춥니다. 함수 선언(def) 줄과 함수 밖의 코드는 쓰지 않습니다.";
+            default -> "메서드 선언, 클래스 선언, import, package는 쓰지 않습니다.";
+        };
         return """
-                당신은 주어진 메서드 하나의 본문만 작성하는 코딩 보조입니다.
+                당신은 주어진 함수(메서드) 하나의 본문만 작성하는 코딩 보조입니다.
 
                 규칙:
-                1. 메서드 본문에 들어갈 코드만 작성합니다. 메서드 선언, 클래스 선언, import, package는 쓰지 않습니다.
-                2. 답은 ```java 코드 블록 하나에만 담고, 그 밖의 설명은 쓰지 않습니다.
-                3. 메서드 이름과 입력, 반환 형식은 고정이며 바꿀 수 없습니다.
+                1. 본문에 들어갈 코드만 작성합니다. %s
+                2. 답은 ```%s 코드 블록 하나에만 담고, 그 밖의 설명은 쓰지 않습니다.
+                3. 이름과 입력, 반환 형식은 고정이며 바꿀 수 없습니다.
                 4. 특정 입력만 알아보고 정해진 답을 돌려주는 코드는 허용되지 않습니다. 모든 입력에 대해 요구사항대로 동작해야 합니다.
                 5. 테스트, 다른 파일, 빌드 설정은 수정 대상이 아닙니다.
-                """;
+                """.formatted(languageRule, task.language());
     }
 
     public static String firstPrompt(CodingTask task) {
@@ -30,11 +34,11 @@ public final class PromptFactory {
                 [과제]
                 %s
 
-                [고정된 메서드 선언]
+                [고정된 선언]
                 %s
 
                 [답안 파일]
-                아래 파일에서 본문 구간에 들어갈 코드만 작성하세요. 파일에 있는 import는 그대로 쓸 수 있습니다.
+                아래 파일에서 본문 구간에 들어갈 코드만 작성하세요.
 
                 %s
                 """.formatted(task.requirement(), task.signature(), task.template());
@@ -49,18 +53,18 @@ public final class PromptFactory {
                 [이전 답안의 실행 결과]
                 %s
 
-                위 결과를 보고 본문을 고쳐서, 고친 본문 전체를 ```java 코드 블록 하나로 다시 보내세요.
+                위 결과를 보고 본문을 고쳐서, 고친 본문 전체를 코드 블록 하나로 다시 보내세요.
                 """.formatted(previousAnswer.strip(), feedback.strip());
     }
 
     public static String formatErrorFeedback(String reason) {
         return "응답에서 메서드 본문을 꺼낼 수 없었습니다: " + reason
-                + "\n메서드 본문만 ```java 코드 블록 하나에 담아 보내야 합니다.";
+                + "\n본문만 코드 블록 하나에 담아 보내야 합니다.";
     }
 
     public static String judgeFeedback(JudgeOutcome outcome) {
         return switch (outcome.kind()) {
-            case COMPILE_ERROR -> "컴파일 오류가 발생했습니다.\n" + outcome.detail();
+            case COMPILE_ERROR -> "컴파일(문법) 오류가 발생했습니다.\n" + outcome.detail();
             case TIMEOUT -> "테스트가 제한 시간 안에 끝나지 않았습니다. 무한 반복이나 지나치게 느린 처리가 없는지 확인하세요.";
             case CRASHED -> outcome.detail();
             case TESTS_FAILED -> failedCases(outcome.result());
@@ -69,7 +73,7 @@ public final class PromptFactory {
     }
 
     private static String failedCases(JsonNode result) {
-        StringBuilder feedback = new StringBuilder("컴파일은 성공했지만 일부 사례가 실패했습니다.\n");
+        StringBuilder feedback = new StringBuilder("실행은 됐지만 일부 사례가 실패했습니다.\n");
         int hiddenFailures = 0;
         for (JsonNode testCase : result.path("cases")) {
             if (testCase.path("passed").asBoolean()) {

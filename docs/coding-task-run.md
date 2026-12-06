@@ -1,12 +1,21 @@
 # 코딩 과제 실행 흐름
 
-OLCA가 메서드 하나의 본문을 작성하고, 실행 결과를 보고 한 번 고치는 흐름입니다. 문서 검색 로직과 47개 평가셋과는 분리돼 있습니다.
+OLCA가 함수(메서드) 하나의 본문을 작성하고, 실행 결과를 보고 한 번 고치는 흐름입니다. 지원 언어는 Java와 Python입니다. 문서 검색 로직과 47개 평가셋과는 분리돼 있습니다.
 
 ## 역할
 
 - 답안 본문: 실행 시점에 OLCA(Ollama 모델)만 작성합니다. 저장소에 정답 구현은 없습니다.
-- 판정: `coding-tasks/<과제>/Judge.java`가 소유합니다. 기대값과 호출 전후 입력 비교가 여기에 고정돼 있습니다.
+- 판정: `coding-tasks/<과제>/`의 판정기(`Judge.java` 또는 `judge.py`)가 소유합니다. 기대값과 호출 전후 입력 비교가 여기에 고정돼 있습니다.
 - 실행기: 템플릿의 `OLCA_BODY_BEGIN`~`OLCA_BODY_END` 구간에만 답안을 넣습니다. 모델은 파일에 접근하지 않습니다.
+
+## 과제
+
+| 과제 ID | 언어 | 고정된 선언 |
+|---|---|---|
+| `java-dedupe-first-occurrence` | Java 21 | `public static List<Integer> dedupeKeepFirst(List<Integer> input)` |
+| `python-dedupe-first-occurrence` | Python 3 | `def dedupe_keep_first(values: list[int]) -> list[int]:` |
+
+두 과제의 요구사항과 판정 사례(공개 6개, 비공개 4개)는 같습니다. Python은 컴파일 단계 대신 문법 검사를 하고, 들여쓰기를 본문 깊이로 다시 맞추기 때문에 본문이 함수 밖으로 나갈 수 없습니다.
 
 ## 실행
 
@@ -61,7 +70,7 @@ coding-runs/<runId>/
     prompt.txt           모델에 보낸 프롬프트
     raw-response.txt     모델 응답 원문
     body.txt             꺼낸 본문
-    Solution.java        본문을 반영한 답안 파일
+    Solution.java        본문을 반영한 답안 파일 (Python은 solution.py)
     judge/               컴파일·실행 로그, judge-result.json, 실행 명령, 이미지 ID
 ```
 
@@ -71,4 +80,4 @@ coding-runs/<runId>/
 ./gradlew test --tests '*CodingRunnerTest'
 ```
 
-흐름 테스트는 테스트 전용 과제(`src/test/resources/coding-tasks/java-sum`)를 쓰고, 실제 과제에는 틀린 답안만 넣습니다.
+흐름 테스트는 테스트 전용 과제(`src/test/resources/coding-tasks/java-sum`, `python-sum`)를 쓰고, 실제 과제에는 틀린 답안만 넣습니다.

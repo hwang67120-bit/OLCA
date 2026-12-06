@@ -2,7 +2,7 @@
 # 답안 파일 하나를 깨끗한 환경에서 판정한다. LLM 없이 단독으로도 실행할 수 있다.
 #
 # 사용법: judge-attempt.sh <과제 폴더> <답안 파일> <결과 폴더>
-# 종료 코드: sandbox-java.sh의 코드(0/10/20/30/40) 또는 90(격리 환경을 띄우지 못함)
+# 종료 코드: sandbox-<언어>.sh의 코드(0/10/20/30/40) 또는 90(격리 환경을 띄우지 못함)
 #
 # JUDGE_RUNTIME=docker(기본) | local
 #   local은 컨테이너 없이 같은 스크립트를 돌리는 개발용이며 격리되지 않는다.
@@ -21,13 +21,24 @@ mkdir -p "$3" && OUT_DIR="$(cd "$3" && pwd)" || exit 2
 RUNTIME="${JUDGE_RUNTIME:-docker}"
 IMAGE_NAME="${VERIFY_IMAGE_NAME:-olca-verifier:local}"
 DOCKERFILE="${VERIFY_DOCKERFILE:-scripts/dev/ai-verification-sandbox.Dockerfile}"
-SANDBOX_SCRIPT="$ROOT_DIR/scripts/coding/sandbox-java.sh"
 
 prop() {
   sed -n "s/^$1=//p" "$TASK_DIR/task.properties" | head -n 1
 }
 ANSWER_NAME="$(prop answerFile)"
 JUDGE_NAME="$(prop judgeFile)"
+LANGUAGE="$(prop language)"
+
+case "$LANGUAGE" in
+  java) VERSION_COMMAND=(java -version) ;;
+  python) VERSION_COMMAND=(python3 --version) ;;
+  *)
+    echo "Unsupported task language: $LANGUAGE" > "$OUT_DIR/environment-error.log"
+    exit 90
+    ;;
+esac
+SANDBOX_NAME="sandbox-$LANGUAGE.sh"
+SANDBOX_SCRIPT="$ROOT_DIR/scripts/coding/$SANDBOX_NAME"
 
 printf '%s\n' "$RUNTIME" > "$OUT_DIR/runtime.txt"
 
@@ -38,9 +49,9 @@ fi
 
 case "$RUNTIME" in
   local)
-    printf 'bash scripts/coding/sandbox-java.sh <task> <answer> <out> %s %s\n' "$ANSWER_NAME" "$JUDGE_NAME" \
+    printf 'bash scripts/coding/%s <task> <answer> <out> %s %s\n' "$SANDBOX_NAME" "$ANSWER_NAME" "$JUDGE_NAME" \
       > "$OUT_DIR/command.txt"
-    java -version > "$OUT_DIR/java-version.txt" 2>&1 || exit 90
+    "${VERSION_COMMAND[@]}" > "$OUT_DIR/toolchain-version.txt" 2>&1 || exit 90
     bash "$SANDBOX_SCRIPT" "$TASK_DIR" "$ANSWER_FILE" "$OUT_DIR" "$ANSWER_NAME" "$JUDGE_NAME"
     exit $?
     ;;
@@ -65,17 +76,17 @@ case "$RUNTIME" in
       --pids-limit 256
       --user "$(id -u):$(id -g)"
       -v "$TASK_DIR:/task:ro"
-      -v "$SANDBOX_SCRIPT:/sandbox/sandbox-java.sh:ro"
+      -v "$SANDBOX_SCRIPT:/sandbox/$SANDBOX_NAME:ro"
       -v "$ANSWER_FILE:/answer/$ANSWER_NAME:ro"
       -v "$OUT_DIR:/out"
       "$IMAGE_NAME"
-      bash /sandbox/sandbox-java.sh /task "/answer/$ANSWER_NAME" /out "$ANSWER_NAME" "$JUDGE_NAME"
+      bash "/sandbox/$SANDBOX_NAME" /task "/answer/$ANSWER_NAME" /out "$ANSWER_NAME" "$JUDGE_NAME"
     )
     printf 'docker %s\n' "${DOCKER_ARGS[*]}" > "$OUT_DIR/command.txt"
 
     docker "${DOCKER_ARGS[@]}" > "$OUT_DIR/docker-run.log" 2>&1
     RC=$?
-    docker run --rm --network none "$IMAGE_NAME" java -version > "$OUT_DIR/java-version.txt" 2>&1 || true
+    docker run --rm --network none "$IMAGE_NAME" "${VERSION_COMMAND[@]}" > "$OUT_DIR/toolchain-version.txt" 2>&1 || true
     case "$RC" in
       0|10|20|30|40) exit "$RC" ;;
       *)

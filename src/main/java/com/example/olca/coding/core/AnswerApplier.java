@@ -19,7 +19,7 @@ public final class AnswerApplier {
 
         String indent = template.substring(endLineStart, endMarker).replaceAll("\\S.*", "");
         StringBuilder indented = new StringBuilder();
-        for (String line : body.strip().split("\\R", -1)) {
+        for (String line : body.split("\\R", -1)) {
             indented.append(line.isBlank() ? "" : indent + line).append('\n');
         }
 
