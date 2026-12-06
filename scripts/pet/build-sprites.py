@@ -12,7 +12,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "src/main/resources/static/pet/sprites.webp"
+SOURCE = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "scripts/pet/sprites-source.webp"
 OUTPUT = Path(sys.argv[2]) if len(sys.argv) > 2 else Path(__file__).with_name("sprites.png")
 
 COLUMNS = 8

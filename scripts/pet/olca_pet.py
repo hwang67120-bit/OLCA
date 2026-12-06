@@ -17,7 +17,6 @@ import tkinter as tk
 import tkinter.font as tkfont
 import urllib.error
 import urllib.request
-import webbrowser
 from pathlib import Path
 
 SPRITES = Path(__file__).with_name("sprites.png")
@@ -88,7 +87,6 @@ class Pet:
         self.canvas.bind("<B1-Motion>", self.drag)
         self.canvas.bind("<Double-Button-1>", lambda event: self.toggle_bubble())
         self.menu = tk.Menu(self.root, tearoff=0)
-        self.menu.add_command(label="진행 기록 화면 열기", command=lambda: webbrowser.open(self.base_url + "/pet.html"))
         self.menu.add_command(label="말풍선 숨기기/보이기", command=self.toggle_bubble)
         self.menu.add_separator()
         self.menu.add_command(label="종료", command=self.root.destroy)

@@ -24,7 +24,7 @@ public class CodingRunController {
     }
 
     /**
-     * 진행 상황 화면(/pet.html)이 주기적으로 읽는다. since 이후에 생긴 이벤트만 돌려준다.
+     * 바탕화면 펫(scripts/pet/olca_pet.py)이 주기적으로 읽는다. since 이후에 생긴 이벤트만 돌려준다.
      */
     @GetMapping("/progress")
     public CodingRunMonitor.Snapshot progress(@RequestParam(defaultValue = "0") long since) {
