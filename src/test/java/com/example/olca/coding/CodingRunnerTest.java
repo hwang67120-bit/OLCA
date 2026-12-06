@@ -5,7 +5,9 @@ import com.example.olca.coding.core.CodingRunArchive;
 import com.example.olca.coding.core.CodingRunResult;
 import com.example.olca.coding.core.CodingRunResult.Status;
 import com.example.olca.coding.core.CodingRunner;
+import com.example.olca.coding.core.CodingTask;
 import com.example.olca.coding.core.EvidenceFinder;
+import com.example.olca.coding.core.EvidencePolicy;
 import com.example.olca.coding.core.InjectedAnswerProvider;
 import com.example.olca.coding.core.JudgeRunner;
 import org.junit.jupiter.api.Test;
@@ -106,6 +108,38 @@ class CodingRunnerTest {
                 .doesNotContain("concat"));
         assertThat(Files.readString(runDir(result).resolve("evidence.json")))
                 .contains("for loop, total, numbers", "t-loop");
+    }
+
+    @Test
+    void evidenceShowingOperationsTheAnswerMayNotUseIsLeftOut() throws Exception {
+        EvidencePolicy policy = EvidencePolicy.load(PROJECT_ROOT.resolve("scripts/coding"));
+        assertThat(policy.disallowed("java", "int pos = Collections.binarySearch(list, key);\nif (pos < 0)\n   l.add(-pos-1, key);"))
+                .containsExactly("binarySearch");
+        assertThat(policy.disallowed("java", "int sum = list.stream().mapToInt(Integer::intValue).sum();"))
+                .containsExactly("mapToInt");
+        assertThat(policy.disallowed("java", "Files.readAllLines(path); new StringBuilder();"))
+                .contains("readAllLines", "new StringBuilder", "Files");
+        // 허용된 연산과, 결과를 보여 주려고 붙인 출력은 걸리지 않는다. 문자열과 주석 안의 이름도 따지지 않는다.
+        assertThat(policy.disallowed("java", "List<Integer> part = new ArrayList<>(list.subList(1, 3)); // rotate(list)\n"
+                + "Collections.sort(part, Collections.reverseOrder());\nSystem.out.println(\"binarySearch(\" + part);")).isEmpty();
+        assertThat(policy.disallowed("python", ">>> from collections import Counter\n>>> Counter(words).most_common(3)\n[('a', 2)]"))
+                .contains("import collections", "Counter", "most_common");
+        assertThat(policy.disallowed("python", ">>> for i, v in enumerate(sorted(set(basket))):\n...     print(i, v)\n...\n0 apple\nTraceback (most recent call last):"))
+                .isEmpty();
+
+        // 점수로 뽑힌 예제가 허용되지 않은 연산을 보여 주면 빼고, 뺀 것과 이유를 기록한다.
+        EvidenceFinder filtered = new EvidenceFinder(TEST_EVIDENCE, (system, user) -> "concat, strings, joined", policy);
+        RecordingProvider provider = new RecordingProvider(CORRECT);
+        CodingRunResult result = new CodingRunner(TEST_TASKS, runsRoot, new JudgeRunner(PROJECT_ROOT, "local", 120),
+                "local", filtered).run("java-sum", provider);
+        assertThat(result.evidenceCount()).isZero();
+        assertThat(provider.userPrompts.get(0)).doesNotContain("[참고 근거]").doesNotContain("concat");
+        assertThat(Files.readString(runDir(result).resolve("evidence.json")))
+                .contains("\"skipped\"", "t-string", "concat", "허용되지 않은 연산");
+
+        EvidenceFinder kept = new EvidenceFinder(TEST_EVIDENCE, (system, user) -> "for loop, total, numbers", policy);
+        assertThat(kept.find(CodingTask.load(TEST_TASKS, "java-sum")).items())
+                .extracting(EvidenceFinder.Evidence::id).contains("t-loop");
     }
 
     @Test
@@ -283,6 +317,29 @@ class CodingRunnerTest {
         CodingRunResult onRetry = run(TEST_TASKS, "java-sum", "local", WRONG, renamed);
         assertThat(onRetry.status()).isEqualTo(Status.RULE_VIOLATION);
         assertThat(onRetry.attempts()).hasSize(2);
+    }
+
+    @Test
+    void aDeclarationMissingOnlyItsModifiersIsAFormatErrorButOtherModifierChangesStop() throws Exception {
+        String body = "{\n    int total = 0;\n    for (int value : input) {\n        total += value;\n    }\n    return total;\n}\n```";
+        CodingRunResult missing = run(TEST_TASKS, "java-sum", "local", "```java\nint sum(List<Integer> input) " + body, CORRECT);
+        assertThat(missing.status()).isEqualTo(Status.PASS_AFTER_FIX);
+        assertThat(missing.attempts()).extracting(CodingRunResult.Attempt::outcome)
+                .containsExactly("FORMAT_ERROR", "PASSED");
+        assertThat(Files.exists(runDir(missing).resolve("attempt-1/judge"))).isFalse();
+        assertThat(Files.readString(runDir(missing).resolve("feedback-1.txt")))
+                .contains("메서드 선언에서 public static 지정자가 빠졌습니다.", "고정 선언을 유지하고 본문만 다시 보내세요.");
+
+        CodingRunResult oneMissing = run(TEST_TASKS, "java-sum", "local", "```java\nstatic int sum(List<Integer> input) " + body, CORRECT);
+        assertThat(oneMissing.attempts().get(0).detail()).contains("public 지정자가 빠졌습니다");
+
+        for (String declaration : List.of("private static int sum(List<Integer> input) ",
+                "public static synchronized int sum(List<Integer> input) ", "long sum(List<Integer> input) ",
+                "int sum(List<Integer> numbers) ")) {
+            CodingRunResult changed = run(TEST_TASKS, "java-sum", "local", "```java\n" + declaration + body, CORRECT);
+            assertThat(changed.status()).as(declaration).isEqualTo(Status.RULE_VIOLATION);
+            assertThat(changed.attempts()).hasSize(1);
+        }
     }
 
     @Test

@@ -36,7 +36,15 @@ public class EvidenceFinder {
                            String code, String verified, double score) {
     }
 
-    public record Found(String keywordResponse, List<String> terms, List<Evidence> items, String note) {
+    /** 점수로는 뽑혔지만 답안에 허용되지 않은 연산을 보여 줘서 뺀 예제. */
+    public record Skipped(String id, String sourceUrl, double score, List<String> disallowed) {
+    }
+
+    public record Found(String keywordResponse, List<String> terms, List<Evidence> items, List<Skipped> skipped,
+                        String note) {
+        public Found(String keywordResponse, List<String> terms, List<Evidence> items, String note) {
+            this(keywordResponse, terms, items, List.of(), note);
+        }
     }
 
     static final int MAX_ITEMS = 3;
@@ -50,10 +58,18 @@ public class EvidenceFinder {
 
     private final Path evidenceRoot;
     private final KeywordModel model;
+    private final EvidencePolicy policy;
 
+    /** 걸러내기 없이 점수만으로 뽑는다. */
     public EvidenceFinder(Path evidenceRoot, KeywordModel model) {
+        this(evidenceRoot, model, null);
+    }
+
+    /** policy가 있으면 답안에 허용되지 않은 연산을 보여 주는 예제를 빼고 그다음 순위에서 채운다. */
+    public EvidenceFinder(Path evidenceRoot, KeywordModel model, EvidencePolicy policy) {
         this.evidenceRoot = evidenceRoot.toAbsolutePath().normalize();
         this.model = model;
+        this.policy = policy;
     }
 
     public Found find(CodingTask task) {
@@ -72,8 +88,22 @@ public class EvidenceFinder {
             return new Found(response, terms, List.of(), "모델 응답에서 검색어를 찾지 못했습니다.");
         }
         try {
-            List<Evidence> items = search(store, terms);
-            return new Found(response, terms, items, items.isEmpty() ? "검색어에 맞는 근거가 없습니다." : null);
+            List<Evidence> items = new ArrayList<>();
+            List<Skipped> skipped = new ArrayList<>();
+            for (Evidence candidate : search(store, terms)) {
+                if (items.size() == MAX_ITEMS) {
+                    break;
+                }
+                List<String> disallowed = policy == null ? List.of() : policy.disallowed(task.language(), candidate.code());
+                if (disallowed.isEmpty()) {
+                    items.add(candidate);
+                } else {
+                    skipped.add(new Skipped(candidate.id(), candidate.sourceUrl(), candidate.score(), disallowed));
+                }
+            }
+            String note = !items.isEmpty() ? null : skipped.isEmpty() ? "검색어에 맞는 근거가 없습니다."
+                    : "검색어에 맞는 근거가 모두 답안에 허용되지 않은 연산을 보여 줘서 뺐습니다.";
+            return new Found(response, terms, List.copyOf(items), List.copyOf(skipped), note);
         } catch (IOException | RuntimeException e) {
             return new Found(response, terms, List.of(), "근거 자료를 읽지 못했습니다: " + e);
         }
@@ -162,6 +192,6 @@ public class EvidenceFinder {
             }
         }
         scored.sort(Comparator.comparingDouble(Evidence::score).reversed().thenComparing(Evidence::id));
-        return List.copyOf(scored.subList(0, Math.min(MAX_ITEMS, scored.size())));
+        return List.copyOf(scored);
     }
 }

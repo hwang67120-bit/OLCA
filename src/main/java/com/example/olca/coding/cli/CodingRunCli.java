@@ -4,6 +4,7 @@ import com.example.olca.coding.core.AnswerProvider;
 import com.example.olca.coding.core.CodingRunResult;
 import com.example.olca.coding.core.CodingRunner;
 import com.example.olca.coding.core.EvidenceFinder;
+import com.example.olca.coding.core.EvidencePolicy;
 import com.example.olca.coding.core.InjectedAnswerProvider;
 import com.example.olca.coding.core.JudgeRunner;
 import com.example.olca.coding.core.RunProgressListener;
@@ -105,7 +106,7 @@ public final class CodingRunCli {
             AnswerProvider provider = injected.isEmpty() ? ollama : new InjectedAnswerProvider(injected, ollama);
             EvidenceFinder evidence = options.containsKey("--no-evidence") ? null
                     : new EvidenceFinder(directory(options, "--evidence-dir", root, "coding-evidence"),
-                    ollama::keywords);
+                    ollama::keywords, EvidencePolicy.load(root.resolve("scripts/coding")));
             CodingRunner runner = new CodingRunner(
                     directory(options, "--tasks-dir", root, "coding-tasks"),
                     directory(options, "--runs-dir", root, "coding-runs"),

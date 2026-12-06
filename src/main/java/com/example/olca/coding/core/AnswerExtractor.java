@@ -131,7 +131,39 @@ public final class AnswerExtractor {
             return outside.lines().anyMatch(line -> any.matcher(line).matches() && !exact.matcher(line.strip()).matches());
         }
         String withoutExact = exactDeclaration(task.signature(), "\\s*\\{").matcher(outside).replaceAll(" ");
-        return anyJavaDeclaration(task.methodName()).matcher(withoutExact).find();
+        return anyJavaDeclaration(task.methodName()).matcher(withoutExact).find()
+                && missingModifiers(withoutExact, task) == null;
+    }
+
+    private static final Pattern MODIFIERS = Pattern.compile(
+            "^((?:(?:public|protected|private|static|final|abstract|synchronized|native|strictfp)\\s+)*)(.*)$",
+            Pattern.DOTALL);
+
+    /**
+     * 선언의 반환형, 이름, 매개변수는 고정 선언과 같고 앞의 지정자(public, static)만 빠졌으면 빠진 지정자를 돌려준다.
+     * 지정자를 다른 것으로 바꾸거나 더했으면, 또는 그 밖의 부분이 다르면 null이다.
+     */
+    private static String missingModifiers(String code, CodingTask task) {
+        Matcher fixed = MODIFIERS.matcher(task.signature().strip());
+        if (!fixed.matches() || fixed.group(1).isBlank()) {
+            return null;
+        }
+        List<String> required = List.of(fixed.group(1).strip().split("\\s+"));
+        Matcher found = Pattern.compile("((?:\\b[a-z]+\\s+)*?)" + exactDeclaration(fixed.group(2), "\\s*\\{").pattern())
+                .matcher(code);
+        if (!found.find()) {
+            return null;
+        }
+        List<String> sent = found.group(1).isBlank() ? List.of() : List.of(found.group(1).strip().split("\\s+"));
+        if (!required.containsAll(sent) || sent.size() >= required.size()) {
+            return null;
+        }
+        // 같은 이름의 선언이 하나 더 있으면 지정자 문제로 보지 않는다.
+        String rest = code.substring(0, found.start()) + " " + code.substring(found.end());
+        if (anyJavaDeclaration(task.methodName()).matcher(rest).find()) {
+            return null;
+        }
+        return String.join(" ", required.stream().filter(modifier -> !sent.contains(modifier)).toList());
     }
 
     /** 답안 파일의 같은 쪽에 없는 줄을 모델이 보낸 그대로 몇 줄 보여 준다. 정답이나 풀이는 들어가지 않는다. */
@@ -180,6 +212,11 @@ public final class AnswerExtractor {
             code = code.substring(open + 1, close);
             unwrapped = true;
         } else if (anyJavaDeclaration(task.methodName()).matcher(code).find()) {
+            // 반환형, 이름, 매개변수는 그대로이고 지정자만 빠진 선언은 형식 오류로 돌려 한 번 더 받는다.
+            String missing = missingModifiers(code, task);
+            if (missing != null) {
+                return new FormatError("메서드 선언에서 " + missing + " 지정자가 빠졌습니다.");
+            }
             return new Violation(DECLARATION_CHANGED.formatted("메서드"));
         }
 
