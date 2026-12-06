@@ -20,13 +20,13 @@ public class WebSocketMessageHandler {
         this.responseFuture = responseFuture;
     }
 
-    public void handleOpen(WebSocketClient client, String message) {
-        log.info("✅ WebSocket 연결 성공");
+    public void handleOpen(WebSocketClient client, String type, String text) {
+        log.info("✅ WebSocket 연결 성공 type={}", type);
 
         try {
             Map<String, Object> payload = Map.of(
-                    "type", "text-input",
-                    "text", message
+                    "type", type,
+                    "text", text
             );
             String jsonMessage = objectMapper.writeValueAsString(payload);
             log.info("📤 전송 메시지: {}", jsonMessage);
@@ -90,22 +90,5 @@ public class WebSocketMessageHandler {
 
     public void handleClose(String reason) {
         log.info("🔌 WebSocket 연결 종료: {}", reason);
-    }
-
-    public void handleOpenTts(WebSocketClient client, String text) {
-        log.info("✅ TTS WebSocket 연결 성공");
-
-        try {
-            Map<String, Object> payload = Map.of(
-                    "type", "tts-only",
-                    "text", text
-            );
-            String jsonMessage = objectMapper.writeValueAsString(payload);
-            log.info("📤 TTS 전송: {}", jsonMessage);
-            client.send(jsonMessage);
-        } catch (Exception e) {
-            log.error("❌ TTS 전송 실패", e);
-            responseFuture.completeExceptionally(e);
-        }
     }
 }

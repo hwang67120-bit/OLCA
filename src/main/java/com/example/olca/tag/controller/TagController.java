@@ -1,4 +1,4 @@
-package com.example.olca.tag.contoller;
+package com.example.olca.tag.controller;
 
 
 import com.example.olca.tag.dto.TagResponse;

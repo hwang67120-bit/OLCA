@@ -3,7 +3,7 @@ package com.example.olca.session.service;
 import com.example.olca.session.domain.Session;
 import com.example.olca.user.domain.User;
 import com.example.olca.session.dto.request.SessionCreateRequest;
-import com.example.olca.session.repository.SessionResponse;
+import com.example.olca.session.dto.response.SessionResponse;
 import com.example.olca.session.repository.SessionRepository;
 import com.example.olca.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;

@@ -1,7 +1,7 @@
 package com.example.olca.session.controller;
 
 import com.example.olca.session.dto.request.SessionCreateRequest;
-import com.example.olca.session.repository.SessionResponse;
+import com.example.olca.session.dto.response.SessionResponse;
 import com.example.olca.session.service.SessionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

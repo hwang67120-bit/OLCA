@@ -41,7 +41,7 @@ public class IntentRouter {
             );
         }
 
-        if (knowledgeDomainGuard.isKnowledgeQusestion(question)) {
+        if (knowledgeDomainGuard.isKnowledgeQuestion(question)) {
             return new IntentRoutingDecision(
                     IntentRoute.KNOWLEDGE,
                     ExecutionPolicy.knowledge(),

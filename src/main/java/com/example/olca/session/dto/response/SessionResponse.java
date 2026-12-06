@@ -1,4 +1,4 @@
-package com.example.olca.session.repository;
+package com.example.olca.session.dto.response;
 
 import com.example.olca.session.domain.Session;
 

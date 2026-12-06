@@ -3,7 +3,7 @@ package com.example.olca.knowledge.service;
 import com.example.olca.knowledge.dto.request.KnowledgeImportRequest;
 import com.example.olca.knowledge.dto.response.KnowledgeImportResponse;
 import com.example.olca.knowledge.repository.KnowledgeBaseRepository;
-import com.example.olca.session.dto.response.KnowledgeBaseResponse;
+import com.example.olca.knowledge.dto.response.KnowledgeBaseResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;

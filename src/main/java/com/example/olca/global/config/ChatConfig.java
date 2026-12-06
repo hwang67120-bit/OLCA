@@ -1,6 +1,6 @@
 package com.example.olca.global.config;
 
-import com.example.olca.ai.dto.Chatstsettings;
+import com.example.olca.ai.dto.ChatSettings;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -10,11 +10,9 @@ import java.util.List;
 public class ChatConfig {
 
     @Bean
-    public Chatstsettings Chatstsettings() {
-        return Chatstsettings.builder()
+    public ChatSettings chatSettings() {
+        return ChatSettings.builder()
                 .maxPastMessages(10)
-                .maxKnowledgeResults(1)
-                .minRelevanceScore(0.6)
                 .build();
     }
 

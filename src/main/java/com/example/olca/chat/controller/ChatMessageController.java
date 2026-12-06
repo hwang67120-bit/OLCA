@@ -1,7 +1,7 @@
 package com.example.olca.chat.controller;
 
 
-import com.example.olca.chat.dto.requst.ChatMessgeCreateRequset;
+import com.example.olca.chat.dto.request.ChatMessageCreateRequest;
 import com.example.olca.chat.dto.response.ChatMessageResponse;
 import com.example.olca.chat.service.ChatMessageService;
 import jakarta.validation.Valid;
@@ -23,7 +23,7 @@ public class ChatMessageController {
      */
     @PostMapping
     public ResponseEntity<ChatMessageResponse> create(
-            @Valid @RequestBody ChatMessgeCreateRequset request
+            @Valid @RequestBody ChatMessageCreateRequest request
     ) {
         ChatMessageResponse response = chatMessageService.create(request);
         return ResponseEntity.ok(response);

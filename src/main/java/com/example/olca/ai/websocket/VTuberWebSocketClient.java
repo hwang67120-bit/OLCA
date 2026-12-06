@@ -21,22 +21,27 @@ public class VTuberWebSocketClient {
     @Value("${vtuber.websocket.url}")
     private String websocketUrl;
 
-    private WebSocketClient client;
-    private CompletableFuture<String> responseFuture;
-
     public Mono<String> sendMessage(String message) {
-        responseFuture = new CompletableFuture<>();
+        return send("text-input", message);
+    }
+
+    public Mono<String> sendTtsOnly(String text) {
+        return send("tts-only", text);
+    }
+
+    private Mono<String> send(String type, String text) {
+        CompletableFuture<String> responseFuture = new CompletableFuture<>();
         WebSocketMessageHandler handler = new WebSocketMessageHandler(objectMapper, responseFuture);
 
         try {
             URI uri = new URI(websocketUrl);
-            log.info("🔌 WebSocket 연결 시도: {}", uri);
+            log.info("🔌 WebSocket 연결 시도: {} type={}", uri, type);
 
-            client = new WebSocketClient(uri) {
+            WebSocketClient client = new WebSocketClient(uri) {
 
                 @Override
                 public void onOpen(ServerHandshake serverHandshake) {
-                    handler.handleOpen(this, message);
+                    handler.handleOpen(this, type, text);
                 }
 
                 @Override
@@ -63,42 +68,6 @@ public class VTuberWebSocketClient {
 
         } catch (Exception e) {
             log.error("WebSocket 연결 실패", e);
-            return Mono.error(e);
-        }
-    }
-    public Mono<String> sendTtsOnly(String text) {
-        responseFuture = new CompletableFuture<>();
-        WebSocketMessageHandler handler = new WebSocketMessageHandler(objectMapper, responseFuture);
-
-        try {
-            URI uri = new URI(websocketUrl);
-            client = new WebSocketClient(uri) {
-                @Override
-                public void onOpen(ServerHandshake serverHandshake) {
-                    handler.handleOpenTts(this, text);
-                }
-
-                @Override
-                public void onMessage(String msg) {
-                    handler.handleMessage(msg, this);
-                }
-
-                @Override
-                public void onClose(int code, String reason, boolean remote) {
-                    handler.handleClose(reason);
-                }
-
-                @Override
-                public void onError(Exception ex) {
-                    handler.handleError(ex);
-                }
-            };
-            client.setConnectionLostTimeout(120);
-            client.connect();
-
-            return Mono.fromFuture(responseFuture)
-                    .timeout(Duration.ofSeconds(120));
-        } catch (Exception e) {
             return Mono.error(e);
         }
     }

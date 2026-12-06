@@ -7,7 +7,7 @@ import com.example.olca.knowledge.dto.response.KnowledgeImportResponse;
 import com.example.olca.knowledge.dto.response.KnowledgeVectorSearchResponse;
 import com.example.olca.knowledge.service.KnowledgeBaseService;
 import com.example.olca.knowledge.service.KnowledgeImportService;
-import com.example.olca.session.dto.response.KnowledgeBaseResponse;
+import com.example.olca.knowledge.dto.response.KnowledgeBaseResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;

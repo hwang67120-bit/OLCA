@@ -13,12 +13,12 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class ChatTagSevice {
+public class ChatTagService {
 
     private final ChatTagRepository chatTagRepository;
 
     @Transactional
-    public void ilnk(ChatMessage chatMessage, Tag tag) {
+    public void link(ChatMessage chatMessage, Tag tag) {
         ChatTag chatTag = ChatTag.builder()
                 .chatMessage(chatMessage)
                 .tag(tag)
@@ -27,10 +27,10 @@ public class ChatTagSevice {
     }
 
     @Transactional
-    public void linkMultiple(ChatMessage chatMessag, List<Tag> tags) {
+    public void linkMultiple(ChatMessage chatMessage, List<Tag> tags) {
         for (Tag tag : tags) {
             ChatTag chatTag = ChatTag.builder()
-                    .chatMessage(chatMessag)
+                    .chatMessage(chatMessage)
                     .tag(tag)
                     .build();
             chatTagRepository.save(chatTag);
@@ -46,7 +46,7 @@ public class ChatTagSevice {
     }
 
     @Transactional
-    public void deletByMessage(ChatMessage chatMessage) {
+    public void deleteByMessage(ChatMessage chatMessage) {
         chatTagRepository.deleteByChatMessage(chatMessage);
     }
 }

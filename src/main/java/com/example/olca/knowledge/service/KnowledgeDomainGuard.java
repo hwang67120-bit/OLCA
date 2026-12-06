@@ -5,7 +5,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class KnowledgeDomainGuard {
 
-    public boolean isKnowledgeQusestion(String question) {
+    public boolean isKnowledgeQuestion(String question) {
         if (question == null || question.isBlank()) {
             return false;
         }

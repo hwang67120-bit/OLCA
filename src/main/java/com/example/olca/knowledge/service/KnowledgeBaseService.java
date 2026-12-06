@@ -8,7 +8,7 @@ import com.example.olca.knowledge.dto.response.KnowledgeVectorSearchResponse;
 import com.example.olca.knowledge.repository.KnowledgeBaseRepository;
 import com.example.olca.knowledge.search.KnowledgeReranker;
 import com.example.olca.knowledge.search.KnowledgeSearchCandidate;
-import com.example.olca.session.dto.response.KnowledgeBaseResponse;
+import com.example.olca.knowledge.dto.response.KnowledgeBaseResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -38,15 +38,6 @@ public class KnowledgeBaseService {
     public Mono<KnowledgeBaseResponse> saveWithEmbedding(
             String topic,
             String content,
-            List<String> keywords
-    ) {
-        return saveWithEmbedding(topic, content, keywords, KnowledgeMetadata.empty());
-    }
-
-    @Transactional
-    public Mono<KnowledgeBaseResponse> saveWithEmbedding(
-            String topic,
-            String content,
             List<String> keywords,
             KnowledgeMetadata metadata
     ) {
@@ -59,53 +50,28 @@ public class KnowledgeBaseService {
                 .subscribeOn(Schedulers.boundedElastic())
                 .flatMap(embedding ->
                         knowledgeBaseRepository.findLatestByTopic(topic)
-                                .flatMap(existing -> {
-                                    KnowledgeBase newVersion = KnowledgeBase.builder()
-                                            .topic(topic)
-                                            .content(content)
-                                            .keywords(safeKeywords)
-                                            .embedding(embedding)
-                                            .metadata(safeMetadata)
-                                            .version(existing.getVersion() + 1)
-                                            .build();
-                                    return knowledgeBaseRepository.save(newVersion);
-                                })
-                                .switchIfEmpty(Mono.defer(() -> {
-                                    KnowledgeBase newKb = KnowledgeBase.builder()
-                                            .topic(topic)
-                                            .content(content)
-                                            .keywords(safeKeywords)
-                                            .embedding(embedding)
-                                            .metadata(safeMetadata)
-                                            .version(1)
-                                            .build();
-                                    return knowledgeBaseRepository.save(newKb);
-                                }))
+                                .map(existing -> existing.getVersion() + 1)
+                                .defaultIfEmpty(1)
+                                .flatMap(version -> knowledgeBaseRepository.save(
+                                        KnowledgeBase.builder()
+                                                .topic(topic)
+                                                .content(content)
+                                                .keywords(safeKeywords)
+                                                .embedding(embedding)
+                                                .metadata(safeMetadata)
+                                                .version(version)
+                                                .build()
+                                ))
                 )
                 .map(KnowledgeBaseResponse::from);
     }
 
     @TraceLog("KnowledgeBaseService.vectorSearch")
     public Mono<List<KnowledgeBase>> vectorSearch(String question, int topN) {
-        return Mono.fromCallable(() -> {
-                    String expandedQuestion = queryExpansionService.expand(question);
-                    log.info("[VECTOR_SEARCH] expandedQuestionLength={} topN={}", expandedQuestion.length(), topN);
-                    return embeddingService.embed(expandedQuestion);
-                })
-                .subscribeOn(Schedulers.boundedElastic())
-                .flatMap(questionVector ->
-                        knowledgeBaseRepository.findAll()
-                                .filter(kb -> kb.getEmbedding() != null && !kb.getEmbedding().isEmpty())
-                                .collectList()
-                                .map(all -> {
-                                    List<KnowledgeBase> latestDocuments = latestDocuments(all);
-
-                                    return knowledgeReranker.rank(question, questionVector, latestDocuments, topN)
-                                            .stream()
-                                            .map(KnowledgeSearchCandidate::knowledgeBase)
-                                            .toList();
-                                })
-                )
+        return rankedCandidates(question, topN, "VECTOR_SEARCH")
+                .map(candidates -> candidates.stream()
+                        .map(KnowledgeSearchCandidate::knowledgeBase)
+                        .toList())
                 .doOnSuccess(results ->
                         log.info("[VECTOR_SEARCH] minSimilarity={} resultCount={} topics={}",
                                 MIN_VECTOR_SIMILARITY,
@@ -114,37 +80,34 @@ public class KnowledgeBaseService {
                 );
     }
 
-    @Transactional
-    public Mono<KnowledgeBaseResponse> createOrUpdate(String topic, String content, List<String> keywords) {
-        return knowledgeBaseRepository.findLatestByTopic(topic)
-                .flatMap(existing -> {
-                    KnowledgeBase newVersion = KnowledgeBase.builder()
-                            .topic(topic)
-                            .content(content)
-                            .keywords(keywords)
-                            .metadata(KnowledgeMetadata.empty())
-                            .version(existing.getVersion() + 1)
-                            .build();
-                    return knowledgeBaseRepository.save(newVersion);
-                })
-                .switchIfEmpty(Mono.defer(() -> {
-                    KnowledgeBase newKb = KnowledgeBase.builder()
-                            .topic(topic)
-                            .content(content)
-                            .keywords(keywords)
-                            .metadata(KnowledgeMetadata.empty())
-                            .version(1)
-                            .build();
-                    return knowledgeBaseRepository.save(newKb);
-                }))
-                .map(KnowledgeBaseResponse::from);
-    }
-
     @TraceLog("KnowledgeBaseService.vectorSearchWithScore")
     public Mono<List<KnowledgeVectorSearchResponse>> vectorSearchWithScore(String question, int topN) {
+        return rankedCandidates(question, topN, "VECTOR_SEARCH_DEBUG")
+                .map(candidates -> candidates.stream()
+                        .map(candidate -> new KnowledgeVectorSearchResponse(
+                                candidate.knowledgeBase().getId(),
+                                candidate.knowledgeBase().getTopic(),
+                                candidate.knowledgeBase().getContent(),
+                                candidate.knowledgeBase().getKeywords(),
+                                candidate.knowledgeBase().getMetadata(),
+                                candidate.knowledgeBase().getVersion(),
+                                candidate.vectorScore(),
+                                candidate.finalScore(),
+                                candidate.matchedKeywords(),
+                                candidate.reasons()
+                        ))
+                        .toList())
+                .doOnSuccess(results ->
+                        log.info("[VECTOR_SEARCH_DEBUG] resultCount={} topics={}",
+                                results.size(),
+                                results.stream().map(KnowledgeVectorSearchResponse::topic).toList())
+                );
+    }
+
+    private Mono<List<KnowledgeSearchCandidate>> rankedCandidates(String question, int topN, String logTag) {
         return Mono.fromCallable(() -> {
                     String expandedQuestion = queryExpansionService.expand(question);
-                    log.info("[VECTOR_SEARCH_DEBUG] expandedQuestionLength={} topN={}", expandedQuestion.length(), topN);
+                    log.info("[{}] expandedQuestionLength={} topN={}", logTag, expandedQuestion.length(), topN);
                     return embeddingService.embed(expandedQuestion);
                 })
                 .subscribeOn(Schedulers.boundedElastic())
@@ -152,30 +115,7 @@ public class KnowledgeBaseService {
                         knowledgeBaseRepository.findAll()
                                 .filter(kb -> kb.getEmbedding() != null && !kb.getEmbedding().isEmpty())
                                 .collectList()
-                                .map(all -> {
-                                    List<KnowledgeBase> latestDocuments = latestDocuments(all);
-
-                                    return knowledgeReranker.rank(question, questionVector, latestDocuments, topN)
-                                            .stream()
-                                            .map(candidate -> new KnowledgeVectorSearchResponse(
-                                                    candidate.knowledgeBase().getId(),
-                                                    candidate.knowledgeBase().getTopic(),
-                                                    candidate.knowledgeBase().getContent(),
-                                                    candidate.knowledgeBase().getKeywords(),
-                                                    candidate.knowledgeBase().getMetadata(),
-                                                    candidate.knowledgeBase().getVersion(),
-                                                    candidate.vectorScore(),
-                                                    candidate.finalScore(),
-                                                    candidate.matchedKeywords(),
-                                                    candidate.reasons()
-                                            ))
-                                            .toList();
-                                })
-                )
-                .doOnSuccess(results ->
-                        log.info("[VECTOR_SEARCH_DEBUG] resultCount={} topics={}",
-                                results.size(),
-                                results.stream().map(KnowledgeVectorSearchResponse::topic).toList())
+                                .map(all -> knowledgeReranker.rank(question, questionVector, latestDocuments(all), topN))
                 );
     }
 

@@ -2,7 +2,7 @@ package com.example.olca.chat.service;
 
 import com.example.olca.chat.domain.ChatMessage;
 import com.example.olca.session.domain.Session;
-import com.example.olca.chat.dto.requst.ChatMessgeCreateRequset;
+import com.example.olca.chat.dto.request.ChatMessageCreateRequest;
 import com.example.olca.chat.dto.response.ChatMessageResponse;
 import com.example.olca.chat.repository.ChatMessageRepository;
 import com.example.olca.session.repository.SessionRepository;
@@ -22,15 +22,15 @@ public class ChatMessageService {
     private final SessionRepository sessionRepository;
 
     @Transactional
-    public ChatMessageResponse create(ChatMessgeCreateRequset requset) {
+    public ChatMessageResponse create(ChatMessageCreateRequest request) {
 
-        Session session = sessionRepository.findById(requset.sessionId())
+        Session session = sessionRepository.findById(request.sessionId())
                 .orElseThrow(() -> new IllegalArgumentException("섹션을 찿을수 없습니다"));
 
         ChatMessage message = ChatMessage.builder()
                 .sessionId(session)
-                .question(requset.question())
-                .answer(requset.answer())
+                .question(request.question())
+                .answer(request.answer())
                 .build();
 
         ChatMessage saved = chatMessageRepository.save(message);

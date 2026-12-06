@@ -102,17 +102,9 @@ Network: host
 
 ## 한계
 
-이 Docker 구성은 배포용이 아닙니다.
+이 검증 샌드박스 자체는 배포용이 아닙니다. 애플리케이션, MongoDB, Ollama를 띄우지 않고, 이미 실행 중인 서버를 대상으로 검증 스크립트만 실행합니다.
 
-포함하지 않는 것:
-
-- Spring Boot 애플리케이션 실행용 Dockerfile
-- MongoDB 컨테이너 구성
-- Ollama 컨테이너 구성
-- 전체 서비스를 한 번에 실행하는 docker-compose.yml
-- 운영 프로필, 볼륨, 헬스체크 구성
-
-배포용 Docker는 후속 개선 과제로 분리합니다.
+애플리케이션 실행용 구성은 저장소 루트의 `Dockerfile`과 `docker-compose.yml`에 따로 있으며, `docs/deployment-docker.md`에서 설명합니다.
 
 ## 경계
 

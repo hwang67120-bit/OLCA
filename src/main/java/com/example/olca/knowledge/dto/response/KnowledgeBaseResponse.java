@@ -1,4 +1,4 @@
-package com.example.olca.session.dto.response;
+package com.example.olca.knowledge.dto.response;
 
 import com.example.olca.knowledge.domain.KnowledgeBase;
 import com.example.olca.knowledge.domain.KnowledgeMetadata;

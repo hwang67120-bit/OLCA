@@ -1,7 +1,7 @@
 package com.example.olca.ai.service;
 
 import com.example.olca.ai.domain.ChatFlow;
-import com.example.olca.ai.dto.Chatstsettings;
+import com.example.olca.ai.dto.ChatSettings;
 import com.example.olca.ai.dto.PromptContext;
 import com.example.olca.ai.promptBuilder.PromptBuilder;
 import com.example.olca.ai.repository.ChatFlowRepository;
@@ -44,7 +44,7 @@ public class ChatFlowService {
     private final PromptBuilder promptBuilder;
     private final IntentRouter intentRouter;
 
-    private final Chatstsettings settings;
+    private final ChatSettings settings;
     private final List<String> stopWords;
     private final TagRepository tagRepository;
 
@@ -65,12 +65,10 @@ public class ChatFlowService {
                     IntentRoutingDecision decision = intentRouter.route(question);
                     logRoute(decision);
 
-                    if (!decision.policy().ragAllowed()) {
-                        log.info("[AI_CACHE] traceId={} skip=true(캐시건너뜀) reason={}", traceId, decision.policy().cacheSkipReason());
-                        return processNewQuestion(question, userId, sessionId, decision);
-                    }
-
-                    log.info("[AI_CACHE] traceId={} skip=true(캐시건너뜀) reason=route_first_then_policy({})", traceId, decision.route());
+                    String cacheSkipReason = decision.policy().ragAllowed()
+                            ? "route_first_then_policy(" + decision.route() + ")"
+                            : decision.policy().cacheSkipReason();
+                    log.info("[AI_CACHE] traceId={} skip=true(캐시건너뜀) reason={}", traceId, cacheSkipReason);
                     return processNewQuestion(question, userId, sessionId, decision);
                 })
                 .doOnSuccess(answer -> log.info("[AI_TRACE_END] traceId={} totalMs={}(총소요시간ms) success=true(성공)",
@@ -245,22 +243,5 @@ public class ChatFlowService {
                         error -> {
                         }
                 );
-    }
-
-    private Mono<List<ChatMessage>> fetchMessages(List<Long> ids) {
-        if (ids.isEmpty()) return Mono.just(List.of());
-        return Mono.fromCallable(() -> chatMessageRepository.findAllById(ids))
-                .subscribeOn(Schedulers.boundedElastic());
-    }
-
-    private Mono<List<Tag>> fetchTags(List<Long> ids) {
-        if (ids.isEmpty()) return Mono.just(List.of());
-        return Mono.fromCallable(() -> tagRepository.findAllById(ids))
-                .subscribeOn(Schedulers.boundedElastic());
-    }
-
-    private Mono<List<KnowledgeBase>> fetchKnowledge(List<String> ids) {
-        if (ids.isEmpty()) return Mono.just(List.of());
-        return knowledgeBaseRepository.findAllById(ids).collectList();
     }
 }

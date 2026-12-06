@@ -31,25 +31,12 @@ public class TestController {
 
     @GetMapping("/ollama")
     public Mono<String> testOllama(@RequestParam String message) {
-        String systemPrompt = promptBuilder.buildSystemPrompt();
-        String userPrompt = promptBuilder.buildUserPrompt(
-                new PromptContext(message, List.of(), List.of(), List.of())
-        );
-        return Mono.fromCallable(() -> ollamaService.chat(systemPrompt, userPrompt))
-                .subscribeOn(Schedulers.boundedElastic());
+        return askOllama(message);
     }
 
     @GetMapping("/tts")
     public Mono<String> testTts(@RequestParam String message) {
-        /**
-         * 입력 message를 프롬프트로 변환하고 Ollama 응답을 생성한다.
-         */
-        String systemPrompt = promptBuilder.buildSystemPrompt();
-        String userPrompt = promptBuilder.buildUserPrompt(
-                new PromptContext(message, List.of(), List.of(), List.of())
-        );
-        return Mono.fromCallable(() -> ollamaService.chat(systemPrompt, userPrompt))
-                .subscribeOn(Schedulers.boundedElastic())
+        return askOllama(message)
                 .flatMap(response -> {
                     /**
                      * 생성된 응답을 TTS 전용 메시지로 감싸 엘리나에 출력한다.
@@ -65,12 +52,7 @@ public class TestController {
     @PostMapping("/chat")
     public Mono<String> chat(@RequestBody Map<String, String> request) {
         String message = request.get("message");
-        String systemPrompt = promptBuilder.buildSystemPrompt();
-        String userPrompt = promptBuilder.buildUserPrompt(
-                new PromptContext(message, List.of(), List.of(), List.of())
-        );
-        return Mono.fromCallable(() -> ollamaService.chat(systemPrompt, userPrompt))
-                .subscribeOn(Schedulers.boundedElastic());
+        return askOllama(message);
     }
 
     @GetMapping("/rag")
@@ -78,4 +60,15 @@ public class TestController {
         return chatFlowService.process(message, 1L, 1L);
     }
 
+    /**
+     * 입력 message를 프롬프트로 변환하고 Ollama 응답을 생성한다.
+     */
+    private Mono<String> askOllama(String message) {
+        String systemPrompt = promptBuilder.buildSystemPrompt();
+        String userPrompt = promptBuilder.buildUserPrompt(
+                new PromptContext(message, List.of(), List.of(), List.of())
+        );
+        return Mono.fromCallable(() -> ollamaService.chat(systemPrompt, userPrompt))
+                .subscribeOn(Schedulers.boundedElastic());
+    }
 }

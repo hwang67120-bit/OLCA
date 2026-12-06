@@ -1,4 +1,4 @@
-package com.example.olca.user.contoller;
+package com.example.olca.user.controller;
 
 import com.example.olca.user.dto.request.UserCreateRequest;
 import com.example.olca.user.dto.response.UserResponse;
