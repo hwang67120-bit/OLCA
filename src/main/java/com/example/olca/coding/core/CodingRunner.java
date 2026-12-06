@@ -163,6 +163,9 @@ public final class CodingRunner {
                 Path answerFile = attemptDir.resolve(task.answerFileName());
                 write(answerFile, AnswerApplier.apply(task, body.body()));
                 answerFiles.add(answerFile);
+                // 실패 내용을 받고도 이전과 같은 본문을 다시 냈는지 기록한다. 공백 차이는 무시한다.
+                boolean repeated = previousAnswer != null
+                        && body.body().replaceAll("\\s+", "").equals(previousAnswer.replaceAll("\\s+", ""));
                 previousAnswer = body.body();
 
                 final int attemptNumber = number;
@@ -171,7 +174,8 @@ public final class CodingRunner {
                 outcomeName = outcome.kind().name();
                 detail = outcome.detail();
                 failureFeedback = PromptFactory.judgeFeedback(outcome);
-                attempts.add(attempt(number, source, outcomeName, detail, body.unwrapped(), outcome.result(), attemptDir));
+                attempts.add(attempt(number, source, outcomeName, detail, body.unwrapped(), outcome.result(), attemptDir,
+                        repeated));
                 progress.onProgress(runId, taskId, Phase.ATTEMPT_RESULT, number,
                         number + "차 판정: " + outcomeName + " - " + firstLine(detail));
 
@@ -253,6 +257,11 @@ public final class CodingRunner {
 
     private Attempt attempt(int number, String source, String outcome, String detail, boolean unwrapped,
                             JsonNode judgeResult, Path attemptDir) {
+        return attempt(number, source, outcome, detail, unwrapped, judgeResult, attemptDir, false);
+    }
+
+    private Attempt attempt(int number, String source, String outcome, String detail, boolean unwrapped,
+                            JsonNode judgeResult, Path attemptDir, boolean repeatedPreviousAnswer) {
         int publicFailed = 0;
         int holdoutFailed = 0;
         if (judgeResult != null) {
@@ -277,6 +286,7 @@ public final class CodingRunner {
                 publicFailed,
                 holdoutFailed,
                 publicFailed == 0 && holdoutFailed > 0,
+                repeatedPreviousAnswer,
                 readOrNull(judgeDir.resolve("image-id.txt")),
                 readOrNull(judgeDir.resolve("toolchain-version.txt")),
                 readOrNull(judgeDir.resolve("command.txt")),

@@ -165,6 +165,28 @@ class CodingRunnerTest {
     }
 
     @Test
+    void recordsWhenTheRetryRepeatsTheSameAnswer() throws Exception {
+        CodingRunResult repeated = run(TEST_TASKS, "java-sum", "local", WRONG, WRONG.replace("return", "return  "));
+        CodingRunResult changed = run(TEST_TASKS, "java-sum", "local", WRONG, CORRECT);
+
+        assertThat(repeated.attempts().get(1).repeatedPreviousAnswer()).isTrue();
+        assertThat(repeated.attempts().get(0).repeatedPreviousAnswer()).isFalse();
+        assertThat(changed.attempts().get(1).repeatedPreviousAnswer()).isFalse();
+    }
+
+    @Test
+    void feedbackPointsAtValuesThatShouldNotBeThere() throws Exception {
+        String keepsFirstOfEach = "```java\nreturn new ArrayList<>(new HashSet<>(input));\n```";
+        CodingRunResult result = run(REAL_TASKS, "java-unique-only", "local", keepsFirstOfEach, keepsFirstOfEach);
+
+        String feedback = Files.readString(runDir(result).resolve("feedback-1.txt"));
+        assertThat(feedback).contains("입력: [1, 1]", "기대값: []", "실제값: [1]",
+                "차이: 기대값에 없어야 할 값이 실제값에 들어 있습니다: [1]");
+        assertThat(Files.readString(runDir(result).resolve("attempt-2/prompt.txt")))
+                .contains("이전 답안과 같은 코드를 다시 보내면 같은 결과가 나옵니다.");
+    }
+
+    @Test
     void deliversFailedCasesAndRejudgesTheFix() throws Exception {
         RecordingProvider provider = new RecordingProvider(WRONG, CORRECT);
         CodingRunResult result = runner(TEST_TASKS, "local").run("java-sum", provider);

@@ -21,6 +21,8 @@ public class OllamaHttpModel implements AnswerProvider {
 
     private static final int MAX_ANSWER_TOKENS = 1024;
     private static final int MAX_KEYWORD_TOKENS = 96;
+    /** 온도 0에 더해 시드도 고정한다. 그래도 실행 환경에 따라 같은 조건의 답이 달라질 수 있다. */
+    static final int SEED = 42;
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
@@ -52,7 +54,7 @@ public class OllamaHttpModel implements AnswerProvider {
         String body = OBJECT_MAPPER.writeValueAsString(Map.of(
                 "model", model,
                 "stream", false,
-                "options", Map.of("temperature", 0.0, "num_predict", maxTokens),
+                "options", Map.of("temperature", 0.0, "seed", SEED, "num_predict", maxTokens),
                 "messages", List.of(
                         Map.of("role", "system", "content", systemPrompt),
                         Map.of("role", "user", "content", userPrompt))));

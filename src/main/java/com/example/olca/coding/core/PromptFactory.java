@@ -35,7 +35,9 @@ public final class PromptFactory {
     }
 
     public static String firstPrompt(CodingTask task, List<Evidence> evidence) {
-        return firstPrompt(task) + evidenceSection(evidence);
+        // 근거는 과제 앞에 둔다. 근거가 있든 없든 프롬프트가 같은 답안 파일과 같은 마지막 지시로 끝나야
+        // 두 조건의 차이가 근거의 내용에서만 나온다.
+        return evidenceSection(evidence) + firstPrompt(task);
     }
 
     /** 공식 문서에서 찾은 근거. 없으면 빈 문자열이라 프롬프트가 근거 없이 그대로 나간다. */
@@ -44,7 +46,6 @@ public final class PromptFactory {
             return "";
         }
         StringBuilder section = new StringBuilder("""
-
                 [참고 근거]
                 아래는 공식 문서에서 찾은 예제입니다. 과제의 답이 아니라 참고 자료이며, 과제와 맞지 않는 것은 무시하세요.
                 그대로 옮기지 말고, 고정된 선언과 요구사항에 맞는 본문을 직접 작성하세요.
@@ -59,7 +60,7 @@ public final class PromptFactory {
             }
             section.append(item.code().strip()).append('\n');
         }
-        return section.toString();
+        return section.append('\n').toString();
     }
 
     public static String firstPrompt(CodingTask task) {
@@ -75,6 +76,8 @@ public final class PromptFactory {
                 파일 전체나 선언을 다시 쓰지 말고, 두 표시 줄도 답에 넣지 마세요.
 
                 %s
+
+                다시 확인: 답은 두 표시 줄 사이에 들어갈 코드만 담은 코드 블록 하나입니다. import, 클래스, 선언, 표시 줄은 쓰지 않습니다.
                 """.formatted(task.requirement(), task.signature(),
                 CodingTask.BODY_BEGIN, CodingTask.BODY_END, task.template());
     }
@@ -90,6 +93,7 @@ public final class PromptFactory {
                 %s
 
                 위 결과를 보고 본문을 고쳐서, 고친 본문 전체를 코드 블록 하나로 다시 보내세요.
+                이전 답안과 같은 코드를 다시 보내면 같은 결과가 나옵니다. 실패한 사례의 기대값이 나오도록 동작을 바꿔야 합니다.
                 """.formatted(previousAnswer.strip(), feedback.strip());
     }
 
@@ -157,6 +161,15 @@ public final class PromptFactory {
                 .equals(actualItems.stream().distinct().sorted().toList())) {
             return "값의 종류는 같지만 개수가 다릅니다. (기대 " + expectedItems.size() + "개, 실제 "
                     + actualItems.size() + "개)";
+        }
+        // 기대값과 실제값에 이미 드러나 있는 차이를 짚어 줄 뿐, 새로 알려 주는 값은 없다.
+        List<String> extra = actualItems.stream().distinct().filter(item -> !expectedItems.contains(item)).toList();
+        List<String> missing = expectedItems.stream().distinct().filter(item -> !actualItems.contains(item)).toList();
+        if (!extra.isEmpty() && missing.isEmpty()) {
+            return "기대값에 없어야 할 값이 실제값에 들어 있습니다: " + extra;
+        }
+        if (extra.isEmpty() && !missing.isEmpty()) {
+            return "기대값에 있는 값이 실제값에 빠져 있습니다: " + missing;
         }
         return null;
     }

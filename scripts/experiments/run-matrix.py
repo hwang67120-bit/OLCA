@@ -105,6 +105,7 @@ def run_one(args, class_path, model, evidence, task, repeat, runs_dir):
             firstOutcome=first.get("outcome"), firstPublicFailed=first.get("publicFailed", 0),
             firstHoldoutFailed=first.get("holdoutFailed", 0),
             hardcodingSuspected=any(attempt.get("hardcodingSuspected") for attempt in attempts),
+            repeatedAnswer=any(attempt.get("repeatedPreviousAnswer") for attempt in attempts),
             outcomes=[attempt.get("outcome") for attempt in attempts])
     record["seconds"] = round(time.time() - started, 1)
     return record
@@ -150,6 +151,7 @@ def summarize(runs):
             "formatViolation": count(lambda run: violation_kind(run) == "format"),
             "operationViolation": count(lambda run: violation_kind(run) == "operation"),
             "hardcodingSuspected": count(lambda run: run.get("hardcodingSuspected")),
+            "repeatedAnswer": count(lambda run: run.get("repeatedAnswer")),
             "withEvidence": count(lambda run: run.get("evidenceCount", 0) > 0),
             "notCounted": len(selected) - len(judged),
         }
@@ -187,20 +189,21 @@ def markdown(summary, runs, conditions):
              "\"1차 통과\"와 \"최종 통과\"의 분모는 환경 문제와 실행 오류(마지막 열)를 뺀 전체 실행입니다. 규칙 위반도 분모에 들어갑니다.",
              "\"1차 통과\"는 재시도 없이 통과한 비율, \"최종 통과\"는 한 번 고친 뒤까지 포함한 비율입니다.",
              "\"형식 위반\"은 응답 모양 때문에 답안이 실행되기 전에 멈춘 실행, \"연산 제한 위반\"은 허용되지 않은 연산을 쓴 실행입니다.",
-             "\"실행된 답안 중 통과\"는 형식 위반을 분모에서 뺀 최종 통과율로, 응답 형식과 풀이 능력을 따로 보기 위한 값입니다.", ""]
+             "\"실행된 답안 중 통과\"는 형식 위반을 분모에서 뺀 최종 통과율로, 응답 형식과 풀이 능력을 따로 보기 위한 값입니다.",
+             "\"재시도에서 같은 답\"은 실패 내용을 받고도 이전과 같은 본문을 다시 낸 실행 수입니다.", ""]
     if any(run["runtime"] != "docker" for run in runs):
         lines += ["**주의: 격리되지 않은 판정 환경(local)에서 돌린 실행이 들어 있습니다. 근거 자료로 쓰면 안 됩니다.**", ""]
     lines += ["## 조건별 요약", "",
-              "| 모델 | 근거 | 범위 | 1차 통과 | 최종 통과 | 실행된 답안 중 통과 | 수정으로 통과 | 재시도 후 실패 | 형식 위반 | 연산 제한 위반 | 하드코딩 의심 | 근거가 들어간 실행 | 제외 |",
-              "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+              "| 모델 | 근거 | 범위 | 1차 통과 | 최종 통과 | 실행된 답안 중 통과 | 수정으로 통과 | 재시도 후 실패 | 재시도에서 같은 답 | 형식 위반 | 연산 제한 위반 | 하드코딩 의심 | 근거가 들어간 실행 | 제외 |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for entry in summary["conditions"]:
         for scope in ["all"] + sorted(name for name in entry if name not in ("model", "evidence", "all")):
             s = entry[scope]
-            lines.append("| %s | %s | %s | %s | %s | %s | %d | %d | %d | %d | %d | %d | %d |" % (
+            lines.append("| %s | %s | %s | %s | %s | %s | %d | %d | %d | %d | %d | %d | %d | %d |" % (
                 entry["model"], label(entry["evidence"]), "전체" if scope == "all" else scope,
                 rate(s["firstTryPass"], s["judged"]), rate(s["finalPass"], s["judged"]),
                 rate(s["finalPass"], s["judged"] - s["formatViolation"]), s["passAfterFix"], s["failAfterRetry"],
-                s["formatViolation"], s["operationViolation"], s["hardcodingSuspected"], s["withEvidence"],
+                s["repeatedAnswer"],                s["formatViolation"], s["operationViolation"], s["hardcodingSuspected"], s["withEvidence"],
                 s["notCounted"]))
     if summary["pairs"]:
         lines += ["", "## 근거 있음과 없음 비교", "",

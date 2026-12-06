@@ -82,6 +82,7 @@ class CodingRunCliTest {
             assertThat(request.path("model").asString()).isEqualTo("test-model");
             assertThat(request.path("stream").asBoolean()).isFalse();
             assertThat(request.path("options").path("temperature").asDouble()).isZero();
+            assertThat(request.path("options").path("seed").asInt()).isEqualTo(42);
         });
         assertThat(requests.get(2).path("messages").get(1).path("content").asString())
                 .contains("[이전 답안의 실행 결과]", "[참고 근거]");
@@ -135,8 +136,8 @@ class CodingRunCliTest {
 
         String summary = Files.readString(out.resolve("summary.md"));
         // 근거 없음: 환경 문제였던 python-a는 뒤의 재실행 기록으로 대체되어 판정된 실행은 3개다.
-        assertThat(summary).contains("| m | 근거 없음 | 전체 | 0/3 (0%) | 1/3 (33%) | 1/2 (50%) | 1 | 1 | 1 | 0 | 0 | 0 | 0 |");
-        assertThat(summary).contains("| m | 근거 있음 | 전체 | 2/3 (67%) | 3/3 (100%) | 3/3 (100%) | 1 | 0 | 0 | 0 | 0 | 2 | 0 |");
+        assertThat(summary).contains("| m | 근거 없음 | 전체 | 0/3 (0%) | 1/3 (33%) | 1/2 (50%) | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 0 |");
+        assertThat(summary).contains("| m | 근거 있음 | 전체 | 2/3 (67%) | 3/3 (100%) | 3/3 (100%) | 1 | 0 | 0 | 0 | 0 | 0 | 2 | 0 |");
         assertThat(summary).contains("근거를 넣어 1차 통과로 바뀐 과제 2개: java-a, python-a",
                 "근거를 넣어 최종 통과로 바뀐 과제 2개: java-b, python-a",
                 "근거를 넣어 최종 통과를 잃은 과제 0개: 없음");

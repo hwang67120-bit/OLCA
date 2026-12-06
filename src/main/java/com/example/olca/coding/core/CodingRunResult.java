@@ -50,6 +50,7 @@ public record CodingRunResult(
             int publicFailed,
             int holdoutFailed,
             boolean hardcodingSuspected,
+            boolean repeatedPreviousAnswer,
             String imageId,
             String toolchainVersion,
             String command,
