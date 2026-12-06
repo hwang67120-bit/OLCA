@@ -43,19 +43,27 @@ public final class JudgeRunner {
     }
 
     public JudgeOutcome judge(CodingTask task, Path answerFile, Path outDir) {
-        return judge(task, answerFile, outDir, stage -> {
+        return judge(task, answerFile, outDir, null, stage -> {
         });
+    }
+
+    public JudgeOutcome judge(CodingTask task, Path answerFile, Path outDir, Consumer<String> stageListener) {
+        return judge(task, answerFile, outDir, null, stageListener);
     }
 
     /**
      * stageListener에는 판정 스크립트가 들어간 단계 이름(image, prepare, run, compare)이 순서대로 전달된다.
      */
-    public JudgeOutcome judge(CodingTask task, Path answerFile, Path outDir, Consumer<String> stageListener) {
+    public JudgeOutcome judge(CodingTask task, Path answerFile, Path outDir, Path imagePin, Consumer<String> stageListener) {
         Path script = projectRoot.resolve("scripts/coding/judge-attempt.sh");
         List<Path> scripts = List.of(
                 script,
                 projectRoot.resolve("scripts/coding/sandbox-" + task.language() + ".sh"),
-                projectRoot.resolve("scripts/coding/judge-tool.py"));
+                projectRoot.resolve("scripts/coding/judge-tool.py"),
+                projectRoot.resolve("scripts/coding/run-isolated.sh"),
+                projectRoot.resolve("scripts/coding/run-output.py"),
+                projectRoot.resolve("scripts/coding").resolve(task.language().equals("java")
+                        ? "AnswerPolicy.java" : "answer-policy.py"));
 
         int exitCode;
         Map<String, String> before;
@@ -69,6 +77,10 @@ public final class JudgeRunner {
                     .directory(projectRoot.toFile())
                     .redirectErrorStream(true)
                     .redirectOutput(outDir.resolve("judge-script.log").toFile());
+            if (imagePin != null) {
+                builder.command().add(imagePin.toString());
+                builder.environment().put("JUDGE_RUN_IMAGE_TAG", runImageTag(imagePin));
+            }
             builder.environment().put("JUDGE_RUNTIME", runtime);
 
             Process process = builder.start();
@@ -104,6 +116,7 @@ public final class JudgeRunner {
                     "한 사례도 실행 결과를 남기지 못하고 프로그램이 종료되었습니다.\n"
                             + readLog(outDir.resolve("run/run-stderr.log")),
                     null, exitCode);
+            case 51 -> new JudgeOutcome(Kind.RULE_VIOLATION, readLog(outDir.resolve("run/policy.log")), null, exitCode);
             case 50 -> new JudgeOutcome(Kind.RULE_VIOLATION,
                     "답안 파일이 템플릿의 본문 구간 밖을 바꿨습니다.", null, exitCode);
             case 10 -> environmentError("템플릿과 실행 도우미를 컴파일하지 못했습니다.\n"
@@ -128,6 +141,30 @@ public final class JudgeRunner {
         } catch (IOException | RuntimeException ignored) {
             // 진행 표시용 파일이다. 읽지 못해도 판정에는 영향이 없다.
             return reported;
+        }
+    }
+
+    private static String runImageTag(Path imagePin) {
+        return "olca-judge-pin:" + java.util.UUID.nameUUIDFromBytes(
+                imagePin.toAbsolutePath().normalize().toString().getBytes(StandardCharsets.UTF_8));
+    }
+
+    void releaseRunImage(Path pin) {
+        if (!"docker".equals(runtime) || !Files.exists(pin)) {
+            return;
+        }
+        Path log = pin.resolveSibling("image-release.log");
+        try {
+            Process cleanup = new ProcessBuilder("docker", "image", "rm", "--no-prune", runImageTag(pin))
+                    .redirectErrorStream(true).redirectOutput(log.toFile()).start();
+            if (!cleanup.waitFor(15, TimeUnit.SECONDS)) {
+                cleanup.destroyForcibly();
+            }
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        } catch (IOException error) {
+            System.getLogger(JudgeRunner.class.getName()).log(System.Logger.Level.WARNING,
+                    "Could not release the pinned image tag for " + pin, error);
         }
     }
 

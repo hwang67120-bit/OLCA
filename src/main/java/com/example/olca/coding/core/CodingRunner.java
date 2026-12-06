@@ -60,6 +60,17 @@ public final class CodingRunner {
         String runId = RUN_ID_TIME.format(startedAt) + "-" + taskId + "-" + randomSuffix();
         Path runDir = runsRoot.resolve(runId);
         Files.createDirectories(runDir);
+        Path imagePin = runDir.resolve("image-id.txt");
+        try {
+            return runAttempts(task, provider, listener, startedAt, runId, runDir, imagePin);
+        } finally {
+            judgeRunner.releaseRunImage(imagePin);
+        }
+    }
+
+    private CodingRunResult runAttempts(CodingTask task, AnswerProvider provider, RunProgressListener listener,
+                                        Instant startedAt, String runId, Path runDir, Path imagePin) throws IOException {
+        String taskId = task.id();
         RunProgressListener progress = (id, tid, phase, attempt, message) -> {
             try {
                 listener.onProgress(id, tid, phase, attempt, message);
@@ -133,7 +144,7 @@ public final class CodingRunner {
                 previousAnswer = body.body();
 
                 final int attemptNumber = number;
-                JudgeOutcome outcome = judgeRunner.judge(task, answerFile, attemptDir.resolve("judge"),
+                JudgeOutcome outcome = judgeRunner.judge(task, answerFile, attemptDir.resolve("judge"), imagePin,
                         stage -> progress.onProgress(runId, taskId, judgePhase(stage), attemptNumber, judgeMessage(stage)));
                 outcomeName = outcome.kind().name();
                 detail = outcome.detail();
