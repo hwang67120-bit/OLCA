@@ -37,6 +37,9 @@ class CodingRunCliTest {
     private final List<JsonNode> requests = new ArrayList<>();
     private final List<String> replies = new ArrayList<>();
 
+    private static final String SUM_BODY =
+            "```java\nint total = 0;\nfor (int value : input) {\n    total += value;\n}\nreturn total;\n```";
+
     @BeforeEach
     void startFakeOllama() throws Exception {
         ollama = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -44,13 +47,16 @@ class CodingRunCliTest {
             String reply;
             synchronized (requests) {
                 requests.add(OBJECT_MAPPER.readTree(exchange.getRequestBody().readAllBytes()));
-                reply = replies.remove(0);
+                reply = replies.isEmpty() ? SUM_BODY : replies.remove(0);
             }
             byte[] body = OBJECT_MAPPER.writeValueAsBytes(Map.of("message", Map.of("role", "assistant", "content", reply)));
             exchange.sendResponseHeaders(200, body.length);
             exchange.getResponseBody().write(body);
             exchange.close();
         });
+        ollama.createContext("/api/tags", exchange -> respond(exchange,
+                Map.of("models", List.of(Map.of("name", "test-model:latest", "digest", "abc123")))));
+        ollama.createContext("/api/version", exchange -> respond(exchange, Map.of("version", "0.0.test")));
         ollama.start();
     }
 
@@ -67,7 +73,7 @@ class CodingRunCliTest {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         ByteArrayOutputStream err = new ByteArrayOutputStream();
 
-        int exit = CodingRunCli.run(arguments("--task", "java-sum", "--model", "test-model"),
+        int exit = CodingRunCli.run(arguments("--task", "java-sum", "--model", "test-model", "--seed", "20261206"),
                 new PrintStream(out, true, StandardCharsets.UTF_8), new PrintStream(err, true, StandardCharsets.UTF_8));
 
         assertThat(exit).isZero();
@@ -82,8 +88,15 @@ class CodingRunCliTest {
             assertThat(request.path("model").asString()).isEqualTo("test-model");
             assertThat(request.path("stream").asBoolean()).isFalse();
             assertThat(request.path("options").path("temperature").asDouble()).isZero();
-            assertThat(request.path("options").path("seed").asInt()).isEqualTo(42);
+            assertThat(request.path("options").path("seed").asInt()).isEqualTo(20261206);
         });
+        // 실제로 나간 요청의 시드가 실행 폴더에 남는다.
+        JsonNode sent = OBJECT_MAPPER.readTree(Files.readString(
+                Path.of(result.path("runDirectory").asString(), "model-requests.json")));
+        assertThat(sent.path("requests")).hasSize(3).allSatisfy(request ->
+                assertThat(request.path("options").path("seed").asInt()).isEqualTo(20261206));
+        assertThat(sent.path("requests").get(0).path("purpose").asString()).isEqualTo("keywords");
+        assertThat(sent.path("requests").get(2).path("purpose").asString()).isEqualTo("answer-2");
         assertThat(requests.get(2).path("messages").get(1).path("content").asString())
                 .contains("[이전 답안의 실행 결과]", "[참고 근거]");
     }
@@ -113,6 +126,8 @@ class CodingRunCliTest {
 
         assertThat(CodingRunCli.run(new String[] {"--model", "m"}, sink, sink)).isEqualTo(2);
         assertThat(CodingRunCli.run(new String[] {"--task", "java-sum", "--runtime", "host"}, sink, sink)).isEqualTo(2);
+        assertThat(CodingRunCli.run(new String[] {"--task", "java-sum", "--model", "m", "--seed", "x"}, sink, sink))
+                .isEqualTo(2);
         assertThat(err.toString(StandardCharsets.UTF_8)).contains("사용법");
     }
 
@@ -141,6 +156,104 @@ class CodingRunCliTest {
         assertThat(summary).contains("근거를 넣어 1차 통과로 바뀐 과제 2개: java-a, python-a",
                 "근거를 넣어 최종 통과로 바뀐 과제 2개: java-b, python-a",
                 "근거를 넣어 최종 통과를 잃은 과제 0개: 없음");
+    }
+
+    @Test
+    void experimentScriptPairsEvidenceConditionsPerSeedAndRecordsTheConditions() throws Exception {
+        Path out = runsRoot.resolve("seeded");
+        List<String> command = new ArrayList<>(List.of("python3", "scripts/experiments/run-matrix.py",
+                "--models", "test-model", "--seeds", "7,1234", "--tasks", "java-sum", "--runtime", "local",
+                "--out", out.toString(), "--classpath", System.getProperty("java.class.path"),
+                "--ollama-url", "http://127.0.0.1:" + ollama.getAddress().getPort(),
+                "--tasks-dir", PROJECT_ROOT.resolve("src/test/resources/coding-tasks").toString(),
+                "--evidence-dir", PROJECT_ROOT.resolve("src/test/resources/coding-evidence").toString()));
+        Process script = new ProcessBuilder(command).directory(PROJECT_ROOT.toFile()).redirectErrorStream(true).start();
+        String output = new String(script.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        assertThat(script.waitFor()).as(output).isZero();
+
+        List<JsonNode> runs = new ArrayList<>();
+        for (String line : Files.readAllLines(out.resolve("runs.jsonl"))) {
+            runs.add(OBJECT_MAPPER.readTree(line));
+        }
+        // 같은 시드의 근거 없음과 있음이 이어서 돈다.
+        assertThat(runs).extracting(run -> run.path("seed").asInt() + ":" + run.path("evidence").asBoolean())
+                .containsExactly("7:false", "7:true", "1234:false", "1234:true");
+        assertThat(runs).allSatisfy(run -> {
+            assertThat(run.path("status").asString()).isEqualTo("PASS_FIRST_TRY");
+            assertThat(run.path("modelDigest").asString()).isEqualTo("abc123");
+            assertThat(run.path("runId").asString()).isNotBlank();
+            assertThat(run.path("sentSeeds")).hasSize(1);
+            assertThat(run.path("sentSeeds").get(0).asInt()).isEqualTo(run.path("seed").asInt());
+        });
+        // 요청에 실린 시드: 근거 없음은 답안 1회, 근거 있음은 검색어와 답안 2회.
+        synchronized (requests) {
+            assertThat(requests).extracting(request -> request.path("options").path("seed").asInt())
+                    .containsExactly(7, 7, 7, 1234, 1234, 1234);
+        }
+        JsonNode conditions = OBJECT_MAPPER.readTree(Files.readString(out.resolve("conditions.json")));
+        assertThat(conditions.path("models").path("test-model").asString()).isEqualTo("abc123");
+        assertThat(conditions.path("seeds")).hasSize(2);
+
+        String summary = Files.readString(out.resolve("summary.md"));
+        assertThat(summary).contains("- 모델 digest: abc123", "- 시드: 1234, 7 (온도 0)",
+                "기록된 실행 4회 중 판정까지 간 실행 4회, 제외 0회", "계획한 실행 4회 중 아직 기록이 없는 실행 0회",
+                "모델에 실제로 나간 요청의 시드가 설정한 시드와 같음을",
+                "| 7 | 1 | 최종 통과 | 1 | 0 | 0 | 0 |", "| 전체 | 2 | 1차 통과 | 2 | 0 | 0 | 0 |",
+                "| java-sum | 1차 통과 → 1차 통과 | 1차 통과 → 1차 통과 |");
+
+        // 같은 폴더에 다른 시드로 이어서 돌리면 조건이 섞이므로 멈춘다.
+        command.set(command.indexOf("7,1234"), "8");
+        Process again = new ProcessBuilder(command).directory(PROJECT_ROOT.toFile()).redirectErrorStream(true).start();
+        String refused = new String(again.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        assertThat(again.waitFor()).isNotZero();
+        assertThat(refused).contains("조건이 다릅니다");
+    }
+
+    @Test
+    void experimentScriptSeparatesTheWaysARunEnded() throws Exception {
+        Path out = runsRoot.resolve("paths");
+        Files.createDirectories(out);
+        Files.writeString(out.resolve("runs.jsonl"), String.join("\n",
+                seeded("java-a", 1, false, "PASS_AFTER_FIX", false, "FORMAT_ERROR", "PASSED"),
+                seeded("java-a", 1, true, "PASS_AFTER_FIX", false, "TESTS_FAILED", "PASSED"),
+                seeded("java-a", 2, false, "FAIL_AFTER_RETRY", true, "TESTS_FAILED", "TESTS_FAILED"),
+                seeded("java-a", 2, true, "FAIL_AFTER_RETRY", false, "FORMAT_ERROR", "FORMAT_ERROR"),
+                seeded("java-b", 1, false, "FAIL_AFTER_RETRY", false, "COMPILE_ERROR", "TESTS_FAILED"),
+                seeded("java-b", 1, true, "RULE_VIOLATION", false, "RULE_VIOLATION"),
+                seeded("java-b", 2, false, "ENV_UNVERIFIABLE", false),
+                seeded("java-b", 2, true, "PASS_FIRST_TRY", false, "PASSED")) + "\n");
+
+        Process script = new ProcessBuilder("python3", "scripts/experiments/run-matrix.py", "--summarize-only",
+                "--out", out.toString()).directory(PROJECT_ROOT.toFile()).redirectErrorStream(true).start();
+        String output = new String(script.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        assertThat(script.waitFor()).as(output).isZero();
+
+        String summary = Files.readString(out.resolve("summary.md"));
+        assertThat(summary).contains(
+                "| m | 근거 없음 | 0 | 1 | 0 | 1 | 1 | 0 | 0 | 0 | 0 |",
+                "| m | 근거 있음 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 1 | 0 |",
+                "| java-a | 형식 오류 후 통과 → 고쳐서 통과 | 같은 본문 반복 후 실패 → 형식 오류 두 번 |",
+                "| java-b | 고쳤지만 실패 → 규칙 위반 | 환경 문제 → 1차 통과 |",
+                "기록된 실행 8회 중 판정까지 간 실행 7회, 제외 1회",
+                "| m | 2 | 근거 없음 | 0/1 (0%) | 0/1 (0%) | 1 |",
+                "- m · 근거 없음 · java-b · 시드 2 · 환경 문제: 사유");
+        // 환경 문제로 빠진 java-b 시드 2는 짝에 들어가지 않는다.
+        assertThat(summary).contains("### m (짝 3개)", "| 전체 | 3 | 최종 통과 | 1 | 0 | 0 | 2 |");
+    }
+
+    private static String seeded(String task, int seed, boolean evidence, String status, boolean repeated,
+                                 String... outcomes) {
+        return "{\"model\":\"m\",\"evidence\":" + evidence + ",\"taskId\":\"" + task + "\",\"seed\":" + seed
+                + ",\"runtime\":\"docker\",\"status\":\"" + status + "\",\"repeatedAnswer\":" + repeated
+                + ",\"outcomes\":[" + (outcomes.length == 0 ? "" : "\"" + String.join("\",\"", outcomes) + "\"")
+                + "],\"detail\":\"사유\"}";
+    }
+
+    private static void respond(com.sun.net.httpserver.HttpExchange exchange, Object value) throws java.io.IOException {
+        byte[] body = OBJECT_MAPPER.writeValueAsBytes(value);
+        exchange.sendResponseHeaders(200, body.length);
+        exchange.getResponseBody().write(body);
+        exchange.close();
     }
 
     private static String run(String task, boolean evidence, String status, int evidenceCount) {

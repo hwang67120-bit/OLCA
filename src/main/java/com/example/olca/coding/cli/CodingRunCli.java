@@ -33,6 +33,7 @@ public final class CodingRunCli {
               --ollama-url <주소>     기본: 환경 변수 OLLAMA_BASE_URL 또는 http://localhost:11434
               --runtime docker|local  판정 환경 (기본 docker. local은 격리되지 않는 개발용)
               --no-evidence           공식 문서 근거 없이 과제 글만으로 답안을 요청
+              --seed <정수>           모델 요청에 넣을 시드 (기본 42). 실제로 보낸 값은 model-requests.json에 남는다
               --inject-1 <파일>       1차 답안을 모델 대신 이 파일의 응답으로 대체 (검증용)
               --inject-2 <파일>       2차 답안을 대체
               --root <폴더>           저장소 루트 (기본: 현재 폴더)
@@ -58,7 +59,7 @@ public final class CodingRunCli {
                 String name = args[index];
                 switch (name) {
                     case "--no-evidence", "--quiet" -> options.put(name, "true");
-                    case "--task", "--model", "--ollama-url", "--runtime", "--inject-1", "--inject-2", "--root",
+                    case "--task", "--model", "--seed", "--ollama-url", "--runtime", "--inject-1", "--inject-2", "--root",
                          "--tasks-dir", "--runs-dir", "--evidence-dir" -> {
                         if (++index >= args.length) {
                             throw new IllegalArgumentException(name + " 뒤에 값이 필요합니다.");
@@ -74,6 +75,13 @@ public final class CodingRunCli {
             String runtime = options.getOrDefault("--runtime", "docker");
             if (!runtime.equals("docker") && !runtime.equals("local")) {
                 throw new IllegalArgumentException("--runtime은 docker 또는 local이어야 합니다.");
+            }
+
+            int seed;
+            try {
+                seed = Integer.parseInt(options.getOrDefault("--seed", String.valueOf(OllamaHttpModel.DEFAULT_SEED)));
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("--seed는 정수여야 합니다.");
             }
 
             Map<Integer, String> injected = new HashMap<>();
@@ -93,7 +101,7 @@ public final class CodingRunCli {
             String ollamaUrl = options.getOrDefault("--ollama-url",
                     System.getenv().getOrDefault("OLLAMA_BASE_URL", "http://localhost:11434"));
             OllamaHttpModel ollama = new OllamaHttpModel(ollamaUrl, model == null ? "" : model,
-                    Duration.ofMinutes(10));
+                    Duration.ofMinutes(10), seed);
             AnswerProvider provider = injected.isEmpty() ? ollama : new InjectedAnswerProvider(injected, ollama);
             EvidenceFinder evidence = options.containsKey("--no-evidence") ? null
                     : new EvidenceFinder(directory(options, "--evidence-dir", root, "coding-evidence"),
@@ -107,7 +115,13 @@ public final class CodingRunCli {
                     : (runId, taskId, phase, attempt, message) ->
                     err.println("[" + phase + (attempt > 0 ? " " + attempt + "차" : "") + "] " + message);
             CodingRunResult result = runner.run(options.get("--task"), provider, listener);
-            out.println(new ObjectMapper().writeValueAsString(result));
+            ObjectMapper mapper = new ObjectMapper();
+            // 설정이 아니라 실제로 나간 요청의 옵션을 남긴다. 주입 답안만 쓴 실행이면 목록이 비어 있다.
+            Files.writeString(Path.of(result.runDirectory(), "model-requests.json"),
+                    mapper.writerWithDefaultPrettyPrinter().writeValueAsString(Map.of(
+                            "ollamaUrl", ollamaUrl, "requests", ollama.sentRequests())) + "\n",
+                    StandardCharsets.UTF_8);
+            out.println(mapper.writeValueAsString(result));
             return 0;
         } catch (IllegalArgumentException e) {
             err.println(e.getMessage());

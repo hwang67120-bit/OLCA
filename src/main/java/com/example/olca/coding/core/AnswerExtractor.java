@@ -17,14 +17,16 @@ public final class AnswerExtractor {
     public record Body(String body, boolean unwrapped) implements Extraction {
     }
 
-    /** 본문을 꺼낼 수 없는 응답. 답안 실패로 처리한다. */
+    /** 본문을 꺼낼 수 없거나, 고정 선언은 그대로인데 본문 밖 줄을 다르게 보낸 응답. 실행하지 않고 답안 실패로 처리한다. */
     public record FormatError(String reason) implements Extraction {
     }
 
-    /** 허용 범위 밖을 바꾸려는 응답. 규칙 위반으로 중단한다. */
+    /** 고정 선언을 바꾸거나 본문이 메서드 범위를 벗어나는 응답. 규칙 위반으로 중단한다. */
     public record Violation(String reason) implements Extraction {
     }
 
+    private static final String DECLARATION_CHANGED = "고정된 %s 선언을 다른 형태로 바꿔 보냈습니다.";
+    static final String OUTSIDE_CHANGED = "본문 구간 밖을 답안 파일과 다르게 보냈습니다.";
     private static final Pattern FENCED_BLOCK = Pattern.compile("```[a-zA-Z0-9_-]*[ \\t]*\\R(.*?)```", Pattern.DOTALL);
 
     private AnswerExtractor() {
@@ -61,7 +63,13 @@ public final class AnswerExtractor {
                 return new Violation("본문 경계 표시를 지우거나 여러 번 썼습니다.");
             }
             if (!endsWithLines(template[0], echoed[0]) || !startsWithLines(template[2], echoed[2])) {
-                return new Violation("본문 구간 밖의 내용을 템플릿과 다르게 보냈습니다.");
+                // 고정 선언까지 바꿨으면 규칙 위반이고, 선언은 그대로인데 그 밖의 줄만 다르면 형식 오류다.
+                // 형식 오류는 실행하지 않고, 어긋난 위치를 알려 준 뒤 남은 재시도에서 다시 받는다.
+                if (declarationChanged(echoed[0] + "\n" + echoed[2], task)) {
+                    return new Violation(DECLARATION_CHANGED.formatted("python".equals(task.language()) ? "함수" : "메서드"));
+                }
+                return new FormatError(OUTSIDE_CHANGED + outsideDifference("시작 표시 위쪽", template[0], echoed[0])
+                        + outsideDifference("끝 표시 아래쪽", template[2], echoed[2]));
             }
             code = echoed[1];
             if (code.isBlank()) {
@@ -115,6 +123,35 @@ public final class AnswerExtractor {
      * 줄 앞뒤 공백과 빈 줄의 차이만 무시하고 비교한다. 그 밖의 차이는 변경으로 본다.
      * 되돌려 보낸 줄은 표시 바로 앞(뒤)에서부터 템플릿과 이어져야 한다. 파일 전체일 수도, 표시 줄만일 수도 있다.
      */
+    /** 표시 밖에 과제의 이름으로 된 선언이 있는데 고정된 선언과 다르면 참. 선언이 아예 없으면 거짓이다. */
+    private static boolean declarationChanged(String outside, CodingTask task) {
+        if ("python".equals(task.language())) {
+            Pattern exact = exactDeclaration(task.signature(), "\\s*(#.*)?");
+            Pattern any = Pattern.compile("\\s*(async\\s+)?def\\s+" + Pattern.quote(task.methodName()) + "\\s*\\(.*");
+            return outside.lines().anyMatch(line -> any.matcher(line).matches() && !exact.matcher(line.strip()).matches());
+        }
+        String withoutExact = exactDeclaration(task.signature(), "\\s*\\{").matcher(outside).replaceAll(" ");
+        return anyJavaDeclaration(task.methodName()).matcher(withoutExact).find();
+    }
+
+    /** 답안 파일의 같은 쪽에 없는 줄을 모델이 보낸 그대로 몇 줄 보여 준다. 정답이나 풀이는 들어가지 않는다. */
+    private static String outsideDifference(String where, String template, String echoed) {
+        List<String> expected = significantLines(template);
+        List<String> different = significantLines(echoed).stream()
+                .filter(line -> !expected.contains(line) && !line.contains(CodingTask.BODY_BEGIN)
+                        && !line.contains(CodingTask.BODY_END))
+                .limit(3)
+                .toList();
+        boolean matches = where.startsWith("시작") ? endsWithLines(template, echoed) : startsWithLines(template, echoed);
+        if (matches) {
+            return "";
+        }
+        if (different.isEmpty()) {
+            return " " + where + ": 줄이 빠졌거나 순서가 다릅니다.";
+        }
+        return " " + where + "에서 답안 파일과 다른 줄: " + String.join(" / ", different);
+    }
+
     private static boolean endsWithLines(String template, String echoed) {
         List<String> whole = significantLines(template);
         List<String> part = significantLines(echoed);
@@ -143,7 +180,7 @@ public final class AnswerExtractor {
             code = code.substring(open + 1, close);
             unwrapped = true;
         } else if (anyJavaDeclaration(task.methodName()).matcher(code).find()) {
-            return new Violation("고정된 메서드 선언을 다른 형태로 바꿔 보냈습니다.");
+            return new Violation(DECLARATION_CHANGED.formatted("메서드"));
         }
 
         if (minimumDepth(code) < 0) {
@@ -177,7 +214,7 @@ public final class AnswerExtractor {
                 break;
             }
             if (anyDeclaration.matcher(lines[i]).matches()) {
-                return new Violation("고정된 함수 선언을 다른 형태로 바꿔 보냈습니다.");
+                return new Violation(DECLARATION_CHANGED.formatted("함수"));
             }
         }
         if (code.isBlank()) {

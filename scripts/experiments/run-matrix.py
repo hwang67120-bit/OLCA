@@ -2,6 +2,7 @@
 """과제 × 모델 × 근거 유무로 코딩 과제를 돌리고 통과율 표를 만든다. 표준 라이브러리만 쓴다.
 
   python3 scripts/experiments/run-matrix.py --models qwen2.5 --out experiments/first
+  python3 scripts/experiments/run-matrix.py --models qwen2.5 --seeds 11,222,3333 --out experiments/third
   python3 scripts/experiments/run-matrix.py --summarize-only --out experiments/first
 
 실행 하나는 서버 없이 도는 명령줄 실행기(CodingRunCli)를 한 번 부르는 것이다. 판정, 실패 전달, 재시도, 증적은
@@ -12,7 +13,11 @@
 - 규칙 위반은 분모에 넣되 둘로 나눠 센다. 형식 위반(응답 모양 때문에 답안이 실행되지 못함)과
   연산 제한 위반(허용되지 않은 연산을 씀)이다. 형식 위반을 뺀 "실행된 답안 중 통과"도 함께 낸다.
 - 재시도 효과는 따로 돌리지 않는다. 실행 한 번에 1차 결과와 최종 결과가 함께 남으므로 둘을 비교한다.
-- 온도가 0이라 같은 조건을 반복해도 대체로 같은 답이 나온다. --repeats는 그 흔들림을 볼 때만 쓴다.
+- 반복은 --seeds로 한다. 과제마다 같은 시드로 근거 없음 1회와 있음 1회를 이어서 돌려 짝을 만든다.
+  온도는 0으로 고정이고, 시드는 모델 요청의 options.seed로 나간다. 실제로 나간 값은 실행 폴더의
+  model-requests.json에서 다시 읽어 기록한다.
+- 시작할 때 커밋, 모델 digest, 시드를 <out>/conditions.json에 적는다. 같은 폴더에 이어서 돌릴 때 이 값이
+  달라졌으면 멈춘다. 짝 비교의 양쪽이 같은 조건에서 나오게 하기 위해서다.
 """
 import argparse
 import json
@@ -20,6 +25,7 @@ import os
 import subprocess
 import sys
 import time
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -34,7 +40,7 @@ def parse_arguments():
     parser.add_argument("--models", default="", help="쉼표로 구분한 Ollama 모델 이름")
     parser.add_argument("--tasks", default="", help="쉼표로 구분한 과제 id. 비우면 전체")
     parser.add_argument("--evidence", choices=("both", "on", "off"), default="both", help="근거 조건 (기본 both)")
-    parser.add_argument("--repeats", type=int, default=1, help="조건마다 반복 횟수 (기본 1)")
+    parser.add_argument("--seeds", default="42", help="쉼표로 구분한 서로 다른 정수 시드 (기본 42)")
     parser.add_argument("--runtime", choices=("docker", "local"), default="docker",
                         help="판정 환경. local은 격리되지 않는 개발용이라 결과를 근거로 쓰면 안 된다")
     parser.add_argument("--ollama-url", default=os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434"))
@@ -74,18 +80,63 @@ def read_runs(path):
         return [json.loads(line) for line in handle if line.strip()]
 
 
+def seed_of(run):
+    """시드를 기록하기 전의 실행은 반복 번호로 구분한다."""
+    return run["seed"] if "seed" in run else "반복 %s" % run.get("repeat", 1)
+
+
 def key(run):
-    return (run["model"], run["evidence"], run["taskId"], run["repeat"])
+    return (run["model"], run["evidence"], run["taskId"], str(seed_of(run)))
 
 
-def run_one(args, class_path, model, evidence, task, repeat, runs_dir):
+def fetch_json(url):
+    with urllib.request.urlopen(url, timeout=15) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+
+def model_conditions(ollama_url, models):
+    """모델 이름을 Ollama가 가진 digest로 바꾼다. 못 찾으면 멈춘다(어떤 모델로 돌렸는지 남길 수 없으므로)."""
+    base = ollama_url.rstrip("/")
+    try:
+        tags = fetch_json(base + "/api/tags").get("models", [])
+        version = fetch_json(base + "/api/version").get("version", "")
+    except (OSError, ValueError) as error:
+        sys.exit("Ollama에 연결하지 못했습니다(%s): %s" % (base, error))
+    digests = {}
+    for model in models:
+        names = (model, model + ":latest")
+        found = [tag.get("digest", "") for tag in tags if tag.get("name") in names or tag.get("model") in names]
+        if not found or not found[0]:
+            sys.exit("Ollama에 모델이 없습니다: %s" % model)
+        digests[model] = found[0]
+    return digests, version
+
+
+def commit_conditions():
+    git = lambda *command: subprocess.run(("git",) + command, cwd=ROOT, stdout=subprocess.PIPE,
+                                          stderr=subprocess.DEVNULL, text=True).stdout.strip()
+    return git("rev-parse", "HEAD"), bool(git("status", "--porcelain", "--untracked-files=no"))
+
+
+def sent_seeds(run_directory):
+    """실행 폴더에 남은, 모델에 실제로 나간 요청의 시드들."""
+    try:
+        sent = json.loads((Path(run_directory) / "model-requests.json").read_text(encoding="utf-8"))
+        return sorted({request["options"]["seed"] for request in sent.get("requests", [])})
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def run_one(args, class_path, model, evidence, task, seed, runs_dir, fixed):
     command = ["java", "-cp", class_path, "com.example.olca.coding.cli.CodingRunCli", "--task", task,
-               "--model", model, "--ollama-url", args.ollama_url, "--runtime", args.runtime, "--quiet",
+               "--model", model, "--seed", str(seed), "--ollama-url", args.ollama_url,
+               "--runtime", args.runtime, "--quiet",
                "--root", str(ROOT), "--tasks-dir", args.tasks_dir, "--runs-dir", str(runs_dir),
                "--evidence-dir", args.evidence_dir]
     if not evidence:
         command.append("--no-evidence")
-    record = {"model": model, "evidence": evidence, "taskId": task, "repeat": repeat, "runtime": args.runtime}
+    record = {"model": model, "evidence": evidence, "taskId": task, "seed": seed, "runtime": args.runtime,
+              "temperature": 0, "commit": fixed["commit"], "modelDigest": fixed["models"][model]}
     started = time.time()
     try:
         done = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -106,7 +157,11 @@ def run_one(args, class_path, model, evidence, task, repeat, runs_dir):
             firstHoldoutFailed=first.get("holdoutFailed", 0),
             hardcodingSuspected=any(attempt.get("hardcodingSuspected") for attempt in attempts),
             repeatedAnswer=any(attempt.get("repeatedPreviousAnswer") for attempt in attempts),
-            outcomes=[attempt.get("outcome") for attempt in attempts])
+            outcomes=[attempt.get("outcome") for attempt in attempts],
+            lastPublicFailed=attempts[-1].get("publicFailed", 0) if attempts else 0,
+            lastHoldoutFailed=attempts[-1].get("holdoutFailed", 0) if attempts else 0,
+            judgeImages=sorted({attempt["imageId"] for attempt in attempts if attempt.get("imageId")}),
+            sentSeeds=sent_seeds(result.get("runDirectory", "")))
     record["seconds"] = round(time.time() - started, 1)
     return record
 
@@ -121,6 +176,27 @@ def violation_kind(run):
     if run["status"] != "RULE_VIOLATION":
         return None
     return "operation" if "Unsupported answer operation" in str(run.get("detail") or "") else "format"
+
+
+PATHS = ("1차 통과", "형식 오류 후 통과", "고쳐서 통과", "같은 본문 반복 후 실패", "고쳤지만 실패",
+         "형식 오류 후 실패", "형식 오류 두 번", "규칙 위반", "연산 제한 위반")
+
+
+def path(run):
+    """실행 하나가 어떤 길로 끝났는지. "고쳐서 통과"는 판정 실패 뒤 본문을 고쳐 비공개 사례까지 통과한 것이다."""
+    status, outcomes = run["status"], run.get("outcomes") or []
+    first = outcomes[0] if outcomes else run.get("firstOutcome")
+    if status == "PASS_FIRST_TRY":
+        return "1차 통과"
+    if status == "PASS_AFTER_FIX":
+        return "형식 오류 후 통과" if first == "FORMAT_ERROR" else "고쳐서 통과"
+    if status == "FAIL_AFTER_RETRY":
+        if first == "FORMAT_ERROR":
+            return "형식 오류 두 번" if outcomes[1:] == ["FORMAT_ERROR"] else "형식 오류 후 실패"
+        return "같은 본문 반복 후 실패" if run.get("repeatedAnswer") else "고쳤지만 실패"
+    if status == "RULE_VIOLATION":
+        return "연산 제한 위반" if violation_kind(run) == "operation" else "규칙 위반"
+    return CELL.get(status, status)
 
 
 def language(task_id):
@@ -156,30 +232,69 @@ def summarize(runs):
             "notCounted": len(selected) - len(judged),
         }
 
-    summary = {"conditions": [], "tasks": tasks, "pairs": []}
+    def distinct(name):
+        values = []
+        for run in runs:
+            for value in (run.get(name) if isinstance(run.get(name), list) else [run.get(name)]):
+                if value is not None and value not in values:
+                    values.append(value)
+        return values
+
+    excluded = [run for run in runs if not counted(run)]
+    summary = {"conditions": [], "tasks": tasks, "pairs": [], "seeds": [], "taskPairs": [],
+               "setup": {"commits": distinct("commit"), "modelDigests": distinct("modelDigest"),
+                         "seeds": sorted({str(seed_of(run)) for run in runs}), "runtimes": distinct("runtime"),
+                         "judgeImages": distinct("judgeImages"),
+                         "seedMismatches": sum(1 for run in runs if run.get("sentSeeds") not in (None, [])
+                                               and run["sentSeeds"] != [run.get("seed")])},
+               "completion": {"runs": len(runs), "judged": len(runs) - len(excluded), "excluded": len(excluded)}}
     for model, evidence in conditions:
         selected = [run for run in runs if run["model"] == model and run["evidence"] == evidence]
         entry = {"model": model, "evidence": evidence, "all": stats(selected)}
+        entry["paths"] = {name: sum(1 for run in selected if counted(run) and path(run) == name) for name in PATHS}
+        for seed in sorted({str(seed_of(run)) for run in selected}):
+            summary["seeds"].append({"model": model, "evidence": evidence, "seed": seed, **stats(
+                [run for run in selected if str(seed_of(run)) == seed])})
         for name in sorted({language(run["taskId"]) for run in selected}):
             entry[name] = stats([run for run in selected if language(run["taskId"]) == name])
         summary["conditions"].append(entry)
 
-    # 같은 모델, 같은 과제, 같은 반복 번호에서 근거 있음과 없음을 짝지어 비교한다.
+    # 같은 모델, 같은 과제, 같은 시드에서 근거 있음과 없음을 짝지어 비교한다.
     for model in sorted({run["model"] for run in runs}):
-        with_evidence = {(r["taskId"], r["repeat"]): r for r in runs if r["model"] == model and r["evidence"]}
-        without = {(r["taskId"], r["repeat"]): r for r in runs if r["model"] == model and not r["evidence"]}
+        pair_key = lambda r: (r["taskId"], str(seed_of(r)))
+        with_evidence = {pair_key(r): r for r in runs if r["model"] == model and r["evidence"]}
+        without = {pair_key(r): r for r in runs if r["model"] == model and not r["evidence"]}
         shared = [k for k in with_evidence if k in without and counted(with_evidence[k]) and counted(without[k])]
         if not shared:
             continue
         passed = lambda run: run["status"] in PASS_STATUSES
         first = lambda run: run["status"] == "PASS_FIRST_TRY"
+        seeds = sorted({k[1] for k in shared})
+        name = lambda k: k[0] if len(seeds) == 1 else "%s(시드 %s)" % k
+
+        def tally(test, chosen):
+            return {"both": sum(1 for k in chosen if test(with_evidence[k]) and test(without[k])),
+                    "onlyWith": sum(1 for k in chosen if test(with_evidence[k]) and not test(without[k])),
+                    "onlyWithout": sum(1 for k in chosen if test(without[k]) and not test(with_evidence[k])),
+                    "neither": sum(1 for k in chosen if not test(with_evidence[k]) and not test(without[k]))}
+
         summary["pairs"].append({
             "model": model, "pairs": len(shared),
-            "firstTryGained": sorted(k[0] for k in shared if first(with_evidence[k]) and not first(without[k])),
-            "firstTryLost": sorted(k[0] for k in shared if first(without[k]) and not first(with_evidence[k])),
-            "finalGained": sorted(k[0] for k in shared if passed(with_evidence[k]) and not passed(without[k])),
-            "finalLost": sorted(k[0] for k in shared if passed(without[k]) and not passed(with_evidence[k])),
+            "firstTryGained": sorted(name(k) for k in shared if first(with_evidence[k]) and not first(without[k])),
+            "firstTryLost": sorted(name(k) for k in shared if first(without[k]) and not first(with_evidence[k])),
+            "finalGained": sorted(name(k) for k in shared if passed(with_evidence[k]) and not passed(without[k])),
+            "finalLost": sorted(name(k) for k in shared if passed(without[k]) and not passed(with_evidence[k])),
+            "bySeed": [{"seed": seed, "pairs": sum(1 for k in shared if k[1] == seed),
+                        "firstTry": tally(first, [k for k in shared if k[1] == seed]),
+                        "final": tally(passed, [k for k in shared if k[1] == seed])} for seed in seeds],
+            "total": {"firstTry": tally(first, shared), "final": tally(passed, shared)},
         })
+        all_seeds = sorted({k[1] for k in list(with_evidence) + list(without)})
+        cell = lambda found, k: path(found[k]) if k in found else "-"
+        summary["taskPairs"].append({"model": model, "seeds": all_seeds, "rows": [
+            {"taskId": task, "cells": [{"seed": seed, "without": cell(without, (task, seed)),
+                                        "with": cell(with_evidence, (task, seed))} for seed in all_seeds]}
+            for task in tasks]})
     return summary, runs, conditions
 
 
@@ -193,11 +308,28 @@ def markdown(summary, runs, conditions):
              "\"재시도에서 같은 답\"은 실패 내용을 받고도 이전과 같은 본문을 다시 낸 실행 수입니다.", ""]
     if any(run["runtime"] != "docker" for run in runs):
         lines += ["**주의: 격리되지 않은 판정 환경(local)에서 돌린 실행이 들어 있습니다. 근거 자료로 쓰면 안 됩니다.**", ""]
-    lines += ["## 조건별 요약", "",
+    setup, completion = summary["setup"], summary["completion"]
+    listed = lambda values: ", ".join(str(value) for value in values) if values else "기록 없음"
+    lines += ["## 실험 조건과 완료 건수", "",
+              "- 시험한 커밋: %s" % listed(setup["commits"]),
+              "- 모델 digest: %s" % listed(setup["modelDigests"]),
+              "- 시드: %s (온도 0)" % listed(setup["seeds"]),
+              "- 판정 환경: %s · 이미지 %s" % (listed(setup["runtimes"]), listed(setup["judgeImages"])),
+              "- 기록된 실행 %d회 중 판정까지 간 실행 %d회, 제외 %d회(환경 문제·실행 오류. 사유는 맨 아래)" % (
+                  completion["runs"], completion["judged"], completion["excluded"])]
+    if completion.get("planned") is not None:
+        lines.append("- 계획한 실행 %d회 중 아직 기록이 없는 실행 %d회" % (completion["planned"], completion["missing"]))
+    if len(setup["commits"]) > 1 or len(setup["modelDigests"]) > len({run["model"] for run in runs}):
+        lines.append("- **주의: 커밋이나 모델 digest가 실행마다 다릅니다. 짝 비교의 조건이 같지 않습니다.**")
+    if setup["seedMismatches"]:
+        lines.append("- **주의: 설정한 시드와 모델에 실제로 나간 시드가 다른 실행이 %d회 있습니다.**" % setup["seedMismatches"])
+    elif any(run.get("sentSeeds") for run in runs):
+        lines.append("- 모델에 실제로 나간 요청의 시드가 설정한 시드와 같음을 실행마다 확인했습니다(model-requests.json).")
+    lines += ["", "## 조건별 요약", "",
               "| 모델 | 근거 | 범위 | 1차 통과 | 최종 통과 | 실행된 답안 중 통과 | 수정으로 통과 | 재시도 후 실패 | 재시도에서 같은 답 | 형식 위반 | 연산 제한 위반 | 하드코딩 의심 | 근거가 들어간 실행 | 제외 |",
               "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for entry in summary["conditions"]:
-        for scope in ["all"] + sorted(name for name in entry if name not in ("model", "evidence", "all")):
+        for scope in ["all"] + sorted(name for name in entry if name not in ("model", "evidence", "all", "paths")):
             s = entry[scope]
             lines.append("| %s | %s | %s | %s | %s | %s | %d | %d | %d | %d | %d | %d | %d | %d |" % (
                 entry["model"], label(entry["evidence"]), "전체" if scope == "all" else scope,
@@ -205,16 +337,46 @@ def markdown(summary, runs, conditions):
                 rate(s["finalPass"], s["judged"] - s["formatViolation"]), s["passAfterFix"], s["failAfterRetry"],
                 s["repeatedAnswer"],                s["formatViolation"], s["operationViolation"], s["hardcodingSuspected"], s["withEvidence"],
                 s["notCounted"]))
+    lines += ["", "## 실행이 끝난 길", "",
+              "\"형식 오류 후 통과\"는 1차 응답이 형식 오류라 실행되지 않았고 재시도에서 통과한 실행입니다.",
+              "\"고쳐서 통과\"는 1차가 판정에서 실패한 뒤 본문을 고쳐 비공개 사례까지 통과한 실행입니다.",
+              "\"같은 본문 반복 후 실패\"는 실패 내용을 받고도 같은 본문을 다시 보내 실패한 실행입니다.", "",
+              "| 모델 | 근거 | " + " | ".join(PATHS) + " |", "|---|---|" + "---|" * len(PATHS)]
+    for entry in summary["conditions"]:
+        lines.append("| %s | %s | %s |" % (entry["model"], label(entry["evidence"]),
+                                         " | ".join(str(entry["paths"][name]) for name in PATHS)))
+    lines += ["", "## 시드별 요약", "", "| 모델 | 시드 | 근거 | 1차 통과 | 최종 통과 | 제외 |", "|---|---|---|---|---|---|"]
+    for s in sorted(summary["seeds"], key=lambda s: (s["model"], s["seed"], s["evidence"])):
+        lines.append("| %s | %s | %s | %s | %s | %d |" % (
+            s["model"], s["seed"], label(s["evidence"]), rate(s["firstTryPass"], s["judged"]),
+            rate(s["finalPass"], s["judged"]), s["notCounted"]))
     if summary["pairs"]:
         lines += ["", "## 근거 있음과 없음 비교", "",
-                  "같은 모델, 같은 과제에서 두 조건이 모두 판정까지 간 경우만 짝지었습니다.", ""]
+                  "같은 모델, 같은 과제, 같은 시드에서 두 조건이 모두 판정까지 간 경우만 짝지었습니다.", ""]
         for pair in summary["pairs"]:
             names = lambda tasks: ", ".join(tasks) if tasks else "없음"
             lines += ["### %s (짝 %d개)" % (pair["model"], pair["pairs"]), "",
                       "- 근거를 넣어 1차 통과로 바뀐 과제 %d개: %s" % (len(pair["firstTryGained"]), names(pair["firstTryGained"])),
                       "- 근거를 넣어 1차 통과를 잃은 과제 %d개: %s" % (len(pair["firstTryLost"]), names(pair["firstTryLost"])),
                       "- 근거를 넣어 최종 통과로 바뀐 과제 %d개: %s" % (len(pair["finalGained"]), names(pair["finalGained"])),
-                      "- 근거를 넣어 최종 통과를 잃은 과제 %d개: %s" % (len(pair["finalLost"]), names(pair["finalLost"])), ""]
+                      "- 근거를 넣어 최종 통과를 잃은 과제 %d개: %s" % (len(pair["finalLost"]), names(pair["finalLost"])), "",
+                      "| 시드 | 짝 | 기준 | 둘 다 통과 | 근거 있을 때만 | 근거 없을 때만 | 둘 다 실패 |", "|---|---|---|---|---|---|---|"]
+            rows = [(str(item["seed"]), item["pairs"], item) for item in pair["bySeed"]]
+            rows.append(("전체", pair["pairs"], pair["total"]))
+            for seed, count, item in rows:
+                for title, name in (("1차 통과", "firstTry"), ("최종 통과", "final")):
+                    t = item[name]
+                    lines.append("| %s | %d | %s | %d | %d | %d | %d |" % (
+                        seed, count, title, t["both"], t["onlyWith"], t["onlyWithout"], t["neither"]))
+            lines.append("")
+    for table in summary["taskPairs"]:
+        lines += ["", "## 과제별·시드별 짝 비교 (%s)" % table["model"], "",
+                  "칸은 \"근거 없음 → 근거 있음\" 순서입니다.", "",
+                  "| 과제 | " + " | ".join("시드 %s" % seed for seed in table["seeds"]) + " |",
+                  "|---|" + "---|" * len(table["seeds"])]
+        for row in table["rows"]:
+            lines.append("| %s | %s |" % (row["taskId"], " | ".join(
+                "%s → %s" % (cell["without"], cell["with"]) for cell in row["cells"])))
     lines += ["", "## 과제별 결과", "",
               "| 과제 | " + " | ".join("%s · %s" % (model, label(evidence)) for model, evidence in conditions) + " |",
               "|---|" + "---|" * len(conditions)]
@@ -222,15 +384,15 @@ def markdown(summary, runs, conditions):
         cells = []
         for model, evidence in conditions:
             found = sorted((run for run in runs if (run["model"], run["evidence"], run["taskId"]) == (model, evidence, task)),
-                           key=lambda run: run["repeat"])
+                           key=lambda run: str(seed_of(run)))
             cells.append(", ".join(CELL.get(violation_kind(run) or run["status"], run["status"]) for run in found) or "-")
         lines.append("| %s | %s |" % (task, " | ".join(cells)))
     violations = [run for run in runs if run["status"] in ("RULE_VIOLATION", "RUN_ERROR", "ENV_UNVERIFIABLE")]
     if violations:
         lines += ["", "## 규칙 위반, 환경 문제, 실행 오류의 사유", ""]
         for run in sorted(violations, key=key):
-            lines.append("- %s · %s · %s · %s: %s" % (run["model"], label(run["evidence"]), run["taskId"],
-                                                      CELL.get(run["status"], run["status"]),
+            lines.append("- %s · %s · %s · 시드 %s · %s: %s" % (run["model"], label(run["evidence"]), run["taskId"],
+                                                      seed_of(run), CELL.get(run["status"], run["status"]),
                                                       " ".join(str(run.get("detail") or "").split())[:200]))
     return "\n".join(lines) + "\n"
 
@@ -245,32 +407,59 @@ def main():
         models = [model.strip() for model in args.models.split(",") if model.strip()]
         if not models:
             sys.exit("--models가 필요합니다.")
-        if args.repeats < 1:
-            sys.exit("--repeats는 1 이상이어야 합니다.")
+        try:
+            seeds = [int(seed) for seed in args.seeds.split(",") if seed.strip()]
+        except ValueError:
+            sys.exit("--seeds는 쉼표로 구분한 정수여야 합니다.")
+        if not seeds or len(set(seeds)) != len(seeds):
+            sys.exit("--seeds에는 서로 다른 정수를 하나 이상 적어야 합니다.")
         tasks = task_ids(args.tasks_dir, args.tasks)
         evidence_options = {"both": [False, True], "on": [True], "off": [False]}[args.evidence]
         if True in evidence_options and not any(Path(args.evidence_dir).glob("*.jsonl")):
             sys.exit("근거 자료가 없습니다(%s). 먼저 bash scripts/evidence/build-evidence.sh 를 돌리거나 "
                      "--evidence off 로 실행하세요." % args.evidence_dir)
+        digests, ollama_version = model_conditions(args.ollama_url, models)
+        commit, dirty = commit_conditions()
+        if dirty:
+            print("주의: 커밋되지 않은 변경이 있습니다. 기록되는 커밋과 실제 코드가 다를 수 있습니다.", file=sys.stderr)
+        fixed = {"commit": commit, "uncommittedChanges": dirty, "models": digests, "ollamaVersion": ollama_version,
+                 "seeds": seeds, "temperature": 0, "runtime": args.runtime, "tasks": tasks,
+                 "evidence": args.evidence}
+        conditions_file = out / "conditions.json"
+        if conditions_file.is_file():
+            before = json.loads(conditions_file.read_text(encoding="utf-8"))
+            changed = [name for name in ("commit", "models", "seeds", "runtime") if before.get(name) != fixed[name]]
+            if changed:
+                sys.exit("이 폴더의 이전 실행과 조건이 다릅니다(%s). 짝 비교가 섞이지 않게 다른 --out 폴더를 쓰세요."
+                         % ", ".join(changed))
+        conditions_file.write_text(json.dumps(fixed, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         class_path = args.classpath or classpath()
         done = {key(run) for run in read_runs(runs_file) if counted(run)}
-        plan = [(model, evidence, task, repeat) for model in models for evidence in evidence_options
-                for task in tasks for repeat in range(1, args.repeats + 1)]
-        todo = [item for item in plan if item not in done]
+        # 같은 과제, 같은 시드의 근거 없음과 있음을 이어서 돌린다.
+        plan = [(model, evidence, task, seed) for model in models for task in tasks for seed in seeds
+                for evidence in evidence_options]
+        todo = [item for item in plan if (item[0], item[1], item[2], str(item[3])) not in done]
         print("실행할 조건 %d개 (이미 끝난 %d개는 건너뜀)" % (len(todo), len(plan) - len(todo)), file=sys.stderr)
         with runs_file.open("a", encoding="utf-8") as handle:
-            for number, (model, evidence, task, repeat) in enumerate(todo, 1):
-                record = run_one(args, class_path, model, evidence, task, repeat, out / "coding-runs")
+            for number, (model, evidence, task, seed) in enumerate(todo, 1):
+                record = run_one(args, class_path, model, evidence, task, seed, out / "coding-runs", fixed)
                 handle.write(json.dumps(record, ensure_ascii=False) + "\n")
                 handle.flush()
-                print("[%d/%d] %s · %s · %s → %s (%.0f초)" % (
-                    number, len(todo), model, "근거 있음" if evidence else "근거 없음", task,
-                    CELL.get(record["status"], record["status"]), record["seconds"]), file=sys.stderr)
+                print("[%d/%d] %s · %s · 시드 %d · %s → %s (%.0f초)" % (
+                    number, len(todo), model, task, seed, "근거 있음" if evidence else "근거 없음",
+                    path(record), record["seconds"]), file=sys.stderr)
+        if model_conditions(args.ollama_url, models)[0] != digests:
+            print("주의: 실행하는 동안 모델 digest가 바뀌었습니다. 이 결과는 짝 비교에 쓰면 안 됩니다.", file=sys.stderr)
 
     runs = read_runs(runs_file)
     if not runs:
         sys.exit("집계할 실행이 없습니다: %s" % runs_file)
     summary, latest, conditions = summarize(runs)
+    if (out / "conditions.json").is_file():
+        planned = json.loads((out / "conditions.json").read_text(encoding="utf-8"))
+        per_task = {"both": 2, "on": 1, "off": 1}.get(planned.get("evidence"), 2)
+        total = len(planned.get("models", {})) * len(planned.get("tasks", [])) * len(planned.get("seeds", [])) * per_task
+        summary["completion"].update(planned=total, missing=max(0, total - len(latest)))
     (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (out / "summary.md").write_text(markdown(summary, latest, conditions), encoding="utf-8")
     print("결과: %s" % (out / "summary.md"), file=sys.stderr)

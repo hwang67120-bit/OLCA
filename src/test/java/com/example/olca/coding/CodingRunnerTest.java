@@ -266,29 +266,100 @@ class CodingRunnerTest {
     }
 
     @Test
-    void stopsWhenAPartialEchoAltersTheLinesAroundTheBody() throws Exception {
+    void stopsAtOnceWhenTheDeclarationIsChangedEvenIfOtherLinesAlsoDiffer() throws Exception {
         String renamed = "```java\npublic static int sum(List<Integer> numbers) {\n    // OLCA_BODY_BEGIN\n"
                 + "    return 0;\n    // OLCA_BODY_END\n}\n```";
-        String extraMethod = "```java\n// OLCA_BODY_BEGIN\nreturn 0;\n// OLCA_BODY_END\n}\n"
-                + "static int helper() {\n    return 1;\n}\n```";
+        String renamedWithOtherImports = "```java\nimport java.util.List;\n\npublic final class Solution {\n\n"
+                + "    private Solution() {\n    }\n\n    public static long sum(List<Integer> input) {\n"
+                + "        // OLCA_BODY_BEGIN\n        return 0;\n        // OLCA_BODY_END\n    }\n}\n```";
 
-        for (String response : List.of(renamed, extraMethod)) {
-            CodingRunResult result = run(TEST_TASKS, "java-sum", "local", response);
+        for (String response : List.of(renamed, renamedWithOtherImports)) {
+            CodingRunResult result = run(TEST_TASKS, "java-sum", "local", response, CORRECT);
             assertThat(result.status()).as(response).isEqualTo(Status.RULE_VIOLATION);
             assertThat(result.attempts()).hasSize(1);
+            assertThat(result.detail()).contains("선언을 다른 형태로");
         }
+        // 재시도에서 선언을 바꿔도 즉시 중단한다.
+        CodingRunResult onRetry = run(TEST_TASKS, "java-sum", "local", WRONG, renamed);
+        assertThat(onRetry.status()).isEqualTo(Status.RULE_VIOLATION);
+        assertThat(onRetry.attempts()).hasSize(2);
     }
 
     @Test
-    void stopsWhenTheEchoedFileChangesAnythingOutsideTheBody() throws Exception {
-        String changed = "```java\nimport java.util.*;\n\npublic final class Solution {\n\n    private Solution() {\n    }\n\n"
+    void outsideChangesWithTheDeclarationKeptUseTheOneRetryWithoutRunningTheAnswer() throws Exception {
+        String otherImports = "```java\nimport java.util.ArrayList;\nimport java.util.List;\n\n"
+                + "public final class Solution {\n\n    private Solution() {\n    }\n\n"
+                + "    public static int sum(List<Integer> input) {\n        // OLCA_BODY_BEGIN\n"
+                + "        int total = 0;\n        for (int value : input) {\n            total += value;\n        }\n"
+                + "        return total;\n        // OLCA_BODY_END\n    }\n}\n```";
+        RecordingProvider provider = new RecordingProvider(otherImports, CORRECT);
+        CodingRunResult result = runner(TEST_TASKS, "local").run("java-sum", provider);
+
+        assertThat(result.status()).isEqualTo(Status.PASS_AFTER_FIX);
+        assertThat(result.attempts()).extracting(CodingRunResult.Attempt::outcome)
+                .containsExactly("FORMAT_ERROR", "PASSED");
+        assertThat(Files.exists(runDir(result).resolve("attempt-1/judge"))).isFalse();
+        String feedback = Files.readString(runDir(result).resolve("feedback-1.txt"));
+        assertThat(feedback).contains(
+                "시작 표시 위쪽에서 답안 파일과 다른 줄: import java.util.ArrayList; / import java.util.List;",
+                "이 응답은 실행하지 않았습니다. 고정 선언을 유지하고 본문만 다시 보내세요.");
+        assertThat(feedback).doesNotContain("total += value").doesNotContain("기대값");
+        assertThat(provider.userPrompts.get(1)).contains("시작 표시 위쪽에서 답안 파일과 다른 줄");
+    }
+
+    @Test
+    void aReturnBelowTheEndMarkerIsAFormatErrorAndTwoFormatErrorsEndTheRun() throws Exception {
+        String returnBelow = "```java\nimport java.util.*;\n\npublic final class Solution {\n\n"
+                + "    private Solution() {\n    }\n\n    public static int sum(List<Integer> input) {\n"
+                + "        // OLCA_BODY_BEGIN\n        int total = 0;\n        // OLCA_BODY_END\n"
+                + "        return total;\n    }\n}\n```";
+        CodingRunResult result = run(TEST_TASKS, "java-sum", "local", returnBelow, returnBelow);
+
+        assertThat(result.status()).isEqualTo(Status.FAIL_AFTER_RETRY);
+        assertThat(result.attempts()).extracting(CodingRunResult.Attempt::outcome)
+                .containsExactly("FORMAT_ERROR", "FORMAT_ERROR");
+        assertThat(result.attempts().get(1).detail()).contains("끝 표시 아래쪽에서 답안 파일과 다른 줄: return total;");
+        assertThat(Files.readString(runDir(result).resolve("feedback-1.txt")))
+                .contains("끝 표시 아래쪽에서 답안 파일과 다른 줄: return total;");
+    }
+
+    @Test
+    void formatErrorThenWrongAnswerIsTheLastAttempt() throws Exception {
+        String extraField = "```java\nimport java.util.*;\n\npublic final class Solution {\n\n    private Solution() {\n    }\n\n"
                 + "    static int cache = 0;\n\n"
                 + "    public static int sum(List<Integer> input) {\n        // OLCA_BODY_BEGIN\n        return 0;\n"
                 + "        // OLCA_BODY_END\n    }\n}\n```";
-        CodingRunResult result = run(TEST_TASKS, "java-sum", "local", changed, CORRECT);
+        CodingRunResult result = run(TEST_TASKS, "java-sum", "local", extraField, WRONG, CORRECT);
 
-        assertThat(result.status()).isEqualTo(Status.RULE_VIOLATION);
-        assertThat(result.attempts()).hasSize(1);
+        assertThat(result.status()).isEqualTo(Status.FAIL_AFTER_RETRY);
+        assertThat(result.attempts()).extracting(CodingRunResult.Attempt::outcome)
+                .containsExactly("FORMAT_ERROR", "TESTS_FAILED");
+    }
+
+    @Test
+    void allowsSubListReverseOrderAndIllegalArgumentExceptionButStillBlocksFiles() throws Exception {
+        String allowed = "```java\nif (input == null) {\n    throw new IllegalArgumentException(\"input\");\n}\n"
+                + "List<Integer> copy = new ArrayList<>(input.subList(0, input.size()));\n"
+                + "Collections.sort(copy, Collections.reverseOrder());\nint total = 0;\n"
+                + "for (int value : copy) {\n    total += value;\n}\nreturn total;\n```";
+        String file = "```java\nreturn new java.io.File(\"/task/cases.tsv\").exists() ? 1 : 0;\n```";
+
+        assertThat(run(TEST_TASKS, "java-sum", "local", allowed).status()).isEqualTo(Status.PASS_FIRST_TRY);
+        CodingRunResult blocked = run(TEST_TASKS, "java-sum", "local", file);
+        assertThat(blocked.status()).isEqualTo(Status.RULE_VIOLATION);
+        assertThat(blocked.detail()).contains("java/io/File");
+    }
+
+    @Test
+    void anAllowedOperationThatMutatesTheInputStillFails() throws Exception {
+        String removesMax = "```java\nInteger max = Collections.max(input);\ninput.remove(max);\n"
+                + "return Collections.max(input);\n```";
+        CodingRunResult result = run(REAL_TASKS, "java-second-largest", "local", removesMax, removesMax);
+
+        assertThat(result.status()).isEqualTo(Status.FAIL_AFTER_RETRY);
+        assertThat(result.attempts().get(0).outcome()).isEqualTo("TESTS_FAILED");
+        assertThat(Files.readString(runDir(result).resolve("feedback-1.txt")))
+                .contains("입력 목록이 호출 후에 바뀌었습니다");
     }
 
     @Test

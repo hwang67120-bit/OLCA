@@ -10,6 +10,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -21,19 +22,31 @@ public class OllamaHttpModel implements AnswerProvider {
 
     private static final int MAX_ANSWER_TOKENS = 1024;
     private static final int MAX_KEYWORD_TOKENS = 96;
-    /** 온도 0에 더해 시드도 고정한다. 그래도 실행 환경에 따라 같은 조건의 답이 달라질 수 있다. */
-    static final int SEED = 42;
+    /** 시드를 지정하지 않았을 때 쓰는 값. 온도 0에 시드를 고정해도 실행 환경에 따라 답이 달라질 수 있다. */
+    public static final int DEFAULT_SEED = 42;
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private final URI chatUri;
     private final String model;
     private final Duration timeout;
+    private final int seed;
+    private final List<Map<String, Object>> sentRequests = new ArrayList<>();
 
     public OllamaHttpModel(String baseUrl, String model, Duration timeout) {
+        this(baseUrl, model, timeout, DEFAULT_SEED);
+    }
+
+    public OllamaHttpModel(String baseUrl, String model, Duration timeout, int seed) {
         this.chatUri = URI.create(baseUrl.replaceAll("/+$", "") + "/api/chat");
         this.model = model;
         this.timeout = timeout;
+        this.seed = seed;
+    }
+
+    /** 실제로 보낸 요청의 용도, 모델, 옵션. 설정한 시드가 요청에 실렸는지 실행 기록으로 남기는 데 쓴다. */
+    public List<Map<String, Object>> sentRequests() {
+        return List.copyOf(sentRequests);
     }
 
     @Override
@@ -43,18 +56,20 @@ public class OllamaHttpModel implements AnswerProvider {
 
     @Override
     public String answer(AnswerRequest request) throws Exception {
-        return ask(request.systemPrompt(), request.userPrompt(), MAX_ANSWER_TOKENS);
+        return ask("answer-" + request.attempt(), request.systemPrompt(), request.userPrompt(), MAX_ANSWER_TOKENS);
     }
 
     public String keywords(String systemPrompt, String userPrompt) throws Exception {
-        return ask(systemPrompt, userPrompt, MAX_KEYWORD_TOKENS);
+        return ask("keywords", systemPrompt, userPrompt, MAX_KEYWORD_TOKENS);
     }
 
-    private String ask(String systemPrompt, String userPrompt, int maxTokens) throws Exception {
+    private String ask(String purpose, String systemPrompt, String userPrompt, int maxTokens) throws Exception {
+        Map<String, Object> options = Map.of("temperature", 0.0, "seed", seed, "num_predict", maxTokens);
+        sentRequests.add(Map.of("purpose", purpose, "model", model, "options", options));
         String body = OBJECT_MAPPER.writeValueAsString(Map.of(
                 "model", model,
                 "stream", false,
-                "options", Map.of("temperature", 0.0, "seed", SEED, "num_predict", maxTokens),
+                "options", options,
                 "messages", List.of(
                         Map.of("role", "system", "content", systemPrompt),
                         Map.of("role", "user", "content", userPrompt))));

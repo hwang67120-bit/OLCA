@@ -12,7 +12,7 @@ import jdk.internal.org.objectweb.asm.Opcodes;
 public final class AnswerPolicy extends ClassVisitor {
     private static final Set<String> TYPES = Set.of(
         "java/lang/Object", "java/lang/Integer", "java/lang/Number", "java/lang/Boolean",
-        "java/lang/String", "java/lang/Math", "java/lang/Iterable",
+        "java/lang/String", "java/lang/Math", "java/lang/Iterable", "java/lang/IllegalArgumentException",
         "java/util/List", "java/util/Set", "java/util/Map", "java/util/Map$Entry", "java/util/Collection",
         "java/util/ArrayList", "java/util/LinkedList", "java/util/HashSet", "java/util/LinkedHashSet",
         "java/util/TreeSet", "java/util/HashMap", "java/util/LinkedHashMap", "java/util/TreeMap",
@@ -24,7 +24,7 @@ public final class AnswerPolicy extends ClassVisitor {
         "add", "addAll", "set", "remove", "removeAll", "clear", "indexOf", "lastIndexOf",
         "iterator", "listIterator", "hasNext", "next", "keySet", "entrySet", "getKey", "getValue",
         "of", "copyOf", "asList", "emptyList", "singletonList", "sort", "reverse", "toArray",
-        "requireNonNull", "filter", "map", "stream", "distinct", "sorted", "collect", "toList", "boxed", "sum", "min", "max", "abs");
+        "requireNonNull", "subList", "reverseOrder", "filter", "map", "stream", "distinct", "sorted", "collect", "toList", "boxed", "sum", "min", "max", "abs");
 
     private static final Set<String> FUNCTION_TYPES = Set.of(
         "java/util/function/Predicate", "java/util/function/Function", "java/util/function/Consumer",

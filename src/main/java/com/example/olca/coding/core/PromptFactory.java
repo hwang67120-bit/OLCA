@@ -99,6 +99,7 @@ public final class PromptFactory {
 
     public static String formatErrorFeedback(String reason) {
         return "응답에서 메서드 본문을 꺼낼 수 없었습니다: " + reason
+                + "\n이 응답은 실행하지 않았습니다. 고정 선언을 유지하고 본문만 다시 보내세요."
                 + "\n본문만 코드 블록 하나에 담아 보내야 합니다.";
     }
 
