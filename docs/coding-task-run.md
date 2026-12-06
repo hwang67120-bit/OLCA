@@ -281,6 +281,21 @@ python3 scripts/experiments/run-fix-pairs.py summary --out experiments/sixth
 
 원본 파일이 없거나 두 조건에 들어간 본문·피드백의 해시가 원본과 다르면 그 쌍은 "확인 불가"로 남습니다. 순서 강제는 스크립트의 출력에만 적용됩니다. 실행 폴더를 직접 열면 결과가 보이므로, 평가하는 쪽이 `review` 파일만 보고 적어야 의미가 있습니다.
 
+## 같은 요청에 응답이 달라지는지 재기
+
+온도 0에 같은 시드로 같은 요청을 보내도 실험 사이에 응답이 달라졌습니다(4차와 5차의 기존 흐름에서 1차 요청 50개는 모두 같았고 응답은 34개만 같았습니다). `scripts/experiments/trace-variance.py`는 이전 실험에 남은 1차 요청을 옵션까지 그대로 다시 보내, 어떤 상황에서 응답이 갈리는지 잽니다. 답안을 판정하지 않고 응답 글만 비교합니다.
+
+```
+python3 scripts/experiments/trace-variance.py --source experiments/fifth --compare experiments/fourth --model qwen2.5 --out experiments/variance --logprobs
+```
+
+- 대상: `--compare`를 주면 두 실험에서 1차 요청은 같고 1차 응답이 달랐던 과제만 고릅니다. `--tasks`로 직접 고를 수도 있습니다.
+- 상황 세 가지(`--scenarios`): `repeat`(연달아 보냄), `interleave`(사이에 다른 과제의 요청을 끼움), `reload`(매번 모델을 내렸다가 다시 올림). 상황마다 과제당 `--repeats`회(기본 5) 보냅니다.
+- `--logprobs`: 토큰별 확률을 함께 요청하는 측정을 한 번 더 합니다. Ollama가 돌려주면 응답이 처음 갈린 토큰과 그 자리에서 1·2위 후보의 로그 확률 차이를 적습니다. 차이가 0에 가까우면 계산 오차 수준의 동률에서 갈린 것입니다. 확률을 요청하는 것이 응답을 바꾸는지 알 수 없어 두 측정을 따로 적습니다.
+- 결과: `<out>/trace.jsonl`(요청 하나에 한 줄), `<out>/summary.md`, `<out>/conditions.json`.
+
+읽는 법: `repeat`에서 갈리면 조건 없이도 흔들리는 것이고, `repeat`에서는 같고 `interleave`나 `reload`에서만 갈리면 직전 요청이 남긴 상태나 모델을 올리는 과정이 원인 후보입니다. 어느 상황에서도 갈리지 않으면 실험 사이의 차이는 이 스크립트가 재지 않는 것(실행 시점의 부하, 재시작, 드라이버 등)에서 온 것입니다.
+
 ## 증적
 
 ```text

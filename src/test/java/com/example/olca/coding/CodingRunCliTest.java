@@ -49,7 +49,22 @@ class CodingRunCliTest {
                 requests.add(OBJECT_MAPPER.readTree(exchange.getRequestBody().readAllBytes()));
                 reply = replies.isEmpty() ? SUM_BODY : replies.remove(0);
             }
-            byte[] body = OBJECT_MAPPER.writeValueAsBytes(Map.of("message", Map.of("role", "assistant", "content", reply)));
+            Map<String, Object> answer = new java.util.LinkedHashMap<>();
+            answer.put("message", Map.of("role", "assistant", "content", reply));
+            boolean wantsLogprobs;
+            synchronized (requests) {
+                wantsLogprobs = requests.get(requests.size() - 1).path("logprobs").asBoolean(false);
+            }
+            if (wantsLogprobs) {
+                // 낱말 하나를 토큰 하나로 보고, 1위와 2위 후보의 로그 확률을 -0.1과 -0.3으로 돌려준다.
+                List<Map<String, Object>> tokens = new ArrayList<>();
+                for (String word : reply.split("\\s+")) {
+                    tokens.add(Map.of("token", word, "logprob", -0.1, "top_logprobs", List.of(
+                            Map.of("token", word, "logprob", -0.1), Map.of("token", "?", "logprob", -0.3))));
+                }
+                answer.put("logprobs", tokens);
+            }
+            byte[] body = OBJECT_MAPPER.writeValueAsBytes(answer);
             exchange.sendResponseHeaders(200, body.length);
             exchange.getResponseBody().write(body);
             exchange.close();
@@ -316,6 +331,77 @@ class CodingRunCliTest {
             assertThat(files.map(path -> path.getFileName().toString())).containsExactlyInAnyOrder(
                     "attempt-1", "feedback-1.txt", "result.json");
         }
+    }
+
+    @Test
+    void varianceScriptResendsRecordedRequestsAndReportsWhereResponsesSplit() throws Exception {
+        Path fifth = experiment("fifth", SUM_BODY, SUM_BODY);
+        Path fourth = experiment("fourth", "전과 다른 응답", SUM_BODY);
+        Path out = runsRoot.resolve("variance");
+        String port = "http://127.0.0.1:" + ollama.getAddress().getPort();
+        // 확률 없이: java-sum 세 번 중 한 번만 다르고 python-sum은 같다. 확률과 함께: java-sum의 둘째 토큰이 갈린다.
+        replies.addAll(List.of(SUM_BODY, "다른 응답", SUM_BODY, SUM_BODY, SUM_BODY, SUM_BODY,
+                "one two three", "one zwei three", "one two three"));
+
+        Process process = new ProcessBuilder("python3", "scripts/experiments/trace-variance.py", "--source", fifth.toString(),
+                "--out", out.toString(), "--model", "test-model", "--repeats", "3", "--scenarios", "repeat", "--logprobs",
+                "--ollama-url", port).directory(PROJECT_ROOT.toFile()).redirectErrorStream(true).start();
+        String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        assertThat(process.waitFor()).as(output).isZero();
+
+        synchronized (requests) {
+            assertThat(requests).hasSize(12);
+            // 원본 실행에 기록된 옵션과 요청 글을 그대로 보낸다.
+            assertThat(requests).allSatisfy(request -> {
+                assertThat(request.path("options").path("seed").asInt()).isEqualTo(101);
+                assertThat(request.path("options").path("num_predict").asInt()).isEqualTo(77);
+                assertThat(request.path("messages").get(0).path("content").asString()).isEqualTo("시스템 글");
+            });
+            assertThat(requests.get(0).path("messages").get(1).path("content").asString()).isEqualTo("java-sum 요청\n둘째 줄");
+            assertThat(requests.get(0).has("logprobs")).isFalse();
+            assertThat(requests.get(6).path("logprobs").asBoolean()).isTrue();
+        }
+        String summary = Files.readString(out.resolve("summary.md"));
+        assertThat(summary).contains("## 토큰 확률 없이", "## 토큰 확률을 함께 요청했을 때",
+                "| 연달아 | 2 | 1 | java-sum |",
+                "- 연달아 · java-sum: 응답 2가지(2·1회씩), 처음 달라진 글자 위치 0",
+                "처음 달라진 토큰 1번째('two' 대 'zwei'), 그 자리의 1·2위 로그 확률 차이 0.2 대 0.2",
+                "- 원본 실험의 1차 응답과 다른 응답이 한 번이라도 나온 과제: 1개 (java-sum)",
+                "test-model (abc123) · Ollama 0.0.test");
+        assertThat(Files.readAllLines(out.resolve("trace.jsonl"))).hasSize(12);
+
+        // 다른 실험과 비교하면 1차 응답이 달랐던 과제만 고른다.
+        Path picked = runsRoot.resolve("variance-picked");
+        Process compared = new ProcessBuilder("python3", "scripts/experiments/trace-variance.py", "--source", fifth.toString(),
+                "--compare", fourth.toString(), "--out", picked.toString(), "--model", "test-model", "--repeats", "2",
+                "--scenarios", "repeat,reload", "--unload-wait", "0",
+                "--ollama-url", port).directory(PROJECT_ROOT.toFile()).redirectErrorStream(true).start();
+        String comparedOutput = new String(compared.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        assertThat(compared.waitFor()).as(comparedOutput).isZero();
+        assertThat(Files.readString(picked.resolve("summary.md"))).contains(
+                "함께 있는 과제 2개 중 1차 요청이 같은 과제 2개, 그중 1차 응답이 달랐던 과제 1개(이번 대상)",
+                "- 대상 과제 1개: java-sum", "| 연달아 | 1 | 0 | - |", "| 모델을 다시 올려 | 1 | 0 | - |");
+    }
+
+    /** 기존 흐름의 실행 두 개(java-sum, python-sum)가 남아 있는 실험 폴더를 만든다. */
+    private Path experiment(String name, String javaResponse, String pythonResponse) throws Exception {
+        Path root = runsRoot.resolve(name);
+        StringBuilder runs = new StringBuilder();
+        for (String[] task : new String[][]{{"java-sum", javaResponse}, {"python-sum", pythonResponse}}) {
+            String runId = "run-" + task[0];
+            Path attempt = Files.createDirectories(root.resolve("coding-runs").resolve(runId).resolve("attempt-1"));
+            Files.writeString(attempt.resolve("prompt.txt"), "[system]\n시스템 글\n[user]\n" + task[0] + " 요청\n둘째 줄");
+            Files.writeString(attempt.resolve("raw-response.txt"), task[1]);
+            Files.writeString(attempt.getParent().resolve("model-requests.json"), "{\"requests\":[{\"purpose\":\"answer-1\","
+                    + "\"options\":{\"temperature\":0.0,\"seed\":101,\"num_predict\":77}}]}");
+            runs.append("{\"model\":\"m\",\"evidence\":false,\"selfCheck\":false,\"taskId\":\"").append(task[0])
+                    .append("\",\"runId\":\"").append(runId).append("\"}\n");
+            // 자체 검증 실행은 고르지 않는다.
+            runs.append("{\"model\":\"m\",\"evidence\":false,\"selfCheck\":\"guided\",\"taskId\":\"").append(task[0])
+                    .append("\",\"runId\":\"none\"}\n");
+        }
+        Files.writeString(root.resolve("runs.jsonl"), runs.toString());
+        return root;
     }
 
     private String script(String... arguments) throws Exception {
