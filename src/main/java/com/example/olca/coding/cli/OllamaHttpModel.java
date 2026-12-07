@@ -33,6 +33,7 @@ public class OllamaHttpModel implements AnswerProvider {
     private final Duration timeout;
     private final int seed;
     private final boolean freshModel;
+    private final double temperature;
     private final URI psUri;
     private final List<Map<String, Object>> sentRequests = new ArrayList<>();
 
@@ -49,6 +50,19 @@ public class OllamaHttpModel implements AnswerProvider {
      * 보냈는지에 따라 응답이 달라지는 것이 실측에서 확인돼, 조건 사이의 비교에서 그 영향을 없애기 위한 것이다.
      */
     public OllamaHttpModel(String baseUrl, String model, Duration timeout, int seed, boolean freshModel) {
+        this(baseUrl, model, timeout, seed, freshModel, 0.0);
+    }
+
+    /**
+     * temperature가 0이면 시드를 바꿔도 응답이 같다(3차 실측). 같은 과제에서 서로 다른 답안을 모으려면 0보다 크게 준다.
+     * 조건을 비교하는 실험은 0으로 둔다.
+     */
+    public OllamaHttpModel(String baseUrl, String model, Duration timeout, int seed, boolean freshModel,
+                           double temperature) {
+        if (temperature < 0 || temperature > 2) {
+            throw new IllegalArgumentException("temperature는 0 이상 2 이하여야 합니다.");
+        }
+        this.temperature = temperature;
         this.freshModel = freshModel;
         this.psUri = URI.create(baseUrl.replaceAll("/+$", "") + "/api/ps");
         this.chatUri = URI.create(baseUrl.replaceAll("/+$", "") + "/api/chat");
@@ -109,7 +123,7 @@ public class OllamaHttpModel implements AnswerProvider {
     }
 
     private String ask(String purpose, String systemPrompt, String userPrompt, int maxTokens) throws Exception {
-        Map<String, Object> options = Map.of("temperature", 0.0, "seed", seed, "num_predict", maxTokens);
+        Map<String, Object> options = Map.of("temperature", temperature, "seed", seed, "num_predict", maxTokens);
         sentRequests.add(Map.of("purpose", purpose, "model", model, "options", options, "freshModel", freshModel));
         if (freshModel) {
             unload();

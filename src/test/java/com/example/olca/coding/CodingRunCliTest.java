@@ -142,6 +142,39 @@ class CodingRunCliTest {
     }
 
     @Test
+    void temperatureIsSentAndRecordedAndDefaultsToZero() throws Exception {
+        replies.add("```java\nreturn input.size();\n```");
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+        int exit = CodingRunCli.run(arguments("--task", "java-sum", "--model", "test-model", "--no-evidence", "--quiet",
+                        "--temperature", "0.7", "--seed", "201"),
+                new PrintStream(out, true, StandardCharsets.UTF_8), new PrintStream(new ByteArrayOutputStream()));
+
+        assertThat(exit).isZero();
+        assertThat(requests).isNotEmpty().allSatisfy(request -> {
+            assertThat(request.path("options").path("temperature").asDouble()).isEqualTo(0.7);
+            assertThat(request.path("options").path("seed").asInt()).isEqualTo(201);
+        });
+        JsonNode result = OBJECT_MAPPER.readTree(out.toString(StandardCharsets.UTF_8));
+        JsonNode sent = OBJECT_MAPPER.readTree(Files.readString(
+                Path.of(result.path("runDirectory").asString(), "model-requests.json")));
+        assertThat(sent.path("requests")).isNotEmpty().allSatisfy(request ->
+                assertThat(request.path("options").path("temperature").asDouble()).isEqualTo(0.7));
+
+        requests.clear();
+        replies.add("```java\nreturn input.size();\n```");
+        CodingRunCli.run(arguments("--task", "java-sum", "--model", "test-model", "--no-evidence", "--quiet"),
+                new PrintStream(new ByteArrayOutputStream()), new PrintStream(new ByteArrayOutputStream()));
+        assertThat(requests).isNotEmpty().allSatisfy(request ->
+                assertThat(request.path("options").path("temperature").asDouble()).isZero());
+
+        ByteArrayOutputStream errors = new ByteArrayOutputStream();
+        assertThat(CodingRunCli.run(arguments("--task", "java-sum", "--model", "test-model", "--temperature", "3"),
+                new PrintStream(new ByteArrayOutputStream()), new PrintStream(errors, true, StandardCharsets.UTF_8))).isNotZero();
+        assertThat(errors.toString(StandardCharsets.UTF_8)).contains("--temperature");
+    }
+
+    @Test
     void noEvidenceSkipsTheKeywordCallAndInjectedAnswersAreMarked() throws Exception {
         Path injected = runsRoot.resolve("first.txt");
         Files.writeString(injected, "```java\nint total = 0;\nfor (int value : input) {\n    total += value;\n}\nreturn total;\n```");

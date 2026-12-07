@@ -26,6 +26,7 @@ def load(name):
 repair = load("build-repair-dataset")
 pair = load("train-pair")
 compare = load("compare-pair")
+collect = load("collect-report")
 
 PUBLIC_WRONG = dict(name="c1", visibility="public", passed=False, input="[1]", expected="1", actual="0", inputMutated=False, error=None)
 PUBLIC_ERROR = dict(name="c2", visibility="public", passed=False, input="[2]", expected="2", actual=None, inputMutated=False, error="boom")
@@ -106,6 +107,65 @@ class RepairDatasetTest(unittest.TestCase):
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         self.assertEqual(done.returncode, 0, done.stderr.decode("utf-8", "replace"))
         self.assertIn("기준을 채웠습니다.", (out / "summary.md").read_text(encoding="utf-8"))
+
+
+class CollectReportTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.tasks = self.root / "tasks"
+        for task in ("java-sum", "python-sum", "java-max", "java-min"):
+            (self.tasks / task).mkdir(parents=True)
+            (self.tasks / task / "task.properties").write_text("language=java\n", encoding="utf-8")
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def report(self, batches, *extra):
+        out = self.root / "report"
+        command = [sys.executable, str(HERE / "collect-report.py"), "--base-sources", str(self.root / "old"),
+                   "--batches"] + [str(self.root / batch) for batch in batches] + [
+                   "--out", str(out), "--tasks-dir", str(self.tasks), "--folds", "2"] + list(extra)
+        done = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.assertEqual(done.returncode, 0, done.stderr.decode("utf-8", "replace"))
+        return ((out / "report.md").read_text(encoding="utf-8"), json.loads((out / "report.json").read_text(encoding="utf-8")),
+                (out / "next-tasks.txt").read_text(encoding="utf-8").strip())
+
+    def test_funnel_net_gain_and_next_tasks(self):
+        wrong = {1: [PUBLIC_WRONG]}
+        write_run(self.root / "old", "o1", "java-sum", ["TESTS_FAILED", "PASSED"], {1: "w", 2: "r"}, wrong)
+        write_run(self.root / "old", "o2", "java-max", ["PASSED"], status="PASS_FIRST_TRY")
+        batch = self.root / "b1"
+        write_run(batch, "n1", "java-sum", ["TESTS_FAILED", "PASSED"], {1: "w", 2: "r"}, wrong)        # 기존 사례와 같은 쌍
+        write_run(batch, "n2", "java-sum", ["TESTS_FAILED", "PASSED"], {1: "w2", 2: "r"}, wrong)       # 새 쌍
+        write_run(batch, "n3", "java-max", ["PASSED"], status="PASS_FIRST_TRY")
+        write_run(batch, "n4", "java-max", ["TESTS_FAILED", "TESTS_FAILED"], judged={1: [PUBLIC_WRONG], 2: [PUBLIC_WRONG]},
+                  status="FAIL_AFTER_RETRY")
+        write_run(batch, "n5", "java-min", ["FORMAT_ERROR", "PASSED"])
+        text, data, next_tasks = self.report(["b1"])
+        self.assertEqual((data["verdict"], data["addedPerBatch"], data["cases"]), ("계속", [1], 2))
+        self.assertEqual(data["stages"]["java-sum"], dict(runs=2, publicWrong=2, fixedNext=2))
+        self.assertEqual(data["stages"]["java-max"], dict(runs=2, firstTryPass=1, publicWrong=1, neverFixed=1))
+        self.assertEqual(data["stages"]["java-min"], dict(runs=1, failedOtherwise=1))
+        fold = collect.repair.base.assign_folds({"sum", "max", "min"}, 2, 1)
+        self.assertIn("| java-sum | %d | 2 | 0 | 2 | 2 | 0 | 0 | 2 | 1 | 2 | +1 | 1 |" % fold["sum"], text)
+        self.assertIn("| java-max | %d | 2 | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | +0 | 3 |" % fold["max"], text)
+        self.assertIn("| 기존 기록 | - | - | 1 | 1 |", text)
+        self.assertIn("| 배치 1 | 5 | 1 | 2 | 1 |", text)
+        # 고친 기록이 있는 과제(같은 문제의 다른 언어는 기록이 없어 빠진다)가 먼저, 틀리기만 한 과제가 다음.
+        self.assertEqual(sorted(next_tasks.split(",")), ["java-max", "java-sum"])
+        self.assertIn("- 먼저: 공개 오답 뒤 바로 통과한 기록이 있고 자리가 남은 과제 — java-sum", text)
+
+    def test_stops_after_two_empty_batches_or_when_the_bar_is_met(self):
+        wrong = {1: [PUBLIC_WRONG]}
+        write_run(self.root / "old", "o1", "java-sum", ["TESTS_FAILED", "PASSED"], {1: "w", 2: "r"}, wrong)
+        for batch in ("b1", "b2"):
+            write_run(self.root / batch, "n1", "java-max", ["PASSED"], status="PASS_FIRST_TRY")
+        text, data, next_tasks = self.report(["b1", "b2"])
+        self.assertEqual((data["verdict"], data["addedPerBatch"], next_tasks), ("두 배치 연속 0개", [0, 0], ""))
+        self.assertIn("두 배치 연속 새 사례 0개", text)
+        text, data, next_tasks = self.report(["b1"], "--min-cases", "1", "--min-problems", "1", "--min-train-cases", "0")
+        self.assertEqual((data["verdict"], next_tasks), ("기준 충족", ""))
 
 
 class FakeTokenizer:

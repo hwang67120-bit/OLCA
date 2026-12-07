@@ -26,6 +26,38 @@
 
 **진행 기준(결과를 보기 전에 정함).** 사례 40개 이상, 사례가 있는 문제 10개 이상, 묶음마다 학습에 쓸 사례 25개 이상. 못 미치면 스크립트가 종료 코드 3으로 끝나고, 학습하지 않은 채 건수를 먼저 보고합니다. 이 숫자는 제가 정한 것이라 바꿀 수 있습니다.
 
+## 자료 추가 수집
+
+1~9차 기록에서는 조건에 맞는 수정 35건, 서로 다른 사례 13개(문제 9개)가 나와 기준에 못 미쳤습니다([기록](experiments/2026-12-07-ab-eleventh.md)). 기준은 그대로 두고 사례를 더 모읍니다.
+
+**온도를 올려야 합니다.** 온도 0에서는 시드를 바꿔도 응답이 같습니다(3차: 52개 묶음 모두 세 시드의 1차 응답이 같았음). 7~9차와 같은 모델·흐름을 온도 0으로 다시 돌리면 이미 가진 답이 그대로 나옵니다. 그래서 실행기와 `run-matrix.py`에 `--temperature`(기본 0)를 넣었고, 수집은 온도 0.7에 미리 정한 시드로 합니다. 조건을 비교하는 평가는 계속 온도 0입니다.
+
+수집에서도 사람이 쓰는 것은 없습니다. 모델이 기존 1차 프롬프트로 답하고, Docker 판정의 공개 실패 피드백을 받아 같은 실행 안에서 고칩니다. 인정 기준은 위 "자료"와 같고 추출기도 같습니다.
+
+| 항목 | 값 |
+|---|---|
+| 모델 | `qwen2.5`, `qwen2.5:3b`, `llama3.2:3b` (Ollama) |
+| 흐름 | 기존(off), `basic`. 근거 끔. `--fresh-model` |
+| 온도 | 0.7 |
+| 시드 | 배치 1: 201, 202 / 배치 2: 203, 204 / 배치 3: 205, 206 / 배치 4: 207, 208 |
+| 배치 1 과제 | python-swap-pairs, python-majority-value, python-collapse-runs, python-two-sum-indices, python-dedupe-first-occurrence, java-count-greater, java-evens-first, java-unique-only, python-insert-position, java-most-frequent, python-most-frequent |
+| 배치 1 실행 수 | 과제 11 × 모델 3 × 흐름 2 × 시드 2 = 132회 |
+| 결과 폴더 | `experiments/eleventh-collect/batch-<n>`, 집계는 `experiments/eleventh-collect/report-<n>` |
+
+배치가 끝나면 `collect-report.py`가 기존 기록과 새 폴더를 합쳐 다시 셉니다. 과제마다 실행 수, 1차 통과, 공개 오답을 낸 실행, 바로 다음 시도에 전체 통과, 서로 다른 쌍, 순증 사례를 보여 주고, 전체 사례 수와 다섯 묶음 각각의 학습 가능 사례 수, 판정(기준 충족 / 두 배치 연속 0개 / 계속), 다음 배치 과제(`next-tasks.txt`)를 냅니다. 다음 배치 과제는 공개 오답 뒤 바로 통과한 기록이 있고 자리가 남은 과제가 먼저이고, 사례가 적은 묶음의 과제를 앞에 둡니다. 네 배치까지 시드를 정해 두었고, 그 뒤에는 멈추고 보고합니다.
+
+```bash
+python3 scripts/experiments/run-matrix.py --models qwen2.5,qwen2.5:3b,llama3.2:3b --tasks <과제 목록> --evidence off --self-check off,basic --fresh-model --temperature 0.7 --seeds 201,202 --out experiments/eleventh-collect/batch-1
+```
+
+```bash
+python3 scripts/finetune/collect-report.py --base-sources <1~9차 실험 폴더들> --batches experiments/eleventh-collect/batch-1 --out experiments/eleventh-collect/report-1
+```
+
+수집이 끝나면 `build-repair-dataset.py --sources`에 1~9차 폴더와 수집 폴더를 함께 주고 원래 절차로 돌아갑니다. 10차와 11차 중단 기록은 출처에 넣지 않습니다.
+
+수집으로 생기는 한계: 새 사례의 통과 본문은 온도 0.7에서 나온 답입니다. 두 조건이 같은 사례를 쓰므로 A·B 비교에는 영향이 없지만, 사례가 "틀리기 쉽고 고칠 수 있는" 과제로 더 몰립니다.
+
 ## 누출 방지
 
 10차와 같은 문제 단위 5묶음입니다(같은 나눔 시드, 같은 과제 목록이면 같은 묶음). 같은 문제의 Java와 Python은 같은 묶음입니다. 묶음 k를 평가할 어댑터는 그 묶음 문제의 사례 전체(통과 본문, 오답, 반례)를 학습에서 뺍니다. 사례 단위로 빼므로 한쪽만 남는 일이 없습니다.

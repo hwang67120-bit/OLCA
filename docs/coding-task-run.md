@@ -100,6 +100,7 @@ python3 scripts/experiments/run-matrix.py --models qwen2.5 --out experiments/fir
 - 기본은 과제 50개 × 근거 없음·있음이라 모델 하나에 100번 실행합니다. `--tasks`, `--evidence on|off|both`, `--models a,b`로 줄이거나 늘립니다.
 - 반복은 `--seeds 11,222,3333`처럼 서로 다른 정수 시드로 합니다(기본 `42` 하나). 과제마다 같은 시드로 근거 없음 1회와 있음 1회를 이어서 돌려 짝을 만듭니다. 온도는 0으로 고정입니다. 세 번째 실측에서 온도 0이면 시드를 바꿔도 응답이 같았으므로, 시드를 여러 개 주는 것은 재현을 확인할 때만 의미가 있습니다. 표본을 늘리려면 과제를 늘립니다.
 - 시작할 때 시험하는 커밋, 모델 digest, Ollama 버전, 시드를 `conditions.json`에 적고, 실행마다 과제·근거 조건·시드·`runId`·커밋·digest를 `runs.jsonl`에 남깁니다. 같은 폴더에 이어서 돌릴 때 커밋, digest, 시드, 판정 환경이 달라졌으면 멈춥니다.
+- 온도는 기본 0입니다. 0에서는 시드를 바꿔도 응답이 같으므로, 같은 과제에서 서로 다른 답안을 모을 때만 `--temperature`로 올립니다(실행기와 `run-matrix.py` 모두). 조건을 비교하는 실험은 0으로 둡니다. 나간 값은 `model-requests.json`과 `runs.jsonl`에 남습니다.
 - 시드는 모델 요청의 `options.seed`로 나갑니다. 실제로 나간 요청의 옵션은 실행 폴더의 `model-requests.json`에 남고, 스크립트가 이것을 다시 읽어 설정한 시드와 같은지 표 위에 적습니다. 명령줄 실행기에서는 `--seed <정수>`입니다.
 - 결과는 `experiments/<이름>/runs.jsonl`에 한 줄씩 쌓이고, 끝나면 `summary.md`(표)와 `summary.json`이 만들어집니다. 실행별 증적은 같은 폴더의 `coding-runs/`에 있습니다. `experiments/`는 저장소에 올리지 않습니다.
 - 중간에 멈춰도 같은 명령을 다시 돌리면 끝난 조건은 건너뜁니다. `--summarize-only`는 새로 돌리지 않고 표만 다시 만듭니다.

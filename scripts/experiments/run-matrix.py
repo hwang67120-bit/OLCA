@@ -49,6 +49,9 @@ def parse_arguments():
     parser.add_argument("--self-check-fixes", type=int, default=3, help="자체 검증에서 고칠 수 있는 최대 횟수 (기본 3)")
     parser.add_argument("--fresh-model", action="store_true",
                         help="모델 요청마다 모델을 내렸다가 다시 올린다. 직전 요청에 따라 응답이 달라지는 영향을 없앤다")
+    parser.add_argument("--temperature", type=float, default=0.0,
+                        help="모델 요청의 온도 (기본 0). 0에서는 시드를 바꿔도 응답이 같다. 조건 비교 실험은 0으로 두고, "
+                             "서로 다른 답안을 모을 때만 올린다")
     parser.add_argument("--seeds", default="42", help="쉼표로 구분한 서로 다른 정수 시드 (기본 42)")
     parser.add_argument("--runtime", choices=("docker", "local"), default="docker",
                         help="판정 환경. local은 격리되지 않는 개발용이라 결과를 근거로 쓰면 안 된다")
@@ -193,8 +196,10 @@ def run_one(args, class_path, model, evidence, task, seed, runs_dir, fixed, self
                     "--self-check-fixes", str(args.self_check_fixes)]
     if args.fresh_model:
         command.append("--fresh-model")
+    if args.temperature:
+        command += ["--temperature", repr(args.temperature)]
     record = {"model": model, "evidence": evidence, "taskId": task, "seed": seed, "runtime": args.runtime,
-              "temperature": 0, "commit": fixed["commit"], "modelDigest": fixed["models"][model],
+              "temperature": args.temperature or 0, "commit": fixed["commit"], "modelDigest": fixed["models"][model],
               "selfCheck": self_check or False, "freshModel": bool(args.fresh_model)}
     started = time.time()
     try:
@@ -309,6 +314,7 @@ def summarize(runs):
     summary = {"conditions": [], "tasks": tasks, "pairs": [], "seeds": [], "taskPairs": [],
                "setup": {"commits": distinct("commit"), "modelDigests": distinct("modelDigest"),
                          "seeds": sorted({str(seed_of(run)) for run in runs}), "runtimes": distinct("runtime"),
+                         "temperatures": sorted({float(run.get("temperature") or 0) for run in runs}),
                          "judgeImages": distinct("judgeImages"),
                          "seedMismatches": sum(1 for run in runs if run.get("sentSeeds") not in (None, [])
                                                and run["sentSeeds"] != [run.get("seed")])},
@@ -413,7 +419,7 @@ def markdown(summary, runs, conditions):
     lines += ["## 실험 조건과 완료 건수", "",
               "- 시험한 커밋: %s" % listed(setup["commits"]),
               "- 모델 digest: %s" % listed(setup["modelDigests"]),
-              "- 시드: %s (온도 0)" % listed(setup["seeds"]),
+              "- 시드: %s (온도 %s)" % (listed(setup["seeds"]), ", ".join("%g" % value for value in setup.get("temperatures", [0.0])) or "0"),
               "- 모델 요청마다 모델을 새로 올린 실행: %d회 / %d회 (올리지 않은 실행은 직전 요청에 따라 응답이 달라질 수 있습니다)" % (
                   sum(1 for run in runs if run.get("freshModel")), len(runs)),
               "- 판정 환경: %s · 판정 이미지 id %d가지(시도마다 새로 만든 이미지의 id라 실행마다 다릅니다. 목록은 summary.json)" % (
@@ -551,6 +557,8 @@ def main():
             sys.exit("--seeds는 쉼표로 구분한 정수여야 합니다.")
         if not seeds or len(set(seeds)) != len(seeds):
             sys.exit("--seeds에는 서로 다른 정수를 하나 이상 적어야 합니다.")
+        if not 0 <= args.temperature <= 2:
+            sys.exit("--temperature는 0 이상 2 이하여야 합니다.")
         tasks = task_ids(args.tasks_dir, args.tasks)
         evidence_options = {"both": [False, True], "on": [True], "off": [False]}[args.evidence]
         if True in evidence_options and not any(Path(args.evidence_dir).glob("*.jsonl")):
@@ -562,13 +570,13 @@ def main():
         if dirty:
             print("주의: 커밋되지 않은 변경이 있습니다. 기록되는 커밋과 실제 코드가 다를 수 있습니다.", file=sys.stderr)
         fixed = {"commit": commit, "uncommittedChanges": dirty, "models": digests, "ollamaVersion": ollama_version,
-                 "seeds": seeds, "temperature": 0, "runtime": args.runtime, "tasks": tasks,
+                 "seeds": seeds, "temperature": args.temperature or 0, "runtime": args.runtime, "tasks": tasks,
                  "evidence": args.evidence, "selfCheck": args.self_check, "selfCheckFixes": args.self_check_fixes,
                  "freshModel": args.fresh_model}
         conditions_file = out / "conditions.json"
         if conditions_file.is_file():
             before = json.loads(conditions_file.read_text(encoding="utf-8"))
-            changed = [name for name in ("commit", "models", "seeds", "runtime", "selfCheckFixes", "freshModel")
+            changed = [name for name in ("commit", "models", "seeds", "runtime", "selfCheckFixes", "freshModel", "temperature")
                        if before.get(name, fixed[name] if name == "selfCheckFixes" else False if name == "freshModel"
                                      else None) != fixed[name]]
             if changed:

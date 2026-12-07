@@ -48,6 +48,7 @@ public final class CodingRunCli {
               --fresh-model           모델 요청마다 모델을 내렸다가 다시 올린 뒤 보낸다. 직전 요청에 따라 응답이
                                       달라지는 영향을 없앤다(느려진다)
               --seed <정수>           모델 요청에 넣을 시드 (기본 42). 실제로 보낸 값은 model-requests.json에 남는다
+              --temperature <실수>    모델 요청의 온도 (기본 0). 0이면 시드를 바꿔도 응답이 같다. 서로 다른 답안을 모을 때만 올린다
               --inject-1 <파일>       1차 답안을 모델 대신 이 파일의 응답으로 대체 (검증용)
               --inject-2 <파일>       2차 답안을 대체
               --root <폴더>           저장소 루트 (기본: 현재 폴더)
@@ -73,7 +74,7 @@ public final class CodingRunCli {
                 String name = args[index];
                 switch (name) {
                     case "--no-evidence", "--quiet", "--self-check", "--fresh-model" -> options.put(name, "true");
-                    case "--task", "--model", "--seed", "--self-check-fixes", "--self-check-mode", "--fix-from", "--retries", "--ollama-url", "--runtime", "--inject-1", "--inject-2", "--root",
+                    case "--task", "--model", "--seed", "--temperature", "--self-check-fixes", "--self-check-mode", "--fix-from", "--retries", "--ollama-url", "--runtime", "--inject-1", "--inject-2", "--root",
                          "--tasks-dir", "--runs-dir", "--evidence-dir" -> {
                         if (++index >= args.length) {
                             throw new IllegalArgumentException(name + " 뒤에 값이 필요합니다.");
@@ -97,6 +98,15 @@ public final class CodingRunCli {
             } catch (NumberFormatException e) {
                 throw new IllegalArgumentException("--seed는 정수여야 합니다.");
             }
+            double temperature;
+            try {
+                temperature = Double.parseDouble(options.getOrDefault("--temperature", "0"));
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("--temperature는 숫자여야 합니다.");
+            }
+            if (!(temperature >= 0 && temperature <= 2)) {
+                throw new IllegalArgumentException("--temperature는 0 이상 2 이하여야 합니다.");
+            }
 
             Map<Integer, String> injected = new HashMap<>();
             for (int attempt = 1; attempt <= 2; attempt++) {
@@ -115,7 +125,7 @@ public final class CodingRunCli {
             String ollamaUrl = options.getOrDefault("--ollama-url",
                     System.getenv().getOrDefault("OLLAMA_BASE_URL", "http://localhost:11434"));
             OllamaHttpModel ollama = new OllamaHttpModel(ollamaUrl, model == null ? "" : model,
-                    Duration.ofMinutes(10), seed, options.containsKey("--fresh-model"));
+                    Duration.ofMinutes(10), seed, options.containsKey("--fresh-model"), temperature);
             AnswerProvider provider = injected.isEmpty() ? ollama : new InjectedAnswerProvider(injected, ollama);
             EvidenceFinder evidence = options.containsKey("--no-evidence") ? null
                     : new EvidenceFinder(directory(options, "--evidence-dir", root, "coding-evidence"),
