@@ -44,6 +44,8 @@ public final class CodingRunCli {
                                       diagnose: guided에 더해, 고치기 전에 원인을 먼저 쓰게 한다
               --fix-from <실행 폴더>  1차 답안을 받지 않고 그 실행의 attempt-1/body.txt와 feedback-1.txt에서 출발해
                                       한 번만 고치게 한다. --self-check-mode guided|diagnose와 함께 쓴다
+              --fresh-model           모델 요청마다 모델을 내렸다가 다시 올린 뒤 보낸다. 직전 요청에 따라 응답이
+                                      달라지는 영향을 없앤다(느려진다)
               --seed <정수>           모델 요청에 넣을 시드 (기본 42). 실제로 보낸 값은 model-requests.json에 남는다
               --inject-1 <파일>       1차 답안을 모델 대신 이 파일의 응답으로 대체 (검증용)
               --inject-2 <파일>       2차 답안을 대체
@@ -69,7 +71,7 @@ public final class CodingRunCli {
             for (int index = 0; index < args.length; index++) {
                 String name = args[index];
                 switch (name) {
-                    case "--no-evidence", "--quiet", "--self-check" -> options.put(name, "true");
+                    case "--no-evidence", "--quiet", "--self-check", "--fresh-model" -> options.put(name, "true");
                     case "--task", "--model", "--seed", "--self-check-fixes", "--self-check-mode", "--fix-from", "--ollama-url", "--runtime", "--inject-1", "--inject-2", "--root",
                          "--tasks-dir", "--runs-dir", "--evidence-dir" -> {
                         if (++index >= args.length) {
@@ -112,7 +114,7 @@ public final class CodingRunCli {
             String ollamaUrl = options.getOrDefault("--ollama-url",
                     System.getenv().getOrDefault("OLLAMA_BASE_URL", "http://localhost:11434"));
             OllamaHttpModel ollama = new OllamaHttpModel(ollamaUrl, model == null ? "" : model,
-                    Duration.ofMinutes(10), seed);
+                    Duration.ofMinutes(10), seed, options.containsKey("--fresh-model"));
             AnswerProvider provider = injected.isEmpty() ? ollama : new InjectedAnswerProvider(injected, ollama);
             EvidenceFinder evidence = options.containsKey("--no-evidence") ? null
                     : new EvidenceFinder(directory(options, "--evidence-dir", root, "coding-evidence"),

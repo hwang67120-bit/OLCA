@@ -46,8 +46,10 @@ class CodingRunCliTest {
         ollama.createContext("/api/chat", exchange -> {
             String reply;
             synchronized (requests) {
-                requests.add(OBJECT_MAPPER.readTree(exchange.getRequestBody().readAllBytes()));
-                reply = replies.isEmpty() ? SUM_BODY : replies.remove(0);
+                JsonNode request = OBJECT_MAPPER.readTree(exchange.getRequestBody().readAllBytes());
+                requests.add(request);
+                // 모델을 내리는 요청(keep_alive 0, 메시지 없음)은 준비한 응답을 쓰지 않는다.
+                reply = request.path("messages").isEmpty() ? "" : replies.isEmpty() ? SUM_BODY : replies.remove(0);
             }
             Map<String, Object> answer = new java.util.LinkedHashMap<>();
             answer.put("message", Map.of("role", "assistant", "content", reply));
@@ -71,6 +73,7 @@ class CodingRunCliTest {
         });
         ollama.createContext("/api/tags", exchange -> respond(exchange,
                 Map.of("models", List.of(Map.of("name", "test-model:latest", "digest", "abc123")))));
+        ollama.createContext("/api/ps", exchange -> respond(exchange, Map.of("models", List.of())));
         ollama.createContext("/api/version", exchange -> respond(exchange, Map.of("version", "0.0.test")));
         ollama.start();
     }
@@ -114,6 +117,28 @@ class CodingRunCliTest {
         assertThat(sent.path("requests").get(2).path("purpose").asString()).isEqualTo("answer-2");
         assertThat(requests.get(2).path("messages").get(1).path("content").asString())
                 .contains("[이전 답안의 실행 결과]", "[참고 근거]");
+    }
+
+    @Test
+    void freshModelUnloadsTheModelBeforeEveryRequest() throws Exception {
+        replies.add("```java\nreturn input.size();\n```");
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+        int exit = CodingRunCli.run(arguments("--task", "java-sum", "--model", "test-model", "--no-evidence", "--quiet",
+                        "--fresh-model"),
+                new PrintStream(out, true, StandardCharsets.UTF_8), new PrintStream(new ByteArrayOutputStream()));
+
+        assertThat(exit).isZero();
+        JsonNode result = OBJECT_MAPPER.readTree(out.toString(StandardCharsets.UTF_8));
+        assertThat(result.path("status").asString()).isEqualTo("PASS_AFTER_FIX");
+        // 답안 요청마다 그 앞에 모델을 내리는 요청(keep_alive 0, 메시지 없음)이 나간다.
+        assertThat(requests).extracting(request -> request.path("messages").size()).containsExactly(0, 2, 0, 2);
+        assertThat(requests.get(0).path("keep_alive").asInt(-1)).isZero();
+        assertThat(requests.get(2).path("keep_alive").asInt(-1)).isZero();
+        JsonNode sent = OBJECT_MAPPER.readTree(Files.readString(
+                Path.of(result.path("runDirectory").asString(), "model-requests.json")));
+        assertThat(sent.path("requests")).hasSize(2).allSatisfy(request ->
+                assertThat(request.path("freshModel").asBoolean()).isTrue());
     }
 
     @Test
@@ -380,7 +405,19 @@ class CodingRunCliTest {
         assertThat(compared.waitFor()).as(comparedOutput).isZero();
         assertThat(Files.readString(picked.resolve("summary.md"))).contains(
                 "함께 있는 과제 2개 중 1차 요청이 같은 과제 2개, 그중 1차 응답이 달랐던 과제 1개(이번 대상)",
-                "- 대상 과제 1개: java-sum", "| 연달아 | 1 | 0 | - |", "| 모델을 다시 올려 | 1 | 0 | - |");
+                "- 대상 과제 1개: java-sum", "| 연달아 | 1 | 0 | - |", "| 모델을 다시 올려 | 1 | 0 | - |",
+                "| java-sum | A | A | - | A | 연달아 1번째, 연달아 2번째부터, 모델을 다시 올려 |",
+                "- 두 상태의 응답이 같은 과제: 연달아 1번째 = 연달아 2번째부터 1/1, 연달아 1번째 = 모델을 다시 올려 1/1, "
+                        + "연달아 2번째부터 = 모델을 다시 올려 1/1");
+
+        // 기록만으로 요약을 다시 만들 수 있다.
+        String before = Files.readString(picked.resolve("summary.md"));
+        Files.delete(picked.resolve("summary.md"));
+        Process again = new ProcessBuilder("python3", "scripts/experiments/trace-variance.py", "--summarize-only",
+                "--out", picked.toString()).directory(PROJECT_ROOT.toFile()).redirectErrorStream(true).start();
+        String againOutput = new String(again.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        assertThat(again.waitFor()).as(againOutput).isZero();
+        assertThat(Files.readString(picked.resolve("summary.md"))).isEqualTo(before);
     }
 
     /** 기존 흐름의 실행 두 개(java-sum, python-sum)가 남아 있는 실험 폴더를 만든다. */

@@ -32,6 +32,8 @@ public class OllamaHttpModel implements AnswerProvider {
     private final String model;
     private final Duration timeout;
     private final int seed;
+    private final boolean freshModel;
+    private final URI psUri;
     private final List<Map<String, Object>> sentRequests = new ArrayList<>();
 
     public OllamaHttpModel(String baseUrl, String model, Duration timeout) {
@@ -39,6 +41,16 @@ public class OllamaHttpModel implements AnswerProvider {
     }
 
     public OllamaHttpModel(String baseUrl, String model, Duration timeout, int seed) {
+        this(baseUrl, model, timeout, seed, false);
+    }
+
+    /**
+     * freshModel이 true면 요청마다 모델을 메모리에서 내렸다가 다시 올린 뒤 보낸다. 같은 요청이라도 직전에 무엇을
+     * 보냈는지에 따라 응답이 달라지는 것이 실측에서 확인돼, 조건 사이의 비교에서 그 영향을 없애기 위한 것이다.
+     */
+    public OllamaHttpModel(String baseUrl, String model, Duration timeout, int seed, boolean freshModel) {
+        this.freshModel = freshModel;
+        this.psUri = URI.create(baseUrl.replaceAll("/+$", "") + "/api/ps");
         this.chatUri = URI.create(baseUrl.replaceAll("/+$", "") + "/api/chat");
         this.model = model;
         this.timeout = timeout;
@@ -69,9 +81,39 @@ public class OllamaHttpModel implements AnswerProvider {
         return ask("keywords", systemPrompt, userPrompt, MAX_KEYWORD_TOKENS);
     }
 
+    /** 모델을 내리고, 내려간 것이 확인될 때까지(최대 30초) 기다린다. 다음 요청에서 다시 올라온다. */
+    private void unload() throws Exception {
+        String body = OBJECT_MAPPER.writeValueAsString(Map.of("model", model, "messages", List.of(), "keep_alive", 0));
+        HttpResponse<String> response = client.send(HttpRequest.newBuilder(chatUri).timeout(timeout)
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8)).build(),
+                HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        if (response.statusCode() != 200) {
+            throw new IllegalStateException("모델을 내리지 못했습니다. Ollama 응답 " + response.statusCode() + ": " + response.body());
+        }
+        long deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos();
+        while (System.nanoTime() < deadline) {
+            HttpResponse<String> loaded = client.send(HttpRequest.newBuilder(psUri).timeout(Duration.ofSeconds(10)).build(),
+                    HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            boolean present = false;
+            for (JsonNode entry : OBJECT_MAPPER.readTree(loaded.body()).path("models")) {
+                String name = entry.path("name").asString("");
+                present |= name.equals(model) || name.equals(model + ":latest");
+            }
+            if (!present) {
+                return;
+            }
+            Thread.sleep(200);
+        }
+        throw new IllegalStateException("모델이 30초 안에 내려가지 않았습니다: " + model);
+    }
+
     private String ask(String purpose, String systemPrompt, String userPrompt, int maxTokens) throws Exception {
         Map<String, Object> options = Map.of("temperature", 0.0, "seed", seed, "num_predict", maxTokens);
-        sentRequests.add(Map.of("purpose", purpose, "model", model, "options", options));
+        sentRequests.add(Map.of("purpose", purpose, "model", model, "options", options, "freshModel", freshModel));
+        if (freshModel) {
+            unload();
+        }
         String body = OBJECT_MAPPER.writeValueAsString(Map.of(
                 "model", model,
                 "stream", false,

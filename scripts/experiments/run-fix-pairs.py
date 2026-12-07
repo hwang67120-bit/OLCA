@@ -97,6 +97,8 @@ def run_mode(args, class_path, pair, mode, runs_dir):
                "--runtime", args.runtime, "--quiet", "--no-evidence",
                "--fix-from", pair["sourceDirectory"], "--self-check-mode", mode,
                "--root", str(ROOT), "--tasks-dir", args.tasks_dir, "--runs-dir", str(runs_dir)]
+    if args.fresh_model:
+        command.append("--fresh-model")
     try:
         done = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                               timeout=args.run_timeout)
@@ -170,10 +172,11 @@ def command_run(args):
     commit, dirty = helper.commit_conditions()
     conditions = {"commit": commit, "uncommittedChanges": dirty, "models": digests, "ollamaVersion": version,
                   "seed": args.seed, "temperature": 0, "runtime": args.runtime, "evidence": "off",
-                  "source": str(args.source), "fixesPerCondition": 1}
+                  "source": str(args.source), "fixesPerCondition": 1, "freshModel": args.fresh_model}
     saved = read_json(out / "conditions.json")
-    if saved and any(saved.get(name) != conditions[name] for name in ("commit", "models", "seed", "runtime")):
-        sys.exit("이 폴더는 다른 조건(커밋, 모델, 시드, 판정 환경)으로 시작한 실험입니다. 다른 --out을 쓰세요.")
+    if saved and (any(saved.get(name) != conditions[name] for name in ("commit", "models", "seed", "runtime"))
+                  or bool(saved.get("freshModel")) != args.fresh_model):
+        sys.exit("이 폴더는 다른 조건(커밋, 모델, 시드, 판정 환경, 모델 새로 올리기)으로 시작한 실험입니다. 다른 --out을 쓰세요.")
     write_json(out / "conditions.json", conditions)
     class_path = args.classpath or helper.classpath()
     run_ids = [run.strip() for run in args.runs.split(",") if run.strip()] if args.runs else list(DEFAULT_RUNS)
@@ -276,7 +279,8 @@ def command_summary(args):
              "- 시험한 커밋: %s%s" % (conditions.get("commit"), " (커밋되지 않은 변경 있음)" if conditions.get("uncommittedChanges") else ""),
              "- 모델: %s" % ", ".join("%s (%s)" % item for item in (conditions.get("models") or {}).items()),
              "- 시드 %s · 온도 0 · 근거 off · 판정 환경 %s · 원본 %s" % (conditions.get("seed"), conditions.get("runtime"),
-                                                           conditions.get("source")), ""]
+                                                           conditions.get("source")),
+             "- 모델 요청마다 모델을 새로 올림: %s" % ("예" if conditions.get("freshModel") else "아니오"), ""]
     if conditions.get("runtime") != "docker":
         lines += ["**주의: 격리되지 않은 판정 환경(local)에서 돌린 결과입니다. 근거 자료로 쓰면 안 됩니다.**", ""]
     lines += ["## 판단표", "",
@@ -353,6 +357,8 @@ def main():
     run.add_argument("--model", required=True)
     run.add_argument("--seed", type=int, default=101)
     run.add_argument("--runtime", choices=("docker", "local"), default="docker")
+    run.add_argument("--fresh-model", action="store_true",
+                     help="모델 요청마다 모델을 내렸다가 다시 올린다. 직전 요청에 따라 응답이 달라지는 영향을 없앤다")
     run.add_argument("--ollama-url", default=os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434"))
     run.add_argument("--tasks-dir", default=str(ROOT / "coding-tasks"))
     run.add_argument("--classpath", default="", help="비우면 gradle에서 얻는다")

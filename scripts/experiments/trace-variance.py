@@ -7,6 +7,7 @@
 
   python3 scripts/experiments/trace-variance.py --source experiments/fifth --compare experiments/fourth \\
       --model qwen2.5 --out experiments/variance
+  python3 scripts/experiments/trace-variance.py --summarize-only --out experiments/variance
 
 요청은 원본 실행의 attempt-1/prompt.txt와 model-requests.json의 옵션(온도, 시드, 토큰 수)을 그대로 쓴다.
 --compare를 주면 두 실험에서 1차 응답 원문이 달랐던 과제만 고른다(--tasks로 직접 고를 수도 있다).
@@ -164,6 +165,47 @@ def choose_tasks(args):
     return source, changed, {"shared": len(set(source) & set(other)), "samePrompt": same_prompt, "changed": changed}
 
 
+STATES = ("연달아 1번째", "연달아 2번째부터", "다른 요청을 끼워", "모델을 다시 올려")
+
+
+def state_of(record):
+    if record["scenario"] == "repeat":
+        return STATES[0] if record["index"] == 1 else STATES[1]
+    return STATES[2] if record["scenario"] == "interleave" else STATES[3]
+
+
+def states_table(tasks, records):
+    """직전에 무엇을 보냈는지에 따라 응답이 정해지는지 본다. 같은 글자는 같은 응답이다."""
+    if len({record["scenario"] for record in records}) < 2:
+        return []
+    lines = ["### 직전 상태별 응답", "",
+             "과제마다 응답에 처음 나온 순서대로 A, B, C를 붙였습니다. 같은 글자는 글자 하나까지 같은 응답입니다. "
+             "\"연달아 1번째\"는 직전 요청이 다른 과제였고, \"2번째부터\"는 직전 요청이 똑같은 요청이었습니다.", "",
+             "| 과제 | " + " | ".join(STATES) + " | 원본 실험의 응답과 같은 상태 |", "|---|" + "---|" * (len(STATES) + 1)]
+    cells = {}
+    for task in tasks:
+        own = [record for record in records if record["taskId"] == task and "content" in record]
+        names = {}
+        for record in own:
+            names.setdefault(record["content"], chr(ord("A") + len(names)) if len(names) < 26 else "?")
+        row = {state: sorted({names[record["content"]] for record in own if state_of(record) == state}) for state in STATES}
+        cells[task] = row
+        original = [state for state in STATES if any(state_of(record) == state and record.get("sameAsOriginal") for record in own)]
+        lines.append("| %s | %s | %s |" % (task, " | ".join("/".join(row[state]) or "-" for state in STATES),
+                                         ", ".join(original) or "없음"))
+    single = lambda task, state: cells[task][state][0] if len(cells[task][state]) == 1 else None
+    count = lambda test: sum(1 for task in tasks if test(task))
+    same = lambda a, b: count(lambda task: single(task, a) is not None and single(task, a) == single(task, b))
+    measured = lambda a, b: count(lambda task: cells[task][a] and cells[task][b])
+    lines += ["", "- 상태 안에서 응답이 하나로 모인 과제: " + ", ".join(
+        "%s %d/%d" % (state, count(lambda task: len(cells[task][state]) == 1), count(lambda task: cells[task][state]))
+        for state in STATES)]
+    lines += ["- 두 상태의 응답이 같은 과제: " + ", ".join(
+        "%s = %s %d/%d" % (a, b, same(a, b), measured(a, b))
+        for index, a in enumerate(STATES) for b in STATES[index + 1:] if measured(a, b))]
+    return lines + [""]
+
+
 def summary_text(args, tasks, comparison, records, conditions):
     lines = ["# 같은 요청에 응답이 달라지는지", "",
              "이전 실험의 1차 요청을 옵션까지 그대로 다시 보내고 응답 글만 비교했습니다. 답안을 판정하지는 않았습니다.", "",
@@ -206,6 +248,7 @@ def summary_text(args, tasks, comparison, records, conditions):
                   if len({record["content"] for record in chosen if record["taskId"] == task and "content" in record}) > 1]
         original = [task for task in tasks if any(
             record["taskId"] == task and "content" in record and record.get("sameAsOriginal") is False for record in chosen)]
+        lines += states_table(tasks, chosen)
         lines += ["- 상황을 통틀어 응답이 두 가지 이상 나온 과제: %d개%s" % (len(across), " (" + ", ".join(across) + ")" if across else ""),
                   "- 원본 실험의 1차 응답과 다른 응답이 한 번이라도 나온 과제: %d개%s" % (len(original), " (" + ", ".join(original) + ")" if original else ""), ""]
     failed = [record for record in records if "error" in record]
@@ -217,11 +260,13 @@ def summary_text(args, tasks, comparison, records, conditions):
 
 def main():
     parser = argparse.ArgumentParser(description="같은 요청에 응답이 달라지는 원인 추적")
-    parser.add_argument("--source", required=True, help="요청을 가져올 실험 폴더 (예: experiments/fifth)")
+    parser.add_argument("--summarize-only", action="store_true",
+                        help="새로 보내지 않고 <out>의 trace.jsonl과 conditions.json으로 summary.md만 다시 만든다")
+    parser.add_argument("--source", default="", help="요청을 가져올 실험 폴더 (예: experiments/fifth)")
     parser.add_argument("--compare", default="", help="1차 응답이 달랐던 과제를 고르기 위해 비교할 실험 폴더 (예: experiments/fourth)")
     parser.add_argument("--tasks", default="", help="쉼표로 구분한 과제 id. 주면 --compare로 고르지 않는다")
     parser.add_argument("--out", required=True, help="결과 폴더 (예: experiments/variance)")
-    parser.add_argument("--model", required=True)
+    parser.add_argument("--model", default="")
     parser.add_argument("--repeats", type=int, default=5, help="상황마다 과제당 보낼 횟수 (기본 5)")
     parser.add_argument("--scenarios", default=",".join(SCENARIOS))
     parser.add_argument("--logprobs", action="store_true", help="토큰 확률을 함께 요청하는 측정을 추가로 한다")
@@ -235,6 +280,20 @@ def main():
     if not scenarios or any(name not in SCENARIOS for name in scenarios) or args.repeats < 2:
         sys.exit("--scenarios는 %s 중에서 고르고, --repeats는 2 이상이어야 합니다." % ", ".join(SCENARIOS))
     out = Path(args.out)
+    if args.summarize_only:
+        conditions = read_json(out / "conditions.json")
+        trace = read_text(out / "trace.jsonl")
+        if not conditions or trace is None:
+            sys.exit("%s 에 conditions.json과 trace.jsonl이 있어야 합니다." % out)
+        records = [json.loads(line) for line in trace.splitlines() if line.strip()]
+        args.model, args.source, args.compare = conditions.get("model"), conditions.get("source"), conditions.get("compare")
+        args.repeats = conditions.get("repeats", args.repeats)
+        text = summary_text(args, conditions.get("tasks", []), conditions.get("comparison"), records, conditions)
+        (out / "summary.md").write_text(text, encoding="utf-8")
+        print(text)
+        return 0
+    if not args.source or not args.model:
+        sys.exit("--source와 --model이 필요합니다.")
     if out.resolve() in (Path(args.source).resolve(), Path(args.compare or args.source).resolve()):
         sys.exit("--out은 원본 실험 폴더와 달라야 합니다.")
     source, tasks, comparison = choose_tasks(args)
@@ -248,7 +307,7 @@ def main():
         entries[task] = entry
     tasks = [task for task in tasks if task in entries]
     conditions = {"model": args.model, "source": str(args.source), "compare": str(args.compare), "repeats": args.repeats,
-                  "scenarios": scenarios, "logprobs": args.logprobs, "tasks": tasks}
+                  "scenarios": scenarios, "logprobs": args.logprobs, "tasks": tasks, "comparison": comparison}
     try:
         base = args.ollama_url.rstrip("/")
         with urllib.request.urlopen(base + "/api/tags", timeout=15) as response:
