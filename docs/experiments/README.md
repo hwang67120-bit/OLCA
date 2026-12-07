@@ -92,3 +92,5 @@
 | 9 | 재시도 3회, 같은 답 안내 | `2026-12-07-retry3-ninth.md` |
 | 10 | LoRA 학습 (통과한 본문 147개) | `2026-12-07-lora-tenth.md` |
 | 10 | 위 LoRA의 전후 측정 | `2026-12-07-lora-tenth-eval.md` |
+| 11 | A/B 학습 준비: 자료 부족으로 중단 | `2026-12-07-ab-eleventh.md` |
+| 11 | 수정 사례 추가 수집 (13 → 30개) | `2026-12-07-ab-eleventh-collect.md` |
