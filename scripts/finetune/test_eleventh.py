@@ -152,8 +152,13 @@ class CollectReportTest(unittest.TestCase):
         self.assertIn("| java-max | %d | 2 | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | +0 | 3 |" % fold["max"], text)
         self.assertIn("| 기존 기록 | - | - | 1 | 1 |", text)
         self.assertIn("| 배치 1 | 5 | 1 | 2 | 1 |", text)
-        # 고친 기록이 있는 과제(같은 문제의 다른 언어는 기록이 없어 빠진다)가 먼저, 틀리기만 한 과제가 다음.
+        # 한 번도 돌리지 않은 과제가 남아 있으면 그것이 다음 배치다.
+        self.assertEqual(next_tasks, "python-sum")
+        write_run(self.root / "b2", "n6", "python-sum", ["PASSED"], status="PASS_FIRST_TRY")
+        text, data, next_tasks = self.report(["b1", "b2"])
+        # 다 돌려 본 뒤에는 고친 기록이 있는 과제가 먼저, 틀리기만 한 과제가 다음. 처음부터 맞히기만 한 과제는 빠진다.
         self.assertEqual(sorted(next_tasks.split(",")), ["java-max", "java-sum"])
+        self.assertIn("- 아직 한 번도 돌리지 않은 과제 — 없음", text)
         self.assertIn("- 먼저: 공개 오답 뒤 바로 통과한 기록이 있고 자리가 남은 과제 — java-sum", text)
 
     def test_stops_after_two_empty_batches_or_when_the_bar_is_met(self):

@@ -9,7 +9,8 @@
 판정:
   기준 충족            세 기준을 모두 채웠다. 수집을 멈춘다.
   두 배치 연속 0개     마지막 두 배치에서 새로 채택된 사례가 없다. 수집을 멈춘다.
-  계속                 next-tasks.txt의 과제로 다음 배치를 돌린다.
+  계속                 next-tasks.txt의 과제로 다음 배치를 돌린다. 수집에서 한 번도 돌리지 않은 과제가 남아 있으면
+                       그 과제 전부가 다음 배치이고, 없으면 고친 기록이 있는 과제가 먼저다.
 
 사용:
   python scripts/finetune/collect-report.py --base-sources experiments/first … experiments/ninth \
@@ -107,13 +108,22 @@ def analyze(args, all_tasks):
         pairs[row["taskId"]].add((row["wrongBody"], row["passBody"]))
     fold_of = last["built"]["foldOf"]
     open_tasks = [task for task in all_tasks if last["perTask"][task] < args.max_per_task]
-    # 사례가 적은 묶음의 과제부터. 한 묶음에 몰리면 그 묶음을 평가할 때 쓸 자료는 늘지 않는다.
-    order = lambda task: (last["perFold"][fold_of[problem_of(task)]], task)
+    # 기준에 못 미친 묶음을 가장 많이 돕는 과제부터. 묶음 f의 사례는 f를 뺀 나머지 묶음의 학습 자료만 늘린다.
+    short = [fold for fold in range(args.folds) if last["train"][fold] < args.min_train_cases]
+    helps = lambda task: sum(1 for fold in short if fold != fold_of[problem_of(task)])
+    order = lambda task: (-helps(task), last["perFold"][fold_of[problem_of(task)]], task)
     first = sorted((task for task in open_tasks if all_stages[task]["fixedNext"] > 0), key=order)
     second = sorted((task for task in open_tasks if task not in first and new_stages[task]["publicWrong"] > 0), key=order)
-    next_tasks = (first + second)[:args.max_next_tasks] if verdict == "계속" else []
+    # 수집에서 한 번도 돌리지 않은 과제가 남아 있으면 그것부터 전부 돌려 본다(사례가 나오는 과제인지 아직 모른다).
+    unexplored = sorted((task for task in open_tasks if new_stages[task]["runs"] == 0), key=order)
+    if verdict != "계속":
+        next_tasks = []
+    elif unexplored:
+        next_tasks = unexplored
+    else:
+        next_tasks = (first + second)[:args.max_next_tasks]
     return dict(snapshots=snapshots, added=added, verdict=verdict, newStages=new_stages, pairs=pairs, foldOf=fold_of,
-                first=first, second=second, nextTasks=next_tasks)
+                first=first, second=second, unexplored=unexplored, nextTasks=next_tasks)
 
 
 def markdown(args, result, all_tasks):
@@ -158,7 +168,9 @@ def markdown(args, result, all_tasks):
     else:
         lines += ["- 먼저: 공개 오답 뒤 바로 통과한 기록이 있고 자리가 남은 과제 — " + (", ".join(result["first"]) or "없음"),
                   "- 다음: 이번 수집에서 공개 오답은 냈지만 아직 고친 기록이 없고 자리가 남은 과제 — " + (", ".join(result["second"]) or "없음"),
-                  "- 사례가 적은 묶음의 과제를 앞에 두고 최대 %d개까지 골랐습니다." % args.max_next_tasks, "",
+                  "- 아직 한 번도 돌리지 않은 과제 — " + (", ".join(result["unexplored"]) or "없음"),
+                  "- 돌리지 않은 과제가 남아 있으면 그 과제 전부가 다음 배치입니다. 없으면 '먼저'와 '다음'에서 "
+                  "기준에 못 미친 묶음을 많이 돕는 과제를 앞에 두고 최대 %d개까지 고릅니다." % args.max_next_tasks, "",
                   "`--tasks " + (",".join(result["nextTasks"]) or "(대상 없음)") + "`"]
     return "\n".join(lines) + "\n"
 

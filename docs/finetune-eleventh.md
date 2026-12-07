@@ -39,12 +39,14 @@
 | 모델 | `qwen2.5`, `qwen2.5:3b`, `llama3.2:3b` (Ollama) |
 | 흐름 | 기존(off), `basic`. 근거 끔. `--fresh-model` |
 | 온도 | 0.7 |
-| 시드 | 배치 1: 201, 202 / 배치 2: 203, 204 / 배치 3: 205, 206 / 배치 4: 207, 208 |
+| 시드 | 배치 n은 199+2n, 200+2n. 배치 1: 201, 202 … 배치 4: 207, 208 / 배치 5: 209, 210 … 배치 8: 215, 216 |
 | 배치 1 과제 | python-swap-pairs, python-majority-value, python-collapse-runs, python-two-sum-indices, python-dedupe-first-occurrence, java-count-greater, java-evens-first, java-unique-only, python-insert-position, java-most-frequent, python-most-frequent |
 | 배치 1 실행 수 | 과제 11 × 모델 3 × 흐름 2 × 시드 2 = 132회 |
 | 결과 폴더 | `experiments/eleventh-collect/batch-<n>`, 집계는 `experiments/eleventh-collect/report-<n>` |
 
 배치가 끝나면 `collect-report.py`가 기존 기록과 새 폴더를 합쳐 다시 셉니다. 과제마다 실행 수, 1차 통과, 공개 오답을 낸 실행, 바로 다음 시도에 전체 통과, 서로 다른 쌍, 순증 사례를 보여 주고, 전체 사례 수와 다섯 묶음 각각의 학습 가능 사례 수, 판정(기준 충족 / 두 배치 연속 0개 / 계속), 다음 배치 과제(`next-tasks.txt`)를 냅니다. 다음 배치 과제는 공개 오답 뒤 바로 통과한 기록이 있고 자리가 남은 과제가 먼저이고, 사례가 적은 묶음의 과제를 앞에 둡니다. 네 배치까지 시드를 정해 두었고, 그 뒤에는 멈추고 보고합니다.
+
+**배치 5~8 (수집 범위 확대).** 배치 4까지 사례는 30개였고 기준에 못 미쳤습니다([기록](experiments/2026-12-07-ab-eleventh-collect.md)). 과제 50개 중 31개는 수집에서 한 번도 돌리지 않았으므로, 돌리지 않은 과제가 남아 있으면 그 과제 전부를 다음 배치로 삼습니다(배치 5: 31개 × 모델 3 × 흐름 2 × 시드 2 = 372회 예정). 그 뒤 배치는 고친 기록이 있는 과제가 먼저이고, 기준에 못 미친 묶음을 많이 돕는 과제를 앞에 둡니다. 묶음 f의 사례는 f를 뺀 나머지 묶음의 학습 자료만 늘리기 때문입니다. 기준, 모델, 흐름, 온도는 그대로이고 배치 8 뒤에는 멈추고 보고합니다.
 
 ```bash
 python3 scripts/experiments/run-matrix.py --models qwen2.5,qwen2.5:3b,llama3.2:3b --tasks <과제 목록> --evidence off --self-check off,basic --fresh-model --temperature 0.7 --seeds 201,202 --out experiments/eleventh-collect/batch-1
