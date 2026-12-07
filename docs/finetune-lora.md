@@ -1,0 +1,82 @@
+# LoRA 학습 전후 측정
+
+1~9차 실험에서 프롬프트와 흐름을 바꿔도 통과 수는 거의 움직이지 않았습니다([정리](experiments/README.md)). 이 문서는 모델 쪽을 바꾸는 첫 실험의 절차입니다. 작은 모델에 LoRA를 학습시키고, 학습 전후를 OLCA의 같은 과제와 같은 판정으로 잽니다.
+
+OLCA 본체와 과제, 판정은 그대로입니다. 스크립트는 `scripts/finetune/`에 있습니다.
+
+## 설계
+
+**정답은 사람이 쓰지 않습니다.** 학습 예시의 본문은 이전 실험에서 모델이 내고 Docker 판정을 통과한 것만 씁니다. 주입 답안이 섞인 실행과 하드코딩이 의심된 시도는 뺍니다. 입력은 그 과제의 근거 없는 1차 프롬프트이고, 고친 뒤 통과한 본문도 1차 프롬프트와 짝짓습니다.
+
+**답을 본 과제로 재지 않습니다.** 과제 50개는 25문제를 Java와 Python으로 낸 것이라, 묶음은 문제 단위로 나눕니다. 5묶음으로 나눠 4묶음으로 학습하고 남은 1묶음으로 평가하기를 5번 합니다. 비교 스크립트는 그 문제를 학습에 쓴 LoRA로 돌린 실행을 발견하면 집계에서 빼고 따로 적습니다.
+
+**전후의 차이는 LoRA뿐입니다.** 학습 전(기반 모델)과 학습 후를 같은 서버, 같은 4비트 양자화, 같은 생성 방식(가장 확률 높은 토큰만 고름)으로 냅니다. Ollama의 `qwen2.5:3b`는 양자화가 달라서 이전 실험 수치와 직접 견주면 안 됩니다.
+
+## 메모리
+
+같은 PC에서 만든 `character-redraw-app`의 방식을 가져왔습니다.
+
+| 방식 | 여기서의 쓰임 |
+|---|---|
+| 4비트 NF4, 이중 양자화, bfloat16 계산 | 기반 모델을 이렇게 올리고 LoRA만 학습 |
+| GPU 예약 상한 6.5GiB | 넘으면 느려지지 않고 바로 실패 |
+| 예약 최고치 기록 | `train.json`의 `peakReservedGib` |
+
+학습에서 더한 것은 기울기 체크포인팅, 배치 1과 기울기 누적(기본 4), 입력 길이 상한(기본 1024 토큰)입니다. 부품을 번갈아 GPU에 올리는 방식(`enable_model_cpu_offload`)은 학습에 맞지 않아 쓰지 않습니다.
+
+## 절차
+
+```bash
+pip install -r scripts/finetune/requirements.txt
+```
+
+1. 예시 만들기. 출처는 `coding-runs/`가 있는 이전 실험 폴더들입니다. 판정을 통과한 본문만 쓰므로 어느 차수든 넣을 수 있습니다.
+
+```bash
+python scripts/finetune/build-dataset.py --sources experiments/seventh experiments/eighth experiments/ninth --out experiments/finetune/data
+```
+
+2. 묶음마다 학습(0~4).
+
+```bash
+python scripts/finetune/train-lora.py --data experiments/finetune/data --fold 0 --base-model Qwen/Qwen2.5-3B-Instruct --out experiments/finetune/fold-0
+```
+
+3. 서버 띄우기. 기반 모델은 `base`, LoRA는 `lora-fold<k>`라는 이름으로 답합니다.
+
+```bash
+python scripts/finetune/serve-hf.py --base-model Qwen/Qwen2.5-3B-Instruct --adapter lora-fold0=experiments/finetune/fold-0/adapter --adapter lora-fold1=experiments/finetune/fold-1/adapter --adapter lora-fold2=experiments/finetune/fold-2/adapter --adapter lora-fold3=experiments/finetune/fold-3/adapter --adapter lora-fold4=experiments/finetune/fold-4/adapter
+```
+
+4. 학습 전 측정(과제 50개).
+
+```bash
+python scripts/experiments/run-matrix.py --ollama-url http://127.0.0.1:11500 --models base --evidence off --out experiments/finetune/eval-base
+```
+
+5. 학습 후 측정. 묶음 k의 LoRA는 묶음 k의 과제로만 돌립니다. 과제 목록은 `experiments/finetune/data/fold-<k>-tasks.txt`에 있습니다.
+
+```bash
+python scripts/experiments/run-matrix.py --ollama-url http://127.0.0.1:11500 --models lora-fold0 --tasks <fold-0-tasks.txt의 내용> --evidence off --out experiments/finetune/eval-fold-0
+```
+
+6. 비교.
+
+```bash
+python scripts/finetune/compare.py --folds experiments/finetune/data/folds.json --base experiments/finetune/eval-base --tuned experiments/finetune/eval-fold-0 experiments/finetune/eval-fold-1 experiments/finetune/eval-fold-2 experiments/finetune/eval-fold-3 experiments/finetune/eval-fold-4 --out experiments/finetune/compare.md
+```
+
+## 한계
+
+- 학습 예시는 문제 20개 분량(묶음당)뿐입니다. 효과가 없으면 먼저 의심할 것은 데이터 양입니다.
+- 예시의 본문은 주로 더 큰 모델이나 다른 모델이 쓴 것이라, 효과가 나와도 "큰 모델의 답을 배웠다"는 뜻입니다.
+- 과제당 한 번, 시드 하나로 잽니다. 생성이 결정적이라 반복해도 같은 값이 나올 것으로 보지만 확인한 것은 아닙니다.
+- `Qwen2.5-3B-Instruct`의 라이선스는 연구용(비상업)입니다.
+
+## 시험
+
+```bash
+python -m unittest discover -s scripts/finetune -p "test_*.py"
+```
+
+예시 추출, 묶음 나누기, 응답 형식, 서버의 요청 처리, 비교 집계를 GPU 없이 확인합니다. 학습과 생성(torch, 양자화)은 이 시험에 들어 있지 않습니다.

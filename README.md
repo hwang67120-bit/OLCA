@@ -206,6 +206,7 @@ verification-runs/latest-run.txt
 - [RAG Java basic evaluation](docs/evaluation/rag-java-basic-eval.md)
 - [코딩 과제 실행 흐름](docs/coding-task-run.md)
 - [코딩 과제 실험 정리 (1~9차)](docs/experiments/README.md)
+- [LoRA 학습 전후 측정](docs/finetune-lora.md)
 
 ## 개발 로드맵
 

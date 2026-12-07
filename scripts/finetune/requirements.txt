@@ -1,0 +1,7 @@
+# PyTorch는 CUDA 12.8 빌드를 먼저 설치한다: pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cu128
+# 아래 버전은 같은 PC(RTX 4060 8GB, Windows)의 character-redraw-app에서 동작을 확인한 조합이다.
+transformers==4.57.6
+peft==0.21.2
+bitsandbytes==0.50.2
+accelerate==1.15.0
+safetensors>=0.4.5,<1

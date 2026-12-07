@@ -1,0 +1,225 @@
+"""scripts/finetune의 GPU 없이 확인할 수 있는 부분을 시험한다.
+
+  python3 -m unittest discover -s scripts/finetune -p "test_*.py"
+
+학습과 생성 자체(torch, 양자화)는 여기서 시험하지 않는다. 과제는 시험 전용 이름만 쓴다.
+"""
+import importlib.util
+import json
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(name.replace("-", "_"), HERE / (name + ".py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+dataset = load("build-dataset")
+train = load("train-lora")
+serve = load("serve-hf")
+compare = load("compare")
+
+
+def write_run(root, run_id, task, status, outcomes, body="return 0;", evidence=0, injected=False, hardcoded=False,
+              started="2026-12-01T00:00:00Z", model="m"):
+    run = root / "coding-runs" / run_id
+    for number, outcome in enumerate(outcomes, start=1):
+        attempt = run / ("attempt-%d" % number)
+        attempt.mkdir(parents=True)
+        (attempt / "prompt.txt").write_text("[system]\n규칙 %s\n[user]\n과제 %s 시도 %d" % (task.split("-")[0], task, number),
+                                            encoding="utf-8")
+        (attempt / "body.txt").write_text((body if outcome == "PASSED" else "틀린 본문") + "\n", encoding="utf-8")
+    (run / "result.json").write_text(json.dumps(dict(
+        runId=run_id, taskId=task, status=status, containsInjectedAnswer=injected, evidenceCount=evidence, startedAt=started,
+        attempts=[dict(attempt=number, outcome=outcome, hardcodingSuspected=hardcoded)
+                  for number, outcome in enumerate(outcomes, start=1)])), encoding="utf-8")
+    (run / "model-requests.json").write_text(json.dumps(dict(requests=[dict(model=model)])), encoding="utf-8")
+
+
+class DatasetTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name) / "source"
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_only_judged_passing_bodies_become_examples(self):
+        write_run(self.root, "r1", "java-sum", "PASS_FIRST_TRY", ["PASSED"], body="return a;")
+        write_run(self.root, "r2", "java-sum", "PASS_AFTER_FIX", ["TESTS_FAILED", "PASSED"], body="return b;")
+        write_run(self.root, "r3", "java-sum", "FAIL_AFTER_RETRY", ["TESTS_FAILED", "TESTS_FAILED"])
+        write_run(self.root, "r4", "java-sum", "PASS_FIRST_TRY", ["PASSED"], body="return injected;", injected=True)
+        write_run(self.root, "r5", "java-sum", "PASS_FIRST_TRY", ["PASSED"], body="return table;", hardcoded=True)
+        built = dataset.build([self.root], folds=2, split_seed=1, max_per_task=5)
+        self.assertEqual(sorted(example["body"] for example in built["examples"]), ["return a;", "return b;"])
+        fixed = next(example for example in built["examples"] if example["body"] == "return b;")
+        self.assertEqual(fixed["user"], "과제 java-sum 시도 1")       # 고친 답도 1차 프롬프트와 짝짓는다
+        self.assertEqual(fixed["system"], "규칙 java")
+        self.assertEqual(fixed["sourceAttempt"], 2)
+        self.assertEqual(built["skipped"], {"주입 답안이 섞인 실행": 1, "하드코딩 의심": 1})
+
+    def test_evidence_prompt_is_not_used_and_bodies_are_capped_by_frequency(self):
+        write_run(self.root, "r1", "java-sum", "PASS_FIRST_TRY", ["PASSED"], body="rare", evidence=2)
+        built = dataset.build([self.root], folds=2, split_seed=1, max_per_task=5)
+        self.assertEqual(built["examples"], [])               # 근거 없는 프롬프트가 없으면 예시를 만들지 않는다
+        write_run(self.root, "r2", "java-sum", "PASS_FIRST_TRY", ["PASSED"], body="common")
+        write_run(self.root, "r3", "java-sum", "PASS_FIRST_TRY", ["PASSED"], body="common")
+        built = dataset.build([self.root], folds=2, split_seed=1, max_per_task=1)
+        self.assertEqual([(example["body"], example["seenInRuns"]) for example in built["examples"]], [("common", 2)])
+
+    def test_same_problem_in_two_languages_shares_a_fold(self):
+        tasks = ["%s-%s" % (language, name) for name in ("sum", "max", "min", "count", "sort") for language in ("java", "python")]
+        for index, task in enumerate(tasks):
+            write_run(self.root, "r%d" % index, task, "PASS_FIRST_TRY", ["PASSED"])
+        built = dataset.build([self.root], folds=3, split_seed=7, max_per_task=1)
+        for name in ("sum", "max", "min", "count", "sort"):
+            folds = {example["fold"] for example in built["examples"] if example["problem"] == name}
+            self.assertEqual(len(folds), 1)
+        self.assertEqual(built["foldOf"], dataset.build([self.root], 3, 7, 1)["foldOf"])
+        self.assertEqual(sorted(set(built["foldOf"].values())), [0, 1, 2])
+
+    def test_command_writes_files_and_fold_task_lists(self):
+        for index, task in enumerate(["java-sum", "python-sum", "java-max"]):
+            write_run(self.root, "r%d" % index, task, "PASS_FIRST_TRY", ["PASSED"])
+        out = Path(self.temp.name) / "data"
+        done = subprocess.run([sys.executable, str(HERE / "build-dataset.py"), "--sources", str(self.root), "--out", str(out),
+                               "--folds", "2", "--tasks-dir", str(Path(self.temp.name) / "none")],
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.assertEqual(done.returncode, 0, done.stderr.decode("utf-8", "replace"))
+        folds = json.loads((out / "folds.json").read_text(encoding="utf-8"))
+        listed = [(out / ("fold-%d-tasks.txt" % fold)).read_text(encoding="utf-8").strip().split(",") for fold in range(2)]
+        self.assertEqual(sorted(task for tasks in listed for task in tasks if task), ["java-max", "java-sum", "python-sum"])
+        sum_fold = folds["problems"]["sum"]
+        self.assertIn("java-sum", listed[sum_fold])
+        self.assertIn("python-sum", listed[sum_fold])
+        self.assertIn("| 묶음 | 문제 |", (out / "summary.md").read_text(encoding="utf-8"))
+
+
+class FakeTokenizer:
+    eos_token_id = 0
+
+    def apply_chat_template(self, messages, add_generation_prompt, tokenize):
+        return "".join("<%s>%s" % (message["role"], message["content"]) for message in messages) + "<assistant>"
+
+    def __call__(self, text, add_special_tokens=False):
+        return {"input_ids": [ord(char) for char in text]}
+
+
+class TrainTest(unittest.TestCase):
+    EXAMPLE = dict(taskId="java-sum", language="java", fold=1, system="s", user="u", body="return 1;")
+
+    def test_held_out_fold_is_excluded(self):
+        examples = [dict(self.EXAMPLE, fold=fold) for fold in (0, 1, 1, 2)]
+        self.assertEqual([example["fold"] for example in train.training_examples(examples, 1)], [0, 2])
+
+    def test_target_matches_the_answer_format_and_only_answer_is_learned(self):
+        self.assertEqual(train.target_text(self.EXAMPLE), "```java\nreturn 1;\n```")
+        input_ids, labels = train.encode(FakeTokenizer(), self.EXAMPLE, 200)
+        prompt_length = len("<system>s<user>u<assistant>")
+        self.assertEqual(labels[:prompt_length], [-100] * prompt_length)
+        self.assertEqual(labels[prompt_length:], input_ids[prompt_length:])
+        self.assertEqual(input_ids[-1], 0)                     # 끝 토큰까지 학습한다
+        self.assertIsNone(train.encode(FakeTokenizer(), self.EXAMPLE, 10))
+
+
+class ServerTest(unittest.TestCase):
+    def setUp(self):
+        self.calls = []
+
+        def generate(model, messages, max_new_tokens):
+            self.calls.append((model, messages, max_new_tokens))
+            if messages[-1]["content"] == "boom":
+                raise RuntimeError("메모리 부족")
+            return "```java\nreturn 1;\n```"
+
+        self.server = serve.build_server(0, {"base": "d0", "lora-fold0": "d1"}, generate)
+        self.url = "http://127.0.0.1:%d" % self.server.server_address[1]
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.server.server_close()
+
+    def get(self, path):
+        with urllib.request.urlopen(self.url + path, timeout=5) as response:
+            return json.loads(response.read().decode("utf-8"))
+
+    def post(self, payload):
+        request = urllib.request.Request(self.url + "/api/chat", data=json.dumps(payload).encode("utf-8"),
+                                         headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(request, timeout=5) as response:
+                return response.status, json.loads(response.read().decode("utf-8"))
+        except urllib.error.HTTPError as error:
+            return error.code, json.loads(error.read().decode("utf-8"))
+
+    def test_answers_the_requests_the_runner_sends(self):
+        self.assertEqual(self.get("/api/tags")["models"][1], {"name": "lora-fold0", "model": "lora-fold0", "digest": "d1"})
+        self.assertTrue(self.get("/api/version")["version"])
+        self.assertEqual(self.get("/api/ps"), {"models": []})
+        messages = [{"role": "system", "content": "s"}, {"role": "user", "content": "u"}]
+        status, body = self.post({"model": "lora-fold0", "stream": False, "messages": messages,
+                                  "options": {"temperature": 0.0, "seed": 42, "num_predict": 1024}})
+        self.assertEqual(status, 200)
+        self.assertEqual(body["message"]["content"], "```java\nreturn 1;\n```")
+        self.assertEqual(self.calls, [("lora-fold0", messages, 1024)])
+
+    def test_unload_request_does_not_generate(self):
+        status, _ = self.post({"model": "base", "messages": [], "keep_alive": 0})
+        self.assertEqual(status, 200)
+        self.assertEqual(self.calls, [])
+
+    def test_rejects_what_it_cannot_honor(self):
+        message = [{"role": "user", "content": "u"}]
+        self.assertEqual(self.post({"model": "other", "messages": message})[0], 404)
+        self.assertEqual(self.post({"model": "base", "messages": message, "options": {"temperature": 0.7}})[0], 400)
+        self.assertEqual(self.post({"model": "base", "messages": message, "stream": True})[0], 400)
+        status, body = self.post({"model": "base", "messages": [{"role": "user", "content": "boom"}]})
+        self.assertEqual(status, 500)
+        self.assertIn("메모리 부족", body["error"])
+
+
+class CompareTest(unittest.TestCase):
+    @staticmethod
+    def run_of(model, task, status):
+        return dict(model=model, taskId=task, status=status, evidence=False, selfCheck=False, seed=42)
+
+    def test_pairs_by_condition_and_drops_runs_that_saw_the_problem(self):
+        fold_of = {"sum": 0, "max": 1, "min": 1}
+        base = [self.run_of("base", "java-sum", "FAIL_AFTER_RETRY"), self.run_of("base", "python-sum", "PASS_FIRST_TRY"),
+                self.run_of("base", "java-max", "PASS_FIRST_TRY"), self.run_of("base", "java-min", "ENV_UNVERIFIABLE")]
+        tuned = [self.run_of("lora-fold0", "java-sum", "PASS_AFTER_FIX"), self.run_of("lora-fold0", "python-sum", "PASS_FIRST_TRY"),
+                 self.run_of("lora-fold0", "java-max", "PASS_FIRST_TRY"),      # max는 묶음 1 → 답을 본 실행
+                 self.run_of("lora-fold1", "java-min", "PASS_FIRST_TRY"), self.run_of("other", "java-max", "PASS_FIRST_TRY")]
+        result = compare.compare(base, tuned, fold_of, "base", "lora-fold")
+        self.assertEqual(len(result["pairs"]), 2)
+        self.assertEqual(len(result["leaked"]), 1)
+        self.assertEqual(len(result["unknown"]), 1)
+        self.assertEqual(len(result["notCounted"]), 1)
+        self.assertEqual(len(result["unpaired"]), 1)           # java-max는 기반 쪽에만 남는다
+        self.assertEqual(result["final"], dict(base=1, tuned=2, onlyBase=0, onlyTuned=1, p=1.0))
+        self.assertEqual(result["first"]["tuned"], 1)
+        text = compare.markdown(result, "base", "lora-fold")
+        self.assertIn("| 최종 통과 | 1/2 | 2/2 | 1 | 0 | 1.000 |", text)
+        self.assertIn("| java-sum | 없음 | 기존 | 42 | 실패 | 수정 후 통과 | lora-fold0 |", text)
+        self.assertIn("답을 본 실행", text)
+
+    def test_sign_test(self):
+        self.assertIsNone(compare.sign_test(0, 0))
+        self.assertAlmostEqual(compare.sign_test(5, 0), 0.0625)
+        self.assertAlmostEqual(compare.sign_test(3, 3), 1.0)
+
+
+if __name__ == "__main__":
+    unittest.main()
