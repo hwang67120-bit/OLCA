@@ -90,4 +90,5 @@
 | 7 | 요청마다 모델을 새로 올려 다시 | `2026-12-07-qwen2.5-seventh.md` |
 | 8 | 작은 모델 세 개 | `2026-12-07-small-models-eighth.md` |
 | 9 | 재시도 3회, 같은 답 안내 | `2026-12-07-retry3-ninth.md` |
-| 10 | LoRA 학습(측정은 환경 문제로 중단) | `2026-12-07-lora-tenth.md` |
+| 10 | LoRA 학습 (통과한 본문 147개) | `2026-12-07-lora-tenth.md` |
+| 10 | 위 LoRA의 전후 측정 | `2026-12-07-lora-tenth-eval.md` |
