@@ -154,6 +154,21 @@ def commit_conditions():
     return git("rev-parse", "HEAD"), bool(git("status", "--porcelain", "--untracked-files=no"))
 
 
+def check_bash():
+    """판정 스크립트는 실행기가 `bash`로 띄운다. 여기서 같은 방식으로 한 번 띄워 보고, 안 되면 모델을 부르기 전에 멈춘다."""
+    try:
+        done = subprocess.run(["bash", "-c", "echo ok"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=30)
+        output = done.stdout.decode("utf-8", errors="replace").strip()
+    except (OSError, subprocess.TimeoutExpired) as error:
+        output = str(error)
+    else:
+        if done.returncode == 0 and output == "ok":
+            return
+    sys.exit("bash를 실행하지 못했습니다: %s\n판정 스크립트를 돌릴 수 없으므로 시작하지 않습니다. "
+             "Windows에서 직접 돌리면 `bash`가 WSL로 연결되는데, 기본 WSL 배포판에 bash가 없으면 이렇게 됩니다. "
+             "이전 실험을 돌린 환경(리눅스 셸)에서 실행하세요." % output)
+
+
 def sent_seeds(run_directory):
     """실행 폴더에 남은, 모델에 실제로 나간 요청의 시드들."""
     try:
@@ -541,6 +556,7 @@ def main():
         if True in evidence_options and not any(Path(args.evidence_dir).glob("*.jsonl")):
             sys.exit("근거 자료가 없습니다(%s). 먼저 bash scripts/evidence/build-evidence.sh 를 돌리거나 "
                      "--evidence off 로 실행하세요." % args.evidence_dir)
+        check_bash()
         digests, ollama_version = model_conditions(args.ollama_url, models)
         commit, dirty = commit_conditions()
         if dirty:

@@ -48,6 +48,8 @@ python scripts/finetune/train-lora.py --data experiments/finetune/data --fold 0 
 python scripts/finetune/serve-hf.py --base-model Qwen/Qwen2.5-3B-Instruct --adapter lora-fold0=experiments/finetune/fold-0/adapter --adapter lora-fold1=experiments/finetune/fold-1/adapter --adapter lora-fold2=experiments/finetune/fold-2/adapter --adapter lora-fold3=experiments/finetune/fold-3/adapter --adapter lora-fold4=experiments/finetune/fold-4/adapter
 ```
 
+측정(4~5번)은 판정 스크립트를 `bash`로 띄우므로 리눅스 셸에서 돌려야 합니다. Windows에서 직접 돌리면 `bash`가 WSL로 연결되고, 기본 배포판에 bash가 없으면 판정이 시작되지 않습니다([10차 기록](experiments/2026-12-07-lora-tenth.md)). 서버는 Windows에 두고 측정만 다른 환경에서 하려면 서버에 `--host 0.0.0.0`을 주고, 측정 쪽 `--ollama-url`에 그 환경에서 보이는 Windows 주소를 적습니다.
+
 4. 학습 전 측정(과제 50개).
 
 ```bash

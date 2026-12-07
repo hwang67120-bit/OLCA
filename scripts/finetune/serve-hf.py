@@ -163,6 +163,8 @@ def main():
     parser.add_argument("--adapter", type=named_path, action="append", default=[], help="이름=LoRA 폴더. 여러 번 줄 수 있다")
     parser.add_argument("--base-name", default="base", help="LoRA 없는 기반 모델의 이름 (기본 base)")
     parser.add_argument("--port", type=int, default=11500)
+    parser.add_argument("--host", default="127.0.0.1",
+                        help="받을 주소 (기본 127.0.0.1). WSL 등 다른 환경에서 접속해야 하면 0.0.0.0")
     parser.add_argument("--memory-cap-gib", type=float, default=6.5)
     parser.add_argument("--no-quantize", action="store_true", help="4비트로 줄이지 않는다(GPU 없는 곳의 동작 확인용)")
     args = parser.parse_args()
@@ -171,8 +173,8 @@ def main():
         sys.exit("모델 이름이 겹칩니다.")
 
     digests, generate = load_generator(args)
-    server = build_server(args.port, digests, generate)
-    print(json.dumps(dict(url="http://127.0.0.1:%d" % args.port, models=sorted(digests)), ensure_ascii=False), flush=True)
+    server = build_server(args.port, digests, generate, host=args.host)
+    print(json.dumps(dict(url="http://%s:%d" % (args.host, args.port), models=sorted(digests)), ensure_ascii=False), flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
