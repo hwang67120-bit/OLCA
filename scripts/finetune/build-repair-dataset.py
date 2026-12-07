@@ -117,8 +117,8 @@ def collect(sources):
             found.append(dict(
                 taskId=task_id, wrongBody=wrong.rstrip("\n"), passBody=right.rstrip("\n"),
                 counterexamples=counterexamples[:MAX_COUNTEREXAMPLES], publicWrongValueCases=len(counterexamples),
-                source=str(source), runId=result.get("runId", run_dir.name), wrongAttempt=fixed_number - 1,
-                passAttempt=fixed_number, judgeResultFile=str(judge_file),
+                source=Path(source).as_posix(), runId=result.get("runId", run_dir.name), wrongAttempt=fixed_number - 1,
+                passAttempt=fixed_number, judgeResultFile=judge_file.as_posix(),      # 운영체제와 무관하게 / 로 적는다
                 flow=result.get("selfCheckMode") or "base", sourceModel=requests[0].get("model") if requests else None))
     return prompts, found, other
 
