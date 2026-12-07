@@ -32,7 +32,8 @@ import java.util.concurrent.TimeUnit;
  */
 public final class CodingRunner {
 
-    private static final int MAX_ATTEMPTS = 2;
+    /** 기존 흐름에서 판정 실패 뒤 다시 받을 수 있는 횟수의 기본값. */
+    private static final int DEFAULT_RETRIES = 1;
     private static final DateTimeFormatter RUN_ID_TIME =
             DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'").withZone(ZoneOffset.UTC);
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
@@ -45,6 +46,7 @@ public final class CodingRunner {
     private final int selfCheckFixLimit;
     private final SelfCheckMode selfCheckMode;
     private final FixedStart fixedStart;
+    private final int retryLimit;
 
     /**
      * BASIC: 실행 결과를 주고 다시 받기만 한다.
@@ -75,6 +77,20 @@ public final class CodingRunner {
             throw new IllegalArgumentException("자체 검증의 수정 횟수는 1 이상이어야 합니다.");
         }
         return new CodingRunner(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, fixLimit, mode);
+    }
+
+    /**
+     * 기존 흐름(판정 후 재시도)의 재시도 횟수를 바꾼 실행기를 돌려준다. 기본은 1번이다. 자체 검증과 수정 횟수를 맞춰
+     * 비교하기 위한 것이고, 판정과 실패 전달 방식은 기존 흐름 그대로다(허용되지 않은 연산은 즉시 중단).
+     */
+    public CodingRunner withRetries(int retries) {
+        if (retries < 1) {
+            throw new IllegalArgumentException("재시도 횟수는 1 이상이어야 합니다.");
+        }
+        if (selfCheckFixLimit > 0) {
+            throw new IllegalArgumentException("재시도 횟수는 자체 검증과 함께 쓸 수 없습니다. 자체 검증은 수정 횟수로 정합니다.");
+        }
+        return new CodingRunner(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, 0, null, null, retries);
     }
 
     /**
@@ -133,6 +149,14 @@ public final class CodingRunner {
     private CodingRunner(Path tasksRoot, Path runsRoot, JudgeRunner judgeRunner, String runtime,
                          EvidenceFinder evidenceFinder, int selfCheckFixLimit, SelfCheckMode selfCheckMode,
                          FixedStart fixedStart) {
+        this(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, selfCheckFixLimit, selfCheckMode, fixedStart,
+                DEFAULT_RETRIES);
+    }
+
+    private CodingRunner(Path tasksRoot, Path runsRoot, JudgeRunner judgeRunner, String runtime,
+                         EvidenceFinder evidenceFinder, int selfCheckFixLimit, SelfCheckMode selfCheckMode,
+                         FixedStart fixedStart, int retryLimit) {
+        this.retryLimit = retryLimit;
         this.fixedStart = fixedStart;
         this.selfCheckFixLimit = selfCheckFixLimit;
         this.selfCheckMode = selfCheckMode;
@@ -205,7 +229,7 @@ public final class CodingRunner {
         int baseScore = Integer.MIN_VALUE;
         String baseFeedback = null;
         boolean caseFailuresShown = false;
-        int maxAttempts = selfCheck ? 1 + selfCheckFixLimit : MAX_ATTEMPTS;
+        int maxAttempts = selfCheck ? 1 + selfCheckFixLimit : 1 + retryLimit;
         int firstNumber = 1;
         if (fixedStart != null) {
             // 1차 답안은 받지 않는다. 가져온 본문과 피드백을 그대로 남기고 2차(수정)부터 시작한다.
@@ -355,9 +379,8 @@ public final class CodingRunner {
                     break;
                 }
                 if (selfCheck && repeated) {
-                    detail = "실행 결과를 받고도 같은 본문을 다시 보내 자체 검증을 멈췄습니다. " + firstLine(detail);
-                    status = Status.FAIL_AFTER_RETRY;
-                    break;
+                    // 같은 본문을 다시 받아도 멈추지 않는다. 같은 답이었다는 사실만 알리고 남은 횟수 안에서 다시 받는다.
+                    failureFeedback = failureFeedback.strip() + "\n\n" + PromptFactory.REPEATED_BODY_NOTICE;
                 }
             }
 

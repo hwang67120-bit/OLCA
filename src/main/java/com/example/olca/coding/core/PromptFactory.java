@@ -113,6 +113,12 @@ public final class PromptFactory {
                 """.formatted(previousAnswer.strip(), feedback.strip());
     }
 
+    /** 자체 검증에서 이전과 같은 본문을 다시 받았을 때 덧붙이는 글. 풀이는 알려 주지 않는다. */
+    public static final String REPEATED_BODY_NOTICE = """
+            [같은 본문]
+            방금 보낸 본문은 그 전 답안과 글자까지 같아서 실행 결과도 같습니다.
+            같은 코드를 또 보내지 마세요. 위에서 실패한 사례가 왜 그런 결과를 내는지 코드에서 찾아, 동작이 달라지도록 고쳐야 합니다.""";
+
     public static final String ANALYSIS_SYSTEM_PROMPT =
             "당신은 코드가 입력을 처리하는 과정을 한 단계씩 따라가며 틀린 원인을 찾는 검토자입니다. 코드를 고치지 않고 원인만 씁니다.";
 

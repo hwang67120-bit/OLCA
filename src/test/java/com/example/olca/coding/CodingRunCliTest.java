@@ -241,7 +241,7 @@ class CodingRunCliTest {
         assertThat(summary).contains("- 모델 digest: abc123", "- 시드: 1234, 7 (온도 0)",
                 "기록된 실행 8회 중 집계 대상 실행 8회(답안 실행 전에 중단된 규칙 위반 포함), 제외 0회", "계획한 실행 8회 중 아직 기록이 없는 실행 0회",
                 "## 자체 검증 있음과 없음 비교",
-                "| test-model · 자체 검증+방향 | 근거 없음 | 2 | 최종 통과 | 2 | 0 | 0 | 0 |",
+                "| test-model · 자체 검증+방향 | test-model | 근거 없음 | 2 | 최종 통과 | 2 | 0 | 0 | 0 |",
                 "| test-model · 자체 검증+방향 | 근거 있음 | 전체 |",
                 "모델에 실제로 나간 요청의 시드가 설정한 시드와 같음을",
                 "| 7 | 1 | 최종 통과 | 1 | 0 | 0 | 0 |", "| 전체 | 2 | 1차 통과 | 2 | 0 | 0 | 0 |",
@@ -253,6 +253,34 @@ class CodingRunCliTest {
         String refused = new String(again.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         assertThat(again.waitFor()).isNotZero();
         assertThat(refused).contains("조건이 다릅니다");
+    }
+
+    @Test
+    void experimentScriptPairsSelfCheckWithTheBaseFlowAtTheSameNumberOfFixes() throws Exception {
+        Path out = runsRoot.resolve("retries");
+        Files.createDirectories(out);
+        // java-a: 기존 흐름만 실패. java-b: 재시도 3회도 실패하고 자체 검증만 통과.
+        Files.writeString(out.resolve("runs.jsonl"), String.join("\n",
+                moded("java-a", "false", "FAIL_AFTER_RETRY"), moded("java-a", "\"retry3\"", "PASS_AFTER_FIX"),
+                moded("java-a", "\"basic\"", "PASS_AFTER_FIX"),
+                moded("java-b", "false", "FAIL_AFTER_RETRY"), moded("java-b", "\"retry3\"", "FAIL_AFTER_RETRY"),
+                moded("java-b", "\"basic\"", "PASS_AFTER_FIX")) + "\n");
+
+        Process script = new ProcessBuilder("python3", "scripts/experiments/run-matrix.py", "--summarize-only",
+                "--out", out.toString()).directory(PROJECT_ROOT.toFile()).redirectErrorStream(true).start();
+        String output = new String(script.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        assertThat(script.waitFor()).as(output).isZero();
+
+        assertThat(Files.readString(out.resolve("summary.md"))).contains(
+                "| m · 재시도 3회 | m | 근거 없음 | 2 | 최종 통과 | 0 | 1 | 0 | 1 |",
+                "| m · 자체 검증 | m | 근거 없음 | 2 | 최종 통과 | 0 | 2 | 0 | 0 |",
+                "| m · 자체 검증 | m · 재시도 3회 | 근거 없음 | 2 | 최종 통과 | 1 | 1 | 0 | 0 |",
+                "- m · 자체 검증 (비교 대상 m · 재시도 3회) · 근거 없음: 이 조건에서만 최종 통과한 과제 1개: java-b");
+    }
+
+    private static String moded(String task, String selfCheck, String status) {
+        return "{\"model\":\"m\",\"evidence\":false,\"taskId\":\"" + task + "\",\"seed\":1,\"runtime\":\"docker\","
+                + "\"status\":\"" + status + "\",\"selfCheck\":" + selfCheck + ",\"outcomes\":[\"TESTS_FAILED\"],\"detail\":\"사유\"}";
     }
 
     @Test

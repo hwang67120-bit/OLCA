@@ -598,11 +598,18 @@ class CodingRunnerTest {
         assertThat(publicOnly.detail()).contains("비공개 사례 1개가 실패");
         assertThat(hidden.userPrompts).hasSize(1);
 
-        // 실행 결과를 받고도 같은 본문을 다시 보내면 남은 횟수를 쓰지 않고 멈춘다.
-        CodingRunResult repeated = checking.run("java-sum", new RecordingProvider(WRONG, WRONG, CORRECT));
-        assertThat(repeated.status()).isEqualTo(Status.FAIL_AFTER_RETRY);
-        assertThat(repeated.attempts()).hasSize(2);
-        assertThat(repeated.detail()).contains("같은 본문");
+        // 같은 본문을 다시 보내도 멈추지 않는다. 같은 답이었다고 알리고 남은 횟수 안에서 다시 받는다.
+        RecordingProvider again = new RecordingProvider(WRONG, WRONG, CORRECT);
+        CodingRunResult repeated = checking.run("java-sum", again);
+        assertThat(repeated.status()).isEqualTo(Status.PASS_AFTER_FIX);
+        assertThat(repeated.attempts()).hasSize(3);
+        assertThat(repeated.attempts().get(1).repeatedPreviousAnswer()).isTrue();
+        assertThat(again.userPrompts.get(1)).doesNotContain("[같은 본문]");
+        assertThat(again.userPrompts.get(2)).contains("[같은 본문]", "글자까지 같아서").doesNotContain("[-5, 5, 10]");
+        // 끝까지 같은 본문만 보내면 횟수를 다 쓰고 실패한다.
+        CodingRunResult stuck = checking.run("java-sum", new RecordingProvider(WRONG, WRONG, WRONG, WRONG, CORRECT));
+        assertThat(stuck.status()).isEqualTo(Status.FAIL_AFTER_RETRY);
+        assertThat(stuck.attempts()).hasSize(4);
 
         // 고칠 수 있는 횟수를 다 쓰면 실패다. 형식 오류도 한 번으로 센다.
         CodingRunResult exhausted = checking.run("java-sum", new RecordingProvider(WRONG, java("return 0;") + "\n" + java("return 3;"),
@@ -715,6 +722,26 @@ class CodingRunnerTest {
                 .contains(start.bodySha256(), start.feedbackSha256());
         assertThat(start.bodySha256()).hasSize(64).isNotEqualTo(start.feedbackSha256());
         assertThat(Files.readString(runDir(diagnose).resolve("attempt-2/analysis.txt"))).contains("목록의 크기");
+    }
+
+    @Test
+    void baseFlowCanRetryMoreThanOnceWhenAsked() throws Exception {
+        // 기본은 재시도 한 번이다.
+        CodingRunResult once = run(TEST_TASKS, "java-sum", "local", WRONG, java("return 0;"), CORRECT);
+        assertThat(once.status()).isEqualTo(Status.FAIL_AFTER_RETRY);
+        assertThat(once.attempts()).hasSize(2);
+
+        RecordingProvider provider = new RecordingProvider(WRONG, java("return 0;"), java("return 1;"), CORRECT);
+        CodingRunResult thrice = runner(TEST_TASKS, "local").withRetries(3).run("java-sum", provider);
+        assertThat(thrice.status()).isEqualTo(Status.PASS_AFTER_FIX);
+        assertThat(thrice.attempts()).hasSize(4);
+        // 판정과 실패 전달은 기존 흐름 그대로다.
+        assertThat(thrice.selfCheckFixLimit()).isZero();
+        assertThat(provider.userPrompts.get(3)).contains("[이전 답안의 실행 결과]").doesNotContain("제출 전에");
+
+        assertThatThrownBy(() -> runner(TEST_TASKS, "local").withRetries(0)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> runner(TEST_TASKS, "local").withSelfCheck(3).withRetries(3))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test

@@ -42,6 +42,7 @@ public final class CodingRunCli {
                                       guided: 나아졌는지 비교해 알려 주고 나빠진 수정은 버린다. 예외가 난 줄을 알려 주고
                                               공개 사례의 값을 그대로 적은 본문은 실행하지 않는다
                                       diagnose: guided에 더해, 고치기 전에 원인을 먼저 쓰게 한다
+              --retries <n>           기존 흐름에서 판정 실패 뒤 다시 받을 횟수 (기본 1). 자체 검증과 함께 쓸 수 없다
               --fix-from <실행 폴더>  1차 답안을 받지 않고 그 실행의 attempt-1/body.txt와 feedback-1.txt에서 출발해
                                       한 번만 고치게 한다. --self-check-mode guided|diagnose와 함께 쓴다
               --fresh-model           모델 요청마다 모델을 내렸다가 다시 올린 뒤 보낸다. 직전 요청에 따라 응답이
@@ -72,7 +73,7 @@ public final class CodingRunCli {
                 String name = args[index];
                 switch (name) {
                     case "--no-evidence", "--quiet", "--self-check", "--fresh-model" -> options.put(name, "true");
-                    case "--task", "--model", "--seed", "--self-check-fixes", "--self-check-mode", "--fix-from", "--ollama-url", "--runtime", "--inject-1", "--inject-2", "--root",
+                    case "--task", "--model", "--seed", "--self-check-fixes", "--self-check-mode", "--fix-from", "--retries", "--ollama-url", "--runtime", "--inject-1", "--inject-2", "--root",
                          "--tasks-dir", "--runs-dir", "--evidence-dir" -> {
                         if (++index >= args.length) {
                             throw new IllegalArgumentException(name + " 뒤에 값이 필요합니다.");
@@ -135,6 +136,15 @@ public final class CodingRunCli {
                 }
             }
 
+            if (options.containsKey("--retries")) {
+                int retries;
+                try {
+                    retries = Integer.parseInt(options.get("--retries"));
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException("--retries는 1 이상의 정수여야 합니다.");
+                }
+                runner = runner.withRetries(retries);
+            }
             if (options.containsKey("--fix-from")) {
                 CodingRunner.SelfCheckMode mode;
                 try {
