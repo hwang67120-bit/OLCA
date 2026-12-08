@@ -94,3 +94,4 @@
 | 10 | 위 LoRA의 전후 측정 | `2026-12-07-lora-tenth-eval.md` |
 | 11 | A/B 학습 준비: 자료 부족으로 중단 | `2026-12-07-ab-eleventh.md` |
 | 11 | 수정 사례 추가 수집 (13 → 30개) | `2026-12-07-ab-eleventh-collect.md` |
+| 11 | 수집 범위 확대 (30 → 44개, 기준 충족) | `2026-12-07-ab-eleventh-collect-2.md` |

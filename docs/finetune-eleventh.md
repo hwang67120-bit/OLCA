@@ -56,7 +56,9 @@ python3 scripts/experiments/run-matrix.py --models qwen2.5,qwen2.5:3b,llama3.2:3
 python3 scripts/finetune/collect-report.py --base-sources <1~9차 실험 폴더들> --batches experiments/eleventh-collect/batch-1 --out experiments/eleventh-collect/report-1
 ```
 
-수집이 끝나면 `build-repair-dataset.py --sources`에 1~9차 폴더와 수집 폴더를 함께 주고 원래 절차로 돌아갑니다. 10차와 11차 중단 기록은 출처에 넣지 않습니다.
+배치 6에서 기준을 채웠습니다(사례 44개, 문제 18개, 묶음별 학습 가능 34 / 39 / 32 / 32 / 39, [기록](experiments/2026-12-07-ab-eleventh-collect-2.md)).
+
+수집이 끝나면 `build-repair-dataset.py --sources`에 1~9차 폴더와 수집 폴더를 함께 주고 원래 절차로 돌아갑니다. 자료 부족으로 멈췄던 첫 시도의 `experiments/eleventh/`는 그대로 두고, 학습과 평가는 `experiments/eleventh-2/`에서 합니다. 아래 "실행 순서"와 "산출물"의 `experiments/eleventh/`를 `experiments/eleventh-2/`로 읽습니다. 10차와 11차 중단 기록은 출처에 넣지 않습니다.
 
 수집으로 생기는 한계: 새 사례의 통과 본문은 온도 0.7에서 나온 답입니다. 두 조건이 같은 사례를 쓰므로 A·B 비교에는 영향이 없지만, 사례가 "틀리기 쉽고 고칠 수 있는" 과제로 더 몰립니다.
 
