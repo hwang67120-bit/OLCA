@@ -208,6 +208,7 @@ verification-runs/latest-run.txt
 - [코딩 과제 실험 정리 (1~9차)](docs/experiments/README.md)
 - [LoRA 학습 전후 측정](docs/finetune-lora.md)
 - [11차: 정답 코드 학습과 수정 과정 학습 비교](docs/finetune-eleventh.md)
+- [12차: 모델이 코드를 따라갈 수 있는가](docs/trace-outputs-twelfth.md)
 
 ## 개발 로드맵
 
