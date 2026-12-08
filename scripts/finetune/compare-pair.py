@@ -229,7 +229,8 @@ def markdown(problems, notes, training, result):
             row["difference"] * 100, row["tolerance"] * 100, a["inputTokens"], b["inputTokens"],
             a["passBodyExposures"], b["passBodyExposures"], row["lastLoss"][0], row["lastLoss"][1], row["peak"][0], row["peak"][1]))
     lines += ["", "토큰과 노출 수는 학습 전체(모든 에포크)에서 실제로 손실 계산에 들어간 값입니다. "
-              "B의 입력 토큰이 많은 것은 수정 예시의 입력에 틀린 본문과 반례가 들어가기 때문이고, 그 부분은 손실 대상이 아닙니다.", "",
+              "A는 손실 대상 토큰을 B에 맞추려고 같은 예시를 더 넣으므로 통과 본문 노출이 많고, 그만큼 입력 토큰도 달라집니다. "
+              "B의 수정 예시 입력에 들어가는 틀린 본문과 반례는 손실 대상이 아닙니다.", "",
               "## 판단표", "",
               "유효 평가 과제 %d개(두 조건 모두 판정까지 끝난 과제). 두 모델은 같은 1차 프롬프트를 받았고, "
               "재시도에서 각 모델이 받은 피드백은 자기 첫 답안에 대한 것입니다." % valid, "",
