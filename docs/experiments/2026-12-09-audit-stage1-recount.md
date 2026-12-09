@@ -233,3 +233,31 @@ Windows 작업 사본 `D:\Code\OLCA`, 작업 브랜치 `claude/pensive-mendel-wq
 | `docker exec olca-fix-verify sh -c 'find /workspace/experiments -path /workspace/experiments/audit-stage1 -prune -o -type f -printf '"'"'%T@ %p\n'"'"' \| sort -nr \| head -1'` | 0 | 1.422 |
 | `docker exec olca-fix-verify sh -c 'find /workspace/experiments -name analysis-prompt.txt \| head -5'` | 0 | 0.969 |
 | `docker exec olca-fix-verify ls /workspace/experiments` | 0 | 0.406 |
+
+## 추가 대조 · 11차 수집 백업
+
+노트북 호스트의 `/home/mycom/work/olca-trace-47827e5/archive/`에서 배치 1~4는 `batch1-4.tgz`, 배치 5~6은 `batch5-6.tgz`를 읽었다. 각 배치의 conditions.json과 runs.jsonl로 재집계하고, 같은 백업의 summary.md와 비교했다.
+
+예상 목록 출처: 예상 실행 목록이 기록되기 전의 폴더 — 마지막으로 실행한 명령의 조건으로 추정(여러 번 나눠 돌렸다면 앞선 명령의 조합은 '계획 밖'으로 나옵니다).
+
+| 배치 | 예상 | 계획 내 완료 | 계획 내 제외 | 누락 | 계획 밖 | 비교한 조건 행 | 불일치 행 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 132 | 132 | 0 | 0 | 0 | 18 | 0 |
+| 2 | 144 | 144 | 0 | 0 | 0 | 18 | 0 |
+| 3 | 144 | 144 | 0 | 0 | 0 | 18 | 0 |
+| 4 | 144 | 144 | 0 | 0 | 0 | 18 | 0 |
+| 5 | 360 | 360 | 0 | 0 | 0 | 18 | 0 |
+| 6 | 144 | 144 | 0 | 0 | 0 | 18 | 0 |
+| 합계 | 1068 | 1068 | 0 | 0 | 0 | 108 | 0 |
+
+조건 행은 모델·근거·범위(전체, Java, Python)로 대응시켰다. 1차 통과와 최종 통과의 분자·분모, 수정으로 통과한 건수를 비교했다. 조건이 한쪽에만 있는 행도 불일치에 포함했다.
+
+차이가 있는 조건 행: 없음.
+
+### 최종 caseId 집합
+
+재집계 report.json의 6번째 배치에서 유지된 ID와 추가된 ID의 합집합을 백업의 `experiments/eleventh-collect/data-check-2/cases.jsonl`과 대조했다.
+
+| 재집계 고유 ID | 백업 행 | 백업 고유 ID | 공통 ID | 재집계에만 있음 | 백업에만 있음 |
+|---:|---:|---:|---:|---|---|
+| 44 | 44 | 44 | 44 | 없음 | 없음 |
