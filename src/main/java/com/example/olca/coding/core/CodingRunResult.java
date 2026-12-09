@@ -25,8 +25,19 @@ public record CodingRunResult(
         int selfCheckFixLimit,
         /** 자체 검증의 방식(basic, guided, diagnose). 기존 흐름이면 null. */
         String selfCheckMode,
+        /**
+         * 실제로 실행된 방식. 요청한 방식(selfCheckMode)과 다를 수 있다. diagnose를 요청했지만 원인 분석 호출이 모두
+         * 실패했거나 빈 글이면 guided, 일부만 전달됐으면 diagnose-partial이다. 기존 흐름이면 null.
+         */
+        String effectiveSelfCheckMode,
+        /** 원인 분석 호출마다 한 줄. 분석을 요청하지 않는 방식이면 빈 목록. */
+        List<AnalysisCall> analysisCalls,
         List<Attempt> attempts
 ) {
+    /** failure는 전달됐으면 null, 아니면 사유(예외 문자열 또는 "빈 응답"). */
+    public record AnalysisCall(int attempt, boolean delivered, String failure) {
+    }
+
     public enum Status {
         PASS_FIRST_TRY("첫 시도 통과"),
         PASS_AFTER_FIX("수정 후 통과"),

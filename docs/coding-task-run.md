@@ -104,6 +104,12 @@ python3 scripts/experiments/run-matrix.py --models qwen2.5 --out experiments/fir
 - 시드는 모델 요청의 `options.seed`로 나갑니다. 실제로 나간 요청의 옵션은 실행 폴더의 `model-requests.json`에 남고, 스크립트가 이것을 다시 읽어 설정한 시드와 같은지 표 위에 적습니다. 명령줄 실행기에서는 `--seed <정수>`입니다.
 - 결과는 `experiments/<이름>/runs.jsonl`에 한 줄씩 쌓이고, 끝나면 `summary.md`(표)와 `summary.json`이 만들어집니다. 실행별 증적은 같은 폴더의 `coding-runs/`에 있습니다. `experiments/`는 저장소에 올리지 않습니다.
 - 중간에 멈춰도 같은 명령을 다시 돌리면 끝난 조건은 건너뜁니다. `--summarize-only`는 새로 돌리지 않고 표만 다시 만듭니다.
+- 요청한 모델·과제·시드·근거·흐름 조합은 예상 실행 목록으로 `conditions.json`에 남습니다. 과제나 흐름을 바꿔 같은 폴더에 이어 돌리면 목록에 더해지고, 요약은 이 목록과 기록을 대조해 완료·제외·누락·중복·계획 밖을 따로 적습니다. 목록이 없는 예전 폴더는 마지막 명령의 조건으로 추정하고 그렇게 표시합니다.
+- 이어 돌릴 때 커밋·모델 digest·시드·온도·Ollama 버전이 이전과 다르면 멈춥니다. 과제 목록·근거·자체 검증 설정이 다르면 알리고 계속합니다. 예전 기록에 값이 없으면 "확인 불가"로 알립니다.
+- 요약은 흐름을 붙이기 전의 모델 이름별로 digest를 모아, 한 모델에 둘 이상이면 경고합니다. 짝 비교 표에는 양쪽 모두 집계 대상인 짝 수와 함께 한쪽만 기록된 수, 환경 문제로 뺀 짝을 적습니다.
+- 끝난 실험 폴더를 다시 집계할 때는 `--summarize-only --out <원본> --summary-out <다른 폴더>`를 씁니다. 원본의 `summary.md`를 덮어쓰지 않습니다.
+- `result.json`의 `selfCheckMode`는 요청한 방식이고 `effectiveSelfCheckMode`는 실제로 돈 방식입니다. `diagnose`에서 원인 분석 호출이 실패하거나 빈 글이면 그 수정 요청은 분석 없이 나가며, `analysisCalls`에 시도별 전달 여부와 사유가 남습니다.
+- `model-requests.json`의 요청마다 `response`(서버가 종료 사유를 줬는지와 그 값, 빈 응답 여부, 토큰 수), `numCtxSpecified`, `numCtx`가 남습니다. 지금은 컨텍스트 크기를 지정하지 않으므로 `numCtxSpecified`는 false입니다. 이 값들은 기록만 하고 판정에는 쓰지 않습니다.
 
 표에 나오는 것:
 

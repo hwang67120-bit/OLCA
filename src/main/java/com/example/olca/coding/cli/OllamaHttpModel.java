@@ -73,7 +73,7 @@ public class OllamaHttpModel implements AnswerProvider {
 
     /** 실제로 보낸 요청의 용도, 모델, 옵션. 설정한 시드가 요청에 실렸는지 실행 기록으로 남기는 데 쓴다. */
     public List<Map<String, Object>> sentRequests() {
-        return List.copyOf(sentRequests);
+        return java.util.Collections.unmodifiableList(new ArrayList<>(sentRequests));
     }
 
     @Override
@@ -124,7 +124,26 @@ public class OllamaHttpModel implements AnswerProvider {
 
     private String ask(String purpose, String systemPrompt, String userPrompt, int maxTokens) throws Exception {
         Map<String, Object> options = Map.of("temperature", temperature, "seed", seed, "num_predict", maxTokens);
-        sentRequests.add(Map.of("purpose", purpose, "model", model, "options", options, "freshModel", freshModel));
+        // 보내기 전에 적어 두고, 응답이 오면 같은 항목에 응답 쪽 기록을 덧붙인다. 실패한 요청은 response 없이 error만 남는다.
+        Map<String, Object> sent = new java.util.LinkedHashMap<>();
+        sent.put("purpose", purpose);
+        sent.put("model", model);
+        sent.put("options", options);
+        sent.put("freshModel", freshModel);
+        // 컨텍스트 크기는 요청에 지정하지 않는다(서버 기본값). 지정하지 않았다는 사실을 남긴다.
+        sent.put("numCtxSpecified", options.containsKey("num_ctx"));
+        sent.put("numCtx", options.get("num_ctx"));
+        sentRequests.add(sent);
+        try {
+            return send(sent, options, systemPrompt, userPrompt);
+        } catch (Exception e) {
+            sent.put("error", String.valueOf(e));
+            throw e;
+        }
+    }
+
+    private String send(Map<String, Object> sent, Map<String, Object> options, String systemPrompt, String userPrompt)
+            throws Exception {
         if (freshModel) {
             unload();
         }
@@ -143,10 +162,21 @@ public class OllamaHttpModel implements AnswerProvider {
         if (response.statusCode() != 200) {
             throw new IllegalStateException("Ollama 응답 " + response.statusCode() + ": " + response.body());
         }
-        JsonNode content = OBJECT_MAPPER.readTree(response.body()).path("message").path("content");
+        JsonNode reply = OBJECT_MAPPER.readTree(response.body());
+        JsonNode content = reply.path("message").path("content");
         if (!content.isString()) {
             throw new IllegalStateException("Ollama 응답에 message.content가 없습니다: " + response.body());
         }
+        // 판정에는 쓰지 않고 기록만 한다. 서버가 주지 않은 값은 null이고, 줬는지 여부를 따로 적는다.
+        Map<String, Object> received = new java.util.LinkedHashMap<>();
+        received.put("doneReasonProvided", reply.path("done_reason").isString());
+        received.put("doneReason", reply.path("done_reason").isString() ? reply.path("done_reason").asString() : null);
+        received.put("emptyContent", content.asString().isBlank());
+        received.put("evalCount", reply.path("eval_count").isNumber() ? reply.path("eval_count").asInt() : null);
+        received.put("promptEvalCount",
+                reply.path("prompt_eval_count").isNumber() ? reply.path("prompt_eval_count").asInt() : null);
+        received.put("servedModel", reply.path("model").isString() ? reply.path("model").asString() : null);
+        sent.put("response", received);
         return content.asString();
     }
 }

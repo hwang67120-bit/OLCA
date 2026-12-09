@@ -677,6 +677,48 @@ class CodingRunnerTest {
         assertThat(provider.userPrompts.get(2)).contains("[고치기 전에 직접 쓴 원인 분석]",
                 "분석: 합이 아니라 목록의 크기를 반환하고 있습니다.");
         assertThat(Files.readString(runDir(result).resolve("attempt-3/analysis.txt"))).contains("목록의 크기");
+        assertThat(result.selfCheckMode()).isEqualTo("diagnose");
+        assertThat(result.effectiveSelfCheckMode()).isEqualTo("diagnose");
+        assertThat(result.analysisCalls()).containsExactly(new CodingRunResult.AnalysisCall(3, true, null));
+    }
+
+    @Test
+    void diagnoseModeRecordsWhenTheAnalysisCallFailsAndTheFixWentOutWithoutIt() throws Exception {
+        CodingRunner diagnosing = runner(TEST_TASKS, "local").withSelfCheck(3, CodingRunner.SelfCheckMode.DIAGNOSE);
+        RecordingProvider failing = new RecordingProvider(WRONG, CORRECT) {
+            @Override
+            public String analysis(AnswerRequest request) {
+                throw new IllegalStateException("분석 서버 시간 초과");
+            }
+        };
+        CodingRunResult result = diagnosing.run("java-sum", failing);
+
+        // 요청한 방식은 그대로 남기고, 실제로는 분석 없이 고치게 했다는 것과 사유를 따로 남긴다.
+        assertThat(result.status()).isEqualTo(Status.PASS_AFTER_FIX);
+        assertThat(result.selfCheckMode()).isEqualTo("diagnose");
+        assertThat(result.effectiveSelfCheckMode()).isEqualTo("guided");
+        assertThat(result.analysisCalls()).hasSize(1);
+        assertThat(result.analysisCalls().get(0).delivered()).isFalse();
+        assertThat(result.analysisCalls().get(0).failure()).contains("분석 서버 시간 초과");
+        assertThat(failing.userPrompts.get(1)).doesNotContain("원인 분석");
+        assertThat(Files.readString(runDir(result).resolve("result.json")))
+                .contains("\"effectiveSelfCheckMode\" : \"guided\"");
+
+        RecordingProvider blank = new RecordingProvider(WRONG, CORRECT) {
+            @Override
+            public String analysis(AnswerRequest request) {
+                return "  ";
+            }
+        };
+        CodingRunResult empty = diagnosing.run("java-sum", blank);
+        assertThat(empty.effectiveSelfCheckMode()).isEqualTo("guided");
+        assertThat(empty.analysisCalls().get(0).failure()).isEqualTo("빈 응답");
+
+        // 분석을 요청하지 않는 방식은 요청한 방식 그대로다.
+        CodingRunResult guided = runner(TEST_TASKS, "local").withSelfCheck(3, CodingRunner.SelfCheckMode.GUIDED)
+                .run("java-sum", new RecordingProvider(WRONG, CORRECT));
+        assertThat(guided.effectiveSelfCheckMode()).isEqualTo("guided");
+        assertThat(guided.analysisCalls()).isEmpty();
     }
 
     @Test
@@ -766,7 +808,7 @@ class CodingRunnerTest {
     }
 
     /** 준비한 응답을 시도 순서대로 돌려주고, 받은 프롬프트를 기록한다. */
-    private static final class RecordingProvider implements AnswerProvider {
+    private static class RecordingProvider implements AnswerProvider {
         private final InjectedAnswerProvider delegate;
         private final List<String> userPrompts = new ArrayList<>();
         private final List<String> analysisPrompts = new ArrayList<>();

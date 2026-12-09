@@ -166,3 +166,10 @@ python3 scripts/finetune/compare-pair.py --data experiments/eleventh/data --trai
 ```bash
 python3 -m unittest discover -s scripts/finetune -p "test_*.py"
 ```
+
+## 근거 범위와 집계 보완 (2026-12-09 추가)
+
+- 수집 집계(`collect-report.py`)는 배치마다 새로 채택된 사례뿐 아니라 유지된 사례와 탈락한 사례도 셉니다. 과제당 상한 안에서 여러 번 나온 수정이 앞서므로, 새 기록이 들어오면 이미 채택된 사례가 밀려날 수 있습니다. 탈락한 사례 ID는 `report.md`와 `report.json`의 `changesPerBatch`에 남습니다.
+- "학습량을 맞췄다"는 업데이트 수가 같고 손실 대상 토큰 수가 허용 범위 안이라는 뜻입니다. 기울기 기여가 같다는 뜻은 아닙니다.
+- B의 수정 예시 형식과 평가의 재시도 요청 형식이 다릅니다. 평가의 재시도 결과는 B가 학습한 형식의 수정 능력을 잰 것이 아닙니다.
+- A/A 대조와 평가 민감도 확인이 없습니다. 후속 순서는 `docs/audit-next-stages.md`에 있습니다.

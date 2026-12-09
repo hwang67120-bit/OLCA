@@ -16,8 +16,11 @@
 - 반복은 --seeds로 한다. 과제마다 같은 시드로 근거 없음 1회와 있음 1회를 이어서 돌려 짝을 만든다.
   온도는 0으로 고정이고, 시드는 모델 요청의 options.seed로 나간다. 실제로 나간 값은 실행 폴더의
   model-requests.json에서 다시 읽어 기록한다.
-- 시작할 때 커밋, 모델 digest, 시드를 <out>/conditions.json에 적는다. 같은 폴더에 이어서 돌릴 때 이 값이
+- 시작할 때 커밋, 모델 digest, 시드, Ollama 버전을 <out>/conditions.json에 적는다. 같은 폴더에 이어서 돌릴 때 이 값이
   달라졌으면 멈춘다. 짝 비교의 양쪽이 같은 조건에서 나오게 하기 위해서다.
+- 요청한 모델·과제·시드·근거·흐름 조합을 예상 실행 목록(plan)으로 conditions.json에 남긴다. 과제나 흐름을 바꿔 이어 돌리면
+  목록에 더해진다. 집계는 이 목록과 기록을 대조해 완료·제외·누락·중복·계획 밖을 따로 센다.
+- 이미 끝난 실험 폴더를 다시 집계할 때는 --summarize-only --summary-out <다른 폴더>로 원본을 덮어쓰지 않는다.
 """
 import argparse
 import json
@@ -61,6 +64,8 @@ def parse_arguments():
     parser.add_argument("--classpath", default="", help="비우면 gradle에서 얻는다")
     parser.add_argument("--run-timeout", type=int, default=1800, help="실행 하나의 제한 시간(초)")
     parser.add_argument("--summarize-only", action="store_true", help="새로 돌리지 않고 runs.jsonl만 집계")
+    parser.add_argument("--summary-out", default="",
+                        help="--summarize-only와 함께: 집계 결과를 쓸 다른 폴더. 주면 --out 폴더는 읽기만 한다(기존 summary를 덮어쓰지 않음)")
     return parser.parse_args()
 
 
@@ -181,6 +186,22 @@ def sent_seeds(run_directory):
         return None
 
 
+def response_signals(run_directory):
+    """실행 폴더의 model-requests.json에 남은 응답 쪽 기록을 센다. 기록 자체가 없으면(예전 실행) None."""
+    try:
+        requests = json.loads((Path(run_directory) / "model-requests.json").read_text(encoding="utf-8")).get("requests", [])
+    except (OSError, ValueError, AttributeError):
+        return None
+    answered = [request["response"] for request in requests if isinstance(request, dict) and isinstance(request.get("response"), dict)]
+    if requests and not answered and not any(isinstance(request, dict) and request.get("error") for request in requests):
+        return None                                          # 응답 기록을 남기기 전의 실행기
+    return {"requests": len(requests), "answered": len(answered),
+            "doneReasonProvided": sum(1 for response in answered if response.get("doneReasonProvided")),
+            "cutByLength": sum(1 for response in answered if response.get("doneReason") == "length"),
+            "emptyContent": sum(1 for response in answered if response.get("emptyContent")),
+            "numCtxSpecified": sum(1 for request in requests if isinstance(request, dict) and request.get("numCtxSpecified"))}
+
+
 def run_one(args, class_path, model, evidence, task, seed, runs_dir, fixed, self_check):
     command = ["java", "-cp", class_path, "com.example.olca.coding.cli.CodingRunCli", "--task", task,
                "--model", model, "--seed", str(seed), "--ollama-url", args.ollama_url,
@@ -225,9 +246,83 @@ def run_one(args, class_path, model, evidence, task, seed, runs_dir, fixed, self
             lastPublicFailed=attempts[-1].get("publicFailed", 0) if attempts else 0,
             lastHoldoutFailed=attempts[-1].get("holdoutFailed", 0) if attempts else 0,
             judgeImages=sorted({attempt["imageId"] for attempt in attempts if attempt.get("imageId")}),
-            sentSeeds=sent_seeds(result.get("runDirectory", "")))
+            sentSeeds=sent_seeds(result.get("runDirectory", "")),
+            # 요청한 흐름(selfCheck)과 실제로 돈 흐름이 다를 수 있다(원인 분석 호출 실패). 기록만 하고 집계 조건은 바꾸지 않는다.
+            effectiveSelfCheck=result.get("effectiveSelfCheckMode"),
+            analysisFailures=[call.get("failure") for call in result.get("analysisCalls") or [] if not call.get("delivered")],
+            responseSignals=response_signals(result.get("runDirectory", "")))
     record["seconds"] = round(time.time() - started, 1)
     return record
+
+
+def plan_keys(models, tasks, seeds, evidence_options, self_check_options):
+    """요청한 조합으로 예상 실행 목록을 만든다. 항목은 key(run)과 같은 모양의 목록이다."""
+    return [[variant(model, self_check), evidence, task, str(seed)] for model in models for task in tasks for seed in seeds
+            for evidence in evidence_options for self_check in self_check_options]
+
+
+def options_of(evidence, self_check):
+    """명령줄의 근거·자체 검증 설정을 조건 목록으로 바꾼다. 자체 검증 설정이 잘못됐으면 None."""
+    evidence_options = {"both": [False, True], "on": [True], "off": [False]}[evidence]
+    named = {"on": ["basic"], "both": ["off", "basic"]}.get(self_check)
+    modes = named or [mode.strip() for mode in str(self_check or "off").split(",") if mode.strip()]
+    if not modes or any(mode not in ("off",) + SELF_CHECK_MODES and not retries_of(mode) for mode in modes):
+        return evidence_options, None
+    return evidence_options, [None if mode == "off" else mode for mode in dict.fromkeys(modes)]
+
+
+def planned_from(conditions):
+    """conditions.json에서 예상 실행 목록을 얻는다. (목록, 출처). 목록을 만들 수 없으면 (None, 사유)."""
+    if not conditions:
+        return None, "conditions.json 없음 — 예상 실행 목록 확인 불가"
+    if conditions.get("plan"):
+        return [tuple(item) for item in conditions["plan"]], "실행할 때 기록한 예상 실행 목록"
+    try:
+        evidence_options, self_check_options = options_of(conditions.get("evidence") or "both", conditions.get("selfCheck"))
+        if self_check_options is None:
+            raise ValueError
+        keys = plan_keys(sorted(conditions["models"]), conditions["tasks"], conditions["seeds"], evidence_options, self_check_options)
+    except (KeyError, TypeError, ValueError):
+        return None, "conditions.json에 예상 실행 목록도, 목록을 만들 조건도 없음 — 확인 불가"
+    return [tuple(item) for item in keys], ("예상 실행 목록이 기록되기 전의 폴더 — 마지막으로 실행한 명령의 조건으로 추정"
+                                             "(여러 번 나눠 돌렸다면 앞선 명령의 조합은 '계획 밖'으로 나옵니다)")
+
+
+def completion_of(plan, source, all_runs):
+    """예상 실행 목록과 기록을 대조한다. all_runs는 같은 조건의 재실행을 포함한 runs.jsonl 전체."""
+    lines = {}
+    for run in all_runs:
+        lines.setdefault(key(run), []).append(run)
+    latest = {name: found[-1] for name, found in lines.items()}
+    text = lambda name: {"model": name[0], "evidence": name[1], "taskId": name[2], "seed": name[3]}
+    result = {"planSource": source, "runs": len(latest), "recordedLines": len(all_runs),
+              "judged": sum(1 for run in latest.values() if counted(run)),
+              "excluded": sum(1 for run in latest.values() if not counted(run)),
+              "excludedRuns": [dict(text(name), status=run["status"], detail=" ".join(str(run.get("detail") or "").split())[:200])
+                               for name, run in sorted(latest.items(), key=lambda item: tuple(map(str, item[0]))) if not counted(run)],
+              "duplicates": [dict(text(name), statuses=[run["status"] for run in found])
+                             for name, found in sorted(lines.items(), key=lambda item: tuple(map(str, item[0]))) if len(found) > 1]}
+    if plan is not None:
+        wanted = set(plan)
+        order = lambda names: [text(name) for name in sorted(names, key=lambda name: tuple(map(str, name)))]
+        result.update(planned=len(wanted), completed=sum(1 for name in wanted if name in latest and counted(latest[name])),
+                      plannedExcluded=sum(1 for name in wanted if name in latest and not counted(latest[name])),
+                      missing=len(wanted - set(latest)), missingRuns=order(wanted - set(latest)),
+                      unplanned=len(set(latest) - wanted), unplannedRuns=order(set(latest) - wanted))
+    return result
+
+
+FAILURE_KINDS = ("컴파일 오류", "실행 중단(시간 초과·비정상 종료)", "사례 실패(값 불일치·사례 안의 예외)", "형식", "연산 제한", "확인 불가")
+
+
+def failure_kind(run):
+    """통과하지 못한 실행이 마지막에 어디서 막혔는지. 기록에 시도별 결과가 없으면 '확인 불가'."""
+    if violation_kind(run):
+        return "연산 제한" if violation_kind(run) == "operation" else "형식"
+    last = (run.get("outcomes") or [None])[-1]
+    return {"COMPILE_ERROR": "컴파일 오류", "TIMEOUT": "실행 중단(시간 초과·비정상 종료)", "CRASHED": "실행 중단(시간 초과·비정상 종료)",
+            "TESTS_FAILED": "사례 실패(값 불일치·사례 안의 예외)", "FORMAT_ERROR": "형식", "OPERATION_BLOCKED": "연산 제한",
+            "CASE_HARDCODED": "형식"}.get(last, "확인 불가")
 
 
 def counted(run):
@@ -273,13 +368,15 @@ def rate(part, whole):
     return "-" if whole == 0 else "%d/%d (%.0f%%)" % (part, whole, 100.0 * part / whole)
 
 
-def summarize(runs):
+def summarize(runs, plan=None, plan_source="예상 실행 목록 확인 불가"):
+    all_runs = list(runs)
     latest = {}
     for run in runs:  # 같은 조건이 여러 번 기록됐으면 마지막 것만 쓴다(환경 문제 뒤 재실행).
         latest[key(run)] = run
     runs = list(latest.values())
-    conditions = sorted({(run["model"], run["evidence"]) for run in runs}, key=lambda c: (c[0], not c[1]))
-    tasks = sorted({run["taskId"] for run in runs})
+    conditions = sorted({(run["model"], run["evidence"]) for run in runs} | {(name[0], name[1]) for name in plan or []},
+                        key=lambda c: (c[0], not c[1]))
+    tasks = sorted({run["taskId"] for run in runs} | {name[2] for name in plan or []})   # 실행이 없는 과제도 표에 남긴다
 
     def stats(selected):
         judged = [run for run in selected if counted(run)]
@@ -313,12 +410,29 @@ def summarize(runs):
     excluded = [run for run in runs if not counted(run)]
     summary = {"conditions": [], "tasks": tasks, "pairs": [], "seeds": [], "taskPairs": [],
                "setup": {"commits": distinct("commit"), "modelDigests": distinct("modelDigest"),
+                         # 흐름(자체 검증·재시도)을 붙이기 전의 모델 이름별 digest. 한 모델에 둘 이상이면 조건이 섞인 것이다.
+                         "digestsByModel": {base: sorted({run["modelDigest"] for run in runs if run["baseModel"] == base
+                                                           and run.get("modelDigest")})
+                                            for base in sorted({run["baseModel"] for run in runs})},
+                         "flowChanged": [{"model": run["model"], "taskId": run["taskId"], "seed": str(seed_of(run)),
+                                          "requested": mode_of(run), "effective": run["effectiveSelfCheck"],
+                                          "reasons": run.get("analysisFailures") or []}
+                                         for run in runs if mode_of(run) in SELF_CHECK_MODES and run.get("effectiveSelfCheck")
+                                         and run["effectiveSelfCheck"] != mode_of(run)],
+                         "flowUnknown": sum(1 for run in runs if mode_of(run) == "diagnose" and counted(run)
+                                            and not run.get("effectiveSelfCheck")),
+                         "responseSignals": {name: sum((run.get("responseSignals") or {}).get(name, 0) for run in runs)
+                                             for name in ("requests", "answered", "doneReasonProvided", "cutByLength",
+                                                          "emptyContent", "numCtxSpecified")},
+                         "runsWithoutResponseSignals": sum(1 for run in runs if counted(run) and not run.get("responseSignals")),
+                         "runsWithoutDigest": sum(1 for run in runs if not run.get("modelDigest")),
+                         "runsWithoutCommit": sum(1 for run in runs if not run.get("commit")),
                          "seeds": sorted({str(seed_of(run)) for run in runs}), "runtimes": distinct("runtime"),
                          "temperatures": sorted({float(run.get("temperature") or 0) for run in runs}),
                          "judgeImages": distinct("judgeImages"),
                          "seedMismatches": sum(1 for run in runs if run.get("sentSeeds") not in (None, [])
                                                and run["sentSeeds"] != [run.get("seed")])},
-               "completion": {"runs": len(runs), "judged": len(runs) - len(excluded), "excluded": len(excluded)}}
+               "completion": completion_of(plan, plan_source, all_runs), "languages": []}
     for model, evidence in conditions:
         selected = [run for run in runs if run["model"] == model and run["evidence"] == evidence]
         entry = {"model": model, "evidence": evidence, "all": stats(selected)}
@@ -328,6 +442,14 @@ def summarize(runs):
                 [run for run in selected if str(seed_of(run)) == seed])})
         for name in sorted({language(run["taskId"]) for run in selected}):
             entry[name] = stats([run for run in selected if language(run["taskId"]) == name])
+            judged = [run for run in selected if language(run["taskId"]) == name and counted(run)]
+            failed = [run for run in judged if run["status"] not in PASS_STATUSES]
+            violations = sum(1 for run in judged if run["status"] == "RULE_VIOLATION")
+            summary["languages"].append({
+                "model": model, "evidence": evidence, "language": name, "judged": len(judged),
+                "finalPass": len(judged) - len(failed), "ruleViolations": violations,
+                "judgedWithoutViolations": len(judged) - violations,
+                "failures": {kind: sum(1 for run in failed if failure_kind(run) == kind) for kind in FAILURE_KINDS}})
         summary["conditions"].append(entry)
 
     # 같은 모델, 같은 과제, 같은 시드에서 근거 있음과 없음을 짝지어 비교한다.
@@ -336,7 +458,13 @@ def summarize(runs):
         with_evidence = {pair_key(r): r for r in runs if r["model"] == model and r["evidence"]}
         without = {pair_key(r): r for r in runs if r["model"] == model and not r["evidence"]}
         shared = [k for k in with_evidence if k in without and counted(with_evidence[k]) and counted(without[k])]
+        sides = {"onlyWithRecorded": sum(1 for k in with_evidence if k not in without),
+                 "onlyWithoutRecorded": sum(1 for k in without if k not in with_evidence),
+                 "bothRecordedButExcluded": sorted(k[0] if len({x[1] for x in with_evidence}) == 1 else "%s(시드 %s)" % k
+                                                   for k in with_evidence if k in without and k not in shared)}
         if not shared:
+            if with_evidence and without:
+                summary["pairs"].append({"model": model, "pairs": 0, "sides": sides})
             continue
         passed = lambda run: run["status"] in PASS_STATUSES
         first = lambda run: run["status"] == "PASS_FIRST_TRY"
@@ -350,7 +478,7 @@ def summarize(runs):
                     "neither": sum(1 for k in chosen if not test(with_evidence[k]) and not test(without[k]))}
 
         summary["pairs"].append({
-            "model": model, "pairs": len(shared),
+            "model": model, "pairs": len(shared), "sides": sides,
             "firstTryGained": sorted(name(k) for k in shared if first(with_evidence[k]) and not first(without[k])),
             "firstTryLost": sorted(name(k) for k in shared if first(without[k]) and not first(with_evidence[k])),
             "finalGained": sorted(name(k) for k in shared if passed(with_evidence[k]) and not passed(without[k])),
@@ -373,17 +501,20 @@ def summarize(runs):
     for base in sorted({run["baseModel"] for run in runs}):
         for evidence in (False, True):
             cell = lambda r: (r["taskId"], str(seed_of(r)))
-            chosen = [r for r in runs if r["baseModel"] == base and r["evidence"] == evidence and counted(r)]
-            present = {mode_of(r) for r in chosen}
+            recorded = [r for r in runs if r["baseModel"] == base and r["evidence"] == evidence]
+            present = {mode_of(r) for r in recorded}
             retry_modes = sorted((m for m in present if retries_of(m)), key=retries_of)
             checks = [m for m in SELF_CHECK_MODES if m in present]
             # 기존 흐름(재시도 1회)과 짝짓고, 재시도 횟수를 늘린 조건이 있으면 자체 검증을 그것과도 짝짓는다.
             for reference, mode in ([(None, m) for m in retry_modes + checks]
                                     + [(r, m) for r in retry_modes for m in checks]):
-                checked = {cell(r): r for r in chosen if mode_of(r) == mode}
-                plain = {cell(r): r for r in chosen if mode_of(r) == reference}
-                shared = sorted(k for k in checked if k in plain)
-                if not shared:
+                checked = {cell(r): r for r in recorded if mode_of(r) == mode}
+                plain = {cell(r): r for r in recorded if mode_of(r) == reference}
+                shared = sorted(k for k in checked if k in plain and counted(checked[k]) and counted(plain[k]))
+                sides = {"onlyConditionRecorded": sum(1 for k in checked if k not in plain),
+                         "onlyReferenceRecorded": sum(1 for k in plain if k not in checked),
+                         "bothRecordedButExcluded": sorted(k[0] for k in checked if k in plain and k not in shared)}
+                if not shared and not (checked and plain):
                     continue
                 passed = lambda run: run["status"] in PASS_STATUSES
                 first = lambda run: run["status"] == "PASS_FIRST_TRY"
@@ -394,7 +525,7 @@ def summarize(runs):
                     "neither": sum(1 for k in shared if not test(checked[k]) and not test(plain[k]))}
                 summary["selfCheckPairs"].append({
                     "model": variant(base, mode), "against": variant(base, reference), "evidence": evidence,
-                    "pairs": len(shared), "firstTry": tally(first),
+                    "pairs": len(shared), "sides": sides, "firstTry": tally(first),
                     "final": tally(passed),
                     "gained": [k[0] for k in shared if passed(checked[k]) and not passed(plain[k])],
                     "lost": [k[0] for k in shared if passed(plain[k]) and not passed(checked[k])]})
@@ -425,11 +556,38 @@ def markdown(summary, runs, conditions):
               "- 판정 환경: %s · 판정 이미지 id %d가지(시도마다 새로 만든 이미지의 id라 실행마다 다릅니다. 목록은 summary.json)" % (
                   listed(setup["runtimes"]), len(setup["judgeImages"])),
               "- 기록된 실행 %d회 중 집계 대상 실행 %d회(답안 실행 전에 중단된 규칙 위반 포함), 제외 %d회(환경 문제·실행 오류. 사유는 맨 아래)" % (
-                  completion["runs"], completion["judged"], completion["excluded"])]
+                  completion["runs"], completion["judged"], completion["excluded"]),
+              "- 예상 실행 목록: %s" % completion["planSource"]]
     if completion.get("planned") is not None:
-        lines.append("- 계획한 실행 %d회 중 아직 기록이 없는 실행 %d회" % (completion["planned"], completion["missing"]))
-    if len(setup["commits"]) > 1 or len(setup["modelDigests"]) > len({run["model"] for run in runs}):
-        lines.append("- **주의: 커밋이나 모델 digest가 실행마다 다릅니다. 짝 비교의 조건이 같지 않습니다.**")
+        lines.append("- 예상 실행 %d회 = 완료 %d + 제외 %d + 누락 %d. 예상 목록에 없는 기록(계획 밖) %d회." % (
+            completion["planned"], completion["completed"], completion["plannedExcluded"], completion["missing"],
+            completion["unplanned"]))
+    lines.append("- 같은 조건이 두 번 이상 기록된 경우 %d건(마지막 기록을 씀. 목록은 맨 아래와 summary.json)" % len(completion["duplicates"]))
+    mixed = {base: found for base, found in setup.get("digestsByModel", {}).items() if len(found) > 1}
+    if mixed:
+        lines.append("- **주의: 같은 모델에 서로 다른 digest가 섞여 있습니다. 이 모델의 짝 비교는 조건이 같지 않습니다: %s**" % "; ".join(
+            "%s → %s" % (base, ", ".join(found)) for base, found in sorted(mixed.items())))
+    if setup.get("runsWithoutDigest"):
+        lines.append("- 모델 digest가 기록되지 않은 실행 %d회 — 모델이 같았는지 확인 불가" % setup["runsWithoutDigest"])
+    if len(setup["commits"]) > 1:
+        lines.append("- **주의: 커밋이 실행마다 다릅니다. 짝 비교의 조건이 같지 않습니다.**")
+    if setup.get("runsWithoutCommit"):
+        lines.append("- 커밋이 기록되지 않은 실행 %d회 — 확인 불가" % setup["runsWithoutCommit"])
+    for change in setup.get("flowChanged", []):
+        lines.append("- **요청한 흐름과 실제 흐름이 다른 실행**: %s · %s · 시드 %s — 요청 %s, 실제 %s (사유: %s)" % (
+            change["model"], change["taskId"], change["seed"], change["requested"], change["effective"],
+            "; ".join(" ".join(str(reason).split())[:120] for reason in change["reasons"]) or "기록 없음"))
+    if setup.get("flowUnknown"):
+        lines.append("- 원인 분석이 실제로 전달됐는지 기록이 없는 diagnose 실행 %d회 — 확인 불가(이 기록을 남기기 전의 실행)" % setup["flowUnknown"])
+    signals = setup.get("responseSignals") or {}
+    if signals.get("requests"):
+        lines.append("- 모델 요청 %d개 중 응답 기록 %d개: 서버가 종료 사유를 준 응답 %d개, 그중 길이 제한으로 끝난 응답 %d개, 빈 응답 %d개. "
+                     "컨텍스트 크기를 지정한 요청 %d개(나머지는 서버 기본값). 판정에는 반영하지 않은 기록입니다." % (
+                         signals["requests"], signals["answered"], signals["doneReasonProvided"], signals["cutByLength"],
+                         signals["emptyContent"], signals["numCtxSpecified"]))
+    if setup.get("runsWithoutResponseSignals"):
+        lines.append("- 응답 종료 사유·빈 응답 기록이 없는 실행 %d회 — 잘린 응답이 있었는지 확인 불가(이 기록을 남기기 전의 실행)"
+                     % setup["runsWithoutResponseSignals"])
     if setup["seedMismatches"]:
         lines.append("- **주의: 설정한 시드와 모델에 실제로 나간 시드가 다른 실행이 %d회 있습니다.**" % setup["seedMismatches"])
     elif any(run.get("sentSeeds") for run in runs):
@@ -446,6 +604,19 @@ def markdown(summary, runs, conditions):
                 rate(s["finalPass"], s["judged"] - s["formatViolation"]), s["passAfterFix"], s["failAfterRetry"],
                 s["repeatedAnswer"],                s["formatViolation"], s["operationViolation"], s["hardcodingSuspected"], s["withEvidence"],
                 s["notCounted"]))
+    if summary.get("languages"):
+        lines += ["", "## 언어별: 통과율의 두 분모와 통과하지 못한 이유", "",
+                  "언어마다 허용 연산과 형식 규칙이 달라, 통과율만으로 언어를 비교하면 풀이의 차이와 규칙의 차이가 섞입니다. "
+                  "\"전체 통과\"의 분모는 집계 대상 전체, \"규칙 위반을 뺀 통과\"의 분모는 거기서 규칙 위반으로 끝난 실행을 뺀 것입니다. "
+                  "뒤의 열은 통과하지 못한 실행이 마지막 시도에서 막힌 곳입니다. \"사례 실패\"에는 값이 달랐던 경우와 사례 안에서 예외가 난 경우가 함께 들어 있고, "
+                  "이 표의 기록만으로는 둘을 나눌 수 없습니다.", "",
+                  "| 모델 | 근거 | 언어 | 전체 통과 | 규칙 위반을 뺀 통과 | " + " | ".join(FAILURE_KINDS) + " |",
+                  "|---|---|---|---|---|" + "---|" * len(FAILURE_KINDS)]
+        for row in summary["languages"]:
+            lines.append("| %s | %s | %s | %s | %s | %s |" % (
+                row["model"], label(row["evidence"]), row["language"], rate(row["finalPass"], row["judged"]),
+                rate(row["finalPass"], row["judgedWithoutViolations"]),
+                " | ".join(str(row["failures"][kind]) for kind in FAILURE_KINDS)))
     lines += ["", "## 실행이 끝난 길", "",
               "\"형식 오류 후 통과\"는 1차 응답이 형식 오류라 실행되지 않았고 재시도에서 통과한 실행입니다.",
               "\"고쳐서 통과\"는 1차가 판정에서 실패한 뒤 본문을 고쳐 비공개 사례까지 통과한 실행입니다.",
@@ -476,7 +647,15 @@ def markdown(summary, runs, conditions):
                   "형식 오류나 규칙 위반으로 답안 테스트가 한 번도 돌지 않은 실행도 짝에 들어갑니다.", ""]
         for pair in summary["pairs"]:
             names = lambda tasks: ", ".join(tasks) if tasks else "없음"
-            lines += ["### %s (짝 %d개)" % (pair["model"], pair["pairs"]), "",
+            sides = pair.get("sides") or {}
+            side_line = "- 분모: 양쪽 모두 집계 대상인 짝 %d개. 근거 있음만 기록된 조건 %d개, 근거 없음만 기록된 조건 %d개, 양쪽 다 기록됐지만 한쪽이 환경 문제·실행 오류라 뺀 짝 %d개%s" % (
+                pair["pairs"], sides.get("onlyWithRecorded", 0), sides.get("onlyWithoutRecorded", 0),
+                len(sides.get("bothRecordedButExcluded", [])),
+                (": " + ", ".join(sides["bothRecordedButExcluded"])) if sides.get("bothRecordedButExcluded") else "")
+            if not pair["pairs"]:
+                lines += ["### %s (짝 0개)" % pair["model"], "", side_line, ""]
+                continue
+            lines += ["### %s (짝 %d개)" % (pair["model"], pair["pairs"]), "", side_line,
                       "- 근거를 넣어 1차 통과로 바뀐 과제 %d개: %s" % (len(pair["firstTryGained"]), names(pair["firstTryGained"])),
                       "- 근거를 넣어 1차 통과를 잃은 과제 %d개: %s" % (len(pair["firstTryLost"]), names(pair["firstTryLost"])),
                       "- 근거를 넣어 최종 통과로 바뀐 과제 %d개: %s" % (len(pair["finalGained"]), names(pair["finalGained"])),
@@ -499,14 +678,17 @@ def markdown(summary, runs, conditions):
                   "\"재시도 N회\"는 자체 검증 없이 기존 흐름의 재시도 횟수만 늘린 조건입니다. 자체 검증과 수정 횟수가 같을 때 "
                   "자체 검증을 이 조건과 짝지은 줄이 \"더 많이 고쳐서\"가 아닌 차이를 보여 줍니다.",
                   "\"+방향\"은 고친 답안이 나아졌는지 비교해 알려 주고 나빠진 수정을 버리는 방식, \"+원인\"은 고치기 전에 원인을 먼저 쓰게 하는 방식입니다.", "",
-                  "| 조건 | 비교 대상 | 근거 | 짝 | 기준 | 둘 다 통과 | 조건에서만 | 비교 대상에서만 | 둘 다 실패 |",
-                  "|---|---|---|---|---|---|---|---|---|"]
+                  "\"짝\"은 양쪽 모두 집계 대상인 수입니다. 한쪽만 기록된 조건과, 양쪽 다 기록됐지만 한쪽이 환경 문제·실행 오류라 뺀 짝은 뒤의 세 열에 따로 적습니다.", "",
+                  "| 조건 | 비교 대상 | 근거 | 짝 | 기준 | 둘 다 통과 | 조건에서만 | 비교 대상에서만 | 둘 다 실패 | 조건만 기록 | 비교 대상만 기록 | 제외된 짝 |",
+                  "|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for item in summary["selfCheckPairs"]:
+            sides = item.get("sides") or {}
             for title, name in (("1차 통과", "firstTry"), ("최종 통과", "final")):
                 t = item[name]
-                lines.append("| %s | %s | %s | %d | %s | %d | %d | %d | %d |" % (
+                lines.append("| %s | %s | %s | %d | %s | %d | %d | %d | %d | %d | %d | %d |" % (
                     item["model"], item.get("against", ""), label(item["evidence"]), item["pairs"], title, t["both"], t["onlyWith"],
-                    t["onlyWithout"], t["neither"]))
+                    t["onlyWithout"], t["neither"], sides.get("onlyConditionRecorded", 0), sides.get("onlyReferenceRecorded", 0),
+                    len(sides.get("bothRecordedButExcluded", []))))
         for item in summary["selfCheckPairs"]:
             names = lambda tasks: ", ".join(tasks) if tasks else "없음"
             lines += ["", "- %s (비교 대상 %s) · %s: 이 조건에서만 최종 통과한 과제 %d개: %s" % (
@@ -538,6 +720,13 @@ def markdown(summary, runs, conditions):
             lines.append("- %s · %s · %s · 시드 %s · %s: %s" % (run["model"], label(run["evidence"]), run["taskId"],
                                                       seed_of(run), CELL.get(run["status"], run["status"]),
                                                       " ".join(str(run.get("detail") or "").split())[:200]))
+    if completion.get("missingRuns") or completion.get("unplannedRuns") or completion["duplicates"]:
+        lines += ["", "## 예상 실행 목록과 다른 점", ""]
+        show = lambda item: "%s · %s · %s · 시드 %s" % (item["model"], label(item["evidence"]), item["taskId"], item["seed"])
+        lines += ["- 누락: " + show(item) for item in completion.get("missingRuns", [])]
+        lines += ["- 계획 밖: " + show(item) for item in completion.get("unplannedRuns", [])]
+        lines += ["- 중복 기록: %s — %s" % (show(item), " → ".join(CELL.get(status, status) for status in item["statuses"]))
+                  for item in completion["duplicates"]]
     return "\n".join(lines) + "\n"
 
 
@@ -560,7 +749,9 @@ def main():
         if not 0 <= args.temperature <= 2:
             sys.exit("--temperature는 0 이상 2 이하여야 합니다.")
         tasks = task_ids(args.tasks_dir, args.tasks)
-        evidence_options = {"both": [False, True], "on": [True], "off": [False]}[args.evidence]
+        evidence_options, self_check_options = options_of(args.evidence, args.self_check)
+        if self_check_options is None:
+            sys.exit("--self-check에는 off, retry3(기존 흐름에 재시도 3회), basic, guided, diagnose를 쉼표로 구분해 적습니다.")
         if True in evidence_options and not any(Path(args.evidence_dir).glob("*.jsonl")):
             sys.exit("근거 자료가 없습니다(%s). 먼저 bash scripts/evidence/build-evidence.sh 를 돌리거나 "
                      "--evidence off 로 실행하세요." % args.evidence_dir)
@@ -572,30 +763,45 @@ def main():
         fixed = {"commit": commit, "uncommittedChanges": dirty, "models": digests, "ollamaVersion": ollama_version,
                  "seeds": seeds, "temperature": args.temperature or 0, "runtime": args.runtime, "tasks": tasks,
                  "evidence": args.evidence, "selfCheck": args.self_check, "selfCheckFixes": args.self_check_fixes,
-                 "freshModel": args.fresh_model}
+                 "freshModel": args.fresh_model, "ollamaUrl": args.ollama_url}
+        plan = [tuple(item) for item in plan_keys(models, tasks, seeds, evidence_options, self_check_options)]
+        invocation = {name: fixed[name] for name in ("commit", "uncommittedChanges", "models", "ollamaVersion", "ollamaUrl",
+                                                      "tasks", "evidence", "selfCheck", "seeds")}
         conditions_file = out / "conditions.json"
+        earlier_plan, history = [], []
         if conditions_file.is_file():
             before = json.loads(conditions_file.read_text(encoding="utf-8"))
+            earlier_plan = planned_from(before)[0] or []
+            history = before.get("invocations") or [{name: before.get(name) for name in invocation}]
+            # 응답을 바꿀 수 있는 조건: 다르면 멈춘다. 오래된 기록에 값이 없으면 확인할 수 없다고 알리고 이어 간다.
+            if "ollamaVersion" not in before:
+                print("주의: 이전 실행의 Ollama 버전이 기록돼 있지 않아 같은지 확인 불가.", file=sys.stderr)
+            elif before["ollamaVersion"] != ollama_version:
+                sys.exit("이 폴더의 이전 실행과 Ollama 버전이 다릅니다(%s → %s). 짝 비교가 섞이지 않게 다른 --out 폴더를 쓰세요."
+                         % (before["ollamaVersion"], ollama_version))
+            # 실행 범위: 달라도 되지만(조건을 나눠 돌리는 경우) 무엇이 달라졌는지 알리고, 예상 실행 목록은 합쳐서 남긴다.
+            for name, title in (("tasks", "과제 목록"), ("evidence", "근거 설정"), ("selfCheck", "자체 검증 설정"), ("ollamaUrl", "모델 서버 주소")):
+                if name not in before:
+                    print("주의: 이전 실행의 %s이(가) 기록돼 있지 않아 대조할 수 없습니다(확인 불가)." % title, file=sys.stderr)
+                elif before[name] != fixed[name]:
+                    print("알림: 이전 실행과 %s이(가) 다릅니다. 예상 실행 목록에 이번 조합을 더합니다." % title, file=sys.stderr)
             changed = [name for name in ("commit", "models", "seeds", "runtime", "selfCheckFixes", "freshModel", "temperature")
                        if before.get(name, fixed[name] if name == "selfCheckFixes" else False if name == "freshModel"
                                      else None) != fixed[name]]
             if changed:
                 sys.exit("이 폴더의 이전 실행과 조건이 다릅니다(%s). 짝 비교가 섞이지 않게 다른 --out 폴더를 쓰세요."
                          % ", ".join(changed))
+        union = list(dict.fromkeys(list(earlier_plan) + plan))
+        fixed["plan"] = [list(item) for item in union]
+        fixed["invocations"] = history + [invocation]
         conditions_file.write_text(json.dumps(fixed, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         class_path = args.classpath or classpath()
         done = {key(run) for run in read_runs(runs_file) if counted(run)}
         # 같은 과제, 같은 시드의 근거 없음과 있음을 이어서 돌린다.
-        named = {"on": ["basic"], "both": ["off", "basic"]}.get(args.self_check)
-        chosen_modes = named or [mode.strip() for mode in args.self_check.split(",") if mode.strip()]
-        if not chosen_modes or any(mode not in ("off",) + SELF_CHECK_MODES and not retries_of(mode)
-                                      for mode in chosen_modes):
-            sys.exit("--self-check에는 off, retry3(기존 흐름에 재시도 3회), basic, guided, diagnose를 쉼표로 구분해 적습니다.")
-        self_check_options = [None if mode == "off" else mode for mode in dict.fromkeys(chosen_modes)]
-        plan = [(model, evidence, task, seed, self_check) for model in models for task in tasks for seed in seeds
+        work = [(model, evidence, task, seed, self_check) for model in models for task in tasks for seed in seeds
                 for evidence in evidence_options for self_check in self_check_options]
-        todo = [item for item in plan if (variant(item[0], item[4]), item[1], item[2], str(item[3])) not in done]
-        print("실행할 조건 %d개 (이미 끝난 %d개는 건너뜀)" % (len(todo), len(plan) - len(todo)), file=sys.stderr)
+        todo = [item for item in work if (variant(item[0], item[4]), item[1], item[2], str(item[3])) not in done]
+        print("실행할 조건 %d개 (이미 끝난 %d개는 건너뜀)" % (len(todo), len(work) - len(todo)), file=sys.stderr)
         with runs_file.open("a", encoding="utf-8") as handle:
             for number, (model, evidence, task, seed, self_check) in enumerate(todo, 1):
                 record = run_one(args, class_path, model, evidence, task, seed, out / "coding-runs", fixed, self_check)
@@ -610,18 +816,24 @@ def main():
     runs = read_runs(runs_file)
     if not runs:
         sys.exit("집계할 실행이 없습니다: %s" % runs_file)
-    summary, latest, conditions = summarize(runs)
-    if (out / "conditions.json").is_file():
-        planned = json.loads((out / "conditions.json").read_text(encoding="utf-8"))
-        per_task = {"both": 2, "on": 1, "off": 1}.get(planned.get("evidence"), 2)
-        setting = {"on": "basic", "both": "off,basic"}.get(planned.get("selfCheck"), planned.get("selfCheck") or "off")
-        per_task *= len({mode.strip() for mode in setting.split(",") if mode.strip()})
-        total = len(planned.get("models", {})) * len(planned.get("tasks", [])) * len(planned.get("seeds", [])) * per_task
-        summary["completion"].update(planned=total, missing=max(0, total - len(latest)))
-    (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    (out / "summary.md").write_text(markdown(summary, latest, conditions), encoding="utf-8")
-    print("결과: %s" % (out / "summary.md"), file=sys.stderr)
+    recorded = json.loads((out / "conditions.json").read_text(encoding="utf-8")) if (out / "conditions.json").is_file() else None
+    plan, plan_source = planned_from(recorded)
+    summary, latest, conditions = summarize(runs, plan, plan_source)
+    target = out
+    if args.summary_out:
+        if not args.summarize_only:
+            sys.exit("--summary-out은 --summarize-only와 함께 씁니다.")
+        target = Path(args.summary_out).resolve()
+        if target == out or out in target.parents:
+            sys.exit("--summary-out은 --out 폴더 밖이어야 합니다(원본을 읽기만 하기 위해서입니다).")
+        target.mkdir(parents=True, exist_ok=True)
+    (target / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (target / "summary.md").write_text(markdown(summary, latest, conditions), encoding="utf-8")
+    print("결과: %s" % (target / "summary.md"), file=sys.stderr)
 
 
 if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):          # Windows의 기본 출력 인코딩에서는 한글을 찍다가 죽는다
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     main()

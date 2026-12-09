@@ -215,6 +215,36 @@ class CompareTest(unittest.TestCase):
         self.assertIn("| java-sum | 없음 | 기존 | 42 | 실패 | 수정 후 통과 | lora-fold0 |", text)
         self.assertIn("답을 본 실행", text)
 
+    def test_eval_runs_are_checked_against_the_adapter_file_of_their_fold(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for fold, content in ((0, b"weights-0"), (1, b"weights-1")):
+                (root / ("fold-%d" % fold) / "adapter").mkdir(parents=True)
+                (root / ("fold-%d" % fold) / "adapter" / "adapter_model.safetensors").write_bytes(content)
+            digest = lambda content: __import__("hashlib").sha256(content).hexdigest()
+            fold_of = {"sum": 0, "max": 1, "min": 2}
+            more = dict(commit="c", runtime="docker", freshModel=True, temperature=0)
+            base = [dict(self.run_of("base", task, "PASS_FIRST_TRY"), **more) for task in ("java-sum", "java-max", "python-max", "java-min")]
+            tuned = [dict(self.run_of("lora-fold0", "java-sum", "PASS_FIRST_TRY"), modelDigest=digest(b"weights-0"), **more),
+                     # 이름은 묶음 1인데 실제로는 묶음 0의 어댑터로 돌았다: 이름만 보는 검사는 통과시킨다.
+                     dict(self.run_of("lora-fold1", "java-max", "PASS_FIRST_TRY"), modelDigest=digest(b"weights-0"), **more),
+                     dict(self.run_of("lora-fold1", "python-max", "PASS_FIRST_TRY"), **more),
+                     dict(self.run_of("lora-fold2", "java-min", "PASS_FIRST_TRY"), modelDigest="x", **dict(more, commit="other"))]
+            result = compare.compare(base, tuned, fold_of, "base", "lora-fold")
+            self.assertEqual((len(result["pairs"]), len(result["leaked"])), (4, 0))
+            check = compare.verify(result, "lora-fold", str(root))
+            self.assertEqual(check["matched"], 1)
+            self.assertEqual([run["taskId"] for run, _ in check["mismatched"]], ["java-max"])
+            self.assertEqual(sorted(why for _, why in check["unverifiable"]),
+                             ["묶음 2의 어댑터 파일이 없음", "평가 기록에 모델 digest가 없음"])
+            self.assertEqual(check["conditions"], ["커밋: 학습 전 c / 학습 후 c, other"])
+            text = "\n".join(compare.verification_lines(check))
+            self.assertIn("일치 1, 불일치 1, 확인 불가 2", text)
+            self.assertIn("결론의 근거로 쓰면 안 됩니다", text)
+            # 학습 폴더를 주지 않으면 맞다고도 틀리다고도 하지 않는다.
+            none = compare.verify(result, "lora-fold", "")
+            self.assertEqual((none["matched"], len(none["mismatched"]), len(none["unverifiable"])), (0, 0, 4))
+
     def test_sign_test(self):
         self.assertIsNone(compare.sign_test(0, 0))
         self.assertAlmostEqual(compare.sign_test(5, 0), 0.0625)

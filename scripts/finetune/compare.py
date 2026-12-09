@@ -8,9 +8,13 @@ LoRA 쪽 실행은 '그 과제의 문제를 학습에서 뺀 묶음의 LoRA'로 
 사용:
   python scripts/finetune/compare.py --folds experiments/finetune/data/folds.json \
       --base experiments/finetune/eval-base --tuned experiments/finetune/eval-fold-0 experiments/finetune/eval-fold-1 \
-      --out experiments/finetune/compare.md
+      --train-root experiments/finetune --out experiments/finetune/compare.md
+
+--train-root를 주면 평가 기록에 남은 모델 digest를 그 묶음의 어댑터 가중치 파일과 대조한다(이름만 맞고 다른 어댑터로
+돌린 실행을 가려내기 위해서다). 불일치가 있으면 표는 쓰되 종료 코드 5로 끝난다.
 """
 import argparse
+import hashlib
 import json
 import sys
 from math import comb
@@ -83,8 +87,80 @@ def compare(base_runs, tuned_runs, fold_of, base_name, prefix):
                     p=sign_test(only_tuned, only_base))
 
     return dict(pairs=pairs, unpaired=unpaired, notCounted=not_counted, leaked=leaked, unknown=unknown,
+                repeated=dict(base=len([run for run in base_runs if run.get("model") == base_name]) - len(base),
+                              tuned=len(tuned_runs) - len(leaked) - len(unknown) - len(tuned)),
                 final=tally(lambda run: run["status"] in PASS_STATUSES),
                 first=tally(lambda run: run["status"] == "PASS_FIRST_TRY"))
+
+
+def file_digest(path):
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        while block := stream.read(1 << 22):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def adapter_digests(train_root, folds):
+    """묶음 → 어댑터 가중치 파일의 SHA-256(serve-hf.py가 모델 digest로 알리는 값). 파일이 없으면 None."""
+    found = {}
+    for fold in folds:
+        found[fold] = None
+        for name in ("adapter_model.safetensors", "adapter_model.bin"):
+            path = Path(train_root) / ("fold-%d" % fold) / "adapter" / name
+            if path.is_file():
+                found[fold] = file_digest(path)
+                break
+    return found
+
+
+def verify(result, prefix, train_root):
+    """짝에 들어간 학습 후 실행이 그 묶음의 어댑터 파일로 돌았는지, 짝의 양쪽 실행 조건이 같은지 대조한다.
+
+    돌려주는 값: dict(matched, mismatched=[…], unverifiable=[…], conditions=[…]). 어긋난 것이 있으면 결론에 쓰면 안 된다.
+    """
+    tuned = [after for _, _, after in result["pairs"]]
+    folds = sorted({int(run["model"][len(prefix):]) for run in tuned})
+    digests = adapter_digests(train_root, folds) if train_root else {}
+    matched, mismatched, unverifiable = 0, [], []
+    for run in tuned:
+        fold = int(run["model"][len(prefix):])
+        if not train_root:
+            unverifiable.append((run, "--train-root를 주지 않음"))
+        elif not digests.get(fold):
+            unverifiable.append((run, "묶음 %d의 어댑터 파일이 없음" % fold))
+        elif not run.get("modelDigest"):
+            unverifiable.append((run, "평가 기록에 모델 digest가 없음"))
+        elif run["modelDigest"] != digests[fold]:
+            mismatched.append((run, "평가 기록 %s… ≠ 어댑터 파일 %s…" % (run["modelDigest"][:12], digests[fold][:12])))
+        else:
+            matched += 1
+    conditions = []
+    for name, title in (("commit", "커밋"), ("runtime", "판정 환경"), ("freshModel", "요청마다 모델 새로 올림"), ("temperature", "온도")):
+        value = lambda run: "기록 없음" if run.get(name) is None else str(run.get(name))
+        before, after = sorted({value(b) for _, b, _ in result["pairs"]}), sorted({value(a) for _, _, a in result["pairs"]})
+        if before != after or len(before) > 1:
+            conditions.append("%s: 학습 전 %s / 학습 후 %s" % (title, ", ".join(before), ", ".join(after)))
+        elif before == ["기록 없음"]:
+            conditions.append("%s: 양쪽 모두 기록 없음(확인 불가)" % title)
+    return dict(matched=matched, mismatched=mismatched, unverifiable=unverifiable, conditions=conditions,
+                digests={str(fold): digest for fold, digest in digests.items()})
+
+
+def verification_lines(check):
+    total = check["matched"] + len(check["mismatched"]) + len(check["unverifiable"])
+    lines = ["", "## 평가 실행과 어댑터 대조", "",
+             "- 짝에 들어간 학습 후 실행 %d개: 모델 digest가 그 묶음의 어댑터 파일과 일치 %d, 불일치 %d, 확인 불가 %d."
+             % (total, check["matched"], len(check["mismatched"]), len(check["unverifiable"]))]
+    if check["mismatched"]:
+        lines.append("- **불일치가 있습니다. 다른 어댑터로 돌린 실행이 섞였을 수 있어 이 표를 결론의 근거로 쓰면 안 됩니다.**")
+    for title, rows in (("불일치", check["mismatched"]), ("확인 불가", check["unverifiable"])):
+        for reason, count in sorted(__import__("collections").Counter(
+                "%s · %s" % (run["model"], why) for run, why in rows).items()):
+            lines.append("  - %s: %s (%d개)" % (title, reason, count))
+    lines.append("- 짝의 양쪽 실행 조건: " + ("기록된 항목은 모두 같음" if not check["conditions"] else "다르거나 확인할 수 없는 항목이 있음"))
+    lines += ["  - " + text for text in check["conditions"]]
+    return lines
 
 
 def markdown(result, base_name, prefix):
@@ -98,6 +174,9 @@ def markdown(result, base_name, prefix):
         lines += ["- 모델 이름에서 묶음을 읽지 못해 뺀 실행 %d개." % len(result["unknown"]), ""]
     if result["unpaired"]:
         lines += ["- 한쪽에만 있어 짝짓지 못한 조건 %d개." % len(result["unpaired"]), ""]
+    if result.get("repeated") and (result["repeated"]["base"] or result["repeated"]["tuned"]):
+        lines += ["- 같은 조건이 두 번 이상 기록된 실행: 학습 전 %d개, 학습 후 %d개(마지막 기록을 씀)."
+                  % (result["repeated"]["base"], result["repeated"]["tuned"]), ""]
     if result["notCounted"]:
         lines += ["- 환경 문제·실행 오류로 뺀 짝 %d개." % len(result["notCounted"]), ""]
     lines += ["| 기준 | 학습 전 | 학습 후 | 학습 후에만 통과 | 학습 전에만 통과 | 부호 검정 p |", "|---|---|---|---|---|---|"]
@@ -131,6 +210,9 @@ def main():
     parser.add_argument("--tuned", nargs="+", required=True, help="LoRA로 돌린 실험 폴더들")
     parser.add_argument("--base-name", default="base")
     parser.add_argument("--tuned-prefix", default="lora-fold")
+    parser.add_argument("--train-root", default="",
+                        help="학습 결과 폴더(fold-<k>/adapter가 있는 곳, 예: experiments/finetune). 주면 평가 기록의 모델 digest를 "
+                             "어댑터 파일과 대조한다. 주지 않으면 '확인 불가'로 적는다")
     parser.add_argument("--out", required=True, help="결과 Markdown 파일")
     args = parser.parse_args()
     fold_of = json.loads(Path(args.folds).read_text(encoding="utf-8"))["problems"]
@@ -138,10 +220,13 @@ def main():
     result = compare(read_runs(args.base), tuned_runs, fold_of, args.base_name, args.tuned_prefix)
     if not result["pairs"]:
         sys.exit("짝지을 실행이 없습니다.")
-    text = markdown(result, args.base_name, args.tuned_prefix)
+    check = verify(result, args.tuned_prefix, args.train_root)
+    text = markdown(result, args.base_name, args.tuned_prefix) + "\n".join(verification_lines(check)) + "\n"
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(text, encoding="utf-8")
     print(text)
+    if check["mismatched"]:
+        sys.exit(5)
 
 
 if __name__ == "__main__":

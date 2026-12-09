@@ -93,7 +93,10 @@ def analyze(args, all_tasks):
     snapshots = [snapshot(args.base_sources, args, all_tasks)]
     for index in range(len(args.batches)):
         snapshots.append(snapshot(list(args.base_sources) + list(args.batches[:index + 1]), args, all_tasks))
-    added = [len(after["ids"] - before["ids"]) for before, after in zip(snapshots, snapshots[1:])]
+    # 과제당 상한 안에서 여러 번 나온 수정이 앞서므로, 새 기록이 들어오면 이미 채택된 사례가 밀려날 수 있다. 추가·유지·탈락을 모두 센다.
+    changes = [dict(added=sorted(after["ids"] - before["ids"]), kept=sorted(after["ids"] & before["ids"]),
+                    dropped=sorted(before["ids"] - after["ids"])) for before, after in zip(snapshots, snapshots[1:])]
+    added = [len(change["added"]) for change in changes]
     last = snapshots[-1]
     if not last["lacking"]:
         verdict = "기준 충족"
@@ -122,7 +125,7 @@ def analyze(args, all_tasks):
         next_tasks = unexplored
     else:
         next_tasks = (first + second)[:args.max_next_tasks]
-    return dict(snapshots=snapshots, added=added, verdict=verdict, newStages=new_stages, pairs=pairs, foldOf=fold_of,
+    return dict(snapshots=snapshots, added=added, changes=changes, verdict=verdict, newStages=new_stages, pairs=pairs, foldOf=fold_of,
                 first=first, second=second, unexplored=unexplored, nextTasks=next_tasks)
 
 
@@ -136,13 +139,18 @@ def markdown(args, result, all_tasks):
     if last["lacking"]:
         lines += ["아직 못 채운 기준:", ""] + ["- " + item for item in last["lacking"]] + [""]
     lines += ["## 배치별 누적", "",
-              "| 시점 | 새 실행 | 새로 채택된 사례 | 전체 사례 | 사례가 있는 문제 | " +
-              " | ".join("묶음 %d 학습 가능" % fold for fold in folds) + " |", "|---|---|---|---|---|" + "---|" * args.folds]
+              "| 시점 | 새 실행 | 새로 채택된 사례 | 유지된 사례 | 탈락한 사례 | 전체 사례 | 사례가 있는 문제 | " +
+              " | ".join("묶음 %d 학습 가능" % fold for fold in folds) + " |", "|---|---|---|---|---|---|---|" + "---|" * args.folds]
     for index, shot in enumerate(snapshots):
         runs = "-" if index == 0 else str(sum(row["runs"] for row in funnel([args.batches[index - 1]]).values()))
-        lines.append("| %s | %s | %s | %d | %d | %s |" % (
-            "기존 기록" if index == 0 else "배치 %d" % index, runs, "-" if index == 0 else str(result["added"][index - 1]),
+        change = result["changes"][index - 1] if index else None
+        lines.append("| %s | %s | %s | %s | %s | %d | %d | %s |" % (
+            "기존 기록" if index == 0 else "배치 %d" % index, runs, *(("-", "-", "-") if not change else (
+                str(len(change["added"])), str(len(change["kept"])), str(len(change["dropped"])))),
             len(shot["ids"]), shot["problems"], " | ".join(str(count) for count in shot["train"])))
+    dropped = [(index + 1, case) for index, change in enumerate(result["changes"]) for case in change["dropped"]]
+    lines += ["", "전체 사례 = 직전 시점의 사례 − 탈락 + 새로 채택. 탈락은 새 기록이 들어와 과제당 상한 안의 순위에서 밀려난 사례입니다."]
+    lines += ["- 배치 %d에서 탈락: %s" % item for item in dropped]
     lines += ["", "기준: 사례 %d개 이상, 문제 %d개 이상, 묶음마다 학습 가능 %d개 이상. 과제당 최대 %d개."
               % (args.min_cases, args.min_problems, args.min_train_cases, args.max_per_task), "",
               "묶음별 사례 수(누적): " + ", ".join("묶음 %d — %d" % (fold, last["perFold"][fold]) for fold in folds), "",
@@ -199,7 +207,7 @@ def main():
     (out / "next-tasks.txt").write_text(",".join(result["nextTasks"]) + ("\n" if result["nextTasks"] else ""), encoding="utf-8")
     last = result["snapshots"][-1]
     (out / "report.json").write_text(json.dumps(dict(
-        verdict=result["verdict"], addedPerBatch=result["added"], cases=len(last["ids"]), problems=last["problems"],
+        verdict=result["verdict"], addedPerBatch=result["added"], changesPerBatch=result["changes"], cases=len(last["ids"]), problems=last["problems"],
         trainPerFold=last["train"], lacking=last["lacking"], nextTasks=result["nextTasks"],
         stages={task: dict(row) for task, row in result["newStages"].items()}), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(text)

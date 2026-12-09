@@ -222,6 +222,7 @@ public final class CodingRunner {
         }
 
         boolean selfCheck = selfCheckFixLimit > 0;
+        List<CodingRunResult.AnalysisCall> analysisCalls = new ArrayList<>();
         boolean guided = selfCheck && selfCheckMode != SelfCheckMode.BASIC;
         boolean diagnose = selfCheck && selfCheckMode == SelfCheckMode.DIAGNOSE;
         // GUIDED에서 다음 수정의 출발점이 되는 답안(지금까지 가장 나았던 것)과 그 실행 결과.
@@ -262,15 +263,22 @@ public final class CodingRunner {
                         "[system]\n" + PromptFactory.ANALYSIS_SYSTEM_PROMPT + "\n[user]\n" + analysisPrompt);
                 progress.onProgress(runId, taskId, Phase.ASKING_MODEL, number, "고치기 전에 원인을 먼저 쓰게 합니다.");
                 String analysis = null;
+                String analysisFailure = null;
                 try {
                     analysis = provider.analysis(
                             new AnswerRequest(number, PromptFactory.ANALYSIS_SYSTEM_PROMPT, analysisPrompt));
                 } catch (Exception e) {
-                    write(attemptDir.resolve("analysis-error.txt"), String.valueOf(e));
+                    analysisFailure = String.valueOf(e);
+                    write(attemptDir.resolve("analysis-error.txt"), analysisFailure);
                 }
                 if (analysis != null && !analysis.isBlank()) {
                     write(attemptDir.resolve("analysis.txt"), analysis);
                     feedback = feedback.strip() + "\n\n[고치기 전에 직접 쓴 원인 분석]\n" + analysis.strip();
+                    analysisCalls.add(new CodingRunResult.AnalysisCall(number, true, null));
+                } else {
+                    // 이 시도의 수정 요청은 분석 없이 나간다(guided와 같은 요청). 요청한 방식과 다르게 돈 것을 남긴다.
+                    analysisCalls.add(new CodingRunResult.AnalysisCall(number, false,
+                            analysisFailure != null ? analysisFailure : "빈 응답"));
                 }
             }
             String userPrompt = feedback == null
@@ -445,6 +453,8 @@ public final class CodingRunner {
                 evidenceFile,
                 selfCheckFixLimit,
                 selfCheckMode == null ? null : selfCheckMode.name().toLowerCase(),
+                effectiveMode(selfCheckMode, analysisCalls),
+                List.copyOf(analysisCalls),
                 List.copyOf(attempts)
         );
         write(runDir.resolve("result.json"),
@@ -573,5 +583,17 @@ public final class CodingRunner {
         byte[] bytes = new byte[3];
         ThreadLocalRandom.current().nextBytes(bytes);
         return HexFormat.of().formatHex(bytes);
+    }
+
+    /** 요청한 방식과 원인 분석 호출 기록으로 실제 실행된 방식을 정한다. */
+    static String effectiveMode(SelfCheckMode requested, List<CodingRunResult.AnalysisCall> calls) {
+        if (requested == null) {
+            return null;
+        }
+        long delivered = calls.stream().filter(CodingRunResult.AnalysisCall::delivered).count();
+        if (requested != SelfCheckMode.DIAGNOSE || calls.isEmpty() || delivered == calls.size()) {
+            return requested.name().toLowerCase();
+        }
+        return delivered == 0 ? "guided" : "diagnose-partial";
     }
 }

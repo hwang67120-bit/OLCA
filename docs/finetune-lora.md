@@ -65,7 +65,7 @@ python scripts/experiments/run-matrix.py --ollama-url http://127.0.0.1:11500 --m
 6. 비교.
 
 ```bash
-python scripts/finetune/compare.py --folds experiments/finetune/data/folds.json --base experiments/finetune/eval-base --tuned experiments/finetune/eval-fold-0 experiments/finetune/eval-fold-1 experiments/finetune/eval-fold-2 experiments/finetune/eval-fold-3 experiments/finetune/eval-fold-4 --out experiments/finetune/compare.md
+python scripts/finetune/compare.py --folds experiments/finetune/data/folds.json --base experiments/finetune/eval-base --tuned experiments/finetune/eval-fold-0 experiments/finetune/eval-fold-1 experiments/finetune/eval-fold-2 experiments/finetune/eval-fold-3 experiments/finetune/eval-fold-4 --train-root experiments/finetune --out experiments/finetune/compare.md
 ```
 
 ## 한계
@@ -82,3 +82,9 @@ python -m unittest discover -s scripts/finetune -p "test_*.py"
 ```
 
 예시 추출, 묶음 나누기, 응답 형식, 서버의 요청 처리, 비교 집계를 GPU 없이 확인합니다. 학습과 생성(torch, 양자화)은 이 시험에 들어 있지 않습니다.
+
+## 평가 실행과 어댑터 대조 (2026-12-09 추가)
+
+`compare.py`에 `--train-root`를 주면 평가 기록의 모델 digest(서버가 알린 어댑터 가중치 파일의 SHA-256)를 `fold-<k>/adapter`의 파일과 대조합니다. 모델 이름만 묶음 k이고 실제로는 다른 어댑터로 돌린 실행을 가려내기 위한 것입니다. 결과는 일치·불일치·확인 불가로 나뉘고, 불일치가 있으면 표는 쓰되 종료 코드 5로 끝납니다. 짝의 양쪽(학습 전·후) 실행의 커밋, 판정 환경, 온도, 모델 새로 올림 여부가 다르면 함께 적습니다.
+
+이 비교에는 A/A 대조(같은 어댑터를 두 번 학습)와 평가 민감도 확인(평가 과제를 일부러 학습시킨 어댑터)이 없습니다. 계획은 `docs/audit-next-stages.md`에 있습니다.

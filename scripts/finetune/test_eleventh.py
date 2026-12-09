@@ -150,8 +150,8 @@ class CollectReportTest(unittest.TestCase):
         fold = collect.repair.base.assign_folds({"sum", "max", "min"}, 2, 1)
         self.assertIn("| java-sum | %d | 2 | 0 | 2 | 2 | 0 | 0 | 2 | 1 | 2 | +1 | 1 |" % fold["sum"], text)
         self.assertIn("| java-max | %d | 2 | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | +0 | 3 |" % fold["max"], text)
-        self.assertIn("| 기존 기록 | - | - | 1 | 1 |", text)
-        self.assertIn("| 배치 1 | 5 | 1 | 2 | 1 |", text)
+        self.assertIn("| 기존 기록 | - | - | - | - | 1 | 1 |", text)
+        self.assertIn("| 배치 1 | 5 | 1 | 1 | 0 | 2 | 1 |", text)
         # 한 번도 돌리지 않은 과제가 남아 있으면 그것이 다음 배치다.
         self.assertEqual(next_tasks, "python-sum")
         write_run(self.root / "b2", "n6", "python-sum", ["PASSED"], status="PASS_FIRST_TRY")
@@ -160,6 +160,28 @@ class CollectReportTest(unittest.TestCase):
         self.assertEqual(sorted(next_tasks.split(",")), ["java-max", "java-sum"])
         self.assertIn("- 아직 한 번도 돌리지 않은 과제 — 없음", text)
         self.assertIn("- 먼저: 공개 오답 뒤 바로 통과한 기록이 있고 자리가 남은 과제 — java-sum", text)
+
+    def test_a_new_batch_can_push_out_a_case_and_the_report_counts_it(self):
+        wrong = {1: [PUBLIC_WRONG]}
+        for number, body in enumerate(("w-a", "w-b", "w-c")):
+            write_run(self.root / "old", "o%d" % number, "java-sum", ["TESTS_FAILED", "PASSED"], {1: body, 2: "r"}, wrong)
+        before = {case["wrongBody"]: case["caseId"] for case in
+                  collect.repair.build([self.root / "old"], 2, 1, 3)["cases"]}
+        self.assertEqual(sorted(before), ["w-a", "w-b", "w-c"])
+        # 새 수정이 두 번 나오면 상한 3개 안에서 앞 순위가 되고, 한 번씩만 나온 기존 사례 하나가 밀려난다.
+        for number in range(2):
+            write_run(self.root / "b1", "n%d" % number, "java-sum", ["TESTS_FAILED", "PASSED"], {1: "w-new", 2: "r"}, wrong)
+        after = {case["wrongBody"]: case["caseId"] for case in
+                 collect.repair.build([self.root / "old", self.root / "b1"], 2, 1, 3)["cases"]}
+        self.assertIn("w-new", after)
+        gone = sorted(set(before.values()) - set(after.values()))
+        self.assertEqual(len(gone), 1)
+        text, data, _ = self.report(["b1"])
+        change = data["changesPerBatch"][0]
+        self.assertEqual((change["added"], change["dropped"], len(change["kept"])), ([after["w-new"]], gone, 2))
+        self.assertEqual((data["addedPerBatch"], data["cases"]), ([1], 3))          # 전체 수는 그대로 3이다
+        self.assertIn("| 배치 1 | 2 | 1 | 2 | 1 | 3 | 1 |", text)
+        self.assertIn("- 배치 1에서 탈락: %s" % gone[0], text)
 
     def test_stops_after_two_empty_batches_or_when_the_bar_is_met(self):
         wrong = {1: [PUBLIC_WRONG]}

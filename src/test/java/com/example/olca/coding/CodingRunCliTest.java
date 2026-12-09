@@ -36,6 +36,8 @@ class CodingRunCliTest {
     private HttpServer ollama;
     private final List<JsonNode> requests = new ArrayList<>();
     private final List<String> replies = new ArrayList<>();
+    /** null이면 가짜 서버가 done_reason을 주지 않는다. */
+    private volatile String doneReason;
 
     private static final String SUM_BODY =
             "```java\nint total = 0;\nfor (int value : input) {\n    total += value;\n}\nreturn total;\n```";
@@ -53,6 +55,9 @@ class CodingRunCliTest {
             }
             Map<String, Object> answer = new java.util.LinkedHashMap<>();
             answer.put("message", Map.of("role", "assistant", "content", reply));
+            if (doneReason != null) {
+                answer.put("done_reason", doneReason);
+            }
             boolean wantsLogprobs;
             synchronized (requests) {
                 wantsLogprobs = requests.get(requests.size() - 1).path("logprobs").asBoolean(false);
@@ -139,6 +144,46 @@ class CodingRunCliTest {
                 Path.of(result.path("runDirectory").asString(), "model-requests.json")));
         assertThat(sent.path("requests")).hasSize(2).allSatisfy(request ->
                 assertThat(request.path("freshModel").asBoolean()).isTrue());
+    }
+
+    @Test
+    void responseCutoffSignalsAreRecordedWithoutChangingTheVerdict() throws Exception {
+        doneReason = "length";
+        replies.add("```java\nreturn input.size();\n```");
+        replies.add("");
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+        int exit = CodingRunCli.run(arguments("--task", "java-sum", "--model", "test-model", "--no-evidence", "--quiet"),
+                new PrintStream(out, true, StandardCharsets.UTF_8), new PrintStream(new ByteArrayOutputStream()));
+
+        assertThat(exit).isZero();
+        JsonNode result = OBJECT_MAPPER.readTree(out.toString(StandardCharsets.UTF_8));
+        // 기록만 한다. 빈 응답은 전과 같이 형식 오류로 끝난다.
+        assertThat(result.path("status").asString()).isEqualTo("FAIL_AFTER_RETRY");
+        JsonNode sent = OBJECT_MAPPER.readTree(Files.readString(
+                Path.of(result.path("runDirectory").asString(), "model-requests.json")));
+        assertThat(sent.path("requests")).hasSize(2).allSatisfy(request -> {
+            assertThat(request.path("response").path("doneReasonProvided").asBoolean()).isTrue();
+            assertThat(request.path("response").path("doneReason").asString()).isEqualTo("length");
+            // 컨텍스트 크기는 요청에 지정하지 않았고, 그 사실이 남는다.
+            assertThat(request.path("numCtxSpecified").asBoolean()).isFalse();
+            assertThat(request.path("numCtx").isNull()).isTrue();
+            assertThat(request.path("options").has("num_ctx")).isFalse();
+        });
+        assertThat(requests).allSatisfy(request -> assertThat(request.path("options").has("num_ctx")).isFalse());
+        assertThat(sent.path("requests").get(0).path("response").path("emptyContent").asBoolean()).isFalse();
+        assertThat(sent.path("requests").get(1).path("response").path("emptyContent").asBoolean()).isTrue();
+
+        // 서버가 done_reason을 주지 않으면 '주지 않음'으로 구분해 남긴다.
+        doneReason = null;
+        out.reset();
+        CodingRunCli.run(arguments("--task", "java-sum", "--model", "test-model", "--no-evidence", "--quiet"),
+                new PrintStream(out, true, StandardCharsets.UTF_8), new PrintStream(new ByteArrayOutputStream()));
+        JsonNode plain = OBJECT_MAPPER.readTree(Files.readString(Path.of(
+                OBJECT_MAPPER.readTree(out.toString(StandardCharsets.UTF_8)).path("runDirectory").asString(),
+                "model-requests.json")));
+        assertThat(plain.path("requests").get(0).path("response").path("doneReasonProvided").asBoolean()).isFalse();
+        assertThat(plain.path("requests").get(0).path("response").path("doneReason").isNull()).isTrue();
     }
 
     @Test
@@ -272,7 +317,7 @@ class CodingRunCliTest {
 
         String summary = Files.readString(out.resolve("summary.md"));
         assertThat(summary).contains("- 모델 digest: abc123", "- 시드: 1234, 7 (온도 0)",
-                "기록된 실행 8회 중 집계 대상 실행 8회(답안 실행 전에 중단된 규칙 위반 포함), 제외 0회", "계획한 실행 8회 중 아직 기록이 없는 실행 0회",
+                "기록된 실행 8회 중 집계 대상 실행 8회(답안 실행 전에 중단된 규칙 위반 포함), 제외 0회", "예상 실행 8회 = 완료 8 + 제외 0 + 누락 0. 예상 목록에 없는 기록(계획 밖) 0회.",
                 "## 자체 검증 있음과 없음 비교",
                 "| test-model · 자체 검증+방향 | test-model | 근거 없음 | 2 | 최종 통과 | 2 | 0 | 0 | 0 |",
                 "| test-model · 자체 검증+방향 | 근거 있음 | 전체 |",

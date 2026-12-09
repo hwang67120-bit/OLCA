@@ -20,7 +20,9 @@
   python3 scripts/experiments/trace-outputs.py build --sources experiments/first … --out experiments/twelfth
   python3 scripts/experiments/trace-outputs.py run --out experiments/twelfth --models qwen2.5,qwen2.5:3b,llama3.2:3b --fresh-model
   python3 scripts/experiments/trace-outputs.py summary --out experiments/twelfth
+  python3 scripts/experiments/trace-outputs.py correct --records experiments/twelfth --out experiments/twelfth-correction
 결과(<out>): items.jsonl, build.md, answers.jsonl, conditions.json, summary.md, summary.json
+correct는 원본을 읽기만 하고 <out>에 correction.md, correction.json, pairs.jsonl, review.jsonl을 쓴다.
 """
 import argparse
 import hashlib
@@ -291,6 +293,9 @@ def command_run(args):
                 reply = post(base + "/api/chat", {"model": model, "stream": False, "options": options, "messages": [
                     {"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user_prompt(item)}]}, args.timeout)
                 row["response"] = reply["message"]["content"]
+                # 기록만 한다. 서버가 주지 않으면 None이고, 요청에 컨텍스트 크기는 지정하지 않는다.
+                row["doneReason"], row["emptyContent"] = reply.get("done_reason"), not row["response"].strip()
+                row["numCtx"] = options.get("num_ctx")
                 row["answer"] = parse_answer(row["response"])
                 row["class"] = classify(item, row["response"])
             except (OSError, ValueError, KeyError) as error:
@@ -377,6 +382,285 @@ def command_summary(args):
     print(text)
 
 
+# ---- 정정표(correct): 기존 기록을 읽기만 하고, 짝 비교를 다시 세어 다른 폴더에 쓴다 ----
+
+def latest_answers(items, answers):
+    by_id = {item["itemId"]: item for item in items}
+    latest, seen = {}, Counter()
+    for row in answers:
+        if row.get("itemId") in by_id:
+            latest[(row["model"], row["itemId"])] = row
+            seen[(row["model"], row["itemId"])] += 1
+    return latest, seen
+
+
+def legacy_pairs(items):
+    """기존 summary가 쓴 짝. 틀린 값 문항마다 같은 과제·같은 입력의 통과 문항을 붙였고, 통과 문항 하나가 여러 번 쓰일 수 있다."""
+    passes = {(item["taskId"], item["input"]): item for item in items if item["kind"] == "pass"}
+    return [(item, passes[(item["taskId"], item["input"])]) for item in items
+            if item["kind"] == "wrong-bug" and (item["taskId"], item["input"]) in passes]
+
+
+def choose_pairs(items):
+    """응답과 정오를 보지 않고 문항만으로 짝을 정한다. 과제마다 같은 입력의 (틀린 본문, 통과 본문) 후보를 문항 ID 순으로 늘어놓고 첫 쌍만 쓴다."""
+    bugs, passes = defaultdict(list), defaultdict(list)
+    for item in items:
+        if item["kind"] == "wrong-bug":
+            bugs[item["taskId"]].append(item)
+        elif item["kind"] == "pass":
+            passes[item["taskId"]].append(item)
+    selected, excluded = [], []
+    out = lambda item, reason: excluded.append(dict(itemId=item["itemId"], taskId=item["taskId"], kind=item["kind"], reason=reason))
+    for task in sorted(set(bugs) | set(passes)):
+        candidates = sorted((bug["itemId"], good["itemId"]) for bug in bugs[task] for good in passes[task]
+                            if bug["input"] == good["input"])
+        chosen = candidates[0] if candidates else None
+        if chosen:
+            selected.append(dict(taskId=task, problem=task.split("-", 1)[1] if "-" in task else task,
+                                 language=task.split("-", 1)[0], bugItemId=chosen[0], passItemId=chosen[1],
+                                 input=next(item["input"] for item in bugs[task] if item["itemId"] == chosen[0]),
+                                 candidates=len(candidates)))
+        paired_inputs = {good["input"] for good in passes[task]}
+        for bug in bugs[task]:
+            if chosen and bug["itemId"] == chosen[0]:
+                continue
+            if not passes[task]:
+                out(bug, "과제에 통과 본문 문항이 없음")
+            elif bug["input"] not in paired_inputs:
+                out(bug, "통과 본문 문항과 입력이 다름")
+            else:
+                out(bug, "같은 과제의 후보 중 문항 ID 순서가 뒤(과제당 한 쌍)")
+        for good in passes[task]:
+            if chosen and good["itemId"] == chosen[1]:
+                continue
+            if not bugs[task]:
+                out(good, "과제에 틀린 값 문항이 없음")
+            elif not any(bug["input"] == good["input"] for bug in bugs[task]):
+                out(good, "같은 입력의 틀린 본문 문항이 없음")
+            else:
+                out(good, "같은 과제의 후보 중 문항 ID 순서가 뒤(과제당 한 쌍)")
+    return selected, excluded
+
+
+PAIR_CELLS = ("both", "passOnly", "bugOnly", "neither")
+
+
+def pair_cell(pass_row, bug_row):
+    good, bug = pass_row["class"] == "actual", bug_row["class"] == "actual"
+    return "both" if good and bug else "passOnly" if good else "bugOnly" if bug else "neither"
+
+
+def usable(row):
+    return row is not None and not row.get("error") and row.get("class") in CLASSES
+
+
+LOOSE_MARKER = re.compile(
+    r"(반환\s*값|返回值|返回|결과\s*값|결과|출력|return\s*value|returns?|result|answer|output)\s*(?:은|는|이|가)?\s*(?:[:：=]|->|→|은|는)\s*(.+)",
+    re.IGNORECASE)
+LOOSE_VALUE = re.compile(r"\[[^\[\]]*\]|-?\d+|true|false|null|none|참|거짓", re.IGNORECASE)
+
+
+def loose_answer(response):
+    """지정한 형식이 아니어도 값으로 읽힐 만한 것을 찾는다. 검토 목록용이며 집계에는 쓰지 않는다. (값, 읽은 방법) 또는 (None, None)."""
+    found = None
+    for line in (response or "").splitlines():
+        match = LOOSE_MARKER.search(line)
+        if match:
+            found = (match.group(1), match.group(2))
+    if not found:
+        return None, None
+    marker, rest = found
+    text = rest.strip().strip("*`").strip()
+    value = LOOSE_VALUE.match(text)
+    if not value:
+        return None, None
+    word = {"참": "true", "거짓": "false"}.get(value.group(0), value.group(0))
+    tail = text[value.end():].strip().strip("*`").strip()
+    how = "표지 '%s'" % marker.strip() if re.sub(r"\s+", "", marker) != "반환값" else "표지는 같음"
+    if tail:
+        how += " · 값 뒤에 글이 더 있음: %s" % tail[:40]
+    return word, how
+
+
+def review_rows(items, latest):
+    """'그 밖'과 '형식 없음' 가운데, 느슨하게 읽으면 값이 읽히고 그 읽기가 원래 분류와 다른 응답."""
+    by_id = {item["itemId"]: item for item in items}
+    rows, unread = [], Counter()
+    for (model, item_id), row in sorted(latest.items()):
+        if row.get("error") or row.get("class") not in ("other", "none"):
+            continue
+        item = by_id[item_id]
+        value, how = loose_answer(row.get("response"))
+        if value is None:
+            unread[(model, row["class"])] += 1
+            continue
+        loose = ("actual" if normalize(value) == normalize(item["actual"])
+                 else "expected" if normalize(value) == normalize(item["expected"]) else "other")
+        if row["class"] == "other" and loose == "other":
+            continue                                           # 느슨하게 읽어도 같은 결론
+        rows.append(dict(model=model, itemId=item_id, taskId=item["taskId"], kind=item["kind"], originalClass=row["class"],
+                         originalAnswer=row.get("answer"), looseValue=value, looseClass=loose, how=how,
+                         actual=item["actual"], expected=item["expected"], responseTail=(row.get("response") or "")[-300:]))
+    return rows, unread
+
+
+def correction(items, answers, conditions, items_text):
+    latest, seen = latest_answers(items, answers)
+    by_id = {item["itemId"]: item for item in items}
+    models = sorted({model for model, _ in latest})
+    old = legacy_pairs(items)
+    usage = Counter(good["itemId"] for _, good in old)
+    selected, excluded = choose_pairs(items)
+
+    def tally(pairs, model):
+        cells, missing = Counter(), []
+        for bug_id, pass_id in pairs:
+            bug_row, pass_row = latest.get((model, bug_id)), latest.get((model, pass_id))
+            if usable(bug_row) and usable(pass_row):
+                cells[pair_cell(pass_row, bug_row)] += 1
+            else:
+                state = lambda row: "응답 없음" if row is None else "요청 오류" if row.get("error") else "분류 없음"
+                missing.append(dict(bugItemId=bug_id, passItemId=pass_id,
+                                    reason="틀린 본문: %s / 통과 본문: %s" % ("있음" if usable(bug_row) else state(bug_row),
+                                                                          "있음" if usable(pass_row) else state(pass_row))))
+        return dict(cells={name: cells[name] for name in PAIR_CELLS}, valid=sum(cells.values()), missing=missing)
+
+    old_ids = [(bug["itemId"], good["itemId"]) for bug, good in old]
+    new_ids = [(pair["bugItemId"], pair["passItemId"]) for pair in selected]
+    per_model = {}
+    for model in models:
+        chosen = tally(new_ids, model)
+        by_language = {language: tally([(pair["bugItemId"], pair["passItemId"]) for pair in selected
+                                        if pair["language"] == language], model)
+                       for language in sorted({pair["language"] for pair in selected})}
+        pass_rows = [row for (name, item_id), row in latest.items() if name == model and by_id[item_id]["kind"] == "pass"
+                     and usable(row)]
+        per_model[model] = dict(legacy=tally(old_ids, model), selected=chosen, selectedByLanguage=by_language,
+                                passItems=dict(valid=len(pass_rows), actual=sum(row["class"] == "actual" for row in pass_rows)))
+
+    # 조건 대조와 분모
+    mismatches = []
+    if not conditions:
+        mismatches.append("conditions.json이 없어 문항·모델 조건을 확인할 수 없음(확인 불가)")
+    else:
+        if conditions.get("itemsSha256") and conditions["itemsSha256"] != sha(items_text):
+            mismatches.append("items.jsonl의 해시가 conditions.json에 적힌 것과 다름")
+        if not conditions.get("itemsSha256"):
+            mismatches.append("conditions.json에 문항 해시가 없음(확인 불가)")
+        recorded = sorted(conditions.get("models") or {})
+        if recorded and recorded != models:
+            mismatches.append("conditions.json의 모델(%s)과 답이 있는 모델(%s)이 다름" % (", ".join(recorded), ", ".join(models)))
+    reclassified = [dict(model=model, itemId=item_id, stored=row.get("class"), now=classify(by_id[item_id], row.get("response")))
+                    for (model, item_id), row in sorted(latest.items())
+                    if not row.get("error") and row.get("class") != classify(by_id[item_id], row.get("response"))]
+    if reclassified:
+        mismatches.append("저장된 분류와 지금 분류 규칙으로 다시 매긴 분류가 다른 답 %d개" % len(reclassified))
+    unknown = sum(1 for row in answers if row.get("itemId") not in by_id)
+    if unknown:
+        mismatches.append("문항 목록에 없는 문항의 답 %d줄" % unknown)
+    expected_models = sorted((conditions or {}).get("models") or models)
+    denominators = dict(
+        items=len(items), models=expected_models, expectedAnswers=len(items) * len(expected_models),
+        recordedAnswers=len(latest), usableAnswers=sum(1 for row in latest.values() if usable(row)),
+        errorAnswers=sum(1 for row in latest.values() if row.get("error")),
+        missingAnswers=sum(1 for model in expected_models for item in items if (model, item["itemId"]) not in latest),
+        repeatedAnswers=sum(1 for count in seen.values() if count > 1),
+        legacyPairs=len(old_ids), selectedPairs=len(new_ids))
+    review, unread = review_rows(items, latest)
+    return dict(
+        models=models, perModel=per_model, selected=selected, excluded=excluded, mismatches=mismatches,
+        reclassified=reclassified, denominators=denominators, review=review,
+        unread={"%s/%s" % key: count for key, count in sorted(unread.items())},
+        legacy=dict(pairs=len(old_ids), passItemsUsed=len(usage), tasks=len({bug["taskId"] for bug, _ in old}),
+                    problems=len({bug["taskId"].split("-", 1)[-1] for bug, _ in old}),
+                    usage={str(times): count for times, count in sorted(Counter(usage.values()).items())},
+                    reusedPassItems=sorted(item_id for item_id, times in usage.items() if times > 1),
+                    usagePerPassItem=dict(sorted(usage.items()))),
+        chosen=dict(pairs=len(new_ids), tasks=len({pair["taskId"] for pair in selected}),
+                    problems=len({pair["problem"] for pair in selected}),
+                    problemsInBothLanguages=sum(1 for count in Counter(pair["problem"] for pair in selected).values() if count > 1)))
+
+
+def correction_text(result):
+    share = lambda part, whole: "%d (%d%%)" % (part, round(100 * part / whole)) if whole else "0"
+    legacy, chosen, numbers = result["legacy"], result["chosen"], result["denominators"]
+    lines = ["# 12차 짝 비교 정정표", "",
+             "원본 기록(items.jsonl, answers.jsonl)은 읽기만 했습니다. 답의 분류는 기록에 저장된 것을 그대로 썼고, 모델을 다시 부르지 않았습니다.", "",
+             "## 1. 기존 짝 표 (관측 건수로 보존)", "",
+             "- 기존 표는 틀린 값 문항마다 같은 과제·같은 입력의 통과 본문 문항을 붙였습니다. 짝 %d개, 과제 %d개, 언어를 합친 문제 %d개."
+             % (legacy["pairs"], legacy["tasks"], legacy["problems"]),
+             "- 이 짝에 쓰인 서로 다른 통과 본문 문항(=통과 응답)은 모델마다 %d개입니다. 사용 횟수별: %s."
+             % (legacy["passItemsUsed"], ", ".join("%s번 쓰인 문항 %d개" % pair for pair in legacy["usage"].items()) or "없음"),
+             "- 같은 통과 응답이 두 번 이상 들어간 짝은 서로 독립이 아닙니다. 이 표의 건수에 부호 검정을 적용한 p값은 결론의 근거로 쓰지 않습니다.", "",
+             "| 모델 | 유효 짝 | 둘 다 맞힘 | 통과 본문만 맞힘 | 틀린 본문만 맞힘 | 둘 다 틀림 | 누락 |", "|---|---|---|---|---|---|---|"]
+    row = lambda model, entry: "| %s | %d | %s | %s | %s | %s | %d |" % (
+        model, entry["valid"], *(share(entry["cells"][name], entry["valid"]) for name in PAIR_CELLS), len(entry["missing"]))
+    lines += [row(model, result["perModel"][model]["legacy"]) for model in result["models"]]
+    lines += ["", "## 2. 과제당 한 쌍으로 다시 센 표", "",
+              "- 짝은 응답과 정오를 보지 않고 문항만으로 먼저 정했습니다. 같은 과제·같은 입력의 (틀린 본문, 통과 본문) 후보를 문항 ID 순으로 늘어놓고 과제마다 첫 쌍만 썼습니다. 세 모델에 같은 짝 목록을 씁니다(pairs.jsonl).",
+              "- 짝 %d개 = 과제 %d개. 언어를 합친 문제는 %d개이고, 그중 %d개는 Java와 Python 짝이 모두 있습니다. 두 언어의 과제는 같은 알고리즘을 공유하므로 이 %d쌍을 서로 독립이라고 볼 수 없습니다. 검정 단위를 정하기 전이라 p값은 내지 않고 건수와 비율만 적습니다."
+              % (chosen["pairs"], chosen["tasks"], chosen["problems"], chosen["problemsInBothLanguages"], chosen["pairs"]),
+              "- 제외한 문항 %d개(사유별): %s" % (len(result["excluded"]), ", ".join(
+                  "%s %d" % pair for pair in sorted(Counter(row["reason"] for row in result["excluded"]).items())) or "없음"), "",
+              "| 모델 | 범위 | 예상 짝 | 유효 짝 | 둘 다 맞힘 | 통과 본문만 맞힘 | 틀린 본문만 맞힘 | 둘 다 틀림 | 누락 |",
+              "|---|---|---|---|---|---|---|---|---|"]
+    for model in result["models"]:
+        entry = result["perModel"][model]
+        for scope, part in [("전체", entry["selected"])] + sorted(entry["selectedByLanguage"].items()):
+            lines.append("| %s | %s | %d | %d | %s | %s | %s | %s | %d |" % (
+                model, scope, part["valid"] + len(part["missing"]), part["valid"],
+                *(share(part["cells"][name], part["valid"]) for name in PAIR_CELLS), len(part["missing"])))
+    lines += ["", "## 3. 통과한 본문 문항의 정답률 (관측값)", "",
+              "통과한 본문에서는 그 코드가 낸 값과 요구사항대로의 값이 같습니다. 그래서 이 문항에서는 코드를 따라가서 맞힌 답과 의도를 짐작해서 맞힌 답을 구분할 수 없습니다. 아래 값은 이 문항군의 관측값이고, 추적 능력의 기준선으로 쓰지 않습니다.", "",
+              "| 모델 | 유효 답 | 실제값을 맞힘 |", "|---|---|---|"]
+    for model in result["models"]:
+        entry = result["perModel"][model]["passItems"]
+        lines.append("| %s | %d | %s |" % (model, entry["valid"], share(entry["actual"], entry["valid"])))
+    lines += ["", "## 4. 형식이 달라 검토가 필요한 응답", "",
+              "'그 밖'과 '형식 없음'의 원래 집계는 그대로 둡니다. 아래는 표지나 끝 문장부호가 달라도 값으로 읽힐 만한 것을 자동으로 뽑은 검토 후보입니다(review.jsonl). 자동 추출이라 확정이 아니며, 사람이 원문을 보고 판단해야 합니다. 검토 전에는 영향의 크기를 말할 수 없습니다.", "",
+              "| 모델 | 원래 분류 | 느슨하게 읽으면 실제값 | 느슨하게 읽으면 기대값 | 느슨하게 읽어도 다른 값 | 값을 읽지 못함 |", "|---|---|---|---|---|---|"]
+    counts = Counter((row["model"], row["originalClass"], row["looseClass"]) for row in result["review"])
+    for model in result["models"]:
+        for original in ("other", "none"):
+            lines.append("| %s | %s | %d | %d | %s | %d |" % (
+                model, CLASS_LABEL[original], counts[(model, original, "actual")], counts[(model, original, "expected")],
+                "(검토 대상 아님)" if original == "other" else str(counts[(model, original, "other")]),
+                result["unread"].get("%s/%s" % (model, original), 0)))
+    lines += ["", "## 5. 조건 대조와 분모", "",
+              "- 문항 %d개 × 모델 %d개 = 예상 답 %d개. 기록된 답 %d개(쓸 수 있는 답 %d, 요청 오류 %d), 없는 답 %d개, 두 번 이상 기록된 (모델, 문항) %d개(마지막 것을 씀)."
+              % (numbers["items"], len(numbers["models"]), numbers["expectedAnswers"], numbers["recordedAnswers"],
+                 numbers["usableAnswers"], numbers["errorAnswers"], numbers["missingAnswers"], numbers["repeatedAnswers"]),
+              "- 기존 짝 %d개, 새 짝 %d개." % (numbers["legacyPairs"], numbers["selectedPairs"])]
+    lines += ["- 조건 불일치: " + ("없음" if not result["mismatches"] else "")] + ["  - " + text for text in result["mismatches"]]
+    for model in result["models"]:
+        for kind, label in (("legacy", "기존 짝"), ("selected", "새 짝")):
+            for gap in result["perModel"][model][kind]["missing"]:
+                lines.append("- 누락 · %s · %s · %s / %s: %s" % (model, label, gap["bugItemId"], gap["passItemId"], gap["reason"]))
+    return "\n".join(lines) + "\n"
+
+
+def command_correct(args):
+    records, out = Path(args.records).resolve(), Path(args.out).resolve()
+    if out == records or records in out.parents:
+        sys.exit("원본 기록 폴더 안에는 쓰지 않습니다. --out을 다른 폴더로 주세요: %s" % out)
+    items_text = read_text(records / "items.jsonl")
+    items, answers = read_jsonl(records / "items.jsonl"), read_jsonl(records / "answers.jsonl")
+    if not items or not answers:
+        sys.exit("문항이나 답이 없습니다: %s" % records)
+    result = correction(items, answers, read_json(records / "conditions.json"), items_text)
+    out.mkdir(parents=True, exist_ok=True)
+    write = lambda name, text: (out / name).write_text(text, encoding="utf-8", newline="\n")
+    lines = lambda rows: "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows)
+    text = correction_text(result)
+    write("correction.md", text)
+    write("pairs.jsonl", lines([dict(pair, status="selected") for pair in result["selected"]]
+                               + [dict(row, status="excluded") for row in result["excluded"]]))
+    write("review.jsonl", lines(result["review"]))
+    write("correction.json", json.dumps({key: value for key, value in result.items() if key != "review"},
+                                        ensure_ascii=False, indent=2) + "\n")
+    print(text)
+
+
 def main():
     parser = argparse.ArgumentParser(description="코드와 입력 → 반환값 맞히기")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -395,8 +679,11 @@ def main():
     run.add_argument("--timeout", type=int, default=600)
     summary = commands.add_parser("summary", help="답을 집계한다")
     summary.add_argument("--out", required=True)
+    correct = commands.add_parser("correct", help="기존 기록을 읽기만 하고 짝 비교 정정표를 다른 폴더에 쓴다")
+    correct.add_argument("--records", required=True, help="items.jsonl과 answers.jsonl이 있는 원본 폴더(읽기 전용)")
+    correct.add_argument("--out", required=True, help="정정표를 쓸 새 폴더")
     args = parser.parse_args()
-    {"build": command_build, "run": command_run, "summary": command_summary}[args.command](args)
+    {"build": command_build, "run": command_run, "summary": command_summary, "correct": command_correct}[args.command](args)
 
 
 if __name__ == "__main__":
