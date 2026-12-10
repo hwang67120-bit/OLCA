@@ -1,0 +1,670 @@
+{
+  "folder": "/home/mycom/work/olca-rerun-h3WWDymx/code/experiments/aa-2026-12-10/run1",
+  "runs": 800,
+  "runsWithoutRequestFile": [],
+  "requests": 1609,
+  "byKind": [
+    {
+      "model": "gemma2:2b",
+      "flow": "basic",
+      "kind": "answer",
+      "requests": 122,
+      "recorded": 122,
+      "cut": 0,
+      "atLimit": 0
+    },
+    {
+      "model": "gemma2:2b",
+      "flow": "diagnose",
+      "kind": "analysis",
+      "requests": 66,
+      "recorded": 66,
+      "cut": 1,
+      "atLimit": 1
+    },
+    {
+      "model": "gemma2:2b",
+      "flow": "diagnose",
+      "kind": "answer",
+      "requests": 122,
+      "recorded": 122,
+      "cut": 0,
+      "atLimit": 0
+    },
+    {
+      "model": "gemma2:2b",
+      "flow": "off",
+      "kind": "answer",
+      "requests": 73,
+      "recorded": 73,
+      "cut": 0,
+      "atLimit": 0
+    },
+    {
+      "model": "gemma2:2b",
+      "flow": "retry3",
+      "kind": "answer",
+      "requests": 119,
+      "recorded": 119,
+      "cut": 0,
+      "atLimit": 0
+    },
+    {
+      "model": "llama3.2:3b",
+      "flow": "basic",
+      "kind": "answer",
+      "requests": 106,
+      "recorded": 106,
+      "cut": 0,
+      "atLimit": 0
+    },
+    {
+      "model": "llama3.2:3b",
+      "flow": "diagnose",
+      "kind": "analysis",
+      "requests": 42,
+      "recorded": 42,
+      "cut": 19,
+      "atLimit": 20
+    },
+    {
+      "model": "llama3.2:3b",
+      "flow": "diagnose",
+      "kind": "answer",
+      "requests": 112,
+      "recorded": 112,
+      "cut": 0,
+      "atLimit": 0
+    },
+    {
+      "model": "llama3.2:3b",
+      "flow": "off",
+      "kind": "answer",
+      "requests": 70,
+      "recorded": 70,
+      "cut": 0,
+      "atLimit": 0
+    },
+    {
+      "model": "llama3.2:3b",
+      "flow": "retry3",
+      "kind": "answer",
+      "requests": 88,
+      "recorded": 88,
+      "cut": 0,
+      "atLimit": 0
+    },
+    {
+      "model": "qwen2.5",
+      "flow": "basic",
+      "kind": "answer",
+      "requests": 71,
+      "recorded": 71,
+      "cut": 0,
+      "atLimit": 0
+    },
+    {
+      "model": "qwen2.5",
+      "flow": "diagnose",
+      "kind": "analysis",
+      "requests": 9,
+      "recorded": 9,
+      "cut": 0,
+      "atLimit": 0
+    },
+    {
+      "model": "qwen2.5",
+      "flow": "diagnose",
+      "kind": "answer",
+      "requests": 66,
+      "recorded": 66,
+      "cut": 0,
+      "atLimit": 0
+    },
+    {
+      "model": "qwen2.5",
+      "flow": "off",
+      "kind": "answer",
+      "requests": 58,
+      "recorded": 58,
+      "cut": 0,
+      "atLimit": 0
+    },
+    {
+      "model": "qwen2.5",
+      "flow": "retry3",
+      "kind": "answer",
+      "requests": 66,
+      "recorded": 66,
+      "cut": 0,
+      "atLimit": 0
+    },
+    {
+      "model": "qwen2.5:3b",
+      "flow": "basic",
+      "kind": "answer",
+      "requests": 108,
+      "recorded": 108,
+      "cut": 0,
+      "atLimit": 0
+    },
+    {
+      "model": "qwen2.5:3b",
+      "flow": "diagnose",
+      "kind": "analysis",
+      "requests": 34,
+      "recorded": 34,
+      "cut": 3,
+      "atLimit": 3
+    },
+    {
+      "model": "qwen2.5:3b",
+      "flow": "diagnose",
+      "kind": "answer",
+      "requests": 109,
+      "recorded": 109,
+      "cut": 0,
+      "atLimit": 0
+    },
+    {
+      "model": "qwen2.5:3b",
+      "flow": "off",
+      "kind": "answer",
+      "requests": 68,
+      "recorded": 68,
+      "cut": 0,
+      "atLimit": 0
+    },
+    {
+      "model": "qwen2.5:3b",
+      "flow": "retry3",
+      "kind": "answer",
+      "requests": 100,
+      "recorded": 100,
+      "cut": 0,
+      "atLimit": 0
+    }
+  ],
+  "byRun": [
+    {
+      "model": "gemma2:2b",
+      "flow": "basic",
+      "hadCut": false,
+      "runs": 50,
+      "passed": 26
+    },
+    {
+      "model": "gemma2:2b",
+      "flow": "diagnose",
+      "hadCut": false,
+      "runs": 49,
+      "passed": 26
+    },
+    {
+      "model": "gemma2:2b",
+      "flow": "diagnose",
+      "hadCut": true,
+      "runs": 1,
+      "passed": 0
+    },
+    {
+      "model": "gemma2:2b",
+      "flow": "off",
+      "hadCut": false,
+      "runs": 50,
+      "passed": 26
+    },
+    {
+      "model": "gemma2:2b",
+      "flow": "retry3",
+      "hadCut": false,
+      "runs": 50,
+      "passed": 26
+    },
+    {
+      "model": "llama3.2:3b",
+      "flow": "basic",
+      "hadCut": false,
+      "runs": 50,
+      "passed": 32
+    },
+    {
+      "model": "llama3.2:3b",
+      "flow": "diagnose",
+      "hadCut": false,
+      "runs": 38,
+      "passed": 29
+    },
+    {
+      "model": "llama3.2:3b",
+      "flow": "diagnose",
+      "hadCut": true,
+      "runs": 12,
+      "passed": 1
+    },
+    {
+      "model": "llama3.2:3b",
+      "flow": "off",
+      "hadCut": false,
+      "runs": 50,
+      "passed": 34
+    },
+    {
+      "model": "llama3.2:3b",
+      "flow": "retry3",
+      "hadCut": false,
+      "runs": 50,
+      "passed": 35
+    },
+    {
+      "model": "qwen2.5",
+      "flow": "basic",
+      "hadCut": false,
+      "runs": 50,
+      "passed": 44
+    },
+    {
+      "model": "qwen2.5",
+      "flow": "diagnose",
+      "hadCut": false,
+      "runs": 50,
+      "passed": 47
+    },
+    {
+      "model": "qwen2.5",
+      "flow": "off",
+      "hadCut": false,
+      "runs": 50,
+      "passed": 45
+    },
+    {
+      "model": "qwen2.5",
+      "flow": "retry3",
+      "hadCut": false,
+      "runs": 50,
+      "passed": 45
+    },
+    {
+      "model": "qwen2.5:3b",
+      "flow": "basic",
+      "hadCut": false,
+      "runs": 50,
+      "passed": 33
+    },
+    {
+      "model": "qwen2.5:3b",
+      "flow": "diagnose",
+      "hadCut": false,
+      "runs": 48,
+      "passed": 32
+    },
+    {
+      "model": "qwen2.5:3b",
+      "flow": "diagnose",
+      "hadCut": true,
+      "runs": 2,
+      "passed": 0
+    },
+    {
+      "model": "qwen2.5:3b",
+      "flow": "off",
+      "hadCut": false,
+      "runs": 50,
+      "passed": 30
+    },
+    {
+      "model": "qwen2.5:3b",
+      "flow": "retry3",
+      "hadCut": false,
+      "runs": 50,
+      "passed": 30
+    }
+  ],
+  "cutRequests": [
+    {
+      "runId": "20261210T082722Z-java-smallest-missing-positive-3a4b14",
+      "model": "qwen2.5:3b",
+      "flow": "diagnose",
+      "taskId": "java-smallest-missing-positive",
+      "status": "FAIL_AFTER_RETRY",
+      "index": 3,
+      "purpose": "analysis-3",
+      "kind": "analysis",
+      "numPredict": 400,
+      "recorded": true,
+      "doneReason": "length",
+      "evalCount": 400,
+      "cut": true
+    },
+    {
+      "runId": "20261210T082722Z-java-smallest-missing-positive-3a4b14",
+      "model": "qwen2.5:3b",
+      "flow": "diagnose",
+      "taskId": "java-smallest-missing-positive",
+      "status": "FAIL_AFTER_RETRY",
+      "index": 5,
+      "purpose": "analysis-4",
+      "kind": "analysis",
+      "numPredict": 400,
+      "recorded": true,
+      "doneReason": "length",
+      "evalCount": 400,
+      "cut": true
+    },
+    {
+      "runId": "20261210T085338Z-python-most-frequent-c85b6c",
+      "model": "qwen2.5:3b",
+      "flow": "diagnose",
+      "taskId": "python-most-frequent",
+      "status": "FAIL_AFTER_RETRY",
+      "index": 1,
+      "purpose": "analysis-2",
+      "kind": "analysis",
+      "numPredict": 400,
+      "recorded": true,
+      "doneReason": "length",
+      "evalCount": 400,
+      "cut": true
+    },
+    {
+      "runId": "20261210T092906Z-java-most-frequent-1f5dad",
+      "model": "llama3.2:3b",
+      "flow": "diagnose",
+      "taskId": "java-most-frequent",
+      "status": "FAIL_AFTER_RETRY",
+      "index": 3,
+      "purpose": "analysis-3",
+      "kind": "analysis",
+      "numPredict": 400,
+      "recorded": true,
+      "doneReason": "length",
+      "evalCount": 400,
+      "cut": true
+    },
+    {
+      "runId": "20261210T094407Z-java-smallest-missing-positive-009ff3",
+      "model": "llama3.2:3b",
+      "flow": "diagnose",
+      "taskId": "java-smallest-missing-positive",
+      "status": "FAIL_AFTER_RETRY",
+      "index": 1,
+      "purpose": "analysis-2",
+      "kind": "analysis",
+      "numPredict": 400,
+      "recorded": true,
+      "doneReason": "length",
+      "evalCount": 400,
+      "cut": true
+    },
+    {
+      "runId": "20261210T094407Z-java-smallest-missing-positive-009ff3",
+      "model": "llama3.2:3b",
+      "flow": "diagnose",
+      "taskId": "java-smallest-missing-positive",
+      "status": "FAIL_AFTER_RETRY",
+      "index": 3,
+      "purpose": "analysis-3",
+      "kind": "analysis",
+      "numPredict": 400,
+      "recorded": true,
+      "doneReason": "length",
+      "evalCount": 400,
+      "cut": true
+    },
+    {
+      "runId": "20261210T095217Z-java-unique-only-c4418b",
+      "model": "llama3.2:3b",
+      "flow": "diagnose",
+      "taskId": "java-unique-only",
+      "status": "FAIL_AFTER_RETRY",
+      "index": 3,
+      "purpose": "analysis-3",
+      "kind": "analysis",
+      "numPredict": 400,
+      "recorded": true,
+      "doneReason": "length",
+      "evalCount": 400,
+      "cut": true
+    },
+    {
+      "runId": "20261210T095438Z-python-chunk-sums-82b129",
+      "model": "llama3.2:3b",
+      "flow": "diagnose",
+      "taskId": "python-chunk-sums",
+      "status": "FAIL_AFTER_RETRY",
+      "index": 5,
+      "purpose": "analysis-4",
+      "kind": "analysis",
+      "numPredict": 400,
+      "recorded": true,
+      "doneReason": "length",
+      "evalCount": 400,
+      "cut": true
+    },
+    {
+      "runId": "20261210T095739Z-python-count-distinct-c050c8",
+      "model": "llama3.2:3b",
+      "flow": "diagnose",
+      "taskId": "python-count-distinct",
+      "status": "FAIL_AFTER_RETRY",
+      "index": 3,
+      "purpose": "analysis-3",
+      "kind": "analysis",
+      "numPredict": 400,
+      "recorded": true,
+      "doneReason": "length",
+      "evalCount": 400,
+      "cut": true
+    },
+    {
+      "runId": "20261210T095739Z-python-count-distinct-c050c8",
+      "model": "llama3.2:3b",
+      "flow": "diagnose",
+      "taskId": "python-count-distinct",
+      "status": "FAIL_AFTER_RETRY",
+      "index": 5,
+      "purpose": "analysis-4",
+      "kind": "analysis",
+      "numPredict": 400,
+      "recorded": true,
+      "doneReason": "length",
+      "evalCount": 400,
+      "cut": true
+    },
+    {
+      "runId": "20261210T100022Z-python-dedupe-first-occurrence-7b62ac",
+      "model": "llama3.2:3b",
+      "flow": "diagnose",
+      "taskId": "python-dedupe-first-occurrence",
+      "status": "FAIL_AFTER_RETRY",
+      "index": 4,
+      "purpose": "analysis-4",
+      "kind": "analysis",
+      "numPredict": 400,
+      "recorded": true,
+      "doneReason": "length",
+      "evalCount": 400,
+      "cut": true
+    },
+    {
+      "runId": "20261210T100253Z-python-has-pair-sum-899804",
+      "model": "llama3.2:3b",
+      "flow": "diagnose",
+      "taskId": "python-has-pair-sum",
+      "status": "FAIL_AFTER_RETRY",
+      "index": 3,
+      "purpose": "analysis-3",
+      "kind": "analysis",
+      "numPredict": 400,
+      "recorded": true,
+      "doneReason": "length",
+      "evalCount": 400,
+      "cut": true
+    },
+    {
+      "runId": "20261210T100253Z-python-has-pair-sum-899804",
+      "model": "llama3.2:3b",
+      "flow": "diagnose",
+      "taskId": "python-has-pair-sum",
+      "status": "FAIL_AFTER_RETRY",
+      "index": 5,
+      "purpose": "analysis-4",
+      "kind": "analysis",
+      "numPredict": 400,
+      "recorded": true,
+      "doneReason": "length",
+      "evalCount": 400,
+      "cut": true
+    },
+    {
+      "runId": "20261210T100542Z-python-is-sorted-99a3b6",
+      "model": "llama3.2:3b",
+      "flow": "diagnose",
+      "taskId": "python-is-sorted",
+      "status": "FAIL_AFTER_RETRY",
+      "index": 3,
+      "purpose": "analysis-3",
+      "kind": "analysis",
+      "numPredict": 400,
+      "recorded": true,
+      "doneReason": "length",
+      "evalCount": 400,
+      "cut": true
+    },
+    {
+      "runId": "20261210T100542Z-python-is-sorted-99a3b6",
+      "model": "llama3.2:3b",
+      "flow": "diagnose",
+      "taskId": "python-is-sorted",
+      "status": "FAIL_AFTER_RETRY",
+      "index": 5,
+      "purpose": "analysis-4",
+      "kind": "analysis",
+      "numPredict": 400,
+      "recorded": true,
+      "doneReason": "length",
+      "evalCount": 400,
+      "cut": true
+    },
+    {
+      "runId": "20261210T101444Z-python-running-sum-4d657a",
+      "model": "llama3.2:3b",
+      "flow": "diagnose",
+      "taskId": "python-running-sum",
+      "status": "FAIL_AFTER_RETRY",
+      "index": 3,
+      "purpose": "analysis-3",
+      "kind": "analysis",
+      "numPredict": 400,
+      "recorded": true,
+      "doneReason": "length",
+      "evalCount": 400,
+      "cut": true
+    },
+    {
+      "runId": "20261210T101444Z-python-running-sum-4d657a",
+      "model": "llama3.2:3b",
+      "flow": "diagnose",
+      "taskId": "python-running-sum",
+      "status": "FAIL_AFTER_RETRY",
+      "index": 5,
+      "purpose": "analysis-4",
+      "kind": "analysis",
+      "numPredict": 400,
+      "recorded": true,
+      "doneReason": "length",
+      "evalCount": 400,
+      "cut": true
+    },
+    {
+      "runId": "20261210T101736Z-python-smallest-missing-positive-16d528",
+      "model": "llama3.2:3b",
+      "flow": "diagnose",
+      "taskId": "python-smallest-missing-positive",
+      "status": "FAIL_AFTER_RETRY",
+      "index": 2,
+      "purpose": "analysis-3",
+      "kind": "analysis",
+      "numPredict": 400,
+      "recorded": true,
+      "doneReason": "length",
+      "evalCount": 400,
+      "cut": true
+    },
+    {
+      "runId": "20261210T101902Z-python-sum-evens-afa2ac",
+      "model": "llama3.2:3b",
+      "flow": "diagnose",
+      "taskId": "python-sum-evens",
+      "status": "PASS_AFTER_FIX",
+      "index": 1,
+      "purpose": "analysis-2",
+      "kind": "analysis",
+      "numPredict": 400,
+      "recorded": true,
+      "doneReason": "length",
+      "evalCount": 400,
+      "cut": true
+    },
+    {
+      "runId": "20261210T101902Z-python-sum-evens-afa2ac",
+      "model": "llama3.2:3b",
+      "flow": "diagnose",
+      "taskId": "python-sum-evens",
+      "status": "PASS_AFTER_FIX",
+      "index": 3,
+      "purpose": "analysis-3",
+      "kind": "analysis",
+      "numPredict": 400,
+      "recorded": true,
+      "doneReason": "length",
+      "evalCount": 400,
+      "cut": true
+    },
+    {
+      "runId": "20261210T102100Z-python-swap-pairs-7920ca",
+      "model": "llama3.2:3b",
+      "flow": "diagnose",
+      "taskId": "python-swap-pairs",
+      "status": "FAIL_AFTER_RETRY",
+      "index": 3,
+      "purpose": "analysis-3",
+      "kind": "analysis",
+      "numPredict": 400,
+      "recorded": true,
+      "doneReason": "length",
+      "evalCount": 400,
+      "cut": true
+    },
+    {
+      "runId": "20261210T102100Z-python-swap-pairs-7920ca",
+      "model": "llama3.2:3b",
+      "flow": "diagnose",
+      "taskId": "python-swap-pairs",
+      "status": "FAIL_AFTER_RETRY",
+      "index": 5,
+      "purpose": "analysis-4",
+      "kind": "analysis",
+      "numPredict": 400,
+      "recorded": true,
+      "doneReason": "length",
+      "evalCount": 400,
+      "cut": true
+    },
+    {
+      "runId": "20261210T120556Z-python-swap-pairs-ea44d0",
+      "model": "gemma2:2b",
+      "flow": "diagnose",
+      "taskId": "python-swap-pairs",
+      "status": "FAIL_AFTER_RETRY",
+      "index": 1,
+      "purpose": "analysis-2",
+      "kind": "analysis",
+      "numPredict": 400,
+      "recorded": true,
+      "doneReason": "length",
+      "evalCount": 400,
+      "cut": true
+    }
+  ]
+}
