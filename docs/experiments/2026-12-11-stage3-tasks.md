@@ -54,3 +54,22 @@ Java의 `List<Integer>`에서 꺼낸 두 값을 `==`로 견주면 값이 아니�
 | `make-tasks.py --check` (기본, v2) | 둘 다 통과 |
 | 재채점 도구를 시험 전용 과제에 local 판정으로 끝까지 실행 | 통과(본문 2개, 판정 유지) |
 | Docker 판정에서의 재채점, 실제 기록에 대한 조사 | 돌리지 못함(이 환경에 Docker와 기록이 없음). Codex가 실행 |
+
+## 추가 (2026-12-11): 허용 연산 정책 2판과 새 버전 채택
+
+조사 결과(`2026-12-11-stage3-survey.md`)를 보고 두 가지를 정했습니다.
+
+1. **Python `raise` 허용을 정책 2판으로 따로 둡니다.** 기본은 1판 그대로라 기존 기록의 판정은 바뀌지 않습니다. 2판은 내장 예외의 `raise`만 더 허용합니다. 내용은 `docs/coding-task-run.md`의 "허용 연산 정책의 판"에 있습니다.
+2. **`java-is-palindrome`은 새 버전을 채택합니다.** 재채점은 1차 판정만 읽으므로, 이 과제만 새 버전으로 실제 실행해 최종 통과를 확인합니다.
+
+| 대상 | 변경 |
+|---|---|
+| `scripts/coding/answer-policy.py` | 두 번째 인자로 판을 받습니다(기본 1). 2판에서 `raise <내장 예외>`를 허용 |
+| `scripts/coding/sandbox-python.sh`, `judge-attempt.sh` | `ANSWER_POLICY_VERSION`을 정책 검사기로 넘기고 판정 폴더에 `policy-version.txt`를 남깁니다 |
+| 실행기(Java) | `--policy-version <1\|2>`. 판정기가 주변 환경 변수와 관계없이 정한 값을 넘깁니다 |
+| `run-matrix.py` | `--policy-version`. `conditions.json`에 기록하고, 판이 다르면 같은 폴더에 이어 돌리지 않습니다 |
+| `rejudge.py` | `--policy-version`, `--tasks`, `--only-outcomes`(그 판정을 받은 적 있는 본문만 다시 채점) |
+
+막혔던 답안은 실행된 적이 없으므로, 2판에서 통과하는지는 재채점해야 압니다. 모델 요청은 판과 관계없이 같아서 1차 답안은 그대로이고, 재채점 결과가 1차 판정에 대해서는 새로 돌린 것과 같습니다. 재시도까지의 최종 통과는 새로 돌려야 압니다.
+
+추가 검증: 시험 전용 과제(`python-sum`)에서 1판은 `raise`가 든 답을 규칙 위반으로 끝내고, 2판은 통과시키며, 2판에서도 항상 예외를 던지는 답은 테스트 실패, `SystemExit`를 던지는 답은 규칙 위반으로 끝나는 것을 확인했습니다. Python 단위 테스트 29개, Gradle `*CodingRun*` 통과.

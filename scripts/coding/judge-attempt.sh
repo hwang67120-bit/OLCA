@@ -44,6 +44,14 @@ LANGUAGE="$(prop language)"
 
 printf '%s\n' "$RUNTIME" > "$OUT_DIR/runtime.txt"
 
+# 허용 연산 정책의 판. 1이 기본이고, 2는 Python 답안의 raise(내장 예외)를 추가로 허용한다.
+export ANSWER_POLICY_VERSION="${ANSWER_POLICY_VERSION:-1}"
+case "$ANSWER_POLICY_VERSION" in
+  1|2) ;;
+  *) echo "Unknown ANSWER_POLICY_VERSION: $ANSWER_POLICY_VERSION" >&2; exit 2 ;;
+esac
+printf '%s\n' "$ANSWER_POLICY_VERSION" > "$OUT_DIR/policy-version.txt"
+
 # 진행 표시용. 판정에는 쓰이지 않는다.
 stage() {
   printf '%s\n' "$1" >> "$OUT_DIR/stage.txt"
@@ -146,6 +154,7 @@ case "$RUNTIME" in
     # 답안 실행 단계: 템플릿과 실행 도우미, 입력 파일만 보인다. 기대값(cases)과 결과 폴더는 마운트하지 않는다.
     RUN_ARGS=(
       "${COMMON_ARGS[@]}"
+      -e "ANSWER_POLICY_VERSION=$ANSWER_POLICY_VERSION"
       -v "$TASK_DIR/$ANSWER_NAME:/harness/$ANSWER_NAME:ro"
       -v "$TASK_DIR/$RUNNER_NAME:/harness/$RUNNER_NAME:ro"
       -v "$SANDBOX_SCRIPT:/sandbox/$SANDBOX_NAME:ro"

@@ -12,7 +12,7 @@ from pathlib import Path
 
 PASSED = ("PASS_FIRST_TRY", "PASS_AFTER_FIX")
 SETUP_KEYS = ("commit", "uncommittedChanges", "models", "ollamaVersion", "temperature",
-              "runtime", "seeds", "freshModel", "selfCheckFixes", "tasksDir", "taskDigests")
+              "runtime", "seeds", "freshModel", "selfCheckFixes", "tasksDir", "taskDigests", "policyVersion")
 
 
 def flow_of(run):

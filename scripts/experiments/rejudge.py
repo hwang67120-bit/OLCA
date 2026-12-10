@@ -59,8 +59,8 @@ def prompt_differences(original, changed, task):
                   "added": sum(r not in a for r in b), "original": len(a), "changed": len(b)}
 
 
-def collect(records, tasks):
-    """(과제, 본문 해시) → 본문과 그 본문이 나온 시도들."""
+def collect(records, tasks, only_outcomes=None):
+    """(과제, 본문 해시) → 본문과 그 본문이 나온 시도들. only_outcomes를 주면 그 판정을 받은 적 있는 본문만 남긴다."""
     bodies, skipped = {}, Counter()
     for folder in records:
         for result_file in sorted(Path(folder).glob("coding-runs/*/result.json")):
@@ -86,6 +86,11 @@ def collect(records, tasks):
                                           "attempt": attempt.get("attempt"), "outcome": attempt.get("outcome"),
                                           "holdoutFailed": attempt.get("holdoutFailed"),
                                           "publicFailed": attempt.get("publicFailed")})
+    if only_outcomes:
+        kept = {key: entry for key, entry in bodies.items()
+                if any(a["outcome"] in only_outcomes for a in entry["attempts"])}
+        skipped["고른 판정을 받은 적 없는 본문"] += len(bodies) - len(kept)
+        bodies = kept
     return bodies, skipped
 
 
@@ -97,7 +102,8 @@ def judge(args, class_path, task, body, work):
     command = ["java", "-cp", class_path, "com.example.olca.coding.cli.CodingRunCli", "--task", task,
                "--inject-1", str(response), "--inject-2", str(response), "--no-evidence",
                "--runtime", args.runtime, "--quiet", "--root", str(ROOT),
-               "--tasks-dir", str(Path(args.tasks_dir).resolve()), "--runs-dir", str(work / "coding-runs")]
+               "--tasks-dir", str(Path(args.tasks_dir).resolve()), "--runs-dir", str(work / "coding-runs"),
+               "--policy-version", args.policy_version]
     try:
         done = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=args.run_timeout)
         lines = [l for l in done.stdout.decode("utf-8", errors="replace").splitlines() if l.startswith("{")]
@@ -113,7 +119,9 @@ def judge(args, class_path, task, body, work):
 def summarize(rows, differences, skipped, args):
     out = ["# 저장된 답안의 재채점", "",
            "원본 기록: %s" % ", ".join("`%s`" % r for r in args.records),
-           "새 과제 폴더: `%s` · 기준 과제 폴더: `%s` · 판정 환경: %s" % (args.tasks_dir, args.original_tasks_dir, args.runtime),
+           "새 과제 폴더: `%s` · 기준 과제 폴더: `%s` · 판정 환경: %s · 허용 연산 정책 %s판%s" % (
+               args.tasks_dir, args.original_tasks_dir, args.runtime, args.policy_version,
+               " · 고른 원래 판정: " + args.only_outcomes if args.only_outcomes else ""),
            "", "모델은 부르지 않았고, 저장된 본문을 그대로 넣어 1차 판정만 읽었습니다. 같은 본문은 한 번만 채점했습니다.", "",
            "## 과제 버전 대조", "",
            "| 과제 | 모델 요청에 들어가는 것 | 사례 수(기준 → 새) | 유지 | 삭제 | 추가 |", "|---|---|---|---:|---:|---:|"]
@@ -150,8 +158,12 @@ def summarize(rows, differences, skipped, args):
         out.append("없음.")
     out += ["", "## 원래 통과하지 못했다가 새 버전에서 통과한 본문", ""]
     gained = [r for r in rows if "PASSED" not in r["originalOutcomes"] and r["outcome"] == "PASSED"]
-    out += ["%d개. 사례를 더하기만 했다면 0이어야 합니다." % len(gained)]
-    out += ["- %s %s" % (r["taskId"], r["sha256"][:12]) for r in gained]
+    out += ["%d개. 사례를 더하기만 했다면 0이어야 하고, 허용 연산을 넓혔다면 막혔던 본문이 여기에 나옵니다." % len(gained)]
+    if gained:
+        out += ["", "| 과제 | 본문 SHA-256 앞 12자 | 원래 판정별 시도 수 | 예시 실행 id (시도) |", "|---|---|---|---|"]
+        out += ["| %s | %s | %s | %s (%s) |" % (
+            r["taskId"], r["sha256"][:12], ", ".join("%s %d" % item for item in sorted(r["originalOutcomes"].items())),
+            r["attempts"][0]["runId"], r["attempts"][0]["attempt"]) for r in gained]
     out += ["", "## 다시 채점하지 못한 것", ""]
     errors = [r for r in rows if r["outcome"] in ("RUN_ERROR", "ENVIRONMENT_ERROR")]
     out += ["재채점 중 환경 문제로 판정을 얻지 못한 본문 %d개." % len(errors)]
@@ -172,6 +184,10 @@ def main(argv=None):
     parser.add_argument("--runtime", choices=("docker", "local"), default="docker")
     parser.add_argument("--classpath", default="")
     parser.add_argument("--run-timeout", type=int, default=600)
+    parser.add_argument("--policy-version", choices=("1", "2"), default="1", help="허용 연산 정책의 판 (기본 1)")
+    parser.add_argument("--tasks", default="", help="쉼표로 구분한 과제 id. 비우면 과제 폴더 전체")
+    parser.add_argument("--only-outcomes", default="",
+                        help="쉼표로 구분한 원래 판정. 주면 그 판정을 받은 적 있는 본문만 다시 채점 (예: OPERATION_BLOCKED,RULE_VIOLATION)")
     args = parser.parse_args(argv)
     out = Path(args.out).resolve()
     for folder in args.records:
@@ -186,8 +202,16 @@ def main(argv=None):
         print("--out 폴더가 비어 있지 않습니다: %s" % out, file=sys.stderr)
         return 2
     tasks = task_names(args.tasks_dir)
+    if args.tasks:
+        chosen = [t.strip() for t in args.tasks.split(",") if t.strip()]
+        unknown = [t for t in chosen if t not in tasks]
+        if unknown:
+            print("과제 폴더에 없는 과제: %s" % ", ".join(unknown), file=sys.stderr)
+            return 2
+        tasks = chosen
+    only = set(o.strip() for o in args.only_outcomes.split(",") if o.strip())
     differences = {task: prompt_differences(args.original_tasks_dir, args.tasks_dir, task) for task in tasks}
-    bodies, skipped = collect(args.records, set(tasks))
+    bodies, skipped = collect(args.records, set(tasks), only)
     class_path = args.classpath or matrix().classpath()
     out.mkdir(parents=True, exist_ok=True)
     rows = []

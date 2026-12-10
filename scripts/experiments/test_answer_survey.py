@@ -131,12 +131,23 @@ class RejudgeTest(unittest.TestCase):
 
         class Args:
             records, tasks_dir, original_tasks_dir, runtime = ["x"], "v2", "v1", "docker"
+            policy_version, only_outcomes = "1", ""
 
         text = rejudge.summarize(rows, {"java-sum": ([], {"kept": 2, "removed": 0, "added": 1, "original": 2, "changed": 3})},
                                  {}, Args)
         self.assertIn("| java-sum | PASSED | TESTS_FAILED | 1 | 3 | 1 |", text)
         self.assertIn("| java-sum | aaaaaaaaaaaa | TESTS_FAILED | 0 | 2 | 3 | 1 | r1 (1) |", text)
-        self.assertIn("0개. 사례를 더하기만 했다면 0이어야 합니다.", text)
+        self.assertIn("0개. 사례를 더하기만 했다면 0이어야 하고", text)
+
+    def test_can_keep_only_bodies_that_once_got_a_chosen_outcome(self):
+        with tempfile.TemporaryDirectory() as root:
+            record(root, "r1", "python-sum", "FAIL_AFTER_RETRY", [("OPERATION_BLOCKED", "raise ValueError()", "Raise"),
+                                                                 ("TESTS_FAILED", "return 0", None)])
+            record(root, "r2", "python-sum", "RULE_VIOLATION", [("RULE_VIOLATION", "raise ValueError()", "Raise")])
+            bodies, skipped = rejudge.collect([root], {"python-sum"}, {"OPERATION_BLOCKED", "RULE_VIOLATION"})
+        self.assertEqual(1, len(bodies))
+        self.assertEqual(2, len(next(iter(bodies.values()))["attempts"]))
+        self.assertEqual(1, skipped["고른 판정을 받은 적 없는 본문"])
 
 
 if __name__ == "__main__":

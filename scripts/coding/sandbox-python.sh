@@ -32,7 +32,7 @@ cp "$ANSWER_FILE" "$WORK/src/$ANSWER_NAME" || exit 10
 cp "$HARNESS_DIR/$RUNNER_NAME" "$WORK/src/" || exit 10
 (cd "$WORK/src" && compile_check "$ANSWER_NAME") > "$RUN_DIR/compile.log" 2>&1 || exit 20
 
-python3 -I -B "$(dirname "$0")/answer-policy.py" "$WORK/src/$ANSWER_NAME" > "$RUN_DIR/policy.log" 2>&1
+python3 -I -B "$(dirname "$0")/answer-policy.py" "$WORK/src/$ANSWER_NAME" "${ANSWER_POLICY_VERSION:-1}" > "$RUN_DIR/policy.log" 2>&1
 status=$?
 case "$status" in
   0) ;;

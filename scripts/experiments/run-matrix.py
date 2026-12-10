@@ -64,6 +64,8 @@ def parse_arguments():
     parser.add_argument("--evidence-dir", default=str(ROOT / "coding-evidence"))
     parser.add_argument("--classpath", default="", help="비우면 gradle에서 얻는다")
     parser.add_argument("--run-timeout", type=int, default=1800, help="실행 하나의 제한 시간(초)")
+    parser.add_argument("--policy-version", choices=("1", "2"), default="1",
+                        help="허용 연산 정책의 판 (기본 1). 2는 Python 답안의 raise(내장 예외)를 추가로 허용")
     parser.add_argument("--summarize-only", action="store_true", help="새로 돌리지 않고 runs.jsonl만 집계")
     parser.add_argument("--summary-out", default="",
                         help="--summarize-only와 함께: 집계 결과를 쓸 다른 폴더. 주면 --out 폴더는 읽기만 한다(기존 summary를 덮어쓰지 않음)")
@@ -221,6 +223,8 @@ def run_one(args, class_path, model, evidence, task, seed, runs_dir, fixed, self
                "--runtime", args.runtime, "--quiet",
                "--root", str(ROOT), "--tasks-dir", args.tasks_dir, "--runs-dir", str(runs_dir),
                "--evidence-dir", args.evidence_dir]
+    if args.policy_version != "1":
+        command += ["--policy-version", args.policy_version]
     if not evidence:
         command.append("--no-evidence")
     if retries_of(self_check):
@@ -777,6 +781,7 @@ def main():
                  "seeds": seeds, "temperature": args.temperature or 0, "runtime": args.runtime, "tasks": tasks,
                  "evidence": args.evidence, "selfCheck": args.self_check, "selfCheckFixes": args.self_check_fixes,
                  "freshModel": args.fresh_model, "ollamaUrl": args.ollama_url,
+                 "policyVersion": args.policy_version,
                  "tasksDir": Path(args.tasks_dir).name, "taskDigests": task_digests(args.tasks_dir, tasks)}
         plan = [tuple(item) for item in plan_keys(models, tasks, seeds, evidence_options, self_check_options)]
         invocation = {name: fixed[name] for name in ("commit", "uncommittedChanges", "models", "ollamaVersion", "ollamaUrl",
@@ -809,9 +814,10 @@ def main():
                     print("주의: 이전 실행의 %s이(가) 기록돼 있지 않아 대조할 수 없습니다(확인 불가)." % title, file=sys.stderr)
                 elif before[name] != fixed[name]:
                     print("알림: 이전 실행과 %s이(가) 다릅니다. 예상 실행 목록에 이번 조합을 더합니다." % title, file=sys.stderr)
-            changed = [name for name in ("commit", "models", "seeds", "runtime", "selfCheckFixes", "freshModel", "temperature")
+            changed = [name for name in ("commit", "models", "seeds", "runtime", "selfCheckFixes", "freshModel", "temperature",
+                                         "policyVersion")
                        if before.get(name, fixed[name] if name == "selfCheckFixes" else False if name == "freshModel"
-                                     else None) != fixed[name]]
+                                     else "1" if name == "policyVersion" else None) != fixed[name]]
             if changed:
                 sys.exit("이 폴더의 이전 실행과 조건이 다릅니다(%s). 짝 비교가 섞이지 않게 다른 --out 폴더를 쓰세요."
                          % ", ".join(changed))

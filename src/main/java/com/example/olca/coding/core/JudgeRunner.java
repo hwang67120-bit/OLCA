@@ -35,11 +35,28 @@ public final class JudgeRunner {
     private final Path projectRoot;
     private final String runtime;
     private final long timeoutSeconds;
+    private final String policyVersion;
 
     public JudgeRunner(Path projectRoot, String runtime, long timeoutSeconds) {
+        this(projectRoot, runtime, timeoutSeconds, "1");
+    }
+
+    private JudgeRunner(Path projectRoot, String runtime, long timeoutSeconds, String policyVersion) {
         this.projectRoot = projectRoot.toAbsolutePath().normalize();
         this.runtime = runtime;
         this.timeoutSeconds = timeoutSeconds;
+        this.policyVersion = policyVersion;
+    }
+
+    /**
+     * 허용 연산 정책의 판을 바꾼 판정기. 1이 기본이고 2는 Python 답안의 raise(내장 예외)를 추가로 허용한다.
+     * 주변 환경 변수와 관계없이 여기서 정한 값이 판정 스크립트로 넘어간다.
+     */
+    public JudgeRunner withPolicyVersion(String version) {
+        if (!"1".equals(version) && !"2".equals(version)) {
+            throw new IllegalArgumentException("정책 판은 1 또는 2여야 합니다: " + version);
+        }
+        return new JudgeRunner(projectRoot, runtime, timeoutSeconds, version);
     }
 
     public JudgeOutcome judge(CodingTask task, Path answerFile, Path outDir) {
@@ -82,6 +99,7 @@ public final class JudgeRunner {
                 builder.environment().put("JUDGE_RUN_IMAGE_TAG", runImageTag(imagePin));
             }
             builder.environment().put("JUDGE_RUNTIME", runtime);
+            builder.environment().put("ANSWER_POLICY_VERSION", policyVersion);
 
             Process process = builder.start();
             long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(timeoutSeconds);

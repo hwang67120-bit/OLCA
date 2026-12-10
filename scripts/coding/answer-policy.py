@@ -1,4 +1,10 @@
-"""Allow data operations in the task function, before importing any answer code."""
+"""Allow data operations in the task function, before importing any answer code.
+
+  answer-policy.py <answer file> [policy version]
+
+Version 1 (default) is the policy every record before 2026-12-11 was judged with.
+Version 2 additionally allows `raise` of a built-in exception (Java answers could always `throw`).
+"""
 import ast
 import builtins
 import sys
@@ -18,7 +24,32 @@ METHODS = set("add append extend insert remove pop clear copy update count index
               "discard union intersection difference items keys values get setdefault fromkeys".split())
 
 
+# 정책 2판에서만: raise로 던질 수 있는 내장 예외. 프로세스를 끝내는 종류(SystemExit 등)는 넣지 않는다.
+RAISABLE = set(name for name, value in vars(builtins).items()
+               if isinstance(value, type) and issubclass(value, Exception))
+
+
+POLICY_VERSION = 1
+
+
+def check_raise(node, functions):
+    """raise <내장 예외> 또는 raise <내장 예외>(인자...) 만 허용한다. 인자는 평소 규칙으로 검사한다."""
+    for target in (node.exc, node.cause):
+        if target is None:
+            continue
+        call = target if isinstance(target, ast.Call) else None
+        name = call.func if call else target
+        if not isinstance(name, ast.Name) or name.id not in RAISABLE:
+            raise ValueError("raise of unsupported exception")
+        if call:
+            for child in list(call.args) + list(call.keywords):
+                check(child, functions)
+
+
 def check(node, functions):
+    if POLICY_VERSION >= 2 and isinstance(node, ast.Raise):
+        check_raise(node, functions)
+        return
     if not isinstance(node, NODES):
         raise ValueError(type(node).__name__)
     if isinstance(node, ast.FunctionDef) and node.decorator_list:
@@ -37,6 +68,12 @@ def check(node, functions):
 
 
 def main():
+    global POLICY_VERSION
+    version = sys.argv[2] if len(sys.argv) > 2 else "1"
+    if version not in ("1", "2"):
+        print("Unknown answer policy version:", version, file=sys.stderr)
+        return 2
+    POLICY_VERSION = int(version)
     module = ast.parse(Path(sys.argv[1]).read_bytes())
     try:
         if len(module.body) != 1 or not isinstance(module.body[0], ast.FunctionDef):

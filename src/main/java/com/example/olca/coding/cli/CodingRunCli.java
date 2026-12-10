@@ -49,6 +49,7 @@ public final class CodingRunCli {
                                       달라지는 영향을 없앤다(느려진다)
               --seed <정수>           모델 요청에 넣을 시드 (기본 42). 실제로 보낸 값은 model-requests.json에 남는다
               --temperature <실수>    모델 요청의 온도 (기본 0). 0이면 시드를 바꿔도 응답이 같다. 서로 다른 답안을 모을 때만 올린다
+              --policy-version <1|2>  허용 연산 정책의 판 (기본 1). 2는 Python 답안의 raise를 추가로 허용
               --inject-1 <파일>       1차 답안을 모델 대신 이 파일의 응답으로 대체 (검증용)
               --inject-2 <파일>       2차 답안을 대체
               --root <폴더>           저장소 루트 (기본: 현재 폴더)
@@ -74,7 +75,7 @@ public final class CodingRunCli {
                 String name = args[index];
                 switch (name) {
                     case "--no-evidence", "--quiet", "--self-check", "--fresh-model" -> options.put(name, "true");
-                    case "--task", "--model", "--seed", "--temperature", "--self-check-fixes", "--self-check-mode", "--fix-from", "--retries", "--ollama-url", "--runtime", "--inject-1", "--inject-2", "--root",
+                    case "--task", "--model", "--seed", "--temperature", "--self-check-fixes", "--self-check-mode", "--fix-from", "--retries", "--ollama-url", "--runtime", "--policy-version", "--inject-1", "--inject-2", "--root",
                          "--tasks-dir", "--runs-dir", "--evidence-dir" -> {
                         if (++index >= args.length) {
                             throw new IllegalArgumentException(name + " 뒤에 값이 필요합니다.");
@@ -133,7 +134,8 @@ public final class CodingRunCli {
             CodingRunner runner = new CodingRunner(
                     directory(options, "--tasks-dir", root, "coding-tasks"),
                     directory(options, "--runs-dir", root, "coding-runs"),
-                    new JudgeRunner(root, runtime, 600), runtime, evidence);
+                    new JudgeRunner(root, runtime, 600).withPolicyVersion(options.getOrDefault("--policy-version", "1")),
+                    runtime, evidence);
             if (options.containsKey("--self-check")) {
                 try {
                     runner = runner.withSelfCheck(Integer.parseInt(options.getOrDefault("--self-check-fixes", "3")),

@@ -247,6 +247,32 @@ class CodingRunnerTest {
     }
 
     @Test
+    void secondPolicyVersionAllowsPythonAnswersToRaiseBuiltInExceptionsAndTheDefaultStillBlocksThem() throws Exception {
+        String guarded = "```python\nif len(values) > 1000:\n    raise ValueError(\"too long\")\nreturn sum(values)\n```";
+        String always = "```python\nraise ValueError(\"no\")\n```";
+        String exits = "```python\nif len(values) > 1000:\n    raise SystemExit(1)\nreturn sum(values)\n```";
+
+        CodingRunResult first = run(TEST_TASKS, "python-sum", "local", guarded);
+        assertThat(first.status()).isEqualTo(Status.RULE_VIOLATION);
+        assertThat(first.detail()).contains("Raise");
+
+        CodingRunner second = new CodingRunner(TEST_TASKS, runsRoot,
+                new JudgeRunner(PROJECT_ROOT, "local", 120).withPolicyVersion("2"), "local");
+        CodingRunResult allowed = second.run("python-sum", new RecordingProvider(guarded));
+        assertThat(allowed.status()).isEqualTo(Status.PASS_FIRST_TRY);
+        assertThat(Files.readString(runDir(allowed).resolve("attempt-1/judge/policy-version.txt")).strip()).isEqualTo("2");
+
+        // 허용은 실행까지만이다. 요구한 값을 돌려주지 않고 예외를 던지면 테스트에서 떨어진다.
+        CodingRunResult thrown = second.run("python-sum", new RecordingProvider(always, always));
+        assertThat(thrown.status()).isEqualTo(Status.FAIL_AFTER_RETRY);
+        assertThat(thrown.attempts().get(0).outcome()).isEqualTo("TESTS_FAILED");
+
+        CodingRunResult blocked = second.run("python-sum", new RecordingProvider(exits));
+        assertThat(blocked.status()).isEqualTo(Status.RULE_VIOLATION);
+        assertThat(blocked.detail()).contains("raise of unsupported exception");
+    }
+
+    @Test
     void realTaskWithTwoArgumentsReportsBothInFeedback() throws Exception {
         String unchanged = "```java\nreturn new ArrayList<>(input);\n```";
         CodingRunResult result = run(REAL_TASKS, "java-rotate-left", "local", unchanged, unchanged);
