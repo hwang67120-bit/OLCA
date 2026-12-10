@@ -1,0 +1,149 @@
+{
+  "commit": "6cd1a11fa3141c74a3f09c440efdda8ed7f1dd74",
+  "uncommittedChanges": false,
+  "models": {
+    "qwen2.5": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+    "qwen2.5:3b": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+    "llama3.2:3b": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+    "gemma2:2b": "8ccf136fdd5298f3ffe2d69862750ea7fb56555fa4d5b18c04e3fa4d82ee09d7"
+  },
+  "ollamaVersion": "0.40.21",
+  "seeds": [
+    101
+  ],
+  "temperature": 0,
+  "runtime": "docker",
+  "tasks": [
+    "java-is-palindrome"
+  ],
+  "evidence": "off",
+  "selfCheck": "off,retry3,basic,diagnose",
+  "selfCheckFixes": 3,
+  "freshModel": true,
+  "ollamaUrl": "http://192.168.0.6:11434",
+  "policyVersion": "1",
+  "tasksDir": "coding-tasks-v2",
+  "taskDigests": {
+    "java-is-palindrome": "a68a7124d0116f93b73e1a188bd6bcc2093f1beeb75f76a2a1c27d5fdd2b26a7"
+  },
+  "plan": [
+    [
+      "qwen2.5",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "java-is-palindrome",
+      "101"
+    ]
+  ],
+  "invocations": [
+    {
+      "commit": "6cd1a11fa3141c74a3f09c440efdda8ed7f1dd74",
+      "uncommittedChanges": false,
+      "models": {
+        "qwen2.5": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+        "qwen2.5:3b": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+        "llama3.2:3b": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+        "gemma2:2b": "8ccf136fdd5298f3ffe2d69862750ea7fb56555fa4d5b18c04e3fa4d82ee09d7"
+      },
+      "ollamaVersion": "0.40.21",
+      "ollamaUrl": "http://192.168.0.6:11434",
+      "tasks": [
+        "java-is-palindrome"
+      ],
+      "evidence": "off",
+      "selfCheck": "off,retry3,basic,diagnose",
+      "seeds": [
+        101
+      ]
+    }
+  ]
+}
