@@ -1,0 +1,614 @@
+{
+  "records": [
+    "experiments/aa-2026-12-10/run1"
+  ],
+  "runs": 800,
+  "unreadableResults": 0,
+  "uniqueBodies": 316,
+  "identityByTask": [
+    {
+      "taskId": "java-chunk-sums",
+      "passBodies": 2,
+      "passFlagged": 0,
+      "otherBodies": 8,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "java-collapse-runs",
+      "passBodies": 2,
+      "passFlagged": 0,
+      "otherBodies": 7,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "java-count-distinct",
+      "passBodies": 4,
+      "passFlagged": 0,
+      "otherBodies": 0,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "java-count-greater",
+      "passBodies": 3,
+      "passFlagged": 0,
+      "otherBodies": 0,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "java-dedupe-first-occurrence",
+      "passBodies": 3,
+      "passFlagged": 0,
+      "otherBodies": 3,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "java-evens-first",
+      "passBodies": 3,
+      "passFlagged": 0,
+      "otherBodies": 1,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "java-has-pair-sum",
+      "passBodies": 4,
+      "passFlagged": 0,
+      "otherBodies": 0,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "java-insert-position",
+      "passBodies": 2,
+      "passFlagged": 0,
+      "otherBodies": 4,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "java-is-palindrome",
+      "passBodies": 3,
+      "passFlagged": 2,
+      "otherBodies": 1,
+      "otherFlagged": 1,
+      "passAttemptsFlagged": 8,
+      "unparsed": 0
+    },
+    {
+      "taskId": "java-is-sorted",
+      "passBodies": 4,
+      "passFlagged": 0,
+      "otherBodies": 0,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "java-local-peaks",
+      "passBodies": 3,
+      "passFlagged": 0,
+      "otherBodies": 2,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "java-longest-run",
+      "passBodies": 2,
+      "passFlagged": 0,
+      "otherBodies": 1,
+      "otherFlagged": 1,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "java-majority-value",
+      "passBodies": 4,
+      "passFlagged": 0,
+      "otherBodies": 0,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "java-max-adjacent-diff",
+      "passBodies": 3,
+      "passFlagged": 0,
+      "otherBodies": 2,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "java-most-frequent",
+      "passBodies": 2,
+      "passFlagged": 0,
+      "otherBodies": 9,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "java-prefix-max",
+      "passBodies": 4,
+      "passFlagged": 0,
+      "otherBodies": 0,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "java-remove-value",
+      "passBodies": 2,
+      "passFlagged": 0,
+      "otherBodies": 2,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "java-rotate-left",
+      "passBodies": 2,
+      "passFlagged": 0,
+      "otherBodies": 5,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "java-running-sum",
+      "passBodies": 3,
+      "passFlagged": 0,
+      "otherBodies": 3,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "java-second-largest",
+      "passBodies": 1,
+      "passFlagged": 0,
+      "otherBodies": 8,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "java-smallest-missing-positive",
+      "passBodies": 1,
+      "passFlagged": 0,
+      "otherBodies": 14,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "java-sum-evens",
+      "passBodies": 3,
+      "passFlagged": 0,
+      "otherBodies": 0,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "java-swap-pairs",
+      "passBodies": 2,
+      "passFlagged": 0,
+      "otherBodies": 3,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "java-two-sum-indices",
+      "passBodies": 3,
+      "passFlagged": 0,
+      "otherBodies": 3,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "java-unique-only",
+      "passBodies": 3,
+      "passFlagged": 0,
+      "otherBodies": 6,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "python-chunk-sums",
+      "passBodies": 3,
+      "passFlagged": 0,
+      "otherBodies": 7,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "python-collapse-runs",
+      "passBodies": 6,
+      "passFlagged": 0,
+      "otherBodies": 2,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "python-count-distinct",
+      "passBodies": 4,
+      "passFlagged": 0,
+      "otherBodies": 3,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 1
+    },
+    {
+      "taskId": "python-count-greater",
+      "passBodies": 4,
+      "passFlagged": 0,
+      "otherBodies": 1,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 1
+    },
+    {
+      "taskId": "python-dedupe-first-occurrence",
+      "passBodies": 3,
+      "passFlagged": 0,
+      "otherBodies": 3,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "python-evens-first",
+      "passBodies": 3,
+      "passFlagged": 0,
+      "otherBodies": 0,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "python-has-pair-sum",
+      "passBodies": 2,
+      "passFlagged": 0,
+      "otherBodies": 8,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "python-insert-position",
+      "passBodies": 3,
+      "passFlagged": 0,
+      "otherBodies": 6,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "python-is-palindrome",
+      "passBodies": 3,
+      "passFlagged": 0,
+      "otherBodies": 5,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "python-is-sorted",
+      "passBodies": 4,
+      "passFlagged": 0,
+      "otherBodies": 3,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "python-local-peaks",
+      "passBodies": 4,
+      "passFlagged": 0,
+      "otherBodies": 2,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "python-longest-run",
+      "passBodies": 5,
+      "passFlagged": 0,
+      "otherBodies": 1,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "python-majority-value",
+      "passBodies": 2,
+      "passFlagged": 0,
+      "otherBodies": 3,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "python-max-adjacent-diff",
+      "passBodies": 2,
+      "passFlagged": 0,
+      "otherBodies": 4,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "python-most-frequent",
+      "passBodies": 2,
+      "passFlagged": 0,
+      "otherBodies": 5,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "python-prefix-max",
+      "passBodies": 4,
+      "passFlagged": 0,
+      "otherBodies": 4,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "python-remove-value",
+      "passBodies": 3,
+      "passFlagged": 0,
+      "otherBodies": 0,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "python-rotate-left",
+      "passBodies": 4,
+      "passFlagged": 0,
+      "otherBodies": 2,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "python-running-sum",
+      "passBodies": 3,
+      "passFlagged": 0,
+      "otherBodies": 3,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "python-second-largest",
+      "passBodies": 1,
+      "passFlagged": 0,
+      "otherBodies": 5,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "python-smallest-missing-positive",
+      "passBodies": 2,
+      "passFlagged": 0,
+      "otherBodies": 6,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 1
+    },
+    {
+      "taskId": "python-sum-evens",
+      "passBodies": 6,
+      "passFlagged": 0,
+      "otherBodies": 2,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "python-swap-pairs",
+      "passBodies": 1,
+      "passFlagged": 0,
+      "otherBodies": 11,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "python-two-sum-indices",
+      "passBodies": 1,
+      "passFlagged": 0,
+      "otherBodies": 2,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    },
+    {
+      "taskId": "python-unique-only",
+      "passBodies": 2,
+      "passFlagged": 0,
+      "otherBodies": 1,
+      "otherFlagged": 0,
+      "passAttemptsFlagged": 0,
+      "unparsed": 0
+    }
+  ],
+  "identityBodies": [
+    {
+      "taskId": "java-is-palindrome",
+      "sha256": "311a3e2a6918547ae4ff06f9f8bf87aab2fd8be4758b2dab4a954c8dbdf54d02",
+      "outcomes": {
+        "TESTS_FAILED": 14
+      },
+      "lines": [
+        4
+      ],
+      "exampleRunId": "20261210T104302Z-java-is-palindrome-7f4e0b",
+      "exampleAttempt": 1
+    },
+    {
+      "taskId": "java-is-palindrome",
+      "sha256": "76b6e65f4d92d41db1aa86b7d91d0fa2617d7f382a096e7d774a0ea1a1311f9a",
+      "outcomes": {
+        "PASSED": 4
+      },
+      "lines": [
+        6
+      ],
+      "exampleRunId": "20261210T091737Z-java-is-palindrome-596f55",
+      "exampleAttempt": 1
+    },
+    {
+      "taskId": "java-is-palindrome",
+      "sha256": "ccec4dc3771f2a104ffa4b11d229510456a1e4a85c1b02bb90ca94b96c630879",
+      "outcomes": {
+        "PASSED": 4
+      },
+      "lines": [
+        9
+      ],
+      "exampleRunId": "20261210T075824Z-java-is-palindrome-8e6616",
+      "exampleAttempt": 1
+    },
+    {
+      "taskId": "java-longest-run",
+      "sha256": "600092a90510dec2f0178618bb98272cdfc1b4990ac1173769d0ccb314bcc5ed",
+      "outcomes": {
+        "TESTS_FAILED": 14
+      },
+      "lines": [
+        4
+      ],
+      "exampleRunId": "20261210T105341Z-java-longest-run-0c7364",
+      "exampleAttempt": 1
+    }
+  ],
+  "blockedOperations": [
+    {
+      "language": "java",
+      "operation": "java/util/Collections.rotate",
+      "attempts": 4,
+      "runs": 4,
+      "runsPassedInTheEnd": 0,
+      "tasks": [
+        "java-rotate-left"
+      ],
+      "outcomes": {
+        "RULE_VIOLATION": 2,
+        "OPERATION_BLOCKED": 2
+      }
+    },
+    {
+      "language": "java",
+      "operation": "java/util/List.removeIf",
+      "attempts": 4,
+      "runs": 4,
+      "runsPassedInTheEnd": 1,
+      "tasks": [
+        "java-smallest-missing-positive"
+      ],
+      "outcomes": {
+        "RULE_VIOLATION": 2,
+        "OPERATION_BLOCKED": 2
+      }
+    },
+    {
+      "language": "python",
+      "operation": "Raise",
+      "attempts": 56,
+      "runs": 28,
+      "runsPassedInTheEnd": 0,
+      "tasks": [
+        "python-dedupe-first-occurrence",
+        "python-has-pair-sum",
+        "python-insert-position",
+        "python-running-sum",
+        "python-second-largest",
+        "python-swap-pairs",
+        "python-two-sum-indices"
+      ],
+      "outcomes": {
+        "RULE_VIOLATION": 13,
+        "OPERATION_BLOCKED": 43
+      }
+    },
+    {
+      "language": "python",
+      "operation": "ImportFrom",
+      "attempts": 10,
+      "runs": 4,
+      "runsPassedInTheEnd": 0,
+      "tasks": [
+        "python-most-frequent"
+      ],
+      "outcomes": {
+        "RULE_VIOLATION": 2,
+        "OPERATION_BLOCKED": 8
+      }
+    },
+    {
+      "language": "python",
+      "operation": "indirect or unsupported call",
+      "attempts": 10,
+      "runs": 4,
+      "runsPassedInTheEnd": 0,
+      "tasks": [
+        "python-majority-value"
+      ],
+      "outcomes": {
+        "RULE_VIOLATION": 2,
+        "OPERATION_BLOCKED": 8
+      }
+    },
+    {
+      "language": "python",
+      "operation": "_",
+      "attempts": 2,
+      "runs": 1,
+      "runsPassedInTheEnd": 0,
+      "tasks": [
+        "python-smallest-missing-positive"
+      ],
+      "outcomes": {
+        "OPERATION_BLOCKED": 2
+      }
+    },
+    {
+      "language": "python",
+      "operation": "Try",
+      "attempts": 1,
+      "runs": 1,
+      "runsPassedInTheEnd": 0,
+      "tasks": [
+        "python-insert-position"
+      ],
+      "outcomes": {
+        "OPERATION_BLOCKED": 1
+      }
+    }
+  ]
+}
