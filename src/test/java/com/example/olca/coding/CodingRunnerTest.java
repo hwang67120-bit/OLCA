@@ -187,6 +187,66 @@ class CodingRunnerTest {
     }
 
     @Test
+    void secondVersionTaskFoldersMatchTheirDefinitions() throws Exception {
+        Process check = new ProcessBuilder("python3", "scripts/coding/make-tasks.py", "--check",
+                "--specs", "scripts/coding/task-specs-v2.json", "--out", "coding-tasks-v2")
+                .directory(PROJECT_ROOT.toFile()).redirectErrorStream(true).start();
+        String output = new String(check.getInputStream().readAllBytes());
+
+        assertThat(check.waitFor()).as(output).isZero();
+    }
+
+    @Test
+    void secondVersionOnlyAddsHoldoutCasesAndLeavesEverythingTheModelSeesUnchanged() throws Exception {
+        Path changedRoot = PROJECT_ROOT.resolve("coding-tasks-v2");
+        try (var folders = Files.list(changedRoot)) {
+            for (Path changed : folders.toList()) {
+                Path original = REAL_TASKS.resolve(changed.getFileName());
+                for (String name : List.of("task.md", "task.properties")) {
+                    assertThat(Files.readString(changed.resolve(name))).as(changed + "/" + name)
+                            .isEqualTo(Files.readString(original.resolve(name)));
+                }
+                List<String> before = Files.readAllLines(original.resolve("cases.tsv"));
+                List<String> after = Files.readAllLines(changed.resolve("cases.tsv"));
+                assertThat(after.subList(0, before.size())).as(changed.toString()).isEqualTo(before);
+                assertThat(after.size()).as(changed.toString()).isGreaterThan(before.size());
+                assertThat(after.subList(before.size(), after.size())).as(changed.toString())
+                        .allSatisfy(row -> assertThat(row.split("\t")[1]).isEqualTo("holdout"));
+            }
+        }
+    }
+
+    @Test
+    void generatedJavaRunnerSeparatesIdentityFromEqualityForValuesOutsideTheSmallIntegerCache() throws Exception {
+        // 실제 과제의 답안은 쓰지 않는다. 같은 생성기로 시험 전용 과제를 만들어, 127을 넘는 값에서
+        // ==로 견준 답안은 떨어지고 equals로 견준 답안은 통과하는지만 확인한다.
+        Path specs = runsRoot.resolve("identity-specs.json");
+        Path tasks = runsRoot.resolve("identity-tasks");
+        Files.writeString(specs, """
+                [{"name": "same-ends", "javaMethod": "sameEnds", "pythonFunction": "same_ends", "returns": "bool",
+                  "requirement": ["첫 값과 마지막 값이 같은지 판단한다. 빈 목록은 들어오지 않는다."],
+                  "cases": [["공개 1", "public", "[1, 2, 1]", "true"], ["공개 2", "public", "[1, 2]", "false"],
+                            ["비공개 1", "holdout", "[128, 5, 128]", "true"], ["비공개 2", "holdout", "[128, 129]", "false"]]}]
+                """);
+        Process make = new ProcessBuilder("python3", "scripts/coding/make-tasks.py",
+                "--specs", specs.toString(), "--out", tasks.toString())
+                .directory(PROJECT_ROOT.toFile()).redirectErrorStream(true).start();
+        String output = new String(make.getInputStream().readAllBytes());
+        assertThat(make.waitFor()).as(output).isZero();
+
+        String identity = "```java\nreturn input.get(0) == input.get(input.size() - 1);\n```";
+        String equality = "```java\nreturn input.get(0).equals(input.get(input.size() - 1));\n```";
+
+        CodingRunResult wrong = run(tasks, "java-same-ends", "local", identity, identity);
+        assertThat(wrong.status()).isEqualTo(Status.FAIL_AFTER_RETRY);
+        assertThat(wrong.attempts().get(0).publicFailed()).isZero();
+        assertThat(wrong.attempts().get(0).holdoutFailed()).isEqualTo(1);
+
+        CodingRunResult right = run(tasks, "java-same-ends", "local", equality);
+        assertThat(right.status()).isEqualTo(Status.PASS_FIRST_TRY);
+    }
+
+    @Test
     void realTaskWithTwoArgumentsReportsBothInFeedback() throws Exception {
         String unchanged = "```java\nreturn new ArrayList<>(input);\n```";
         CodingRunResult result = run(REAL_TASKS, "java-rotate-left", "local", unchanged, unchanged);

@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """scripts/coding/task-specs.json의 문제 정의로 과제 폴더(coding-tasks/<언어>-<이름>/)를 만든다.
 
-  python3 scripts/coding/make-tasks.py [--check]
+  python3 scripts/coding/make-tasks.py [--check] [--specs <정의 파일> --out <과제 폴더>]
+
+--specs와 --out은 과제의 다른 버전을 따로 만들 때 쓴다(예: scripts/coding/task-specs-v2.json →
+coding-tasks-v2/). 둘은 함께 줘야 하고, 주지 않으면 기본 정의와 coding-tasks/를 쓴다.
 
 문제 하나가 Java 과제와 Python 과제 두 개가 된다. 만드는 것은 요구사항 글, 고정된 선언, 빈 답안 템플릿,
 실행 도우미, 판정 사례뿐이다. 정답 구현은 정의에도, 만들어지는 폴더에도 없다.
@@ -231,18 +234,34 @@ def files_for(spec, language):
     }
 
 
+def arguments(argv):
+    check, specs, tasks = False, SPECS, TASKS
+    rest = list(argv)
+    while rest:
+        name = rest.pop(0)
+        if name == "--check":
+            check = True
+        elif name in ("--specs", "--out") and rest:
+            value = Path(rest.pop(0))
+            value = value if value.is_absolute() else ROOT / value
+            specs, tasks = (value, tasks) if name == "--specs" else (specs, value)
+        else:
+            sys.exit(__doc__)
+    if (specs == SPECS) != (tasks == TASKS):
+        sys.exit("--specs와 --out은 함께 줘야 합니다(기본 과제 폴더에 다른 정의를 섞지 않기 위해).")
+    return check, specs, tasks
+
+
 def main():
-    check = sys.argv[1:] == ["--check"]
-    if sys.argv[1:] not in ([], ["--check"]):
-        sys.exit(__doc__)
+    check, specs_file, tasks_dir = arguments(sys.argv[1:])
     stale = []
-    for spec in json.loads(SPECS.read_text(encoding="utf-8")):
+    for spec in json.loads(specs_file.read_text(encoding="utf-8")):
         for language in ("java", "python"):
             signature, name, files = files_for(spec, language)
             answer, runner = ("Solution.java", "Runner.java") if language == "java" else ("solution.py", "runner.py")
             files["task.properties"] = ("language=%s\nanswerFile=%s\nrunnerFile=%s\ncasesFile=cases.tsv\n"
                                         "methodName=%s\nsignature=%s\n" % (language, answer, runner, name, signature))
-            directory = TASKS / ("%s-%s" % (language, spec["name"]))
+            directory = tasks_dir / ("%s-%s" % (language, spec["name"]))
             for file_name, content in files.items():
                 path = directory / file_name
                 if check:

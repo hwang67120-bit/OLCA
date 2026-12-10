@@ -169,5 +169,19 @@ class RunMatrixSummaryTest(unittest.TestCase):
             self.assertNotEqual(inside.returncode, 0)
 
 
+class TaskDigestTest(unittest.TestCase):
+    def test_a_task_version_with_more_cases_gets_a_different_digest_and_line_endings_do_not_matter(self):
+        with tempfile.TemporaryDirectory() as root:
+            for version, cases in (("a", b"1\tpublic\t[1]\t1\n"), ("b", b"1\tpublic\t[1]\t1\n2\tholdout\t[128]\t1\n"),
+                                   ("c", b"1\tpublic\t[1]\t1\r\n")):
+                folder = Path(root) / version / "java-sum"
+                folder.mkdir(parents=True)
+                (folder / "cases.tsv").write_bytes(cases)
+                (folder / "task.md").write_bytes(b"x\n")
+            digest = {v: matrix.task_digests(Path(root) / v, ["java-sum"])["java-sum"] for v in "abc"}
+        self.assertNotEqual(digest["a"], digest["b"])
+        self.assertEqual(digest["a"], digest["c"])
+
+
 if __name__ == "__main__":
     unittest.main()

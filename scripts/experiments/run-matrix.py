@@ -23,6 +23,7 @@
 - 이미 끝난 실험 폴더를 다시 집계할 때는 --summarize-only --summary-out <다른 폴더>로 원본을 덮어쓰지 않는다.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -77,6 +78,18 @@ def classpath():
         if line.startswith("CODING_CLASSPATH="):
             return line[len("CODING_CLASSPATH="):]
     sys.exit("gradle에서 클래스패스를 얻지 못했습니다:\n" + done.stdout + done.stderr)
+
+
+def task_digests(tasks_dir, tasks):
+    """과제 폴더 내용의 SHA-256. 같은 과제 id라도 사례가 다른 버전이면 값이 달라진다."""
+    digests = {}
+    for task in tasks:
+        digest = hashlib.sha256()
+        for path in sorted(p for p in (Path(tasks_dir) / task).rglob("*") if p.is_file()):
+            digest.update(path.relative_to(Path(tasks_dir) / task).as_posix().encode("utf-8") + b"\0")
+            digest.update(path.read_bytes().replace(b"\r\n", b"\n") + b"\0")
+        digests[task] = digest.hexdigest()
+    return digests
 
 
 def task_ids(tasks_dir, chosen):
@@ -763,7 +776,8 @@ def main():
         fixed = {"commit": commit, "uncommittedChanges": dirty, "models": digests, "ollamaVersion": ollama_version,
                  "seeds": seeds, "temperature": args.temperature or 0, "runtime": args.runtime, "tasks": tasks,
                  "evidence": args.evidence, "selfCheck": args.self_check, "selfCheckFixes": args.self_check_fixes,
-                 "freshModel": args.fresh_model, "ollamaUrl": args.ollama_url}
+                 "freshModel": args.fresh_model, "ollamaUrl": args.ollama_url,
+                 "tasksDir": Path(args.tasks_dir).name, "taskDigests": task_digests(args.tasks_dir, tasks)}
         plan = [tuple(item) for item in plan_keys(models, tasks, seeds, evidence_options, self_check_options)]
         invocation = {name: fixed[name] for name in ("commit", "uncommittedChanges", "models", "ollamaVersion", "ollamaUrl",
                                                       "tasks", "evidence", "selfCheck", "seeds")}
@@ -779,6 +793,16 @@ def main():
             elif before["ollamaVersion"] != ollama_version:
                 sys.exit("이 폴더의 이전 실행과 Ollama 버전이 다릅니다(%s → %s). 짝 비교가 섞이지 않게 다른 --out 폴더를 쓰세요."
                          % (before["ollamaVersion"], ollama_version))
+            # 같은 과제 id의 내용(사례·요구사항)이 달라졌으면 같은 폴더에 섞지 않는다.
+            if "taskDigests" not in before:
+                print("주의: 이전 실행의 과제 폴더 내용이 기록돼 있지 않아 같은지 확인 불가.", file=sys.stderr)
+            else:
+                moved = sorted(task for task, digest in fixed["taskDigests"].items()
+                               if before["taskDigests"].get(task, digest) != digest)
+                if moved:
+                    sys.exit("이 폴더의 이전 실행과 과제 내용이 다릅니다(%s). 과제 버전이 섞이지 않게 다른 --out 폴더를 쓰세요."
+                             % ", ".join(moved))
+                fixed["taskDigests"] = {**before["taskDigests"], **fixed["taskDigests"]}
             # 실행 범위: 달라도 되지만(조건을 나눠 돌리는 경우) 무엇이 달라졌는지 알리고, 예상 실행 목록은 합쳐서 남긴다.
             for name, title in (("tasks", "과제 목록"), ("evidence", "근거 설정"), ("selfCheck", "자체 검증 설정"), ("ollamaUrl", "모델 서버 주소")):
                 if name not in before:
