@@ -117,3 +117,4 @@
 | - | A/A 기록의 잘린 응답 확인: 23개 모두 원인 분석 요청(한도 400토큰) | `2026-12-11-aa-cut-requests.md` |
 | - | 기초 점검 3단계: `is-palindrome` 새 버전, 재채점·조사 도구 | `2026-12-11-stage3-tasks.md` |
 | - | 3단계 조사와 재채점: `java-is-palindrome`의 통과 본문 3개 중 2개가 새 버전에서 탈락, 막힌 연산은 Python `raise`가 대부분 | `2026-12-11-stage3-survey.md` |
+| - | 정책 2판 재채점(막혔던 `raise` 본문 12개 중 2개 통과)과 `java-is-palindrome` 새 버전 실행(두 모델의 기존 통과는 오답) | `2026-12-11-stage3-policy2-palindrome.md` |
