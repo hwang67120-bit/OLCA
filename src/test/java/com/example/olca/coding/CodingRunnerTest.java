@@ -197,23 +197,34 @@ class CodingRunnerTest {
     }
 
     @Test
-    void secondVersionOnlyAddsHoldoutCasesAndLeavesEverythingTheModelSeesUnchanged() throws Exception {
+    void secondVersionHoldsEveryTaskAndOnlyAddsHoldoutCasesToTheChangedOnes() throws Exception {
         Path changedRoot = PROJECT_ROOT.resolve("coding-tasks-v2");
+        List<String> grown = new ArrayList<>();
+        try (var originals = Files.list(REAL_TASKS); var folders = Files.list(changedRoot)) {
+            assertThat(folders.map(path -> path.getFileName().toString()).sorted().toList())
+                    .isEqualTo(originals.map(path -> path.getFileName().toString()).sorted().toList());
+        }
         try (var folders = Files.list(changedRoot)) {
             for (Path changed : folders.toList()) {
                 Path original = REAL_TASKS.resolve(changed.getFileName());
-                for (String name : List.of("task.md", "task.properties")) {
-                    assertThat(Files.readString(changed.resolve(name))).as(changed + "/" + name)
-                            .isEqualTo(Files.readString(original.resolve(name)));
+                // 모델이 보는 것(요구사항, 선언, 템플릿)과 실행 도우미는 모든 과제에서 그대로다.
+                try (var files = Files.list(original)) {
+                    for (Path file : files.filter(path -> !path.getFileName().toString().equals("cases.tsv")).toList()) {
+                        assertThat(Files.readString(changed.resolve(file.getFileName()))).as(file.toString())
+                                .isEqualTo(Files.readString(file));
+                    }
                 }
                 List<String> before = Files.readAllLines(original.resolve("cases.tsv"));
                 List<String> after = Files.readAllLines(changed.resolve("cases.tsv"));
                 assertThat(after.subList(0, before.size())).as(changed.toString()).isEqualTo(before);
-                assertThat(after.size()).as(changed.toString()).isGreaterThan(before.size());
                 assertThat(after.subList(before.size(), after.size())).as(changed.toString())
                         .allSatisfy(row -> assertThat(row.split("\t")[1]).isEqualTo("holdout"));
+                if (after.size() > before.size()) {
+                    grown.add(changed.getFileName().toString());
+                }
             }
         }
+        assertThat(grown).containsExactlyInAnyOrder("java-is-palindrome", "python-is-palindrome");
     }
 
     @Test

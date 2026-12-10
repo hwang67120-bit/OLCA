@@ -48,7 +48,7 @@ OLCA가 함수(메서드) 하나의 본문을 작성하고, 실행 결과를 보
 
 ### 과제의 다른 버전
 
-사례를 바꾼 과제는 기본 폴더를 고치지 않고 다른 폴더에 따로 만듭니다. `scripts/coding/task-specs-v2.json`의 정의에서 `python3 scripts/coding/make-tasks.py --specs scripts/coding/task-specs-v2.json --out coding-tasks-v2`로 만들고, 실행할 때 `--tasks-dir coding-tasks-v2`를 줍니다. 지금 들어 있는 것은 `is-palindrome`의 두 번째 버전(127을 넘는 같은 값이 든 비공개 사례 추가)입니다.
+사례를 바꾼 과제는 기본 폴더를 고치지 않고 다른 폴더에 따로 만듭니다. `scripts/coding/task-specs-v2.json`의 정의에서 `python3 scripts/coding/make-tasks.py --specs scripts/coding/task-specs-v2.json --out coding-tasks-v2`로 만들고, 실행할 때 `--tasks-dir coding-tasks-v2`를 줍니다. `coding-tasks-v2`는 과제 50개가 모두 든 두 번째 판입니다. `is-palindrome`(Java·Python)에 127을 넘는 같은 값이 든 비공개 사례 5개를 더했고, 나머지 48개는 `coding-tasks`와 내용이 같습니다. `coding-tasks`는 2026-12-11 이전 기록을 판정한 첫 판으로 그대로 둡니다.
 
 - 과제 id는 그대로이고, 어느 버전으로 돌렸는지는 `conditions.json`의 `tasksDir`과 과제별 `taskDigests`로 구분합니다.
 - 한 결과 폴더에 버전을 섞어 이어 돌리면 실행이 멈춥니다.

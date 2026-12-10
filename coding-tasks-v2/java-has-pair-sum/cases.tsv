@@ -1,0 +1,10 @@
+공개 1	public	[] | 0	false
+공개 2	public	[5] | 10	false
+공개 3	public	[1, 2, 3] | 5	true
+공개 4	public	[1, 2, 3] | 6	false
+공개 5	public	[3, 3] | 6	true
+공개 6	public	[4, 1] | 8	false
+비공개 1	holdout	[0, 0] | 0	true
+비공개 2	holdout	[2, 7, 11, 15] | 26	true
+비공개 3	holdout	[1, 5, 9] | 2	false
+비공개 4	holdout	[-3, 4, 8] | 5	true
