@@ -1,0 +1,4946 @@
+{
+  "commit": "30709b0956ff8d55cdfa6348c6eed41a01dcde30",
+  "uncommittedChanges": false,
+  "models": {
+    "qwen2.5": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+    "qwen2.5:3b": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+    "llama3.2:3b": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+    "gemma2:2b": "8ccf136fdd5298f3ffe2d69862750ea7fb56555fa4d5b18c04e3fa4d82ee09d7"
+  },
+  "ollamaVersion": "0.40.21",
+  "seeds": [
+    101
+  ],
+  "temperature": 0,
+  "runtime": "docker",
+  "tasks": [
+    "java-chunk-sums",
+    "java-collapse-runs",
+    "java-count-distinct",
+    "java-count-greater",
+    "java-dedupe-first-occurrence",
+    "java-evens-first",
+    "java-has-pair-sum",
+    "java-insert-position",
+    "java-is-palindrome",
+    "java-is-sorted",
+    "java-local-peaks",
+    "java-longest-run",
+    "java-majority-value",
+    "java-max-adjacent-diff",
+    "java-most-frequent",
+    "java-prefix-max",
+    "java-remove-value",
+    "java-rotate-left",
+    "java-running-sum",
+    "java-second-largest",
+    "java-smallest-missing-positive",
+    "java-sum-evens",
+    "java-swap-pairs",
+    "java-two-sum-indices",
+    "java-unique-only",
+    "python-chunk-sums",
+    "python-collapse-runs",
+    "python-count-distinct",
+    "python-count-greater",
+    "python-dedupe-first-occurrence",
+    "python-evens-first",
+    "python-has-pair-sum",
+    "python-insert-position",
+    "python-is-palindrome",
+    "python-is-sorted",
+    "python-local-peaks",
+    "python-longest-run",
+    "python-majority-value",
+    "python-max-adjacent-diff",
+    "python-most-frequent",
+    "python-prefix-max",
+    "python-remove-value",
+    "python-rotate-left",
+    "python-running-sum",
+    "python-second-largest",
+    "python-smallest-missing-positive",
+    "python-sum-evens",
+    "python-swap-pairs",
+    "python-two-sum-indices",
+    "python-unique-only"
+  ],
+  "evidence": "off",
+  "selfCheck": "off,retry3,basic,diagnose",
+  "selfCheckFixes": 3,
+  "freshModel": true,
+  "ollamaUrl": "http://192.168.0.6:11434",
+  "plan": [
+    [
+      "qwen2.5",
+      false,
+      "java-chunk-sums",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "java-chunk-sums",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "java-chunk-sums",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "java-chunk-sums",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "java-collapse-runs",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "java-collapse-runs",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "java-collapse-runs",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "java-collapse-runs",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "java-count-distinct",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "java-count-distinct",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "java-count-distinct",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "java-count-distinct",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "java-count-greater",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "java-count-greater",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "java-count-greater",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "java-count-greater",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "java-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "java-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "java-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "java-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "java-evens-first",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "java-evens-first",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "java-evens-first",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "java-evens-first",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "java-has-pair-sum",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "java-has-pair-sum",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "java-has-pair-sum",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "java-has-pair-sum",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "java-insert-position",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "java-insert-position",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "java-insert-position",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "java-insert-position",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "java-is-sorted",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "java-is-sorted",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "java-is-sorted",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "java-is-sorted",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "java-local-peaks",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "java-local-peaks",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "java-local-peaks",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "java-local-peaks",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "java-longest-run",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "java-longest-run",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "java-longest-run",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "java-longest-run",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "java-majority-value",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "java-majority-value",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "java-majority-value",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "java-majority-value",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "java-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "java-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "java-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "java-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "java-most-frequent",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "java-most-frequent",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "java-most-frequent",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "java-most-frequent",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "java-prefix-max",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "java-prefix-max",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "java-prefix-max",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "java-prefix-max",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "java-remove-value",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "java-remove-value",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "java-remove-value",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "java-remove-value",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "java-rotate-left",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "java-rotate-left",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "java-rotate-left",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "java-rotate-left",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "java-running-sum",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "java-running-sum",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "java-running-sum",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "java-running-sum",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "java-second-largest",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "java-second-largest",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "java-second-largest",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "java-second-largest",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "java-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "java-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "java-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "java-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "java-sum-evens",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "java-sum-evens",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "java-sum-evens",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "java-sum-evens",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "java-swap-pairs",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "java-swap-pairs",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "java-swap-pairs",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "java-swap-pairs",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "java-two-sum-indices",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "java-two-sum-indices",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "java-two-sum-indices",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "java-two-sum-indices",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "java-unique-only",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "java-unique-only",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "java-unique-only",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "java-unique-only",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "python-chunk-sums",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "python-chunk-sums",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "python-chunk-sums",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "python-chunk-sums",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "python-collapse-runs",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "python-collapse-runs",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "python-collapse-runs",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "python-collapse-runs",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "python-count-distinct",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "python-count-distinct",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "python-count-distinct",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "python-count-distinct",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "python-count-greater",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "python-count-greater",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "python-count-greater",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "python-count-greater",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "python-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "python-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "python-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "python-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "python-evens-first",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "python-evens-first",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "python-evens-first",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "python-evens-first",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "python-has-pair-sum",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "python-has-pair-sum",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "python-has-pair-sum",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "python-has-pair-sum",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "python-insert-position",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "python-insert-position",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "python-insert-position",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "python-insert-position",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "python-is-palindrome",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "python-is-palindrome",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "python-is-palindrome",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "python-is-palindrome",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "python-is-sorted",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "python-is-sorted",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "python-is-sorted",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "python-is-sorted",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "python-local-peaks",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "python-local-peaks",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "python-local-peaks",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "python-local-peaks",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "python-longest-run",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "python-longest-run",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "python-longest-run",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "python-longest-run",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "python-majority-value",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "python-majority-value",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "python-majority-value",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "python-majority-value",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "python-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "python-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "python-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "python-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "python-most-frequent",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "python-most-frequent",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "python-most-frequent",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "python-most-frequent",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "python-prefix-max",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "python-prefix-max",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "python-prefix-max",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "python-prefix-max",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "python-remove-value",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "python-remove-value",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "python-remove-value",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "python-remove-value",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "python-rotate-left",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "python-rotate-left",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "python-rotate-left",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "python-rotate-left",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "python-running-sum",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "python-running-sum",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "python-running-sum",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "python-running-sum",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "python-second-largest",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "python-second-largest",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "python-second-largest",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "python-second-largest",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "python-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "python-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "python-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "python-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "python-sum-evens",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "python-sum-evens",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "python-sum-evens",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "python-sum-evens",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "python-swap-pairs",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "python-swap-pairs",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "python-swap-pairs",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "python-swap-pairs",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "python-two-sum-indices",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "python-two-sum-indices",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "python-two-sum-indices",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "python-two-sum-indices",
+      "101"
+    ],
+    [
+      "qwen2.5",
+      false,
+      "python-unique-only",
+      "101"
+    ],
+    [
+      "qwen2.5 · 재시도 3회",
+      false,
+      "python-unique-only",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증",
+      false,
+      "python-unique-only",
+      "101"
+    ],
+    [
+      "qwen2.5 · 자체 검증+방향+원인",
+      false,
+      "python-unique-only",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "java-chunk-sums",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "java-chunk-sums",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "java-chunk-sums",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "java-chunk-sums",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "java-collapse-runs",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "java-collapse-runs",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "java-collapse-runs",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "java-collapse-runs",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "java-count-distinct",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "java-count-distinct",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "java-count-distinct",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "java-count-distinct",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "java-count-greater",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "java-count-greater",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "java-count-greater",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "java-count-greater",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "java-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "java-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "java-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "java-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "java-evens-first",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "java-evens-first",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "java-evens-first",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "java-evens-first",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "java-has-pair-sum",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "java-has-pair-sum",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "java-has-pair-sum",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "java-has-pair-sum",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "java-insert-position",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "java-insert-position",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "java-insert-position",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "java-insert-position",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "java-is-sorted",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "java-is-sorted",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "java-is-sorted",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "java-is-sorted",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "java-local-peaks",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "java-local-peaks",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "java-local-peaks",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "java-local-peaks",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "java-longest-run",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "java-longest-run",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "java-longest-run",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "java-longest-run",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "java-majority-value",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "java-majority-value",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "java-majority-value",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "java-majority-value",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "java-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "java-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "java-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "java-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "java-most-frequent",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "java-most-frequent",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "java-most-frequent",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "java-most-frequent",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "java-prefix-max",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "java-prefix-max",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "java-prefix-max",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "java-prefix-max",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "java-remove-value",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "java-remove-value",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "java-remove-value",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "java-remove-value",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "java-rotate-left",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "java-rotate-left",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "java-rotate-left",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "java-rotate-left",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "java-running-sum",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "java-running-sum",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "java-running-sum",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "java-running-sum",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "java-second-largest",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "java-second-largest",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "java-second-largest",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "java-second-largest",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "java-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "java-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "java-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "java-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "java-sum-evens",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "java-sum-evens",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "java-sum-evens",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "java-sum-evens",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "java-swap-pairs",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "java-swap-pairs",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "java-swap-pairs",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "java-swap-pairs",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "java-two-sum-indices",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "java-two-sum-indices",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "java-two-sum-indices",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "java-two-sum-indices",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "java-unique-only",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "java-unique-only",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "java-unique-only",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "java-unique-only",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "python-chunk-sums",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "python-chunk-sums",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "python-chunk-sums",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "python-chunk-sums",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "python-collapse-runs",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "python-collapse-runs",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "python-collapse-runs",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "python-collapse-runs",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "python-count-distinct",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "python-count-distinct",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "python-count-distinct",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "python-count-distinct",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "python-count-greater",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "python-count-greater",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "python-count-greater",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "python-count-greater",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "python-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "python-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "python-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "python-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "python-evens-first",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "python-evens-first",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "python-evens-first",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "python-evens-first",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "python-has-pair-sum",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "python-has-pair-sum",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "python-has-pair-sum",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "python-has-pair-sum",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "python-insert-position",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "python-insert-position",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "python-insert-position",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "python-insert-position",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "python-is-palindrome",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "python-is-palindrome",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "python-is-palindrome",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "python-is-palindrome",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "python-is-sorted",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "python-is-sorted",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "python-is-sorted",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "python-is-sorted",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "python-local-peaks",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "python-local-peaks",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "python-local-peaks",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "python-local-peaks",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "python-longest-run",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "python-longest-run",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "python-longest-run",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "python-longest-run",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "python-majority-value",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "python-majority-value",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "python-majority-value",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "python-majority-value",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "python-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "python-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "python-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "python-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "python-most-frequent",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "python-most-frequent",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "python-most-frequent",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "python-most-frequent",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "python-prefix-max",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "python-prefix-max",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "python-prefix-max",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "python-prefix-max",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "python-remove-value",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "python-remove-value",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "python-remove-value",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "python-remove-value",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "python-rotate-left",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "python-rotate-left",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "python-rotate-left",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "python-rotate-left",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "python-running-sum",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "python-running-sum",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "python-running-sum",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "python-running-sum",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "python-second-largest",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "python-second-largest",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "python-second-largest",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "python-second-largest",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "python-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "python-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "python-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "python-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "python-sum-evens",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "python-sum-evens",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "python-sum-evens",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "python-sum-evens",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "python-swap-pairs",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "python-swap-pairs",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "python-swap-pairs",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "python-swap-pairs",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "python-two-sum-indices",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "python-two-sum-indices",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "python-two-sum-indices",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "python-two-sum-indices",
+      "101"
+    ],
+    [
+      "qwen2.5:3b",
+      false,
+      "python-unique-only",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 재시도 3회",
+      false,
+      "python-unique-only",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증",
+      false,
+      "python-unique-only",
+      "101"
+    ],
+    [
+      "qwen2.5:3b · 자체 검증+방향+원인",
+      false,
+      "python-unique-only",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "java-chunk-sums",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "java-chunk-sums",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "java-chunk-sums",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "java-chunk-sums",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "java-collapse-runs",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "java-collapse-runs",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "java-collapse-runs",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "java-collapse-runs",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "java-count-distinct",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "java-count-distinct",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "java-count-distinct",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "java-count-distinct",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "java-count-greater",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "java-count-greater",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "java-count-greater",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "java-count-greater",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "java-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "java-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "java-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "java-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "java-evens-first",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "java-evens-first",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "java-evens-first",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "java-evens-first",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "java-has-pair-sum",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "java-has-pair-sum",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "java-has-pair-sum",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "java-has-pair-sum",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "java-insert-position",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "java-insert-position",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "java-insert-position",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "java-insert-position",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "java-is-sorted",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "java-is-sorted",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "java-is-sorted",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "java-is-sorted",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "java-local-peaks",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "java-local-peaks",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "java-local-peaks",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "java-local-peaks",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "java-longest-run",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "java-longest-run",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "java-longest-run",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "java-longest-run",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "java-majority-value",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "java-majority-value",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "java-majority-value",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "java-majority-value",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "java-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "java-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "java-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "java-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "java-most-frequent",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "java-most-frequent",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "java-most-frequent",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "java-most-frequent",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "java-prefix-max",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "java-prefix-max",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "java-prefix-max",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "java-prefix-max",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "java-remove-value",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "java-remove-value",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "java-remove-value",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "java-remove-value",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "java-rotate-left",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "java-rotate-left",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "java-rotate-left",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "java-rotate-left",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "java-running-sum",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "java-running-sum",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "java-running-sum",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "java-running-sum",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "java-second-largest",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "java-second-largest",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "java-second-largest",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "java-second-largest",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "java-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "java-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "java-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "java-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "java-sum-evens",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "java-sum-evens",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "java-sum-evens",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "java-sum-evens",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "java-swap-pairs",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "java-swap-pairs",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "java-swap-pairs",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "java-swap-pairs",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "java-two-sum-indices",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "java-two-sum-indices",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "java-two-sum-indices",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "java-two-sum-indices",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "java-unique-only",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "java-unique-only",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "java-unique-only",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "java-unique-only",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "python-chunk-sums",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "python-chunk-sums",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "python-chunk-sums",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "python-chunk-sums",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "python-collapse-runs",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "python-collapse-runs",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "python-collapse-runs",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "python-collapse-runs",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "python-count-distinct",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "python-count-distinct",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "python-count-distinct",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "python-count-distinct",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "python-count-greater",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "python-count-greater",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "python-count-greater",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "python-count-greater",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "python-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "python-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "python-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "python-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "python-evens-first",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "python-evens-first",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "python-evens-first",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "python-evens-first",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "python-has-pair-sum",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "python-has-pair-sum",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "python-has-pair-sum",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "python-has-pair-sum",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "python-insert-position",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "python-insert-position",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "python-insert-position",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "python-insert-position",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "python-is-palindrome",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "python-is-palindrome",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "python-is-palindrome",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "python-is-palindrome",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "python-is-sorted",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "python-is-sorted",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "python-is-sorted",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "python-is-sorted",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "python-local-peaks",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "python-local-peaks",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "python-local-peaks",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "python-local-peaks",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "python-longest-run",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "python-longest-run",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "python-longest-run",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "python-longest-run",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "python-majority-value",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "python-majority-value",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "python-majority-value",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "python-majority-value",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "python-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "python-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "python-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "python-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "python-most-frequent",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "python-most-frequent",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "python-most-frequent",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "python-most-frequent",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "python-prefix-max",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "python-prefix-max",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "python-prefix-max",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "python-prefix-max",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "python-remove-value",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "python-remove-value",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "python-remove-value",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "python-remove-value",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "python-rotate-left",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "python-rotate-left",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "python-rotate-left",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "python-rotate-left",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "python-running-sum",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "python-running-sum",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "python-running-sum",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "python-running-sum",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "python-second-largest",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "python-second-largest",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "python-second-largest",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "python-second-largest",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "python-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "python-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "python-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "python-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "python-sum-evens",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "python-sum-evens",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "python-sum-evens",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "python-sum-evens",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "python-swap-pairs",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "python-swap-pairs",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "python-swap-pairs",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "python-swap-pairs",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "python-two-sum-indices",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "python-two-sum-indices",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "python-two-sum-indices",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "python-two-sum-indices",
+      "101"
+    ],
+    [
+      "llama3.2:3b",
+      false,
+      "python-unique-only",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 재시도 3회",
+      false,
+      "python-unique-only",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증",
+      false,
+      "python-unique-only",
+      "101"
+    ],
+    [
+      "llama3.2:3b · 자체 검증+방향+원인",
+      false,
+      "python-unique-only",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "java-chunk-sums",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "java-chunk-sums",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "java-chunk-sums",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "java-chunk-sums",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "java-collapse-runs",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "java-collapse-runs",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "java-collapse-runs",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "java-collapse-runs",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "java-count-distinct",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "java-count-distinct",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "java-count-distinct",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "java-count-distinct",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "java-count-greater",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "java-count-greater",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "java-count-greater",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "java-count-greater",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "java-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "java-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "java-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "java-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "java-evens-first",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "java-evens-first",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "java-evens-first",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "java-evens-first",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "java-has-pair-sum",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "java-has-pair-sum",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "java-has-pair-sum",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "java-has-pair-sum",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "java-insert-position",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "java-insert-position",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "java-insert-position",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "java-insert-position",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "java-is-sorted",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "java-is-sorted",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "java-is-sorted",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "java-is-sorted",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "java-local-peaks",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "java-local-peaks",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "java-local-peaks",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "java-local-peaks",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "java-longest-run",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "java-longest-run",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "java-longest-run",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "java-longest-run",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "java-majority-value",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "java-majority-value",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "java-majority-value",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "java-majority-value",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "java-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "java-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "java-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "java-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "java-most-frequent",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "java-most-frequent",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "java-most-frequent",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "java-most-frequent",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "java-prefix-max",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "java-prefix-max",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "java-prefix-max",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "java-prefix-max",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "java-remove-value",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "java-remove-value",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "java-remove-value",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "java-remove-value",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "java-rotate-left",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "java-rotate-left",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "java-rotate-left",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "java-rotate-left",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "java-running-sum",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "java-running-sum",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "java-running-sum",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "java-running-sum",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "java-second-largest",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "java-second-largest",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "java-second-largest",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "java-second-largest",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "java-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "java-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "java-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "java-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "java-sum-evens",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "java-sum-evens",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "java-sum-evens",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "java-sum-evens",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "java-swap-pairs",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "java-swap-pairs",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "java-swap-pairs",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "java-swap-pairs",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "java-two-sum-indices",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "java-two-sum-indices",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "java-two-sum-indices",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "java-two-sum-indices",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "java-unique-only",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "java-unique-only",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "java-unique-only",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "java-unique-only",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "python-chunk-sums",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "python-chunk-sums",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "python-chunk-sums",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "python-chunk-sums",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "python-collapse-runs",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "python-collapse-runs",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "python-collapse-runs",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "python-collapse-runs",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "python-count-distinct",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "python-count-distinct",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "python-count-distinct",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "python-count-distinct",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "python-count-greater",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "python-count-greater",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "python-count-greater",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "python-count-greater",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "python-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "python-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "python-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "python-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "python-evens-first",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "python-evens-first",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "python-evens-first",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "python-evens-first",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "python-has-pair-sum",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "python-has-pair-sum",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "python-has-pair-sum",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "python-has-pair-sum",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "python-insert-position",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "python-insert-position",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "python-insert-position",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "python-insert-position",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "python-is-palindrome",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "python-is-palindrome",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "python-is-palindrome",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "python-is-palindrome",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "python-is-sorted",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "python-is-sorted",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "python-is-sorted",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "python-is-sorted",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "python-local-peaks",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "python-local-peaks",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "python-local-peaks",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "python-local-peaks",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "python-longest-run",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "python-longest-run",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "python-longest-run",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "python-longest-run",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "python-majority-value",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "python-majority-value",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "python-majority-value",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "python-majority-value",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "python-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "python-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "python-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "python-max-adjacent-diff",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "python-most-frequent",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "python-most-frequent",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "python-most-frequent",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "python-most-frequent",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "python-prefix-max",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "python-prefix-max",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "python-prefix-max",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "python-prefix-max",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "python-remove-value",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "python-remove-value",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "python-remove-value",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "python-remove-value",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "python-rotate-left",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "python-rotate-left",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "python-rotate-left",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "python-rotate-left",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "python-running-sum",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "python-running-sum",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "python-running-sum",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "python-running-sum",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "python-second-largest",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "python-second-largest",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "python-second-largest",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "python-second-largest",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "python-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "python-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "python-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "python-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "python-sum-evens",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "python-sum-evens",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "python-sum-evens",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "python-sum-evens",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "python-swap-pairs",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "python-swap-pairs",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "python-swap-pairs",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "python-swap-pairs",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "python-two-sum-indices",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "python-two-sum-indices",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "python-two-sum-indices",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "python-two-sum-indices",
+      "101"
+    ],
+    [
+      "gemma2:2b",
+      false,
+      "python-unique-only",
+      "101"
+    ],
+    [
+      "gemma2:2b · 재시도 3회",
+      false,
+      "python-unique-only",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증",
+      false,
+      "python-unique-only",
+      "101"
+    ],
+    [
+      "gemma2:2b · 자체 검증+방향+원인",
+      false,
+      "python-unique-only",
+      "101"
+    ]
+  ],
+  "invocations": [
+    {
+      "commit": "30709b0956ff8d55cdfa6348c6eed41a01dcde30",
+      "uncommittedChanges": false,
+      "models": {
+        "qwen2.5": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+        "qwen2.5:3b": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+        "llama3.2:3b": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+        "gemma2:2b": "8ccf136fdd5298f3ffe2d69862750ea7fb56555fa4d5b18c04e3fa4d82ee09d7"
+      },
+      "ollamaVersion": "0.40.21",
+      "ollamaUrl": "http://192.168.0.6:11434",
+      "tasks": [
+        "java-chunk-sums",
+        "java-collapse-runs",
+        "java-count-distinct",
+        "java-count-greater",
+        "java-dedupe-first-occurrence",
+        "java-evens-first",
+        "java-has-pair-sum",
+        "java-insert-position",
+        "java-is-palindrome",
+        "java-is-sorted",
+        "java-local-peaks",
+        "java-longest-run",
+        "java-majority-value",
+        "java-max-adjacent-diff",
+        "java-most-frequent",
+        "java-prefix-max",
+        "java-remove-value",
+        "java-rotate-left",
+        "java-running-sum",
+        "java-second-largest",
+        "java-smallest-missing-positive",
+        "java-sum-evens",
+        "java-swap-pairs",
+        "java-two-sum-indices",
+        "java-unique-only",
+        "python-chunk-sums",
+        "python-collapse-runs",
+        "python-count-distinct",
+        "python-count-greater",
+        "python-dedupe-first-occurrence",
+        "python-evens-first",
+        "python-has-pair-sum",
+        "python-insert-position",
+        "python-is-palindrome",
+        "python-is-sorted",
+        "python-local-peaks",
+        "python-longest-run",
+        "python-majority-value",
+        "python-max-adjacent-diff",
+        "python-most-frequent",
+        "python-prefix-max",
+        "python-remove-value",
+        "python-rotate-left",
+        "python-running-sum",
+        "python-second-largest",
+        "python-smallest-missing-positive",
+        "python-sum-evens",
+        "python-swap-pairs",
+        "python-two-sum-indices",
+        "python-unique-only"
+      ],
+      "evidence": "off",
+      "selfCheck": "off,retry3,basic,diagnose",
+      "seeds": [
+        101
+      ]
+    }
+  ]
+}
