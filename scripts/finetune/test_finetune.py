@@ -133,6 +133,18 @@ class TrainTest(unittest.TestCase):
         self.assertIsNone(train.encode(FakeTokenizer(), self.EXAMPLE, 10))
 
 
+class TrainRecordTest(unittest.TestCase):
+    def test_order_fingerprint_changes_with_the_order_and_adapter_file_is_found(self):
+        encoded = [([1, 2], [1, 2]), ([3], [3]), ([4, 5], [4, 5])]
+        self.assertEqual(train.order_digest([0, 1, 2], encoded), train.order_digest([0, 1, 2], encoded))
+        self.assertNotEqual(train.order_digest([0, 1, 2], encoded), train.order_digest([2, 1, 0], encoded))
+        with tempfile.TemporaryDirectory() as root:
+            self.assertIsNone(train.adapter_file(root))
+            (Path(root) / "adapter_model.safetensors").write_bytes(b"abc")
+            self.assertEqual("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+                             train.file_digest(train.adapter_file(root)))
+
+
 class ServerTest(unittest.TestCase):
     def setUp(self):
         self.calls = []
@@ -174,6 +186,33 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(body["message"]["content"], "```java\nreturn 1;\n```")
         self.assertEqual(self.calls, [("lora-fold0", messages, 1024)])
+
+    def test_reports_generation_settings_and_how_each_answer_ended(self):
+        def generate(model, messages, max_new_tokens):
+            return "x", serve.finish_info([5, 6, 7], max_new_tokens, {2}, 11)
+
+        server = serve.build_server(0, {"base": "d0"}, generate, generation={"do_sample": False, "repetition_penalty": 1.0})
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            url = "http://127.0.0.1:%d" % server.server_address[1]
+            with urllib.request.urlopen(url + "/api/version", timeout=5) as response:
+                version = json.loads(response.read().decode("utf-8"))
+            self.assertEqual("olca-hf-server-2;do_sample=False;repetition_penalty=1.0", version["version"])
+            self.assertEqual(1.0, version["generation"]["repetition_penalty"])
+            request = urllib.request.Request(url + "/api/chat", headers={"Content-Type": "application/json"},
+                                             data=json.dumps({"model": "base", "messages": [{"role": "user", "content": "u"}],
+                                                              "options": {"num_predict": 3}}).encode("utf-8"))
+            with urllib.request.urlopen(request, timeout=5) as response:
+                body = json.loads(response.read().decode("utf-8"))
+            self.assertEqual(("length", 3, 11), (body["done_reason"], body["eval_count"], body["prompt_eval_count"]))
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_an_answer_that_ends_with_the_stop_token_is_not_cut_even_at_the_limit(self):
+        self.assertEqual("stop", serve.finish_info([5, 6, 2], 3, {2}, 1)["done_reason"])
+        self.assertEqual("stop", serve.finish_info([5, 6], 3, {2}, 1)["done_reason"])
+        self.assertEqual("length", serve.finish_info([5, 6, 7], 3, {2}, 1)["done_reason"])
 
     def test_unload_request_does_not_generate(self):
         status, _ = self.post({"model": "base", "messages": [], "keep_alive": 0})
@@ -244,6 +283,18 @@ class CompareTest(unittest.TestCase):
             # 학습 폴더를 주지 않으면 맞다고도 틀리다고도 하지 않는다.
             none = compare.verify(result, "lora-fold", "")
             self.assertEqual((none["matched"], len(none["mismatched"]), len(none["unverifiable"])), (0, 0, 4))
+
+    def test_adapter_digest_falls_back_to_the_training_record(self):
+        with tempfile.TemporaryDirectory() as root:
+            (Path(root) / "fold-0" / "adapter").mkdir(parents=True)
+            (Path(root) / "fold-0" / "adapter" / "adapter_model.safetensors").write_bytes(b"abc")
+            (Path(root) / "fold-0" / "train.json").write_text(json.dumps({"adapterSha256": "from-record"}), encoding="utf-8")
+            (Path(root) / "fold-1").mkdir()
+            (Path(root) / "fold-1" / "train.json").write_text(json.dumps({"adapterSha256": "from-record"}), encoding="utf-8")
+            found = compare.adapter_digests(root, [0, 1, 2])
+        self.assertTrue(found[0].startswith("ba7816bf"))
+        self.assertEqual("from-record", found[1])
+        self.assertIsNone(found[2])
 
     def test_sign_test(self):
         self.assertIsNone(compare.sign_test(0, 0))

@@ -23,21 +23,40 @@ def key_of(run):
     return (run["model"], bool(run.get("evidence")), flow_of(run), run["taskId"], run.get("seed"))
 
 
-def load(folder):
-    runs, duplicates = {}, 0
-    with open(Path(folder) / "runs.jsonl", encoding="utf-8") as lines:
-        for line in lines:
-            if not line.strip():
-                continue
-            run = json.loads(line)
-            key = key_of(run)
-            duplicates += key in runs
-            runs[key] = run
+def load(folders):
+    """한쪽의 결과 폴더들을 합쳐 읽는다(묶음마다 폴더를 나눠 돌린 평가를 한쪽으로 묶기 위해).
+
+    조건은 항목별로 모은다. 모델 digest는 합치고, 그 밖의 항목이 폴더마다 다르면 값을 목록으로 남긴다.
+    """
+    runs, duplicates, found, values = {}, 0, 0, {}
+    for folder in folders:
+        with open(Path(folder) / "runs.jsonl", encoding="utf-8") as lines:
+            for line in lines:
+                if not line.strip():
+                    continue
+                run = json.loads(line)
+                key = key_of(run)
+                duplicates += key in runs
+                runs[key] = run
+        path = Path(folder) / "conditions.json"
+        if not path.is_file():
+            continue
+        found += 1
+        one = json.loads(path.read_text(encoding="utf-8"))
+        for name in SETUP_KEYS:
+            values.setdefault(name, []).append(one.get(name))
     conditions = {}
-    path = Path(folder) / "conditions.json"
-    if path.is_file():
-        conditions = json.loads(path.read_text(encoding="utf-8"))
-    return runs, duplicates, conditions
+    for name, seen in values.items():
+        if name in ("models", "taskDigests") and all(isinstance(v, dict) for v in seen):
+            merged, clash = {}, False
+            for v in seen:
+                clash |= any(merged.get(k, x) != x for k, x in v.items())
+                merged.update(v)
+            conditions[name] = {"폴더마다 다름": seen} if clash else merged
+        else:
+            distinct = [v for i, v in enumerate(seen) if v not in seen[:i]]
+            conditions[name] = distinct[0] if len(distinct) == 1 else {"폴더마다 다름": distinct}
+    return runs, duplicates, conditions if found == len(folders) else {}
 
 
 def setup_differences(a, b):
@@ -80,8 +99,8 @@ def compare(a, b):
 
 def text(report):
     out = ["# 같은 조건 반복 대조 (A/A)", "",
-           "A: `%s` (기록 %d, 중복 %d)" % (report["a"], report["runsA"], report["duplicatesA"]),
-           "B: `%s` (기록 %d, 중복 %d)" % (report["b"], report["runsB"], report["duplicatesB"]), ""]
+           "A: %s (기록 %d, 중복 %d)" % (", ".join("`%s`" % f for f in report["a"]), report["runsA"], report["duplicatesA"]),
+           "B: %s (기록 %d, 중복 %d)" % (", ".join("`%s`" % f for f in report["b"]), report["runsB"], report["duplicatesB"]), ""]
     out += ["## 실행 조건 대조", ""]
     if not report["conditionsFound"]:
         out += ["conditions.json이 한쪽 이상에 없어 확인 불가.", ""]
@@ -117,10 +136,12 @@ def text(report):
     return "\n".join(out) + "\n"
 
 
-def build(a_dir, b_dir):
-    a, dup_a, cond_a = load(a_dir)
-    b, dup_b, cond_b = load(b_dir)
-    return {"a": str(a_dir), "b": str(b_dir), "runsA": len(a), "runsB": len(b),
+def build(a_dirs, b_dirs):
+    a_dirs = [a_dirs] if isinstance(a_dirs, (str, Path)) else list(a_dirs)
+    b_dirs = [b_dirs] if isinstance(b_dirs, (str, Path)) else list(b_dirs)
+    a, dup_a, cond_a = load(a_dirs)
+    b, dup_b, cond_b = load(b_dirs)
+    return {"a": [str(f) for f in a_dirs], "b": [str(f) for f in b_dirs], "runsA": len(a), "runsB": len(b),
             "duplicatesA": dup_a, "duplicatesB": dup_b,
             "conditionsFound": bool(cond_a) and bool(cond_b),
             "setupDifferences": setup_differences(cond_a, cond_b),
@@ -132,12 +153,12 @@ def main(argv=None):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description="같은 조건을 두 번 돌린 결과 폴더 대조")
-    parser.add_argument("--a", required=True)
-    parser.add_argument("--b", required=True)
+    parser.add_argument("--a", required=True, nargs="+", help="한쪽의 결과 폴더. 여러 개를 주면 합쳐서 한쪽으로 본다")
+    parser.add_argument("--b", required=True, nargs="+")
     parser.add_argument("--out", required=True, help="결과를 쓸 폴더. --a, --b 폴더 안이면 거부")
     args = parser.parse_args(argv)
     out = Path(args.out).resolve()
-    for source in (args.a, args.b):
+    for source in list(args.a) + list(args.b):
         source = Path(source).resolve()
         if out == source or source in out.parents:
             print("--out은 대조할 폴더 밖이어야 합니다: %s" % out, file=sys.stderr)

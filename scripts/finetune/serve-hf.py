@@ -6,6 +6,8 @@ OLCA 본체는 고치지 않는다. 실행기와 run-matrix.py에 --ollama-url�
 학습 전후의 차이가 LoRA에서만 나온다. Ollama의 qwen2.5:3b와는 양자화가 달라 그쪽 수치와 직접 견주면 안 된다.
 
 답은 항상 가장 확률 높은 토큰을 고르는 방식(greedy)으로 만든다. 온도 0이 아닌 요청은 거절한다.
+반복 벌점 등 생성 설정은 모델에 딸린 기본값을 쓰지 않고 여기서 정하며(--repetition-penalty, 기본 1.0),
+/api/version과 응답의 done_reason(stop 또는 length)·토큰 수로 기록에 남는다.
 
 사용 (GPU 필요):
   python scripts/finetune/serve-hf.py --base-model Qwen/Qwen2.5-3B-Instruct \
@@ -22,7 +24,12 @@ import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
-VERSION = "olca-hf-server-1"
+VERSION = "olca-hf-server-2"
+
+
+def version_text(generation):
+    """서버 판과 생성 설정을 한 줄로. 실험 기록의 서버 버전 칸에 들어가므로, 설정이 다른 실행은 섞이지 않는다."""
+    return VERSION + "".join(";%s=%s" % item for item in sorted(generation.items()))
 
 
 def file_digest(path):
@@ -41,8 +48,13 @@ def adapter_digest(directory):
     sys.exit("LoRA 가중치 파일이 없습니다: %s" % directory)
 
 
-def build_server(port, digests, generate, host="127.0.0.1"):
-    """digests: 모델 이름 → digest. generate(model, messages, max_new_tokens) → 응답 글."""
+def build_server(port, digests, generate, host="127.0.0.1", generation=None):
+    """digests: 모델 이름 → digest. generate(model, messages, max_new_tokens) → 응답 글, 또는 (응답 글, 정보).
+
+    정보는 done_reason("stop" 또는 "length"), eval_count, prompt_eval_count이고 있으면 응답에 그대로 싣는다.
+    generation은 실제로 쓰는 생성 설정이고 /api/version에 실린다.
+    """
+    generation = dict(generation or {})
     lock = threading.Lock()
 
     class Handler(BaseHTTPRequestHandler):
@@ -56,7 +68,7 @@ def build_server(port, digests, generate, host="127.0.0.1"):
 
         def do_GET(self):
             if self.path == "/api/version":
-                self.reply(200, {"version": VERSION})
+                self.reply(200, {"version": version_text(generation), "generation": generation})
             elif self.path == "/api/tags":
                 self.reply(200, {"models": [{"name": name, "model": name, "digest": digest}
                                             for name, digest in sorted(digests.items())]})
@@ -85,10 +97,11 @@ def build_server(port, digests, generate, host="127.0.0.1"):
                 return self.reply(400, {"error": "온도 0만 지원합니다."})
             try:
                 with lock:
-                    content = generate(model, messages, int(options.get("num_predict", 1024)))
+                    produced = generate(model, messages, int(options.get("num_predict", 1024)))
             except Exception as error:                      # 생성 실패는 500으로 알린다(실행기가 실행 오류로 기록한다)
                 return self.reply(500, {"error": "%s: %s" % (type(error).__name__, error)})
-            self.reply(200, {"model": model, "message": {"role": "assistant", "content": content}, "done": True})
+            content, info = produced if isinstance(produced, tuple) else (produced, {})
+            self.reply(200, {"model": model, "message": {"role": "assistant", "content": content}, "done": True, **info})
 
         def log_message(self, *_):
             pass
@@ -130,13 +143,23 @@ def load_generator(args):
     model.eval()
     device = next(model.parameters()).device
 
+    # 모델에 딸려 오는 기본 생성 설정(예: repetition_penalty 1.05, top_k, top_p)을 쓰지 않고 여기서 모두 정한다.
+    generation = {"do_sample": False, "repetition_penalty": args.repetition_penalty, "num_beams": 1}
+    defaults = getattr(model, "generation_config", None)
+    model_default_penalty = getattr(defaults, "repetition_penalty", None)
+    eos_ids = getattr(defaults, "eos_token_id", None) or tokenizer.eos_token_id
+    eos_ids = set(eos_ids if isinstance(eos_ids, (list, tuple)) else [eos_ids])
+
     def run(messages, max_new_tokens):
         prompt = tokenizer.apply_chat_template(messages, add_generation_prompt=True, tokenize=False)
         inputs = tokenizer(prompt, add_special_tokens=False, return_tensors="pt").to(device)
+        prompt_tokens = inputs["input_ids"].shape[1]
         with torch.inference_mode():
-            output = model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False,
+            output = model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False, num_beams=1,
+                                    repetition_penalty=args.repetition_penalty, temperature=None, top_p=None, top_k=None,
                                     pad_token_id=tokenizer.pad_token_id or tokenizer.eos_token_id)
-        return tokenizer.decode(output[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True)
+        new_tokens = output[0][prompt_tokens:].tolist()
+        return tokenizer.decode(new_tokens, skip_special_tokens=True), finish_info(new_tokens, max_new_tokens, eos_ids, prompt_tokens)
 
     def generate(name, messages, max_new_tokens):
         if not adapters:
@@ -147,7 +170,14 @@ def load_generator(args):
         model.set_adapter(name)
         return run(messages, max_new_tokens)
 
-    return digests, generate
+    return digests, generate, dict(generation, modelDefaultRepetitionPenalty=model_default_penalty)
+
+
+def finish_info(new_tokens, max_new_tokens, eos_ids, prompt_tokens):
+    """끝난 이유. 종료 토큰 없이 한도까지 만들었으면 길이 제한으로 끝난 것이다."""
+    ended = bool(new_tokens) and new_tokens[-1] in eos_ids
+    cut = len(new_tokens) >= max_new_tokens and not ended
+    return {"done_reason": "length" if cut else "stop", "eval_count": len(new_tokens), "prompt_eval_count": prompt_tokens}
 
 
 def named_path(text):
@@ -167,14 +197,18 @@ def main():
                         help="받을 주소 (기본 127.0.0.1). WSL 등 다른 환경에서 접속해야 하면 0.0.0.0")
     parser.add_argument("--memory-cap-gib", type=float, default=6.5)
     parser.add_argument("--no-quantize", action="store_true", help="4비트로 줄이지 않는다(GPU 없는 곳의 동작 확인용)")
+    parser.add_argument("--repetition-penalty", type=float, default=1.0,
+                        help="반복 벌점 (기본 1.0 = 없음). 모델에 딸린 기본값은 쓰지 않는다. 10·11차는 이 값을 정하지 않아 "
+                             "모델 기본값이 적용됐을 수 있다")
     args = parser.parse_args()
     names = [name for name, _ in args.adapter]
     if len(set(names)) != len(names) or args.base_name in names:
         sys.exit("모델 이름이 겹칩니다.")
 
-    digests, generate = load_generator(args)
-    server = build_server(args.port, digests, generate, host=args.host)
-    print(json.dumps(dict(url="http://%s:%d" % (args.host, args.port), models=sorted(digests)), ensure_ascii=False), flush=True)
+    digests, generate, generation = load_generator(args)
+    server = build_server(args.port, digests, generate, host=args.host, generation=generation)
+    print(json.dumps(dict(url="http://%s:%d" % (args.host, args.port), models=sorted(digests), digests=digests,
+                          version=version_text(generation), generation=generation), ensure_ascii=False), flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

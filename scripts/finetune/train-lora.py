@@ -13,7 +13,8 @@
   python scripts/finetune/train-lora.py --data experiments/finetune/data --fold 0 \
       --base-model Qwen/Qwen2.5-3B-Instruct --out experiments/finetune/fold-0
 
-결과(<out>): adapter/ (LoRA 가중치), train.json (설정, 버전, 쓴 예시, 손실, 예약 최고치, 걸린 시간)
+결과(<out>): adapter/ (LoRA 가중치), train.json (설정, 버전, 쓴 예시, 에폭별 예시 순서의 지문, 손실,
+  가중치 파일의 SHA-256, 예약 최고치, 걸린 시간)
 """
 import argparse
 import hashlib
@@ -74,6 +75,29 @@ def load_base(base_model, quantize, torch):
     return tokenizer, model
 
 
+def file_digest(path):
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        while block := stream.read(1 << 22):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def adapter_file(directory):
+    for name in ("adapter_model.safetensors", "adapter_model.bin"):
+        if (Path(directory) / name).is_file():
+            return Path(directory) / name
+    return None
+
+
+def order_digest(order, encoded):
+    """한 에폭에서 예시를 본 순서의 지문. 같은 시드로 다시 학습했을 때 순서가 같았는지 대조하는 데 쓴다."""
+    digest = hashlib.sha256()
+    for index in order:
+        digest.update(json.dumps(encoded[index][0]).encode("utf-8") + b"\n")
+    return digest.hexdigest()
+
+
 def versions():
     found = {}
     for name in ("torch", "transformers", "peft", "bitsandbytes", "accelerate"):
@@ -118,6 +142,8 @@ def main():
     random.seed(args.seed)
     torch.manual_seed(args.seed)
     cuda = torch.cuda.is_available()
+    if cuda:
+        torch.cuda.manual_seed_all(args.seed)
     if not cuda and not args.no_quantize:
         sys.exit("GPU가 없습니다. 4비트 양자화는 CUDA에서만 됩니다.")
     if cuda:
@@ -145,10 +171,11 @@ def main():
     trainable = [parameter for parameter in model.parameters() if parameter.requires_grad]
     optimizer = torch.optim.AdamW(trainable, lr=args.learning_rate)
     model.train()
-    losses, updates = [], 0
+    losses, updates, orders = [], 0, []
     for epoch in range(args.epochs):
         order = list(range(len(encoded)))
         random.shuffle(order)
+        orders.append(order_digest(order, encoded))
         total = 0.0
         optimizer.zero_grad(set_to_none=True)
         for step, index in enumerate(order, start=1):
@@ -176,6 +203,11 @@ def main():
                                       .encode("utf-8")).hexdigest(),
         epochs=args.epochs, learningRate=args.learning_rate, rank=args.rank, alpha=args.alpha, dropout=args.dropout,
         gradAccum=args.grad_accum, maxLength=args.max_length, seed=args.seed, targetModules=TARGET_MODULES,
+        examplesFileSha256=file_digest(Path(args.data) / "examples.jsonl"),
+        passesPerExample=args.epochs, orderSha256PerEpoch=orders,
+        adapterSha256=file_digest(adapter_file(out / "adapter")) if adapter_file(out / "adapter") else None,
+        deterministicAlgorithms=bool(torch.are_deterministic_algorithms_enabled()),
+        gpu=torch.cuda.get_device_name(0) if cuda else None,
         updates=updates, meanLossPerEpoch=losses, seconds=round(time.time() - started, 1),
         memoryCapGib=args.memory_cap_gib if cuda else None,
         peakReservedGib=round(torch.cuda.max_memory_reserved() / 2**30, 2) if cuda else None,

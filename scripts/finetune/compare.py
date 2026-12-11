@@ -102,7 +102,11 @@ def file_digest(path):
 
 
 def adapter_digests(train_root, folds):
-    """묶음 → 어댑터 가중치 파일의 SHA-256(serve-hf.py가 모델 digest로 알리는 값). 파일이 없으면 None."""
+    """묶음 → 어댑터 가중치 파일의 SHA-256(serve-hf.py가 모델 digest로 알리는 값).
+
+    가중치 파일이 없으면 학습 기록(train.json)의 adapterSha256을 쓴다(학습과 평가를 다른 기계에서 할 때
+    기록만 옮겨도 대조할 수 있게). 둘 다 없으면 None.
+    """
     found = {}
     for fold in folds:
         found[fold] = None
@@ -111,6 +115,12 @@ def adapter_digests(train_root, folds):
             if path.is_file():
                 found[fold] = file_digest(path)
                 break
+        record = Path(train_root) / ("fold-%d" % fold) / "train.json"
+        if found[fold] is None and record.is_file():
+            try:
+                found[fold] = json.loads(record.read_text(encoding="utf-8")).get("adapterSha256")
+            except ValueError:
+                pass
     return found
 
 

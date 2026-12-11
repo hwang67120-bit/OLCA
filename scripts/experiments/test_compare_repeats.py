@@ -55,6 +55,24 @@ class CompareRepeatsTest(unittest.TestCase):
         self.assertFalse(report["conditionsFound"])
         self.assertIn("확인 불가", mod.text(report))
 
+    def test_several_folders_on_one_side_are_merged_and_their_model_digests_combined(self):
+        with tempfile.TemporaryDirectory() as root:
+            def one(name, model, digest, version="1"):
+                record = run("java-sum", "PASS_FIRST_TRY")
+                record["model"] = model
+                return folder(root, name, [record], {"ollamaVersion": version, "models": {model: digest}})
+            a = [one("a0", "lora-fold0", "d0"), one("a1", "lora-fold1", "d1")]
+            b = [one("b0", "lora-fold0", "d0"), one("b1", "lora-fold1", "OTHER")]
+            c = [one("c0", "lora-fold0", "d0"), one("c1", "lora-fold1", "d1", version="2")]
+            same = mod.build(a, a)
+            other = mod.build(a, b)
+            mixed = mod.build(a, c)
+        self.assertEqual([], same["setupDifferences"])
+        self.assertEqual(2, sum(g["both"] for g in same["groups"]))
+        self.assertEqual(["models"], [r["field"] for r in other["setupDifferences"]])
+        self.assertEqual({"lora-fold0": "d0", "lora-fold1": "OTHER"}, other["setupDifferences"][0]["b"])
+        self.assertEqual({"폴더마다 다름": ["1", "2"]}, mixed["setupDifferences"][0]["b"])
+
     def test_refuses_to_write_inside_a_source_folder(self):
         with tempfile.TemporaryDirectory() as root:
             a = folder(root, "a", [run("java-sum", "PASS_FIRST_TRY")])
