@@ -1,0 +1,90 @@
+{
+  "a": [
+    "experiments/lora-aa/eval/s1-1/fold-0",
+    "experiments/lora-aa/eval/s1-1/fold-1",
+    "experiments/lora-aa/eval/s1-1/fold-2",
+    "experiments/lora-aa/eval/s1-1/fold-3",
+    "experiments/lora-aa/eval/s1-1/fold-4"
+  ],
+  "b": [
+    "experiments/lora-leak/eval/leak-s1"
+  ],
+  "runsA": 50,
+  "runsB": 50,
+  "duplicatesA": 0,
+  "duplicatesB": 0,
+  "ignoreModel": true,
+  "conditionsFound": true,
+  "setupDifferences": [
+    {
+      "field": "commit",
+      "a": "c391287dbfb21d1b3dd1272942706083bd844bb0",
+      "b": "061388438d6bdb9574ffaf7142f4753a72592740"
+    },
+    {
+      "field": "models",
+      "a": {
+        "lora-fold0": "8b618e49c5541a0688024480f6520a395abff0c338e0ed6f6ab4aa1b755e587d",
+        "lora-fold1": "175b372f88c893ffc2b6a577c229d33419db2a108949c3e3013161e685d104eb",
+        "lora-fold2": "4cfe924111a602f2f89ba8ca44766e57580fe581103e29920bb233dbf3c6721f",
+        "lora-fold3": "797fc173b3dfa65d401171aecc13edc6f1576485cbf88010213ca72b6236ffb5",
+        "lora-fold4": "4b0d0ff1bb795afbbc21b69a50a434b5d7bcee32f9ca70190efa6ec3988c2996"
+      },
+      "b": {
+        "lora-leak-s1": "2951be25b4f4b3ca8cb6695641a04c0009d0173b9c3be946082e79f29c4c8443"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "model": "(모델 이름 무시)",
+      "evidence": false,
+      "flow": "off",
+      "both": 50,
+      "onlyA": 0,
+      "onlyB": 0,
+      "firstDiffers": 15,
+      "outcomesDiffer": 15,
+      "statusDiffers": 15,
+      "passA": 34,
+      "passB": 49,
+      "passOnlyA": [],
+      "passOnlyB": [
+        "java-evens-first@101",
+        "java-insert-position@101",
+        "java-max-adjacent-diff@101",
+        "java-most-frequent@101",
+        "java-rotate-left@101",
+        "java-second-largest@101",
+        "java-smallest-missing-positive@101",
+        "java-swap-pairs@101",
+        "java-unique-only@101",
+        "python-evens-first@101",
+        "python-majority-value@101",
+        "python-rotate-left@101",
+        "python-smallest-missing-positive@101",
+        "python-swap-pairs@101",
+        "python-unique-only@101"
+      ],
+      "firstPassA": 34,
+      "firstPassB": 49,
+      "firstDifferTasks": [
+        "java-evens-first@101",
+        "java-insert-position@101",
+        "java-max-adjacent-diff@101",
+        "java-most-frequent@101",
+        "java-rotate-left@101",
+        "java-second-largest@101",
+        "java-smallest-missing-positive@101",
+        "java-swap-pairs@101",
+        "java-unique-only@101",
+        "python-evens-first@101",
+        "python-majority-value@101",
+        "python-rotate-left@101",
+        "python-smallest-missing-positive@101",
+        "python-swap-pairs@101",
+        "python-unique-only@101"
+      ]
+    }
+  ]
+}

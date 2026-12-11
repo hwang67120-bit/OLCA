@@ -1,0 +1,27 @@
+{
+  "folder": "/home/mycom/work/olca-rerun-h3WWDymx/code/experiments/lora-leak/eval/leak-s1",
+  "runs": 50,
+  "runsWithoutRequestFile": [],
+  "requests": 51,
+  "byKind": [
+    {
+      "model": "lora-leak-s1",
+      "flow": "off",
+      "kind": "answer",
+      "requests": 51,
+      "recorded": 51,
+      "cut": 0,
+      "atLimit": 0
+    }
+  ],
+  "byRun": [
+    {
+      "model": "lora-leak-s1",
+      "flow": "off",
+      "hadCut": false,
+      "runs": 50,
+      "passed": 49
+    }
+  ],
+  "cutRequests": []
+}

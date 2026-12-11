@@ -1,0 +1,519 @@
+{
+  "data": "experiments/lora-aa/data",
+  "records": [
+    "experiments/lora-aa/eval/s1-1/fold-0",
+    "experiments/lora-aa/eval/s1-1/fold-1",
+    "experiments/lora-aa/eval/s1-1/fold-2",
+    "experiments/lora-aa/eval/s1-1/fold-3",
+    "experiments/lora-aa/eval/s1-1/fold-4"
+  ],
+  "runs": 50,
+  "bodyMissing": 0,
+  "sameAsExample": 6,
+  "sameAsExampleFirstPassed": 6,
+  "different": 44,
+  "differentFirstPassed": 28,
+  "differentFinalPassed": 28,
+  "rows": [
+    {
+      "taskId": "java-chunk-sums",
+      "model": "lora-fold2",
+      "runId": "20261211T074722Z-java-chunk-sums-fd1d5e",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "72bf5b7aebe617c908c359da95edeacecd05cbba5e4bb1d7b62372066b3c1f9e",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-collapse-runs",
+      "model": "lora-fold4",
+      "runId": "20261211T075654Z-java-collapse-runs-5647a7",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "d3ae06b3ebde3263857c3a2e4497439ae7468731bd4c695f4b3748ab4d6908bf",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-count-distinct",
+      "model": "lora-fold2",
+      "runId": "20261211T074753Z-java-count-distinct-415660",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "6f940344aa50bd01401ce40ff72ffc7b6f9c1a03ebe0567d8ae6b49d5a3ad7ed",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-count-greater",
+      "model": "lora-fold0",
+      "runId": "20261211T073710Z-java-count-greater-9e3dd0",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "1bbb7c80d669294e3ab536c13d1cd469a4aab0c5c5ec25dd78cdc9b9fa3a5bc3",
+      "examplesForTask": 3,
+      "sameAsExample": true
+    },
+    {
+      "taskId": "java-dedupe-first-occurrence",
+      "model": "lora-fold4",
+      "runId": "20261211T075732Z-java-dedupe-first-occurrence-0446a3",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "9bab7e4e29a8e46640365eadc35ccee5a4b60bee1ef45f6c30d53702e754923e",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-evens-first",
+      "model": "lora-fold0",
+      "runId": "20261211T073737Z-java-evens-first-680c80",
+      "status": "FAIL_AFTER_RETRY",
+      "firstOutcome": "TESTS_FAILED",
+      "firstBodySha256": "34bd40996e63076fabcc8b20108a9927fe83fe38110042a079018d975e1568c1",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-has-pair-sum",
+      "model": "lora-fold0",
+      "runId": "20261211T073827Z-java-has-pair-sum-705106",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "d062c628c0cc9a544a7bce085f003bacf12b0bb3ff26a82ad3dcea3142222ba8",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-insert-position",
+      "model": "lora-fold3",
+      "runId": "20261211T075225Z-java-insert-position-739c57",
+      "status": "FAIL_AFTER_RETRY",
+      "firstOutcome": "TESTS_FAILED",
+      "firstBodySha256": "4c7e504d7ed268c04aeedfb84c8a99bce8bb30ed8822ab01ffd37c03adf01ed7",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-is-palindrome",
+      "model": "lora-fold1",
+      "runId": "20261211T074136Z-java-is-palindrome-507b0d",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "14bbc94e050251c6a0b5fe1c3d370f67d49c727e123d8fc07598f58082e01b4f",
+      "examplesForTask": 1,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-is-sorted",
+      "model": "lora-fold4",
+      "runId": "20261211T075757Z-java-is-sorted-9db88c",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "d719840140f254b7a2a04c47bd22ce277ec78cf77bff886317b7a9cd80c7ba30",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-local-peaks",
+      "model": "lora-fold0",
+      "runId": "20261211T073855Z-java-local-peaks-1197e8",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "e9625daa81529bc1252401dde568107f70eadcdd68bdf679d341414ac3372699",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-longest-run",
+      "model": "lora-fold0",
+      "runId": "20261211T073928Z-java-longest-run-10a3de",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "7825c0e2bc9036b8f6ab83679673f08f9171d3a5495e5d8b64b1e51c9fd8f388",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-majority-value",
+      "model": "lora-fold1",
+      "runId": "20261211T074158Z-java-majority-value-508db2",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "a07ab415d7765a2e0b8f0dbc659d330e902520a62d152754073728efbe7760b2",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-max-adjacent-diff",
+      "model": "lora-fold2",
+      "runId": "20261211T074816Z-java-max-adjacent-diff-8c0758",
+      "status": "FAIL_AFTER_RETRY",
+      "firstOutcome": "TESTS_FAILED",
+      "firstBodySha256": "05ba8fe3c507fcdeac8ff537608f262d13d5275f22d457880380768a61752531",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-most-frequent",
+      "model": "lora-fold3",
+      "runId": "20261211T075314Z-java-most-frequent-5f6a93",
+      "status": "FAIL_AFTER_RETRY",
+      "firstOutcome": "TESTS_FAILED",
+      "firstBodySha256": "9030c14125ecf2e51429dac8bd7eff568dd78b0bedb37b495e6d2aa5c75fe4f8",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-prefix-max",
+      "model": "lora-fold4",
+      "runId": "20261211T075825Z-java-prefix-max-c1ebe6",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "2ecac9585b450ea139bb6fe4e06cb1bca5a2743c9fe3b5f8c755ef32587bb3ee",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-remove-value",
+      "model": "lora-fold3",
+      "runId": "20261211T075418Z-java-remove-value-e34c9a",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "0dee2a2f2b3ec49e961e0186777145d0913d4f4907c398d88af6cb0826f784db",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-rotate-left",
+      "model": "lora-fold1",
+      "runId": "20261211T074229Z-java-rotate-left-407673",
+      "status": "FAIL_AFTER_RETRY",
+      "firstOutcome": "TESTS_FAILED",
+      "firstBodySha256": "9457aea2c578fc237898b370b762ab48c28c79215b3e26bbc7f9b18ba1f11fdb",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-running-sum",
+      "model": "lora-fold3",
+      "runId": "20261211T075444Z-java-running-sum-6da5d2",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "3994b80137b60ea4440fa7e52e32dbc70289babbfea3e06c215a1c4da8795cb9",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-second-largest",
+      "model": "lora-fold2",
+      "runId": "20261211T074917Z-java-second-largest-0cd034",
+      "status": "FAIL_AFTER_RETRY",
+      "firstOutcome": "COMPILE_ERROR",
+      "firstBodySha256": "e7ae6ecfb28c921dc19de9b0e91210b146b559a1c9b5ac9a07e258701c68bf53",
+      "examplesForTask": 1,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-smallest-missing-positive",
+      "model": "lora-fold1",
+      "runId": "20261211T074331Z-java-smallest-missing-positive-e347e9",
+      "status": "FAIL_AFTER_RETRY",
+      "firstOutcome": "TESTS_FAILED",
+      "firstBodySha256": "dce5a1e8ca32ec09053bbe29097785ee57e200dd17705b92d4b6b5900cce27ad",
+      "examplesForTask": 1,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-sum-evens",
+      "model": "lora-fold3",
+      "runId": "20261211T075512Z-java-sum-evens-0c7ae3",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "4c87cac6cb931378e3654a81aedd8a72a32938b65bcfa450f558edfcbf2cfd4c",
+      "examplesForTask": 3,
+      "sameAsExample": true
+    },
+    {
+      "taskId": "java-swap-pairs",
+      "model": "lora-fold1",
+      "runId": "20261211T074431Z-java-swap-pairs-2ba26d",
+      "status": "FAIL_AFTER_RETRY",
+      "firstOutcome": "TESTS_FAILED",
+      "firstBodySha256": "91ea684d315732e0a26e0e43a66e1220fb41a8d43bf0d23a6e3d8fd2cddffff6",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-two-sum-indices",
+      "model": "lora-fold4",
+      "runId": "20261211T075857Z-java-two-sum-indices-cef040",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "3d6f1f2f63c22de13ba732bbfc7340cdc4898092c8f98a4e70e9636a9a35c215",
+      "examplesForTask": 3,
+      "sameAsExample": true
+    },
+    {
+      "taskId": "java-unique-only",
+      "model": "lora-fold2",
+      "runId": "20261211T075009Z-java-unique-only-ea6d00",
+      "status": "FAIL_AFTER_RETRY",
+      "firstOutcome": "TESTS_FAILED",
+      "firstBodySha256": "0a814b5567a9e446b9198e7d22d306ee933aa852c6ccd2bae8bdf09b9c39ce01",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-chunk-sums",
+      "model": "lora-fold2",
+      "runId": "20261211T075103Z-python-chunk-sums-4db1e8",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "cc36e51f93f20dc1800a2877b306d97c0883a7adbcdc2056a6a64e9a9608c5da",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-collapse-runs",
+      "model": "lora-fold4",
+      "runId": "20261211T075929Z-python-collapse-runs-b49ea7",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "cd2c08d13d0feee9b1f734974c27225dbec71a0b97fcecb7854722994a4267e1",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-count-distinct",
+      "model": "lora-fold2",
+      "runId": "20261211T075118Z-python-count-distinct-3a40cc",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "b84a88bf9f9120b469cd154a83e19aa3dc8fb5faeeb9cf286a49052418ec6e92",
+      "examplesForTask": 3,
+      "sameAsExample": true
+    },
+    {
+      "taskId": "python-count-greater",
+      "model": "lora-fold0",
+      "runId": "20261211T074003Z-python-count-greater-9c8771",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "e45063e7b7c6cdbd6f1088affe3e19112ca28d94736cbc0fab6ff3b69a57e552",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-dedupe-first-occurrence",
+      "model": "lora-fold4",
+      "runId": "20261211T075942Z-python-dedupe-first-occurrence-8a256c",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "f49d57e00cb78e5140f96cacfdd705b451602b4a9057c2b43012ae64e6912b54",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-evens-first",
+      "model": "lora-fold0",
+      "runId": "20261211T074018Z-python-evens-first-58ce22",
+      "status": "FAIL_AFTER_RETRY",
+      "firstOutcome": "TESTS_FAILED",
+      "firstBodySha256": "1c58c872236eef3fe6b17a5c0c9b7bca891cf369a0091804f44aca2b2a0568f4",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-has-pair-sum",
+      "model": "lora-fold0",
+      "runId": "20261211T074043Z-python-has-pair-sum-064b16",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "1a55190505f6f3b3189a6c71f60d7fa12944d92d2c642bbe795b8206ae69f124",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-insert-position",
+      "model": "lora-fold3",
+      "runId": "20261211T075537Z-python-insert-position-2d475d",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "b70b9f1685e632084e72bbaa47cfb31647a8d253976e94de34ddbcea0d68b540",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-is-palindrome",
+      "model": "lora-fold1",
+      "runId": "20261211T074526Z-python-is-palindrome-d1861a",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "0a78652807144696ce4dbf32d992412617b10218ae1e3e6da25fe445465ab07a",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-is-sorted",
+      "model": "lora-fold4",
+      "runId": "20261211T075954Z-python-is-sorted-9e1287",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "9d72386e5778596460d4494b33ba4757c2b5af16dcc97baf44b5f743ac762875",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-local-peaks",
+      "model": "lora-fold0",
+      "runId": "20261211T074059Z-python-local-peaks-5c2b61",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "3120fb17cd2dcf00273ffabb43a9758c00402b6bbefc5dcdde8e7ba0890ff75b",
+      "examplesForTask": 3,
+      "sameAsExample": true
+    },
+    {
+      "taskId": "python-longest-run",
+      "model": "lora-fold0",
+      "runId": "20261211T074113Z-python-longest-run-facb01",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "cad721d590549cfaf04a31b0a92a52f6989d968208c3fddfdcab9350dc498df2",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-majority-value",
+      "model": "lora-fold1",
+      "runId": "20261211T074538Z-python-majority-value-d57fdb",
+      "status": "FAIL_AFTER_RETRY",
+      "firstOutcome": "TESTS_FAILED",
+      "firstBodySha256": "63fbdc39e7a2e069c97896fe089344c751368d69c3938921c851dc54a779561a",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-max-adjacent-diff",
+      "model": "lora-fold2",
+      "runId": "20261211T075126Z-python-max-adjacent-diff-3a157b",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "08c2a19aba9dd82de7fd7e3a4dbe3d8858aad50635e6a179f34ef7d9a3592803",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-most-frequent",
+      "model": "lora-fold3",
+      "runId": "20261211T075555Z-python-most-frequent-2123f3",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "4204ef4e827d0f8d09667b2ce7587d3377ca5799db7a3c6701e3ff5aa6b3e77e",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-prefix-max",
+      "model": "lora-fold4",
+      "runId": "20261211T080008Z-python-prefix-max-541c0b",
+      "status": "FAIL_AFTER_RETRY",
+      "firstOutcome": "TESTS_FAILED",
+      "firstBodySha256": "37ac888b4a64cd8d2c3b55e3d21fecce8e5408db0d90ed132949143740184882",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-remove-value",
+      "model": "lora-fold3",
+      "runId": "20261211T075617Z-python-remove-value-bde86d",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "33ecc5fa37c6f78fa76576da12016c68e9fc6c2c0531d6bc785b43ca3aaaa0eb",
+      "examplesForTask": 3,
+      "sameAsExample": true
+    },
+    {
+      "taskId": "python-rotate-left",
+      "model": "lora-fold1",
+      "runId": "20261211T074611Z-python-rotate-left-5c34cd",
+      "status": "FAIL_AFTER_RETRY",
+      "firstOutcome": "TESTS_FAILED",
+      "firstBodySha256": "90287b07b27558f9fb0843cfe587d414b0710905137ce1112f2db19d84ebc148",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-running-sum",
+      "model": "lora-fold3",
+      "runId": "20261211T075628Z-python-running-sum-9f124e",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "26fa9204e44f494ae495cc2baf9836b19a9eb563c98119a4227816eb90e1b605",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-second-largest",
+      "model": "lora-fold2",
+      "runId": "20261211T075143Z-python-second-largest-9c1ced",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "fdbb3f6c5cc0d90a772d5a439f76d58ccc34964e255f9781a8d221e47a76671e",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-smallest-missing-positive",
+      "model": "lora-fold1",
+      "runId": "20261211T074628Z-python-smallest-missing-positive-85828a",
+      "status": "FAIL_AFTER_RETRY",
+      "firstOutcome": "TESTS_FAILED",
+      "firstBodySha256": "18428fbafb51a24901983775c37bffe52dab142cf65958d72e3937b5bde4159d",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-sum-evens",
+      "model": "lora-fold3",
+      "runId": "20261211T075642Z-python-sum-evens-445204",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "299cad278d911c195d7e0ccc75942ea7702d3971efee017082db41d7852e3065",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-swap-pairs",
+      "model": "lora-fold1",
+      "runId": "20261211T074654Z-python-swap-pairs-648314",
+      "status": "FAIL_AFTER_RETRY",
+      "firstOutcome": "TESTS_FAILED",
+      "firstBodySha256": "9edc8d6ae030131333ba9a1e3cfbe5400a8ea8c711a606826870de8d69656ad8",
+      "examplesForTask": 1,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-two-sum-indices",
+      "model": "lora-fold4",
+      "runId": "20261211T080035Z-python-two-sum-indices-7bde4c",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "fdf4796e67f99ea0558c6024469d53207138737344b9c67cf40a7340e882b77d",
+      "examplesForTask": 1,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-unique-only",
+      "model": "lora-fold2",
+      "runId": "20261211T075200Z-python-unique-only-6702f5",
+      "status": "FAIL_AFTER_RETRY",
+      "firstOutcome": "TESTS_FAILED",
+      "firstBodySha256": "cc0bc12452093eeb0a058d66a0f2de8c51ec389004a6b6a0b7fc565555b77d1b",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    }
+  ]
+}

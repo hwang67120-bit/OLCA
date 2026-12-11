@@ -1,0 +1,65 @@
+{
+  "folder": "/home/mycom/work/olca-rerun-h3WWDymx/code/experiments/lora-leak/eval/leak-s2",
+  "runs": 50,
+  "runsWithoutRequestFile": [],
+  "requests": 52,
+  "byKind": [
+    {
+      "model": "lora-leak-s2",
+      "flow": "off",
+      "kind": "answer",
+      "requests": 52,
+      "recorded": 52,
+      "cut": 2,
+      "atLimit": 2
+    }
+  ],
+  "byRun": [
+    {
+      "model": "lora-leak-s2",
+      "flow": "off",
+      "hadCut": false,
+      "runs": 49,
+      "passed": 48
+    },
+    {
+      "model": "lora-leak-s2",
+      "flow": "off",
+      "hadCut": true,
+      "runs": 1,
+      "passed": 0
+    }
+  ],
+  "cutRequests": [
+    {
+      "runId": "20261211T114145Z-python-smallest-missing-positive-40010a",
+      "model": "lora-leak-s2",
+      "flow": "off",
+      "taskId": "python-smallest-missing-positive",
+      "status": "FAIL_AFTER_RETRY",
+      "index": 0,
+      "purpose": "answer-1",
+      "kind": "answer",
+      "numPredict": 1024,
+      "recorded": true,
+      "doneReason": "length",
+      "evalCount": 1024,
+      "cut": true
+    },
+    {
+      "runId": "20261211T114145Z-python-smallest-missing-positive-40010a",
+      "model": "lora-leak-s2",
+      "flow": "off",
+      "taskId": "python-smallest-missing-positive",
+      "status": "FAIL_AFTER_RETRY",
+      "index": 1,
+      "purpose": "answer-2",
+      "kind": "answer",
+      "numPredict": 1024,
+      "recorded": true,
+      "doneReason": "length",
+      "evalCount": 1024,
+      "cut": true
+    }
+  ]
+}

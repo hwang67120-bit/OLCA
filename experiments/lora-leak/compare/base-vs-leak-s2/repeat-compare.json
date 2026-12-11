@@ -1,0 +1,78 @@
+{
+  "a": [
+    "experiments/lora-leak/eval/base-3"
+  ],
+  "b": [
+    "experiments/lora-leak/eval/leak-s2"
+  ],
+  "runsA": 50,
+  "runsB": 50,
+  "duplicatesA": 0,
+  "duplicatesB": 0,
+  "ignoreModel": true,
+  "conditionsFound": true,
+  "setupDifferences": [
+    {
+      "field": "models",
+      "a": {
+        "base": "465086700efe638a6e76ad6c66fb431b8a8d06369f3a92c52f320ed8b2696e9a"
+      },
+      "b": {
+        "lora-leak-s2": "8c34e1cbf1d1effe1ba52e64f5aac772465be7d69391588dd535b8a212fbea19"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "model": "(모델 이름 무시)",
+      "evidence": false,
+      "flow": "off",
+      "both": 50,
+      "onlyA": 0,
+      "onlyB": 0,
+      "firstDiffers": 16,
+      "outcomesDiffer": 16,
+      "statusDiffers": 16,
+      "passA": 38,
+      "passB": 48,
+      "passOnlyA": [
+        "java-smallest-missing-positive@101",
+        "python-smallest-missing-positive@101"
+      ],
+      "passOnlyB": [
+        "java-collapse-runs@101",
+        "java-insert-position@101",
+        "java-max-adjacent-diff@101",
+        "java-most-frequent@101",
+        "java-rotate-left@101",
+        "java-second-largest@101",
+        "python-has-pair-sum@101",
+        "python-max-adjacent-diff@101",
+        "python-most-frequent@101",
+        "python-rotate-left@101",
+        "python-running-sum@101",
+        "python-unique-only@101"
+      ],
+      "firstPassA": 36,
+      "firstPassB": 48,
+      "firstDifferTasks": [
+        "java-collapse-runs@101",
+        "java-insert-position@101",
+        "java-max-adjacent-diff@101",
+        "java-most-frequent@101",
+        "java-rotate-left@101",
+        "java-second-largest@101",
+        "java-smallest-missing-positive@101",
+        "python-has-pair-sum@101",
+        "python-local-peaks@101",
+        "python-max-adjacent-diff@101",
+        "python-most-frequent@101",
+        "python-rotate-left@101",
+        "python-running-sum@101",
+        "python-smallest-missing-positive@101",
+        "python-two-sum-indices@101",
+        "python-unique-only@101"
+      ]
+    }
+  ]
+}

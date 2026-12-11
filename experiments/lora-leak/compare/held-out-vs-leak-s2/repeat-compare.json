@@ -1,0 +1,95 @@
+{
+  "a": [
+    "experiments/lora-aa/eval/s2/fold-0",
+    "experiments/lora-aa/eval/s2/fold-1",
+    "experiments/lora-aa/eval/s2/fold-2",
+    "experiments/lora-aa/eval/s2/fold-3",
+    "experiments/lora-aa/eval/s2/fold-4"
+  ],
+  "b": [
+    "experiments/lora-leak/eval/leak-s2"
+  ],
+  "runsA": 50,
+  "runsB": 50,
+  "duplicatesA": 0,
+  "duplicatesB": 0,
+  "ignoreModel": true,
+  "conditionsFound": true,
+  "setupDifferences": [
+    {
+      "field": "commit",
+      "a": "c391287dbfb21d1b3dd1272942706083bd844bb0",
+      "b": "061388438d6bdb9574ffaf7142f4753a72592740"
+    },
+    {
+      "field": "models",
+      "a": {
+        "lora-fold0": "2ac4df89ad03ef2a4304034c060aa80b3bcda54ccc7e3e20645f287321dbc80d",
+        "lora-fold1": "0a8b9aafdb373c896bc6d5a73d683ccb744294059ece910a847960d66e10d885",
+        "lora-fold2": "21adf4a5dbac3f62682017f555c8e808644c95cec7b83ae81cb82fac2b1811c3",
+        "lora-fold3": "751ea6e12652d39778e2b84eef6ea5895209183c22c24c849d2bac068a066578",
+        "lora-fold4": "e97a6af281b249c386cfb46c6a29399a7948f79b11ebedb6606059fda6fa117c"
+      },
+      "b": {
+        "lora-leak-s2": "8c34e1cbf1d1effe1ba52e64f5aac772465be7d69391588dd535b8a212fbea19"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "model": "(모델 이름 무시)",
+      "evidence": false,
+      "flow": "off",
+      "both": 50,
+      "onlyA": 0,
+      "onlyB": 0,
+      "firstDiffers": 18,
+      "outcomesDiffer": 18,
+      "statusDiffers": 17,
+      "passA": 34,
+      "passB": 48,
+      "passOnlyA": [
+        "java-smallest-missing-positive@101"
+      ],
+      "passOnlyB": [
+        "java-dedupe-first-occurrence@101",
+        "java-evens-first@101",
+        "java-max-adjacent-diff@101",
+        "java-most-frequent@101",
+        "java-rotate-left@101",
+        "java-unique-only@101",
+        "python-evens-first@101",
+        "python-insert-position@101",
+        "python-majority-value@101",
+        "python-prefix-max@101",
+        "python-rotate-left@101",
+        "python-second-largest@101",
+        "python-swap-pairs@101",
+        "python-two-sum-indices@101",
+        "python-unique-only@101"
+      ],
+      "firstPassA": 33,
+      "firstPassB": 48,
+      "firstDifferTasks": [
+        "java-dedupe-first-occurrence@101",
+        "java-evens-first@101",
+        "java-max-adjacent-diff@101",
+        "java-most-frequent@101",
+        "java-rotate-left@101",
+        "java-smallest-missing-positive@101",
+        "java-unique-only@101",
+        "python-evens-first@101",
+        "python-has-pair-sum@101",
+        "python-insert-position@101",
+        "python-majority-value@101",
+        "python-prefix-max@101",
+        "python-rotate-left@101",
+        "python-second-largest@101",
+        "python-smallest-missing-positive@101",
+        "python-swap-pairs@101",
+        "python-two-sum-indices@101",
+        "python-unique-only@101"
+      ]
+    }
+  ]
+}

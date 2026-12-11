@@ -1,0 +1,54 @@
+{
+  "a": [
+    "experiments/lora-leak/eval/leak-s1"
+  ],
+  "b": [
+    "experiments/lora-leak/eval/leak-s2"
+  ],
+  "runsA": 50,
+  "runsB": 50,
+  "duplicatesA": 0,
+  "duplicatesB": 0,
+  "ignoreModel": true,
+  "conditionsFound": true,
+  "setupDifferences": [
+    {
+      "field": "models",
+      "a": {
+        "lora-leak-s1": "2951be25b4f4b3ca8cb6695641a04c0009d0173b9c3be946082e79f29c4c8443"
+      },
+      "b": {
+        "lora-leak-s2": "8c34e1cbf1d1effe1ba52e64f5aac772465be7d69391588dd535b8a212fbea19"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "model": "(모델 이름 무시)",
+      "evidence": false,
+      "flow": "off",
+      "both": 50,
+      "onlyA": 0,
+      "onlyB": 0,
+      "firstDiffers": 3,
+      "outcomesDiffer": 3,
+      "statusDiffers": 3,
+      "passA": 49,
+      "passB": 48,
+      "passOnlyA": [
+        "java-smallest-missing-positive@101",
+        "python-smallest-missing-positive@101"
+      ],
+      "passOnlyB": [
+        "python-prefix-max@101"
+      ],
+      "firstPassA": 49,
+      "firstPassB": 48,
+      "firstDifferTasks": [
+        "java-smallest-missing-positive@101",
+        "python-prefix-max@101",
+        "python-smallest-missing-positive@101"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,515 @@
+{
+  "data": "experiments/lora-aa/data",
+  "records": [
+    "experiments/lora-leak/eval/base-3"
+  ],
+  "runs": 50,
+  "bodyMissing": 2,
+  "sameAsExample": 3,
+  "sameAsExampleFirstPassed": 3,
+  "different": 45,
+  "differentFirstPassed": 33,
+  "differentFinalPassed": 33,
+  "rows": [
+    {
+      "taskId": "java-chunk-sums",
+      "model": "base",
+      "runId": "20261211T104318Z-java-chunk-sums-1ed971",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "0396e901811395d81f593d33d439fb05084fff065b8a212afb41be671342644a",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-collapse-runs",
+      "model": "base",
+      "runId": "20261211T104350Z-java-collapse-runs-bf68a5",
+      "status": "FAIL_AFTER_RETRY",
+      "firstOutcome": "TESTS_FAILED",
+      "firstBodySha256": "ca8d58a3e53ebbe399cf99e9d8895e36a47280d59b370e01fe35eca7a0ed1229",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-count-distinct",
+      "model": "base",
+      "runId": "20261211T104450Z-java-count-distinct-6d9860",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "f16fc5d8c7125a74cb70d83e4562f61a7485878079871290f1e178f44de47d25",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-count-greater",
+      "model": "base",
+      "runId": "20261211T104515Z-java-count-greater-916884",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "1bbb7c80d669294e3ab536c13d1cd469a4aab0c5c5ec25dd78cdc9b9fa3a5bc3",
+      "examplesForTask": 3,
+      "sameAsExample": true
+    },
+    {
+      "taskId": "java-dedupe-first-occurrence",
+      "model": "base",
+      "runId": "20261211T104541Z-java-dedupe-first-occurrence-a3588b",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "25b4032bfbf7c1d6eca610e84ae791e3ee1e1b3406bd6b27db1f215b574467b8",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-evens-first",
+      "model": "base",
+      "runId": "20261211T104613Z-java-evens-first-d1f6a9",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "66227e98cd367cc961810190ba5a63793f3fb0acfe17e4a2dc87ef0e59b3334b",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-has-pair-sum",
+      "model": "base",
+      "runId": "20261211T104643Z-java-has-pair-sum-330d9d",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "c5cad1bd7a6af1a4fcec8bd4e95264ededf796fd28b7f4139089c4ad846d83b0",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-insert-position",
+      "model": "base",
+      "runId": "20261211T104712Z-java-insert-position-f4d8ab",
+      "status": "FAIL_AFTER_RETRY",
+      "firstOutcome": "TESTS_FAILED",
+      "firstBodySha256": "5b1b38be2065db68c1440f47772e8da3060eeb64477ad0554141a516697644d9",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-is-palindrome",
+      "model": "base",
+      "runId": "20261211T104800Z-java-is-palindrome-33a7c6",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "5d16127da05d19a1b52b1c166f46d5e692a5ce1916f07cba7d9547c4c4191788",
+      "examplesForTask": 1,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-is-sorted",
+      "model": "base",
+      "runId": "20261211T104829Z-java-is-sorted-6a8304",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "6dadc4856146cfa83ea2d178553cdb18b5b021dea4da1988a3c5e699d6a89991",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-local-peaks",
+      "model": "base",
+      "runId": "20261211T104858Z-java-local-peaks-121bac",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "e58792eb765f1137c3da62f3562c5625c955d887d4ec8e8960375977b6423bff",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-longest-run",
+      "model": "base",
+      "runId": "20261211T104927Z-java-longest-run-541720",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "d7a75cde061391dc63beca9fe235c956d9ceb681359877bd5a8d7acd07d6d772",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-majority-value",
+      "model": "base",
+      "runId": "20261211T104956Z-java-majority-value-642a78",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "33aa0d017f5cc18db06db0e892469021c31b7e02b28a35c153aac50aefaeb527",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-max-adjacent-diff",
+      "model": "base",
+      "runId": "20261211T105025Z-java-max-adjacent-diff-864371",
+      "status": "FAIL_AFTER_RETRY",
+      "firstOutcome": "TESTS_FAILED",
+      "firstBodySha256": "31d9173017ad8fc2e9399974eeac6ec17e247a6d69793773c5e0efd21ecb6148",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-most-frequent",
+      "model": "base",
+      "runId": "20261211T105116Z-java-most-frequent-2df2cf",
+      "status": "FAIL_AFTER_RETRY",
+      "firstOutcome": "TESTS_FAILED",
+      "firstBodySha256": "3e3ecf6d689ede210e3206ff0f4861b5d7a2d2bb464ba025665b3710e62ddfc1",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-prefix-max",
+      "model": "base",
+      "runId": "20261211T105222Z-java-prefix-max-e09f62",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "1ce836aa0609b6173df52e529802379ca108aa438300ec33b8c7e7b4199003b9",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-remove-value",
+      "model": "base",
+      "runId": "20261211T105255Z-java-remove-value-2ee7ce",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "d0525daf78d9384d357b463d298fae50cdd92b4c1c920c45dc270974111601a2",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-rotate-left",
+      "model": "base",
+      "runId": "20261211T105323Z-java-rotate-left-179d84",
+      "status": "RULE_VIOLATION",
+      "firstOutcome": "RULE_VIOLATION",
+      "firstBodySha256": "fc1d8046054b5acb09a2f6b20f85a64e0c4597756fcc7c75b830af786be5b96a",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-running-sum",
+      "model": "base",
+      "runId": "20261211T105351Z-java-running-sum-b466e4",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "27b4ac91394e6d82fc7b70bd719ac3e7b3559b920cd4f0abf04b42bb190f3b38",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-second-largest",
+      "model": "base",
+      "runId": "20261211T105417Z-java-second-largest-8021cc",
+      "status": "FAIL_AFTER_RETRY",
+      "firstOutcome": "TESTS_FAILED",
+      "firstBodySha256": "ebe5f64f10646938997a615dfcf1fe18e6697929967c952d58489fd4ae12485f",
+      "examplesForTask": 1,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-smallest-missing-positive",
+      "model": "base",
+      "runId": "20261211T105511Z-java-smallest-missing-positive-00c4c8",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "d4e48e1f1c9b29c37b63b6c2c201db619b9ed2d194083e5e4cfac4f95d060c79",
+      "examplesForTask": 1,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-sum-evens",
+      "model": "base",
+      "runId": "20261211T105544Z-java-sum-evens-30258e",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "adc98c3289526e9920858a9a55608caab5be778116df0bc97523d596dd39e7c0",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-swap-pairs",
+      "model": "base",
+      "runId": "20261211T105613Z-java-swap-pairs-de280f",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "f37a5124668abb81504c9a1406dd83d925677760df1ef7a0bd4be70db72a77ed",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-two-sum-indices",
+      "model": "base",
+      "runId": "20261211T105642Z-java-two-sum-indices-c739b8",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "2e9d6f370169b22b343fadb6a9e2c12e804439657be5a253ed1f6878f4be0b0f",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "java-unique-only",
+      "model": "base",
+      "runId": "20261211T105712Z-java-unique-only-d84a95",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "b0877a62869945c5b2a0124cafe5bb4c7105865b0df17e4a2100fd775787b027",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-chunk-sums",
+      "model": "base",
+      "runId": "20261211T105745Z-python-chunk-sums-fb596a",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "d93b36a1b2d8239063dece71f979d76a4a14a8d14f6646bddb50ef6eab1abd16",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-collapse-runs",
+      "model": "base",
+      "runId": "20261211T105759Z-python-collapse-runs-f7da94",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "4c981a200a6133dd9c26862c74473f3fd308d21ee058f83165e9f44c485cc6bd",
+      "examplesForTask": 3,
+      "sameAsExample": true
+    },
+    {
+      "taskId": "python-count-distinct",
+      "model": "base",
+      "runId": "20261211T105813Z-python-count-distinct-0a0411",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "fc0d17795211b14ac3c6559c4fcee4bc38dc3bdcf4a09b1e463e370c04abb524",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-count-greater",
+      "model": "base",
+      "runId": "20261211T105825Z-python-count-greater-059d20",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "b2179812545f6f55c05b5a66ee8a5731b7766683ef4d521a711826002aa0af94",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-dedupe-first-occurrence",
+      "model": "base",
+      "runId": "20261211T105837Z-python-dedupe-first-occurrence-e18d6d",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "33f8adf5c9fe2eb631c0927afcf887b731a65d688205ed810087670335f15d5b",
+      "examplesForTask": 3,
+      "sameAsExample": true
+    },
+    {
+      "taskId": "python-evens-first",
+      "model": "base",
+      "runId": "20261211T105850Z-python-evens-first-534469",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "65dc2f16fb84237b6b1cd36fae1f1b38e8345394b502da28fc2e22707f88f878",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-has-pair-sum",
+      "model": "base",
+      "runId": "20261211T105905Z-python-has-pair-sum-5a1ee1",
+      "status": "FAIL_AFTER_RETRY",
+      "firstOutcome": "TESTS_FAILED",
+      "firstBodySha256": "dd5782707bb4c792dd925552fa33d5cc719f21beae0298913f6bf3f2fe362aab",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-insert-position",
+      "model": "base",
+      "runId": "20261211T105934Z-python-insert-position-4153cf",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "fcb1ef90c88216206029ccbaecdb1e99fb410b1777796135b1b3732e225f26e1",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-is-palindrome",
+      "model": "base",
+      "runId": "20261211T105950Z-python-is-palindrome-466c41",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "948deb7fe035fbf8d7d3978a24270f1d76e552cbfca5ae71105b65f1f819dbe5",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-is-sorted",
+      "model": "base",
+      "runId": "20261211T110005Z-python-is-sorted-1d554e",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "d8546f26cf905d51947ed59dae6c8fca495281c387ca28bd98eadbeb85a8014b",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-local-peaks",
+      "model": "base",
+      "runId": "20261211T110018Z-python-local-peaks-87e75a",
+      "status": "PASS_AFTER_FIX",
+      "firstOutcome": "FORMAT_ERROR",
+      "firstBodySha256": null,
+      "examplesForTask": 3,
+      "sameAsExample": null
+    },
+    {
+      "taskId": "python-longest-run",
+      "model": "base",
+      "runId": "20261211T110037Z-python-longest-run-e1ebc9",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "855cb1d3036441a9711c76c6b7324541681e93c5553b0b8af2c33669224bc0ee",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-majority-value",
+      "model": "base",
+      "runId": "20261211T110053Z-python-majority-value-894a8b",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "5fdbf2a10fd73f4d539e97f087471b7cc396d67c1122ceed615f83b79a55c4ab",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-max-adjacent-diff",
+      "model": "base",
+      "runId": "20261211T110109Z-python-max-adjacent-diff-3db421",
+      "status": "FAIL_AFTER_RETRY",
+      "firstOutcome": "TESTS_FAILED",
+      "firstBodySha256": "f0b09ff5ffd742e67512a86e26ad85ba120692009bd5936bf01fc07fcbc23d75",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-most-frequent",
+      "model": "base",
+      "runId": "20261211T110134Z-python-most-frequent-0395f2",
+      "status": "RULE_VIOLATION",
+      "firstOutcome": "RULE_VIOLATION",
+      "firstBodySha256": "19ad0334b063f61861e48cd9b1498088e0f3ffae82b007e24a084e448a160af2",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-prefix-max",
+      "model": "base",
+      "runId": "20261211T110145Z-python-prefix-max-87d2fc",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "3d19ddae0b081c3e4ea287e0ec13a438abd3c946e32e89fae1f4c513d8445dab",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-remove-value",
+      "model": "base",
+      "runId": "20261211T110158Z-python-remove-value-1f5e67",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "55bb8ba7748afddb7b25421e085cb43677579ee9cb6293d077ef34df1a4f9b48",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-rotate-left",
+      "model": "base",
+      "runId": "20261211T110213Z-python-rotate-left-d7fa4d",
+      "status": "FAIL_AFTER_RETRY",
+      "firstOutcome": "TESTS_FAILED",
+      "firstBodySha256": "a76d0bf0c1ecbffd374111f6f4684c17cf1d7af3f1b89b15efb7997a5a498902",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-running-sum",
+      "model": "base",
+      "runId": "20261211T110231Z-python-running-sum-7af7c3",
+      "status": "FAIL_AFTER_RETRY",
+      "firstOutcome": "TESTS_FAILED",
+      "firstBodySha256": "4df5979b294a606b2d1eb888493eae53e81a887ccbf29bcea87fea13543951e2",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-second-largest",
+      "model": "base",
+      "runId": "20261211T110253Z-python-second-largest-6e6a9b",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "0f2eb91a79008d22ca134e8398999969c6811830daac323e87da1b6454203c1b",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-smallest-missing-positive",
+      "model": "base",
+      "runId": "20261211T110305Z-python-smallest-missing-positive-8ecdc2",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "651bf5e43f77a53da1377a5bdba2d6175c0e88741fd4a02724a46e164724ae78",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-sum-evens",
+      "model": "base",
+      "runId": "20261211T110318Z-python-sum-evens-d1c996",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "82ca20c7248fbbb9ac87e12b935cb511e5811414184991e1aa43b4a32a8001ae",
+      "examplesForTask": 3,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-swap-pairs",
+      "model": "base",
+      "runId": "20261211T110330Z-python-swap-pairs-1b0acf",
+      "status": "PASS_FIRST_TRY",
+      "firstOutcome": "PASSED",
+      "firstBodySha256": "84e64dea82c745f98fbdaad29796f5ae307e5cc4cc7e935ac8ad0730c67d6adf",
+      "examplesForTask": 1,
+      "sameAsExample": false
+    },
+    {
+      "taskId": "python-two-sum-indices",
+      "model": "base",
+      "runId": "20261211T110344Z-python-two-sum-indices-007601",
+      "status": "PASS_AFTER_FIX",
+      "firstOutcome": "FORMAT_ERROR",
+      "firstBodySha256": null,
+      "examplesForTask": 1,
+      "sameAsExample": null
+    },
+    {
+      "taskId": "python-unique-only",
+      "model": "base",
+      "runId": "20261211T110411Z-python-unique-only-f86fbc",
+      "status": "FAIL_AFTER_RETRY",
+      "firstOutcome": "TESTS_FAILED",
+      "firstBodySha256": "141b2b80bc4d53f3e60c785def65fe170fc3f3a664945cb08ef31b533e742eff",
+      "examplesForTask": 2,
+      "sameAsExample": false
+    }
+  ]
+}
