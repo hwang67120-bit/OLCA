@@ -1,0 +1,134 @@
+{
+  "commit": "c391287dbfb21d1b3dd1272942706083bd844bb0",
+  "uncommittedChanges": false,
+  "models": {
+    "lora-fold0": "2ac4df89ad03ef2a4304034c060aa80b3bcda54ccc7e3e20645f287321dbc80d"
+  },
+  "ollamaVersion": "olca-hf-server-2;do_sample=False;modelDefaultRepetitionPenalty=1.05;num_beams=1;repetition_penalty=1.0",
+  "seeds": [
+    101
+  ],
+  "temperature": 0,
+  "runtime": "docker",
+  "tasks": [
+    "java-count-greater",
+    "java-evens-first",
+    "java-has-pair-sum",
+    "java-local-peaks",
+    "java-longest-run",
+    "python-count-greater",
+    "python-evens-first",
+    "python-has-pair-sum",
+    "python-local-peaks",
+    "python-longest-run"
+  ],
+  "evidence": "off",
+  "selfCheck": "off",
+  "selfCheckFixes": 3,
+  "freshModel": false,
+  "ollamaUrl": "http://192.168.0.6:11500",
+  "policyVersion": "2",
+  "tasksDir": "coding-tasks-v2",
+  "taskDigests": {
+    "java-count-greater": "3c04a132eba52da10dd048c4802576ded15c245771763d46f5ac0422dd2e9a86",
+    "java-evens-first": "14368745fef9d3c3dc4515cd2f5ed7f339e8a2d4175f7152e58b9bd2dfa42171",
+    "java-has-pair-sum": "dcda3ca929e0fcf722cd6b7afd24acb8bbd0939b7d438849ea29c313dfdd19a9",
+    "java-local-peaks": "be4efe327aa499f48767d42838d38a7e9a7a89c641bc7dd5b67849fc7230cf10",
+    "java-longest-run": "02a5eb66683a3a3ef2021e0418384e404bab95aad27b080ff89345cb48e31fbb",
+    "python-count-greater": "a5061730f2e924801a2375b8c2cfd92596826da21761c686b32c44fc48084e0c",
+    "python-evens-first": "14ec3be5acce1bae1df46ba87d9442988d66199614590514bd4cb8d9ae01e470",
+    "python-has-pair-sum": "ad2796c1924065c86b0c0c94cbec01f390eb97e560d7f70c00d0e6b2604d212c",
+    "python-local-peaks": "fd6c545b34c6aedf22390398940828e0b6de16f72ac322be3ef8110e492016c6",
+    "python-longest-run": "9f58843148eca7d7d32d83e816bfab9a6261c45c0e919ea94fdddd8d8186400a"
+  },
+  "plan": [
+    [
+      "lora-fold0",
+      false,
+      "java-count-greater",
+      "101"
+    ],
+    [
+      "lora-fold0",
+      false,
+      "java-evens-first",
+      "101"
+    ],
+    [
+      "lora-fold0",
+      false,
+      "java-has-pair-sum",
+      "101"
+    ],
+    [
+      "lora-fold0",
+      false,
+      "java-local-peaks",
+      "101"
+    ],
+    [
+      "lora-fold0",
+      false,
+      "java-longest-run",
+      "101"
+    ],
+    [
+      "lora-fold0",
+      false,
+      "python-count-greater",
+      "101"
+    ],
+    [
+      "lora-fold0",
+      false,
+      "python-evens-first",
+      "101"
+    ],
+    [
+      "lora-fold0",
+      false,
+      "python-has-pair-sum",
+      "101"
+    ],
+    [
+      "lora-fold0",
+      false,
+      "python-local-peaks",
+      "101"
+    ],
+    [
+      "lora-fold0",
+      false,
+      "python-longest-run",
+      "101"
+    ]
+  ],
+  "invocations": [
+    {
+      "commit": "c391287dbfb21d1b3dd1272942706083bd844bb0",
+      "uncommittedChanges": false,
+      "models": {
+        "lora-fold0": "2ac4df89ad03ef2a4304034c060aa80b3bcda54ccc7e3e20645f287321dbc80d"
+      },
+      "ollamaVersion": "olca-hf-server-2;do_sample=False;modelDefaultRepetitionPenalty=1.05;num_beams=1;repetition_penalty=1.0",
+      "ollamaUrl": "http://192.168.0.6:11500",
+      "tasks": [
+        "java-count-greater",
+        "java-evens-first",
+        "java-has-pair-sum",
+        "java-local-peaks",
+        "java-longest-run",
+        "python-count-greater",
+        "python-evens-first",
+        "python-has-pair-sum",
+        "python-local-peaks",
+        "python-longest-run"
+      ],
+      "evidence": "off",
+      "selfCheck": "off",
+      "seeds": [
+        101
+      ]
+    }
+  ]
+}

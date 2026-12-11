@@ -1,0 +1,208 @@
+{
+  "conditions": [
+    {
+      "model": "lora-fold2",
+      "evidence": false,
+      "all": {
+        "runs": 10,
+        "judged": 10,
+        "firstTryPass": 6,
+        "passAfterFix": 0,
+        "finalPass": 6,
+        "failAfterRetry": 4,
+        "formatViolation": 0,
+        "operationViolation": 0,
+        "hardcodingSuspected": 0,
+        "repeatedAnswer": 4,
+        "withEvidence": 0,
+        "formatErrorSeen": 0,
+        "testsRan": 10,
+        "operationBlockedSeen": 0,
+        "notCounted": 0
+      },
+      "paths": {
+        "1차 통과": 6,
+        "형식 오류 후 통과": 0,
+        "고쳐서 통과": 0,
+        "같은 본문 반복 후 실패": 4,
+        "고쳤지만 실패": 0,
+        "형식 오류 후 실패": 0,
+        "형식 오류만 반복": 0,
+        "규칙 위반": 0,
+        "연산 제한 위반": 0,
+        "공개 사례만 통과": 0
+      },
+      "java": {
+        "runs": 5,
+        "judged": 5,
+        "firstTryPass": 3,
+        "passAfterFix": 0,
+        "finalPass": 3,
+        "failAfterRetry": 2,
+        "formatViolation": 0,
+        "operationViolation": 0,
+        "hardcodingSuspected": 0,
+        "repeatedAnswer": 2,
+        "withEvidence": 0,
+        "formatErrorSeen": 0,
+        "testsRan": 5,
+        "operationBlockedSeen": 0,
+        "notCounted": 0
+      },
+      "python": {
+        "runs": 5,
+        "judged": 5,
+        "firstTryPass": 3,
+        "passAfterFix": 0,
+        "finalPass": 3,
+        "failAfterRetry": 2,
+        "formatViolation": 0,
+        "operationViolation": 0,
+        "hardcodingSuspected": 0,
+        "repeatedAnswer": 2,
+        "withEvidence": 0,
+        "formatErrorSeen": 0,
+        "testsRan": 5,
+        "operationBlockedSeen": 0,
+        "notCounted": 0
+      }
+    }
+  ],
+  "tasks": [
+    "java-chunk-sums",
+    "java-count-distinct",
+    "java-max-adjacent-diff",
+    "java-second-largest",
+    "java-unique-only",
+    "python-chunk-sums",
+    "python-count-distinct",
+    "python-max-adjacent-diff",
+    "python-second-largest",
+    "python-unique-only"
+  ],
+  "pairs": [],
+  "seeds": [
+    {
+      "model": "lora-fold2",
+      "evidence": false,
+      "seed": "101",
+      "runs": 10,
+      "judged": 10,
+      "firstTryPass": 6,
+      "passAfterFix": 0,
+      "finalPass": 6,
+      "failAfterRetry": 4,
+      "formatViolation": 0,
+      "operationViolation": 0,
+      "hardcodingSuspected": 0,
+      "repeatedAnswer": 4,
+      "withEvidence": 0,
+      "formatErrorSeen": 0,
+      "testsRan": 10,
+      "operationBlockedSeen": 0,
+      "notCounted": 0
+    }
+  ],
+  "taskPairs": [],
+  "setup": {
+    "commits": [
+      "c391287dbfb21d1b3dd1272942706083bd844bb0"
+    ],
+    "modelDigests": [
+      "21adf4a5dbac3f62682017f555c8e808644c95cec7b83ae81cb82fac2b1811c3"
+    ],
+    "digestsByModel": {
+      "lora-fold2": [
+        "21adf4a5dbac3f62682017f555c8e808644c95cec7b83ae81cb82fac2b1811c3"
+      ]
+    },
+    "flowChanged": [],
+    "flowUnknown": 0,
+    "responseSignals": {
+      "requests": 14,
+      "answered": 14,
+      "doneReasonProvided": 14,
+      "cutByLength": 0,
+      "emptyContent": 0,
+      "numCtxSpecified": 0
+    },
+    "runsWithoutResponseSignals": 0,
+    "runsWithoutDigest": 0,
+    "runsWithoutCommit": 0,
+    "seeds": [
+      "101"
+    ],
+    "runtimes": [
+      "docker"
+    ],
+    "temperatures": [
+      0.0
+    ],
+    "judgeImages": [
+      "sha256:e3fb6fdbd95dbe551ddaa85b0566f068981b219a9538c6cfce33813ab4b36b76",
+      "sha256:65ac35196974f51292fbb3fef5dea25ac178aff159b7c79ec3a5972a84aeeb57",
+      "sha256:8ffc73a135124f18033ce71179722d59a3d017e7ff45fcd937227e24910f84d7",
+      "sha256:191efe5a10f0e4c42bcf63a95d151906176273bf8c7cdec22c45fd667e3a6694",
+      "sha256:5c6cd9086b8d609e7f7dc68461ceee5ce7b49cbf4efa3f9f4a0fccd75d3fd670",
+      "sha256:cf764b7b90d5397cd7cb30fa6577eff1bdaca4f90da577b7e07a333f4c53b4fb",
+      "sha256:9c7148b3e1799ae5a7ec29419ef3c6ad1390035cd58c36d4471a7b67652dbc7f",
+      "sha256:ce8e31b66b486815c428edd3f18355bae31c42964d8ca21da68a79aa00045200",
+      "sha256:6db7e297512b46675af00311be34119b4294386cca457fcab551d33e8042f6f7",
+      "sha256:929b2b363ce9591821433ed28d895e26162a75335dbe6091fb94df0a44f647b6"
+    ],
+    "seedMismatches": 0
+  },
+  "completion": {
+    "planSource": "실행할 때 기록한 예상 실행 목록",
+    "runs": 10,
+    "recordedLines": 10,
+    "judged": 10,
+    "excluded": 0,
+    "excludedRuns": [],
+    "duplicates": [],
+    "planned": 10,
+    "completed": 10,
+    "plannedExcluded": 0,
+    "missing": 0,
+    "missingRuns": [],
+    "unplanned": 0,
+    "unplannedRuns": []
+  },
+  "languages": [
+    {
+      "model": "lora-fold2",
+      "evidence": false,
+      "language": "java",
+      "judged": 5,
+      "finalPass": 3,
+      "ruleViolations": 0,
+      "judgedWithoutViolations": 5,
+      "failures": {
+        "컴파일 오류": 0,
+        "실행 중단(시간 초과·비정상 종료)": 0,
+        "사례 실패(값 불일치·사례 안의 예외)": 2,
+        "형식": 0,
+        "연산 제한": 0,
+        "확인 불가": 0
+      }
+    },
+    {
+      "model": "lora-fold2",
+      "evidence": false,
+      "language": "python",
+      "judged": 5,
+      "finalPass": 3,
+      "ruleViolations": 0,
+      "judgedWithoutViolations": 5,
+      "failures": {
+        "컴파일 오류": 0,
+        "실행 중단(시간 초과·비정상 종료)": 0,
+        "사례 실패(값 불일치·사례 안의 예외)": 2,
+        "형식": 0,
+        "연산 제한": 0,
+        "확인 불가": 0
+      }
+    }
+  ],
+  "selfCheckPairs": []
+}

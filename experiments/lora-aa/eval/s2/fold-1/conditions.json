@@ -1,0 +1,134 @@
+{
+  "commit": "c391287dbfb21d1b3dd1272942706083bd844bb0",
+  "uncommittedChanges": false,
+  "models": {
+    "lora-fold1": "0a8b9aafdb373c896bc6d5a73d683ccb744294059ece910a847960d66e10d885"
+  },
+  "ollamaVersion": "olca-hf-server-2;do_sample=False;modelDefaultRepetitionPenalty=1.05;num_beams=1;repetition_penalty=1.0",
+  "seeds": [
+    101
+  ],
+  "temperature": 0,
+  "runtime": "docker",
+  "tasks": [
+    "java-is-palindrome",
+    "java-majority-value",
+    "java-rotate-left",
+    "java-smallest-missing-positive",
+    "java-swap-pairs",
+    "python-is-palindrome",
+    "python-majority-value",
+    "python-rotate-left",
+    "python-smallest-missing-positive",
+    "python-swap-pairs"
+  ],
+  "evidence": "off",
+  "selfCheck": "off",
+  "selfCheckFixes": 3,
+  "freshModel": false,
+  "ollamaUrl": "http://192.168.0.6:11500",
+  "policyVersion": "2",
+  "tasksDir": "coding-tasks-v2",
+  "taskDigests": {
+    "java-is-palindrome": "a68a7124d0116f93b73e1a188bd6bcc2093f1beeb75f76a2a1c27d5fdd2b26a7",
+    "java-majority-value": "2ae71f6890b589c64b6f488cbd96e11efa42bf9e8e75a19de17797d31c985a0e",
+    "java-rotate-left": "876da59089f9a37c6180e47b6112816562a591fa93b32fa5770fbf5485a04235",
+    "java-smallest-missing-positive": "04d5979cf8ae206ba46ee5cd9fecb066bdf937374a5e618f91262a605a8f3309",
+    "java-swap-pairs": "72485463108a319075bdd60ed34e0f1715b22ec62a5af808decfa32f34d77175",
+    "python-is-palindrome": "fc76f25ba25d694affa51c80e4745d27d2fa31e6338e8a103628549da864b6cb",
+    "python-majority-value": "c56bdfa5fb5923cc09e13430395f3b97d7e11d6157552c4c18b82f9e6aff0540",
+    "python-rotate-left": "dd463b00605baedc57de3e783f443d9712fe9f63335c1239235ec964938b7df7",
+    "python-smallest-missing-positive": "cf5457acaffb87f311c5c33ae5af92ee3864d821667bea4132bce825d64044fe",
+    "python-swap-pairs": "3e21a16ff6fdbb8bf01cdc98536d8f8bd929cae30a38319e1ce80592fd27db0a"
+  },
+  "plan": [
+    [
+      "lora-fold1",
+      false,
+      "java-is-palindrome",
+      "101"
+    ],
+    [
+      "lora-fold1",
+      false,
+      "java-majority-value",
+      "101"
+    ],
+    [
+      "lora-fold1",
+      false,
+      "java-rotate-left",
+      "101"
+    ],
+    [
+      "lora-fold1",
+      false,
+      "java-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "lora-fold1",
+      false,
+      "java-swap-pairs",
+      "101"
+    ],
+    [
+      "lora-fold1",
+      false,
+      "python-is-palindrome",
+      "101"
+    ],
+    [
+      "lora-fold1",
+      false,
+      "python-majority-value",
+      "101"
+    ],
+    [
+      "lora-fold1",
+      false,
+      "python-rotate-left",
+      "101"
+    ],
+    [
+      "lora-fold1",
+      false,
+      "python-smallest-missing-positive",
+      "101"
+    ],
+    [
+      "lora-fold1",
+      false,
+      "python-swap-pairs",
+      "101"
+    ]
+  ],
+  "invocations": [
+    {
+      "commit": "c391287dbfb21d1b3dd1272942706083bd844bb0",
+      "uncommittedChanges": false,
+      "models": {
+        "lora-fold1": "0a8b9aafdb373c896bc6d5a73d683ccb744294059ece910a847960d66e10d885"
+      },
+      "ollamaVersion": "olca-hf-server-2;do_sample=False;modelDefaultRepetitionPenalty=1.05;num_beams=1;repetition_penalty=1.0",
+      "ollamaUrl": "http://192.168.0.6:11500",
+      "tasks": [
+        "java-is-palindrome",
+        "java-majority-value",
+        "java-rotate-left",
+        "java-smallest-missing-positive",
+        "java-swap-pairs",
+        "python-is-palindrome",
+        "python-majority-value",
+        "python-rotate-left",
+        "python-smallest-missing-positive",
+        "python-swap-pairs"
+      ],
+      "evidence": "off",
+      "selfCheck": "off",
+      "seeds": [
+        101
+      ]
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "a": [
+    "experiments/lora-aa/eval/s1-1/fold-0",
+    "experiments/lora-aa/eval/s1-1/fold-1",
+    "experiments/lora-aa/eval/s1-1/fold-2",
+    "experiments/lora-aa/eval/s1-1/fold-3",
+    "experiments/lora-aa/eval/s1-1/fold-4"
+  ],
+  "b": [
+    "experiments/lora-aa/eval/s2/fold-0",
+    "experiments/lora-aa/eval/s2/fold-1",
+    "experiments/lora-aa/eval/s2/fold-2",
+    "experiments/lora-aa/eval/s2/fold-3",
+    "experiments/lora-aa/eval/s2/fold-4"
+  ],
+  "runsA": 50,
+  "runsB": 50,
+  "duplicatesA": 0,
+  "duplicatesB": 0,
+  "conditionsFound": true,
+  "setupDifferences": [
+    {
+      "field": "models",
+      "a": {
+        "lora-fold0": "8b618e49c5541a0688024480f6520a395abff0c338e0ed6f6ab4aa1b755e587d",
+        "lora-fold1": "175b372f88c893ffc2b6a577c229d33419db2a108949c3e3013161e685d104eb",
+        "lora-fold2": "4cfe924111a602f2f89ba8ca44766e57580fe581103e29920bb233dbf3c6721f",
+        "lora-fold3": "797fc173b3dfa65d401171aecc13edc6f1576485cbf88010213ca72b6236ffb5",
+        "lora-fold4": "4b0d0ff1bb795afbbc21b69a50a434b5d7bcee32f9ca70190efa6ec3988c2996"
+      },
+      "b": {
+        "lora-fold0": "2ac4df89ad03ef2a4304034c060aa80b3bcda54ccc7e3e20645f287321dbc80d",
+        "lora-fold1": "0a8b9aafdb373c896bc6d5a73d683ccb744294059ece910a847960d66e10d885",
+        "lora-fold2": "21adf4a5dbac3f62682017f555c8e808644c95cec7b83ae81cb82fac2b1811c3",
+        "lora-fold3": "751ea6e12652d39778e2b84eef6ea5895209183c22c24c849d2bac068a066578",
+        "lora-fold4": "e97a6af281b249c386cfb46c6a29399a7948f79b11ebedb6606059fda6fa117c"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "model": "lora-fold0",
+      "evidence": false,
+      "flow": "off",
+      "both": 10,
+      "onlyA": 0,
+      "onlyB": 0,
+      "firstDiffers": 1,
+      "outcomesDiffer": 1,
+      "statusDiffers": 1,
+      "passA": 8,
+      "passB": 8,
+      "passOnlyA": [],
+      "passOnlyB": [],
+      "firstPassA": 8,
+      "firstPassB": 7,
+      "firstDifferTasks": [
+        "python-has-pair-sum@101"
+      ]
+    },
+    {
+      "model": "lora-fold1",
+      "evidence": false,
+      "flow": "off",
+      "both": 10,
+      "onlyA": 0,
+      "onlyB": 0,
+      "firstDiffers": 2,
+      "outcomesDiffer": 2,
+      "statusDiffers": 2,
+      "passA": 3,
+      "passB": 5,
+      "passOnlyA": [],
+      "passOnlyB": [
+        "java-smallest-missing-positive@101",
+        "java-swap-pairs@101"
+      ],
+      "firstPassA": 3,
+      "firstPassB": 5,
+      "firstDifferTasks": [
+        "java-smallest-missing-positive@101",
+        "java-swap-pairs@101"
+      ]
+    },
+    {
+      "model": "lora-fold2",
+      "evidence": false,
+      "flow": "off",
+      "both": 10,
+      "onlyA": 0,
+      "onlyB": 0,
+      "firstDiffers": 2,
+      "outcomesDiffer": 2,
+      "statusDiffers": 2,
+      "passA": 6,
+      "passB": 6,
+      "passOnlyA": [
+        "python-second-largest@101"
+      ],
+      "passOnlyB": [
+        "java-second-largest@101"
+      ],
+      "firstPassA": 6,
+      "firstPassB": 6,
+      "firstDifferTasks": [
+        "java-second-largest@101",
+        "python-second-largest@101"
+      ]
+    },
+    {
+      "model": "lora-fold3",
+      "evidence": false,
+      "flow": "off",
+      "both": 10,
+      "onlyA": 0,
+      "onlyB": 0,
+      "firstDiffers": 2,
+      "outcomesDiffer": 2,
+      "statusDiffers": 2,
+      "passA": 8,
+      "passB": 8,
+      "passOnlyA": [
+        "python-insert-position@101"
+      ],
+      "passOnlyB": [
+        "java-insert-position@101"
+      ],
+      "firstPassA": 8,
+      "firstPassB": 8,
+      "firstDifferTasks": [
+        "java-insert-position@101",
+        "python-insert-position@101"
+      ]
+    },
+    {
+      "model": "lora-fold4",
+      "evidence": false,
+      "flow": "off",
+      "both": 10,
+      "onlyA": 0,
+      "onlyB": 0,
+      "firstDiffers": 2,
+      "outcomesDiffer": 2,
+      "statusDiffers": 2,
+      "passA": 9,
+      "passB": 7,
+      "passOnlyA": [
+        "java-dedupe-first-occurrence@101",
+        "python-two-sum-indices@101"
+      ],
+      "passOnlyB": [],
+      "firstPassA": 9,
+      "firstPassB": 7,
+      "firstDifferTasks": [
+        "java-dedupe-first-occurrence@101",
+        "python-two-sum-indices@101"
+      ]
+    }
+  ]
+}

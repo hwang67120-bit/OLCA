@@ -1,0 +1,134 @@
+{
+  "commit": "c391287dbfb21d1b3dd1272942706083bd844bb0",
+  "uncommittedChanges": false,
+  "models": {
+    "lora-fold4": "e97a6af281b249c386cfb46c6a29399a7948f79b11ebedb6606059fda6fa117c"
+  },
+  "ollamaVersion": "olca-hf-server-2;do_sample=False;modelDefaultRepetitionPenalty=1.05;num_beams=1;repetition_penalty=1.0",
+  "seeds": [
+    101
+  ],
+  "temperature": 0,
+  "runtime": "docker",
+  "tasks": [
+    "java-collapse-runs",
+    "java-dedupe-first-occurrence",
+    "java-is-sorted",
+    "java-prefix-max",
+    "java-two-sum-indices",
+    "python-collapse-runs",
+    "python-dedupe-first-occurrence",
+    "python-is-sorted",
+    "python-prefix-max",
+    "python-two-sum-indices"
+  ],
+  "evidence": "off",
+  "selfCheck": "off",
+  "selfCheckFixes": 3,
+  "freshModel": false,
+  "ollamaUrl": "http://192.168.0.6:11500",
+  "policyVersion": "2",
+  "tasksDir": "coding-tasks-v2",
+  "taskDigests": {
+    "java-collapse-runs": "bfbe55e7061deb650f1889dddd4ae7945c8d2eb35a5d9519f1095ace0c17a872",
+    "java-dedupe-first-occurrence": "b95f72efcb8d9701e303161c3c3a521c837f050a636de2c769554aa587fc6b70",
+    "java-is-sorted": "da8b9693ab9486aeecfed37ad9c8e7a95beb2dc49679c30848f47b67b8815df0",
+    "java-prefix-max": "c9364ebf90383d6ecf3300c1740eab435fa278c2f0001c594b94e929318953b1",
+    "java-two-sum-indices": "983562b5de93faf922a7eaeeadc013dd656125f9aaa87764f989eb3c9c29640e",
+    "python-collapse-runs": "6c80f11d925c89d7946541a1b2640617d9e69357735ab41df5d4c607f7f8a231",
+    "python-dedupe-first-occurrence": "5085d67b67a91b56e6ddddfa70cd6aa64a67e469abf074e28459f0750cfb7fd7",
+    "python-is-sorted": "2483c6dc3a36eba3c192b31bc137db1ddeb7b118b09f687bfa7bb22e25e36582",
+    "python-prefix-max": "e724096ffdc0661fa4cb35c2dce85f0c69ab6661440d4ef4a5ec0c84c290a74e",
+    "python-two-sum-indices": "9d4f138d9e1f1612b849c54832ed2258e580577c3a67eb7a5d10c162975bf9e5"
+  },
+  "plan": [
+    [
+      "lora-fold4",
+      false,
+      "java-collapse-runs",
+      "101"
+    ],
+    [
+      "lora-fold4",
+      false,
+      "java-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "lora-fold4",
+      false,
+      "java-is-sorted",
+      "101"
+    ],
+    [
+      "lora-fold4",
+      false,
+      "java-prefix-max",
+      "101"
+    ],
+    [
+      "lora-fold4",
+      false,
+      "java-two-sum-indices",
+      "101"
+    ],
+    [
+      "lora-fold4",
+      false,
+      "python-collapse-runs",
+      "101"
+    ],
+    [
+      "lora-fold4",
+      false,
+      "python-dedupe-first-occurrence",
+      "101"
+    ],
+    [
+      "lora-fold4",
+      false,
+      "python-is-sorted",
+      "101"
+    ],
+    [
+      "lora-fold4",
+      false,
+      "python-prefix-max",
+      "101"
+    ],
+    [
+      "lora-fold4",
+      false,
+      "python-two-sum-indices",
+      "101"
+    ]
+  ],
+  "invocations": [
+    {
+      "commit": "c391287dbfb21d1b3dd1272942706083bd844bb0",
+      "uncommittedChanges": false,
+      "models": {
+        "lora-fold4": "e97a6af281b249c386cfb46c6a29399a7948f79b11ebedb6606059fda6fa117c"
+      },
+      "ollamaVersion": "olca-hf-server-2;do_sample=False;modelDefaultRepetitionPenalty=1.05;num_beams=1;repetition_penalty=1.0",
+      "ollamaUrl": "http://192.168.0.6:11500",
+      "tasks": [
+        "java-collapse-runs",
+        "java-dedupe-first-occurrence",
+        "java-is-sorted",
+        "java-prefix-max",
+        "java-two-sum-indices",
+        "python-collapse-runs",
+        "python-dedupe-first-occurrence",
+        "python-is-sorted",
+        "python-prefix-max",
+        "python-two-sum-indices"
+      ],
+      "evidence": "off",
+      "selfCheck": "off",
+      "seeds": [
+        101
+      ]
+    }
+  ]
+}

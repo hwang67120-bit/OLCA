@@ -1,0 +1,59 @@
+{
+  "baseModel": "Qwen/Qwen2.5-3B-Instruct",
+  "fold": 2,
+  "heldOutProblems": [
+    "chunk-sums",
+    "count-distinct",
+    "max-adjacent-diff",
+    "second-largest",
+    "unique-only"
+  ],
+  "quantized": true,
+  "quantization": "bitsandbytes 4bit nf4, double quant, bfloat16 compute",
+  "examples": 101,
+  "tooLong": [],
+  "examplesSha256": "a1b4b47f026b992b71b0a41c9fcda7ae089c718eb7a1d6dd416f4079222afbc5",
+  "epochs": 3,
+  "learningRate": 0.0002,
+  "rank": 16,
+  "alpha": 32,
+  "dropout": 0.05,
+  "gradAccum": 4,
+  "maxLength": 1024,
+  "seed": 1,
+  "targetModules": [
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj"
+  ],
+  "examplesFileSha256": "fa5253e87d7f3308c78f794fa43f09409447579ff0e6556083534afecdd5a4ee",
+  "passesPerExample": 3,
+  "orderSha256PerEpoch": [
+    "2e0e6f1e684067f10b25d0ba207681bca61f942ad27f5cb365b738f391d14143",
+    "ac09ffaaf76230aa75654848187370f9ce2ed20a1468c5ad5f6e2f86567049a8",
+    "7a82f1b4a6f3149cec5e9d1e67ed3073753bd07512487544394edfd590469407"
+  ],
+  "adapterSha256": "2d076e19a80d7ebd3ab48939920e8e885354da6d48f836d85a743611bc2d48f5",
+  "deterministicAlgorithms": false,
+  "gpu": "NVIDIA GeForce RTX 4060",
+  "updates": 78,
+  "meanLossPerEpoch": [
+    0.245,
+    0.1242,
+    0.0884
+  ],
+  "seconds": 375.4,
+  "memoryCapGib": 6.5,
+  "peakReservedGib": 6.39,
+  "versions": {
+    "torch": "2.9.1+cu128",
+    "transformers": "4.57.6",
+    "peft": "0.21.2",
+    "bitsandbytes": "0.50.2",
+    "accelerate": "1.15.0"
+  }
+}

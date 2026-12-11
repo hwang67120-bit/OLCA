@@ -1,0 +1,27 @@
+{
+  "folder": "/home/mycom/work/olca-rerun-h3WWDymx/code/experiments/lora-aa/eval/base-1",
+  "runs": 50,
+  "runsWithoutRequestFile": [],
+  "requests": 62,
+  "byKind": [
+    {
+      "model": "base",
+      "flow": "off",
+      "kind": "answer",
+      "requests": 62,
+      "recorded": 62,
+      "cut": 0,
+      "atLimit": 0
+    }
+  ],
+  "byRun": [
+    {
+      "model": "base",
+      "flow": "off",
+      "hadCut": false,
+      "runs": 50,
+      "passed": 38
+    }
+  ],
+  "cutRequests": []
+}

@@ -1,0 +1,140 @@
+{
+  "a": [
+    "experiments/lora-aa/eval/s1-1/fold-0",
+    "experiments/lora-aa/eval/s1-1/fold-1",
+    "experiments/lora-aa/eval/s1-1/fold-2",
+    "experiments/lora-aa/eval/s1-1/fold-3",
+    "experiments/lora-aa/eval/s1-1/fold-4"
+  ],
+  "b": [
+    "experiments/lora-aa/eval/s1b/fold-0",
+    "experiments/lora-aa/eval/s1b/fold-1",
+    "experiments/lora-aa/eval/s1b/fold-2",
+    "experiments/lora-aa/eval/s1b/fold-3",
+    "experiments/lora-aa/eval/s1b/fold-4"
+  ],
+  "runsA": 50,
+  "runsB": 50,
+  "duplicatesA": 0,
+  "duplicatesB": 0,
+  "conditionsFound": true,
+  "setupDifferences": [
+    {
+      "field": "models",
+      "a": {
+        "lora-fold0": "8b618e49c5541a0688024480f6520a395abff0c338e0ed6f6ab4aa1b755e587d",
+        "lora-fold1": "175b372f88c893ffc2b6a577c229d33419db2a108949c3e3013161e685d104eb",
+        "lora-fold2": "4cfe924111a602f2f89ba8ca44766e57580fe581103e29920bb233dbf3c6721f",
+        "lora-fold3": "797fc173b3dfa65d401171aecc13edc6f1576485cbf88010213ca72b6236ffb5",
+        "lora-fold4": "4b0d0ff1bb795afbbc21b69a50a434b5d7bcee32f9ca70190efa6ec3988c2996"
+      },
+      "b": {
+        "lora-fold0": "f3f9dc3f3c1be6c85c833b7ea728f1e84ed45f5b29f73e95e6eb61bb6fa34546",
+        "lora-fold1": "2c402e195f8a2cc89fe8f9faa53134067cdabec71239d0cc3eb967561f1dc9a4",
+        "lora-fold2": "2d076e19a80d7ebd3ab48939920e8e885354da6d48f836d85a743611bc2d48f5",
+        "lora-fold3": "1966f253531f59c9c3065157b31d454af9a5c1949876aee72fbcd85e52780bb9",
+        "lora-fold4": "390e13305b59931f1b4c53c429d2d07e7d40f646dfd36f3e437173994d2024cf"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "model": "lora-fold0",
+      "evidence": false,
+      "flow": "off",
+      "both": 10,
+      "onlyA": 0,
+      "onlyB": 0,
+      "firstDiffers": 0,
+      "outcomesDiffer": 0,
+      "statusDiffers": 0,
+      "passA": 8,
+      "passB": 8,
+      "passOnlyA": [],
+      "passOnlyB": [],
+      "firstPassA": 8,
+      "firstPassB": 8,
+      "firstDifferTasks": []
+    },
+    {
+      "model": "lora-fold1",
+      "evidence": false,
+      "flow": "off",
+      "both": 10,
+      "onlyA": 0,
+      "onlyB": 0,
+      "firstDiffers": 1,
+      "outcomesDiffer": 1,
+      "statusDiffers": 1,
+      "passA": 3,
+      "passB": 4,
+      "passOnlyA": [],
+      "passOnlyB": [
+        "python-majority-value@101"
+      ],
+      "firstPassA": 3,
+      "firstPassB": 4,
+      "firstDifferTasks": [
+        "python-majority-value@101"
+      ]
+    },
+    {
+      "model": "lora-fold2",
+      "evidence": false,
+      "flow": "off",
+      "both": 10,
+      "onlyA": 0,
+      "onlyB": 0,
+      "firstDiffers": 0,
+      "outcomesDiffer": 0,
+      "statusDiffers": 0,
+      "passA": 6,
+      "passB": 6,
+      "passOnlyA": [],
+      "passOnlyB": [],
+      "firstPassA": 6,
+      "firstPassB": 6,
+      "firstDifferTasks": []
+    },
+    {
+      "model": "lora-fold3",
+      "evidence": false,
+      "flow": "off",
+      "both": 10,
+      "onlyA": 0,
+      "onlyB": 0,
+      "firstDiffers": 0,
+      "outcomesDiffer": 0,
+      "statusDiffers": 0,
+      "passA": 8,
+      "passB": 8,
+      "passOnlyA": [],
+      "passOnlyB": [],
+      "firstPassA": 8,
+      "firstPassB": 8,
+      "firstDifferTasks": []
+    },
+    {
+      "model": "lora-fold4",
+      "evidence": false,
+      "flow": "off",
+      "both": 10,
+      "onlyA": 0,
+      "onlyB": 0,
+      "firstDiffers": 1,
+      "outcomesDiffer": 1,
+      "statusDiffers": 1,
+      "passA": 9,
+      "passB": 8,
+      "passOnlyA": [
+        "java-dedupe-first-occurrence@101"
+      ],
+      "passOnlyB": [],
+      "firstPassA": 9,
+      "firstPassB": 8,
+      "firstDifferTasks": [
+        "java-dedupe-first-occurrence@101"
+      ]
+    }
+  ]
+}

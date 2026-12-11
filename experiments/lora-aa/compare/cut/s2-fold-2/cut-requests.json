@@ -1,0 +1,27 @@
+{
+  "folder": "/home/mycom/work/olca-rerun-h3WWDymx/code/experiments/lora-aa/eval/s2/fold-2",
+  "runs": 10,
+  "runsWithoutRequestFile": [],
+  "requests": 14,
+  "byKind": [
+    {
+      "model": "lora-fold2",
+      "flow": "off",
+      "kind": "answer",
+      "requests": 14,
+      "recorded": 14,
+      "cut": 0,
+      "atLimit": 0
+    }
+  ],
+  "byRun": [
+    {
+      "model": "lora-fold2",
+      "flow": "off",
+      "hadCut": false,
+      "runs": 10,
+      "passed": 6
+    }
+  ],
+  "cutRequests": []
+}

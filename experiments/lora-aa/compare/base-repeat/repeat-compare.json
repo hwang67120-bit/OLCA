@@ -1,0 +1,34 @@
+{
+  "a": [
+    "experiments/lora-aa/eval/base-1"
+  ],
+  "b": [
+    "experiments/lora-aa/eval/base-2"
+  ],
+  "runsA": 50,
+  "runsB": 50,
+  "duplicatesA": 0,
+  "duplicatesB": 0,
+  "conditionsFound": true,
+  "setupDifferences": [],
+  "groups": [
+    {
+      "model": "base",
+      "evidence": false,
+      "flow": "off",
+      "both": 50,
+      "onlyA": 0,
+      "onlyB": 0,
+      "firstDiffers": 0,
+      "outcomesDiffer": 0,
+      "statusDiffers": 0,
+      "passA": 38,
+      "passB": 38,
+      "passOnlyA": [],
+      "passOnlyB": [],
+      "firstPassA": 36,
+      "firstPassB": 36,
+      "firstDifferTasks": []
+    }
+  ]
+}
