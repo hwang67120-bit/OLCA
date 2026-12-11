@@ -80,5 +80,20 @@ class CompareRepeatsTest(unittest.TestCase):
             self.assertEqual(2, mod.main(["--a", str(a), "--b", str(b), "--out", str(a / "x")]))
 
 
+    def test_sides_with_different_model_names_pair_by_task_when_asked(self):
+        with tempfile.TemporaryDirectory() as root:
+            a = folder(root, "a", [dict(run("java-sum", "PASS_FIRST_TRY"), model="lora-fold0"),
+                                   dict(run("java-max", "PASS_FIRST_TRY"), model="lora-fold1")])
+            b = folder(root, "b", [dict(run("java-sum", "PASS_FIRST_TRY"), model="lora-leak"),
+                                   dict(run("java-max", "FAIL_AFTER_RETRY", first="TESTS_FAILED"), model="lora-leak")])
+            apart = mod.build(a, b)
+            paired = mod.build(a, b, ignore_model=True)
+        self.assertEqual(0, sum(group["both"] for group in apart["groups"]))
+        self.assertEqual(1, len(paired["groups"]))
+        self.assertEqual(2, paired["groups"][0]["both"])
+        self.assertEqual(["java-max@101"], paired["groups"][0]["passOnlyA"])
+        self.assertIn("모델 이름을 무시", mod.text(paired))
+
+
 if __name__ == "__main__":
     unittest.main()

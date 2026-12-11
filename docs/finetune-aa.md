@@ -81,3 +81,30 @@ python scripts/finetune/compare.py --folds experiments/lora-aa/data/folds.json -
 - 시드는 두 개뿐입니다. 흔들림의 분포가 아니라 한 번의 차이를 봅니다.
 - 평가는 기존 흐름(재시도 1회) 하나입니다.
 - 이 저장소의 시험은 GPU 없이 도는 부분(기록 형식, 서버의 요청 처리, 대조)만 확인합니다. 실제 생성 설정이 적용되는지는 서버가 시작할 때 출력하는 값과 평가 기록의 서버 버전으로 확인합니다.
+
+## 누출 대조 (민감도 어댑터)
+
+A/A 결과(`experiments/2026-12-11-lora-aa.md`)에서 LoRA는 점수를 올리지 못했습니다. 그 전에 물어야 할 것이 있습니다: **이 학습과 평가는 모델이 실제로 배운 것을 점수로 드러내는가.** 그렇지 않다면 학습 방식을 바꿔 가며 견줘도 읽을 것이 없습니다.
+
+확인 방법은 평가 문제를 일부러 학습에 넣는 것입니다. `train-lora.py --leak-control`은 어떤 문제도 빼지 않고 예시 전부로 학습합니다. 이 어댑터는 평가 과제 50개의 통과 본문을 과제당 1~3개씩 이미 봤습니다.
+
+| 결과 | 뜻 |
+|---|---|
+| 점수가 크게 오르고, 1차 답안이 학습 예시와 같은 본문으로 나옴 | 학습이 모델의 출력을 바꾸고 평가가 그것을 잡아냅니다. 문제를 뺀 학습에서 점수가 오르지 않은 것은 "배운 것이 새 문제로 옮겨 가지 않았다"로 읽을 수 있습니다 |
+| 점수가 거의 그대로 | 학습 설정(에폭, 학습률, 랭크)이나 서빙 경로가 본 답조차 재현하지 못합니다. 일반화 실험보다 이것부터 고쳐야 합니다 |
+
+**이 점수는 일반화 점수가 아닙니다.** 본 문제를 다시 푼 것이므로 다른 표의 수치와 합치거나 "LoRA의 성능"으로 적지 않습니다. `train.json`에는 `leakControl: true`로 남습니다.
+
+절차는 위와 같고 달라지는 것만 적습니다.
+
+```bash
+python scripts/finetune/train-lora.py --data experiments/lora-aa/data --leak-control --seed 1 --base-model Qwen/Qwen2.5-3B-Instruct --out experiments/lora-leak/leak-s1
+python scripts/finetune/serve-hf.py --base-model Qwen/Qwen2.5-3B-Instruct --adapter lora-leak-s1=experiments/lora-leak/leak-s1/adapter --adapter lora-leak-s2=experiments/lora-leak/leak-s2/adapter
+python scripts/experiments/compare-repeats.py --ignore-model --a experiments/lora-aa/eval/s1-1/fold-0 … fold-4 --b experiments/lora-leak/eval/leak-s1 --out experiments/lora-leak/compare/held-out-vs-leak-s1
+python scripts/finetune/leak-check.py --data experiments/lora-aa/data --records experiments/lora-leak/eval/leak-s1 --out experiments/lora-leak/compare/leak-check/leak-s1
+```
+
+- `compare-repeats.py --ignore-model`은 모델 이름이 다른 두 쪽을 과제끼리 짝짓습니다. 반복 측정이 아니라 서로 다른 어댑터의 대조입니다.
+- `leak-check.py`는 1차 답안이 학습 예시의 본문과 글자 그대로 같은 실행을 셉니다(해시 대조, 본문은 결과에 쓰지 않음). 기반 모델과 문제를 뺀 어댑터에도 돌려, 외우지 않고도 같은 본문이 나오는 경우가 얼마나 되는지를 함께 봅니다. 학습 예시의 대부분이 같은 계열 모델의 답이라 그 수가 0이 아닐 수 있습니다.
+
+한계: 누출 어댑터는 예시 126개 전부로, 문제를 뺀 어댑터는 98~106개로 학습합니다. 두 어댑터의 차이에는 "그 문제를 봤다"와 "예시가 20~28개 많다"가 함께 들어 있습니다.

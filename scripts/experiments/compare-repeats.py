@@ -19,11 +19,15 @@ def flow_of(run):
     return str(run.get("selfCheck") or "off")
 
 
-def key_of(run):
-    return (run["model"], bool(run.get("evidence")), flow_of(run), run["taskId"], run.get("seed"))
+ANY_MODEL = "(모델 이름 무시)"
 
 
-def load(folders):
+def key_of(run, ignore_model=False):
+    return (ANY_MODEL if ignore_model else run["model"], bool(run.get("evidence")), flow_of(run),
+            run["taskId"], run.get("seed"))
+
+
+def load(folders, ignore_model=False):
     """한쪽의 결과 폴더들을 합쳐 읽는다(묶음마다 폴더를 나눠 돌린 평가를 한쪽으로 묶기 위해).
 
     조건은 항목별로 모은다. 모델 digest는 합치고, 그 밖의 항목이 폴더마다 다르면 값을 목록으로 남긴다.
@@ -35,7 +39,7 @@ def load(folders):
                 if not line.strip():
                     continue
                 run = json.loads(line)
-                key = key_of(run)
+                key = key_of(run, ignore_model)
                 duplicates += key in runs
                 runs[key] = run
         path = Path(folder) / "conditions.json"
@@ -101,6 +105,8 @@ def text(report):
     out = ["# 같은 조건 반복 대조 (A/A)", "",
            "A: %s (기록 %d, 중복 %d)" % (", ".join("`%s`" % f for f in report["a"]), report["runsA"], report["duplicatesA"]),
            "B: %s (기록 %d, 중복 %d)" % (", ".join("`%s`" % f for f in report["b"]), report["runsB"], report["duplicatesB"]), ""]
+    if report.get("ignoreModel"):
+        out += ["모델 이름을 무시하고 과제끼리 짝지었습니다. 양쪽은 서로 다른 모델이므로 반복 측정이 아닙니다.", ""]
     out += ["## 실행 조건 대조", ""]
     if not report["conditionsFound"]:
         out += ["conditions.json이 한쪽 이상에 없어 확인 불가.", ""]
@@ -136,13 +142,13 @@ def text(report):
     return "\n".join(out) + "\n"
 
 
-def build(a_dirs, b_dirs):
+def build(a_dirs, b_dirs, ignore_model=False):
     a_dirs = [a_dirs] if isinstance(a_dirs, (str, Path)) else list(a_dirs)
     b_dirs = [b_dirs] if isinstance(b_dirs, (str, Path)) else list(b_dirs)
-    a, dup_a, cond_a = load(a_dirs)
-    b, dup_b, cond_b = load(b_dirs)
+    a, dup_a, cond_a = load(a_dirs, ignore_model)
+    b, dup_b, cond_b = load(b_dirs, ignore_model)
     return {"a": [str(f) for f in a_dirs], "b": [str(f) for f in b_dirs], "runsA": len(a), "runsB": len(b),
-            "duplicatesA": dup_a, "duplicatesB": dup_b,
+            "duplicatesA": dup_a, "duplicatesB": dup_b, "ignoreModel": ignore_model,
             "conditionsFound": bool(cond_a) and bool(cond_b),
             "setupDifferences": setup_differences(cond_a, cond_b),
             "groups": compare(a, b)}
@@ -156,6 +162,9 @@ def main(argv=None):
     parser.add_argument("--a", required=True, nargs="+", help="한쪽의 결과 폴더. 여러 개를 주면 합쳐서 한쪽으로 본다")
     parser.add_argument("--b", required=True, nargs="+")
     parser.add_argument("--out", required=True, help="결과를 쓸 폴더. --a, --b 폴더 안이면 거부")
+    parser.add_argument("--ignore-model", action="store_true",
+                        help="모델 이름이 다른 두 쪽을 과제끼리 짝짓는다(서로 다른 어댑터의 대조용). "
+                             "한쪽 안에서 같은 과제를 여러 모델이 돌렸으면 중복으로 센다")
     args = parser.parse_args(argv)
     out = Path(args.out).resolve()
     for source in list(args.a) + list(args.b):
@@ -163,7 +172,7 @@ def main(argv=None):
         if out == source or source in out.parents:
             print("--out은 대조할 폴더 밖이어야 합니다: %s" % out, file=sys.stderr)
             return 2
-    report = build(args.a, args.b)
+    report = build(args.a, args.b, args.ignore_model)
     out.mkdir(parents=True, exist_ok=True)
     (out / "repeat-compare.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     (out / "repeat-compare.md").write_text(text(report), encoding="utf-8")

@@ -8,6 +8,8 @@
 학습에서 더한 것: 기울기 체크포인팅, 배치 1 + 기울기 누적, 입력 길이 제한.
 
 평가할 묶음(--fold)에 속한 문제의 예시는 학습에서 뺀다.
+--leak-control을 주면 아무 문제도 빼지 않는다. 평가 문제를 일부러 학습에 넣은 누출 대조용이며,
+이렇게 만든 어댑터의 점수는 일반화 점수가 아니다(train.json에 leakControl로 남는다).
 
 사용 (GPU 필요):
   python scripts/finetune/train-lora.py --data experiments/finetune/data --fold 0 \
@@ -33,8 +35,8 @@ def read_examples(data_dir):
 
 
 def training_examples(examples, fold):
-    """평가할 묶음의 문제를 뺀 예시."""
-    return [example for example in examples if example["fold"] != fold]
+    """평가할 묶음의 문제를 뺀 예시. fold가 None이면(누출 대조) 아무것도 빼지 않는다."""
+    return [example for example in examples if fold is None or example["fold"] != fold]
 
 
 def target_text(example):
@@ -111,7 +113,9 @@ def versions():
 def main():
     parser = argparse.ArgumentParser(description="QLoRA 학습")
     parser.add_argument("--data", required=True, help="build-dataset.py의 결과 폴더")
-    parser.add_argument("--fold", type=int, required=True, help="평가할 묶음 번호. 이 묶음의 문제는 학습에서 뺀다")
+    parser.add_argument("--fold", type=int, help="평가할 묶음 번호. 이 묶음의 문제는 학습에서 뺀다")
+    parser.add_argument("--leak-control", action="store_true",
+                        help="누출 대조: 어떤 문제도 빼지 않고 전부 학습한다. --fold와 함께 줄 수 없다")
     parser.add_argument("--base-model", required=True, help="Hugging Face 모델 이름이나 폴더")
     parser.add_argument("--out", required=True)
     parser.add_argument("--epochs", type=int, default=3)
@@ -127,7 +131,9 @@ def main():
     args = parser.parse_args()
 
     folds = json.loads((Path(args.data) / "folds.json").read_text(encoding="utf-8"))
-    if not 0 <= args.fold < folds["folds"]:
+    if args.leak_control == (args.fold is not None):
+        sys.exit("--fold와 --leak-control 가운데 하나만 주어야 합니다.")
+    if args.fold is not None and not 0 <= args.fold < folds["folds"]:
         sys.exit("없는 묶음입니다: %d" % args.fold)
     examples = training_examples(read_examples(args.data), args.fold)
     if not examples:
@@ -194,9 +200,11 @@ def main():
 
     out.mkdir(parents=True, exist_ok=True)
     model.save_pretrained(str(out / "adapter"))
-    held_out = sorted(problem for problem, fold in folds["problems"].items() if fold == args.fold)
+    held_out = sorted(problem for problem, fold in folds["problems"].items()
+                      if args.fold is not None and fold == args.fold)
     record = dict(
-        baseModel=args.base_model, fold=args.fold, heldOutProblems=held_out, quantized=not args.no_quantize,
+        baseModel=args.base_model, fold=args.fold, heldOutProblems=held_out, leakControl=args.leak_control,
+        trainedProblems=sorted({example["problem"] for example in examples}), quantized=not args.no_quantize,
         quantization=None if args.no_quantize else "bitsandbytes 4bit nf4, double quant, bfloat16 compute",
         examples=len(encoded), tooLong=too_long,
         examplesSha256=hashlib.sha256("\n".join(sorted(example["bodySha256"] + example["taskId"] for example in examples))

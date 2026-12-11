@@ -29,6 +29,7 @@ dataset = load("build-dataset")
 train = load("train-lora")
 serve = load("serve-hf")
 compare = load("compare")
+leak = load("leak-check")
 
 
 def write_run(root, run_id, task, status, outcomes, body="return 0;", evidence=0, injected=False, hardcoded=False,
@@ -123,6 +124,20 @@ class TrainTest(unittest.TestCase):
         examples = [dict(self.EXAMPLE, fold=fold) for fold in (0, 1, 1, 2)]
         self.assertEqual([example["fold"] for example in train.training_examples(examples, 1)], [0, 2])
 
+    def test_leak_control_keeps_every_fold(self):
+        examples = [dict(self.EXAMPLE, fold=fold) for fold in (0, 1, 2)]
+        self.assertEqual([example["fold"] for example in train.training_examples(examples, None)], [0, 1, 2])
+
+    def test_command_needs_exactly_one_of_fold_and_leak_control(self):
+        with tempfile.TemporaryDirectory() as root:
+            (Path(root) / "folds.json").write_text(json.dumps(dict(folds=2, problems={"sum": 0})), encoding="utf-8")
+            (Path(root) / "examples.jsonl").write_text("", encoding="utf-8")
+            base = [sys.executable, str(HERE / "train-lora.py"), "--data", root, "--base-model", "x", "--out", root + "/out"]
+            for extra in ([], ["--fold", "0", "--leak-control"]):
+                done = subprocess.run(base + extra, capture_output=True, text=True, encoding="utf-8")
+                self.assertNotEqual(0, done.returncode)
+                self.assertIn("하나만", done.stderr)
+
     def test_target_matches_the_answer_format_and_only_answer_is_learned(self):
         self.assertEqual(train.target_text(self.EXAMPLE), "```java\nreturn 1;\n```")
         input_ids, labels = train.encode(FakeTokenizer(), self.EXAMPLE, 200)
@@ -131,6 +146,35 @@ class TrainTest(unittest.TestCase):
         self.assertEqual(labels[prompt_length:], input_ids[prompt_length:])
         self.assertEqual(input_ids[-1], 0)                     # 끝 토큰까지 학습한다
         self.assertIsNone(train.encode(FakeTokenizer(), self.EXAMPLE, 10))
+
+
+class LeakCheckTest(unittest.TestCase):
+    def test_counts_first_answers_identical_to_a_training_example_without_writing_bodies(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            data, records = root / "data", root / "eval"
+            data.mkdir()
+            learned = "return 1;"
+            (data / "examples.jsonl").write_text(json.dumps(dict(
+                taskId="java-sum", bodySha256=hashlib.sha256(learned.encode("utf-8")).hexdigest())) + "\n", encoding="utf-8")
+            runs = [dict(taskId="java-sum", model="lora-leak", runId="r1", status="PASS_FIRST_TRY", firstOutcome="PASSED"),
+                    dict(taskId="python-sum", model="lora-leak", runId="r2", status="FAIL_AFTER_RETRY", firstOutcome="TESTS_FAILED"),
+                    dict(taskId="java-max", model="lora-leak", runId="r3", status="FAIL_AFTER_RETRY", firstOutcome="FORMAT_ERROR")]
+            records.mkdir()
+            (records / "runs.jsonl").write_text("".join(json.dumps(r) + "\n" for r in runs), encoding="utf-8")
+            for run_id, body in (("r1", learned + "\n"), ("r2", learned + "\n")):   # r2: 같은 글자지만 다른 과제의 예시
+                attempt = records / "coding-runs" / run_id / "attempt-1"
+                attempt.mkdir(parents=True)
+                (attempt / "body.txt").write_text(body, encoding="utf-8")
+            out = root / "out"
+            self.assertEqual(0, leak.main(["--data", str(data), "--records", str(records), "--out", str(out)]))
+            report = json.loads((out / "leak-check.json").read_text(encoding="utf-8"))
+            written = (out / "leak-check.json").read_text(encoding="utf-8") + (out / "leak-check.md").read_text(encoding="utf-8")
+            self.assertEqual(2, leak.main(["--data", str(data), "--records", str(records), "--out", str(records / "x")]))
+        self.assertEqual((1, 1, 1, 0, 1), (report["sameAsExample"], report["sameAsExampleFirstPassed"],
+                                           report["different"], report["differentFirstPassed"], report["bodyMissing"]))
+        self.assertNotIn(learned, written)
 
 
 class TrainRecordTest(unittest.TestCase):
