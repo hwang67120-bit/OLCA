@@ -1,0 +1,31 @@
+{
+  "folds": 5,
+  "splitSeed": 1,
+  "problems": {
+    "local-peaks": 0,
+    "smallest-missing-positive": 1,
+    "unique-only": 2,
+    "sum-evens": 3,
+    "two-sum-indices": 4,
+    "evens-first": 0,
+    "swap-pairs": 1,
+    "max-adjacent-diff": 2,
+    "remove-value": 3,
+    "is-sorted": 4,
+    "longest-run": 0,
+    "rotate-left": 1,
+    "chunk-sums": 2,
+    "insert-position": 3,
+    "collapse-runs": 4,
+    "has-pair-sum": 0,
+    "majority-value": 1,
+    "second-largest": 2,
+    "most-frequent": 3,
+    "prefix-max": 4,
+    "count-greater": 0,
+    "is-palindrome": 1,
+    "count-distinct": 2,
+    "running-sum": 3,
+    "dedupe-first-occurrence": 4
+  }
+}

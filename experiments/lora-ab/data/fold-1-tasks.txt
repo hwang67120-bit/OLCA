@@ -1,0 +1,1 @@
+java-is-palindrome,java-majority-value,java-rotate-left,java-smallest-missing-positive,java-swap-pairs,python-is-palindrome,python-majority-value,python-rotate-left,python-smallest-missing-positive,python-swap-pairs
