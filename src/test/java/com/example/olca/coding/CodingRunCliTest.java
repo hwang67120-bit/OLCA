@@ -318,7 +318,7 @@ class CodingRunCliTest {
                 run("java-b", true, "PASS_AFTER_FIX", 1),
                 run("python-a", true, "PASS_FIRST_TRY", 0)) + "\n");
 
-        Process script = new ProcessBuilder("python3", "scripts/experiments/run-matrix.py", "--summarize-only",
+        Process script = new ProcessBuilder("python3", "ml/run.py", "evaluation.run_matrix", "--summarize-only",
                 "--out", out.toString()).directory(PROJECT_ROOT.toFile()).redirectErrorStream(true).start();
         String output = new String(script.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         assertThat(script.waitFor()).as(output).isZero();
@@ -335,7 +335,7 @@ class CodingRunCliTest {
     @Test
     void experimentScriptPairsEvidenceConditionsPerSeedAndRecordsTheConditions() throws Exception {
         Path out = runsRoot.resolve("seeded");
-        List<String> command = new ArrayList<>(List.of("python3", "scripts/experiments/run-matrix.py",
+        List<String> command = new ArrayList<>(List.of("python3", "ml/run.py", "evaluation.run_matrix",
                 "--models", "test-model", "--seeds", "7,1234", "--tasks", "java-sum", "--runtime", "local",
                 "--self-check", "off,guided",
                 "--out", out.toString(), "--classpath", System.getProperty("java.class.path"),
@@ -400,7 +400,7 @@ class CodingRunCliTest {
                 moded("java-b", "false", "FAIL_AFTER_RETRY"), moded("java-b", "\"retry3\"", "FAIL_AFTER_RETRY"),
                 moded("java-b", "\"basic\"", "PASS_AFTER_FIX")) + "\n");
 
-        Process script = new ProcessBuilder("python3", "scripts/experiments/run-matrix.py", "--summarize-only",
+        Process script = new ProcessBuilder("python3", "ml/run.py", "evaluation.run_matrix", "--summarize-only",
                 "--out", out.toString()).directory(PROJECT_ROOT.toFile()).redirectErrorStream(true).start();
         String output = new String(script.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         assertThat(script.waitFor()).as(output).isZero();
@@ -431,7 +431,7 @@ class CodingRunCliTest {
                 seeded("java-b", 2, false, "ENV_UNVERIFIABLE", false),
                 seeded("java-b", 2, true, "PASS_FIRST_TRY", false, "PASSED")) + "\n");
 
-        Process script = new ProcessBuilder("python3", "scripts/experiments/run-matrix.py", "--summarize-only",
+        Process script = new ProcessBuilder("python3", "ml/run.py", "evaluation.run_matrix", "--summarize-only",
                 "--out", out.toString()).directory(PROJECT_ROOT.toFile()).redirectErrorStream(true).start();
         String output = new String(script.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         assertThat(script.waitFor()).as(output).isZero();
@@ -530,7 +530,7 @@ class CodingRunCliTest {
         replies.addAll(List.of(SUM_BODY, "다른 응답", SUM_BODY, SUM_BODY, SUM_BODY, SUM_BODY,
                 "one two three", "one zwei three", "one two three"));
 
-        Process process = new ProcessBuilder("python3", "scripts/experiments/trace-variance.py", "--source", fifth.toString(),
+        Process process = new ProcessBuilder("python3", "ml/run.py", "evaluation.trace_variance", "--source", fifth.toString(),
                 "--out", out.toString(), "--model", "test-model", "--repeats", "3", "--scenarios", "repeat", "--logprobs",
                 "--ollama-url", port).directory(PROJECT_ROOT.toFile()).redirectErrorStream(true).start();
         String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
@@ -559,7 +559,7 @@ class CodingRunCliTest {
 
         // 다른 실험과 비교하면 1차 응답이 달랐던 과제만 고른다.
         Path picked = runsRoot.resolve("variance-picked");
-        Process compared = new ProcessBuilder("python3", "scripts/experiments/trace-variance.py", "--source", fifth.toString(),
+        Process compared = new ProcessBuilder("python3", "ml/run.py", "evaluation.trace_variance", "--source", fifth.toString(),
                 "--compare", fourth.toString(), "--out", picked.toString(), "--model", "test-model", "--repeats", "2",
                 "--scenarios", "repeat,reload", "--unload-wait", "0",
                 "--ollama-url", port).directory(PROJECT_ROOT.toFile()).redirectErrorStream(true).start();
@@ -575,7 +575,7 @@ class CodingRunCliTest {
         // 기록만으로 요약을 다시 만들 수 있다.
         String before = Files.readString(picked.resolve("summary.md"));
         Files.delete(picked.resolve("summary.md"));
-        Process again = new ProcessBuilder("python3", "scripts/experiments/trace-variance.py", "--summarize-only",
+        Process again = new ProcessBuilder("python3", "ml/run.py", "evaluation.trace_variance", "--summarize-only",
                 "--out", picked.toString()).directory(PROJECT_ROOT.toFile()).redirectErrorStream(true).start();
         String againOutput = new String(again.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         assertThat(again.waitFor()).as(againOutput).isZero();
@@ -617,7 +617,7 @@ class CodingRunCliTest {
     }
 
     private Process scriptProcess(String... arguments) throws Exception {
-        List<String> command = new ArrayList<>(List.of("python3", "scripts/experiments/run-fix-pairs.py"));
+        List<String> command = new ArrayList<>(List.of("python3", "ml/run.py", "evaluation.run_fix_pairs"));
         command.addAll(List.of(arguments));
         return new ProcessBuilder(command).directory(PROJECT_ROOT.toFile()).redirectErrorStream(true).start();
     }

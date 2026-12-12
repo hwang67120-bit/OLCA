@@ -6,7 +6,7 @@
 
 ## 문항
 
-`scripts/experiments/trace-outputs.py build`가 이전 실험 기록에서 만듭니다. 사람이 쓰는 것은 없습니다.
+`ml/run.py evaluation.trace_outputs build`가 이전 실험 기록에서 만듭니다. 사람이 쓰는 것은 없습니다.
 
 - 본문은 모델이 실제로 냈던 답안이고, 정답은 그 본문을 그 입력으로 실행한 값입니다(`judge-result.json`의 `actual`).
 - 입력은 **공개 사례만** 씁니다. 비공개 사례, 예외가 난 사례, 입력이 바뀐 사례는 문항에 넣지 않습니다.
@@ -54,21 +54,21 @@
 ## 실행
 
 ```bash
-python3 scripts/experiments/trace-outputs.py build --sources <1~9차 실험 폴더들> experiments/eleventh-collect/batch-1 … batch-6 --out experiments/twelfth
+python3 ml/run.py evaluation.trace_outputs build --sources <1~9차 실험 폴더들> experiments/eleventh-collect/batch-1 … batch-6 --out experiments/twelfth
 ```
 
 ```bash
-python3 scripts/experiments/trace-outputs.py run --out experiments/twelfth --models qwen2.5,qwen2.5:3b,llama3.2:3b --fresh-model
+python3 ml/run.py evaluation.trace_outputs run --out experiments/twelfth --models qwen2.5,qwen2.5:3b,llama3.2:3b --fresh-model
 ```
 
 ```bash
-python3 scripts/experiments/trace-outputs.py summary --out experiments/twelfth
+python3 ml/run.py evaluation.trace_outputs summary --out experiments/twelfth
 ```
 
 기존 기록을 다시 셀 때(원본 폴더는 읽기만 하고 다른 폴더에 씁니다):
 
 ```bash
-python3 scripts/experiments/trace-outputs.py correct --records experiments/twelfth --out experiments/twelfth-correction
+python3 ml/run.py evaluation.trace_outputs correct --records experiments/twelfth --out experiments/twelfth-correction
 ```
 
 `correct`의 산출물: `correction.md`(기존 짝 표와 통과 응답 사용 횟수, 과제당 한 쌍 표, 통과 본문 관측값, 검토 후보 수, 조건 대조와 분모), `pairs.jsonl`(선택·제외한 문항 ID와 사유), `review.jsonl`(형식이 달라 검토가 필요한 응답), `correction.json`. 모델은 부르지 않습니다.
@@ -88,5 +88,5 @@ python3 scripts/experiments/trace-outputs.py correct --records experiments/twelf
 ## 시험
 
 ```bash
-python3 -m unittest discover -s scripts/experiments -p "test_*.py"
+python3 -m unittest discover -s ml/tests -p "test_*.py"
 ```

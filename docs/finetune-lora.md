@@ -2,7 +2,7 @@
 
 1~9차 실험에서 프롬프트와 흐름을 바꿔도 통과 수는 거의 움직이지 않았습니다([정리](experiments/README.md)). 이 문서는 모델 쪽을 바꾸는 첫 실험의 절차입니다. 작은 모델에 LoRA를 학습시키고, 학습 전후를 OLCA의 같은 과제와 같은 판정으로 잽니다.
 
-OLCA 본체와 과제, 판정은 그대로입니다. 스크립트는 `scripts/finetune/`에 있습니다.
+OLCA 본체와 과제, 판정은 그대로입니다. 코드는 `ml/src/olca_ml/`에 있고 `python3 ml/run.py <계층>.<모듈>`로 실행합니다.
 
 ## 설계
 
@@ -27,25 +27,25 @@ OLCA 본체와 과제, 판정은 그대로입니다. 스크립트는 `scripts/fi
 ## 절차
 
 ```bash
-pip install -r scripts/finetune/requirements.txt
+pip install -r ml/requirements.txt
 ```
 
 1. 예시 만들기. 출처는 `coding-runs/`가 있는 이전 실험 폴더들입니다. 판정을 통과한 본문만 쓰므로 어느 차수든 넣을 수 있습니다.
 
 ```bash
-python scripts/finetune/build-dataset.py --sources experiments/seventh experiments/eighth experiments/ninth --out experiments/finetune/data
+python ml/run.py data.build_dataset --sources experiments/seventh experiments/eighth experiments/ninth --out experiments/finetune/data
 ```
 
 2. 묶음마다 학습(0~4).
 
 ```bash
-python scripts/finetune/train-lora.py --data experiments/finetune/data --fold 0 --base-model Qwen/Qwen2.5-3B-Instruct --out experiments/finetune/fold-0
+python ml/run.py training.train_lora --data experiments/finetune/data --fold 0 --base-model Qwen/Qwen2.5-3B-Instruct --out experiments/finetune/fold-0
 ```
 
 3. 서버 띄우기. 기반 모델은 `base`, LoRA는 `lora-fold<k>`라는 이름으로 답합니다.
 
 ```bash
-python scripts/finetune/serve-hf.py --base-model Qwen/Qwen2.5-3B-Instruct --adapter lora-fold0=experiments/finetune/fold-0/adapter --adapter lora-fold1=experiments/finetune/fold-1/adapter --adapter lora-fold2=experiments/finetune/fold-2/adapter --adapter lora-fold3=experiments/finetune/fold-3/adapter --adapter lora-fold4=experiments/finetune/fold-4/adapter
+python ml/run.py inference.serve_hf --base-model Qwen/Qwen2.5-3B-Instruct --adapter lora-fold0=experiments/finetune/fold-0/adapter --adapter lora-fold1=experiments/finetune/fold-1/adapter --adapter lora-fold2=experiments/finetune/fold-2/adapter --adapter lora-fold3=experiments/finetune/fold-3/adapter --adapter lora-fold4=experiments/finetune/fold-4/adapter
 ```
 
 측정(4~5번)은 판정 스크립트를 `bash`로 띄우므로 리눅스 셸에서 돌려야 합니다. Windows에서 직접 돌리면 `bash`가 WSL로 연결되고, 기본 배포판에 bash가 없으면 판정이 시작되지 않습니다([10차 기록](experiments/2026-12-07-lora-tenth.md)). 서버는 Windows에 두고 측정만 다른 환경에서 하려면 서버에 `--host 0.0.0.0`을 주고, 측정 쪽 `--ollama-url`에 그 환경에서 보이는 Windows 주소를 적습니다.
@@ -53,19 +53,19 @@ python scripts/finetune/serve-hf.py --base-model Qwen/Qwen2.5-3B-Instruct --adap
 4. 학습 전 측정(과제 50개).
 
 ```bash
-python scripts/experiments/run-matrix.py --ollama-url http://127.0.0.1:11500 --models base --evidence off --out experiments/finetune/eval-base
+python ml/run.py evaluation.run_matrix --ollama-url http://127.0.0.1:11500 --models base --evidence off --out experiments/finetune/eval-base
 ```
 
 5. 학습 후 측정. 묶음 k의 LoRA는 묶음 k의 과제로만 돌립니다. 과제 목록은 `experiments/finetune/data/fold-<k>-tasks.txt`에 있습니다.
 
 ```bash
-python scripts/experiments/run-matrix.py --ollama-url http://127.0.0.1:11500 --models lora-fold0 --tasks <fold-0-tasks.txt의 내용> --evidence off --out experiments/finetune/eval-fold-0
+python ml/run.py evaluation.run_matrix --ollama-url http://127.0.0.1:11500 --models lora-fold0 --tasks <fold-0-tasks.txt의 내용> --evidence off --out experiments/finetune/eval-fold-0
 ```
 
 6. 비교.
 
 ```bash
-python scripts/finetune/compare.py --folds experiments/finetune/data/folds.json --base experiments/finetune/eval-base --tuned experiments/finetune/eval-fold-0 experiments/finetune/eval-fold-1 experiments/finetune/eval-fold-2 experiments/finetune/eval-fold-3 experiments/finetune/eval-fold-4 --train-root experiments/finetune --out experiments/finetune/compare.md
+python ml/run.py analysis.compare_lora --folds experiments/finetune/data/folds.json --base experiments/finetune/eval-base --tuned experiments/finetune/eval-fold-0 experiments/finetune/eval-fold-1 experiments/finetune/eval-fold-2 experiments/finetune/eval-fold-3 experiments/finetune/eval-fold-4 --train-root experiments/finetune --out experiments/finetune/compare.md
 ```
 
 ## 한계
@@ -78,7 +78,7 @@ python scripts/finetune/compare.py --folds experiments/finetune/data/folds.json 
 ## 시험
 
 ```bash
-python -m unittest discover -s scripts/finetune -p "test_*.py"
+python -m unittest discover -s ml/tests -p "test_*.py"
 ```
 
 예시 추출, 묶음 나누기, 응답 형식, 서버의 요청 처리, 비교 집계를 GPU 없이 확인합니다. 학습과 생성(torch, 양자화)은 이 시험에 들어 있지 않습니다.

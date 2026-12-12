@@ -29,9 +29,9 @@ GPU를 빌려도 이 시간은 거의 줄지 않습니다. 실행 하나의 시�
 3. 재생 서버로 판정만 할 때 실행 하나에 몇 초인지, 실행기를 여러 개 동시에 돌려도 결과가 같은지.
 
 ```bash
-python scripts/finetune/generate-batch.py --data experiments/lora-aa/data --base-model Qwen/Qwen2.5-3B-Instruct --job base=@all --job lora-fold0=experiments/lora-aa/s1/fold-0/adapter@0 --out experiments/replay-check/gen-b1
-python3 scripts/finetune/serve-replay.py --responses experiments/replay-check/gen-b1 --port 11600
-python3 scripts/experiments/run-matrix.py --ollama-url http://127.0.0.1:11600 --models base --evidence off --seeds 101 --tasks-dir coding-tasks-v2 --policy-version 2 --out experiments/replay-check/eval-b1/base
+python ml/run.py inference.generate_batch --data experiments/lora-aa/data --base-model Qwen/Qwen2.5-3B-Instruct --job base=@all --job lora-fold0=experiments/lora-aa/s1/fold-0/adapter@0 --out experiments/replay-check/gen-b1
+python3 ml/run.py inference.serve_replay --responses experiments/replay-check/gen-b1 --port 11600
+python3 ml/run.py evaluation.run_matrix --ollama-url http://127.0.0.1:11600 --models base --evidence off --seeds 101 --tasks-dir coding-tasks-v2 --policy-version 2 --out experiments/replay-check/eval-b1/base
 ```
 
 ## 빌린 GPU에서 조합 돌리기
@@ -39,7 +39,7 @@ python3 scripts/experiments/run-matrix.py --ollama-url http://127.0.0.1:11600 --
 `sweep.py`가 조합 한 벌(랭크, 학습률, 과제당 예시 수)마다 묶음 다섯 개를 차례로 처리합니다: 학습(에폭마다 어댑터 저장) → 그 어댑터 세 개의 1차 답안 생성 → 어댑터 삭제. 벌 여러 개를 동시에 돌릴 수 있고, 기한이 지나면 새 단계를 시작하지 않습니다.
 
 ```bash
-python scripts/finetune/sweep.py --data experiments/lora-aa/data --base-model Qwen/Qwen2.5-3B-Instruct --root experiments/sweep --sets r16-lr2e-4-pt3 r4-lr2e-4-pt3 r16-lr2e-4-pt1 --parallel 4 --deadline-minutes 90
+python ml/run.py training.sweep --data experiments/lora-aa/data --base-model Qwen/Qwen2.5-3B-Instruct --root experiments/sweep --sets r16-lr2e-4-pt3 r4-lr2e-4-pt3 r16-lr2e-4-pt1 --parallel 4 --deadline-minutes 90
 ```
 
 | 축 | 수준 |
@@ -59,8 +59,8 @@ python scripts/finetune/sweep.py --data experiments/lora-aa/data --base-model Qw
 `judge-sweep.py`가 등록된 모델(조합·에폭·묶음)마다 `run-matrix.py`를 평소 조건으로 돌리고, 조합별 1차 통과 표를 만듭니다. 끝난 모델은 건너뛰므로 멈췄다가 같은 명령으로 이어갈 수 있습니다.
 
 ```bash
-python3 scripts/finetune/serve-replay.py --responses experiments/sweep/*/gen --port 11600
-python3 scripts/finetune/judge-sweep.py --root experiments/sweep --folds experiments/lora-aa/data/folds.json --out experiments/sweep-judge --classpath "$CP" --parallel 3
+python3 ml/run.py inference.serve_replay --responses experiments/sweep/*/gen --port 11600
+python3 ml/run.py evaluation.judge_sweep --root experiments/sweep --folds experiments/lora-aa/data/folds.json --out experiments/sweep-judge --classpath "$CP" --parallel 3
 ```
 
 - 표에는 1차 결과만 넣습니다. 조합의 합계는 묶음 다섯 개가 모두 있을 때만 50개 기준이고, 일부만 있는 조합은 같은 과제의 기반 값과만 견줍니다.

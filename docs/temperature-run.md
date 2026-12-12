@@ -24,8 +24,8 @@
 온도와 시드 수는 결과를 보기 전에 정했습니다. 온도 0.8은 Ollama의 기본값(0.8)과 같고, 0.4는 그 중간입니다.
 
 ```bash
-python3 scripts/experiments/run-matrix.py --models qwen2.5,qwen2.5:3b,llama3.2:3b,gemma2:2b --evidence off --self-check off --fresh-model --temperature 0.8 --seeds 101,102,103 --tasks-dir coding-tasks-v2 --policy-version 2 --out experiments/temperature/t08
-python3 scripts/experiments/temperature-compare.py --runs t0=experiments/baseline-2026-12-11 t0.4=experiments/temperature/t04 t0.8=experiments/temperature/t08 --out experiments/temperature/compare
+python3 ml/run.py evaluation.run_matrix --models qwen2.5,qwen2.5:3b,llama3.2:3b,gemma2:2b --evidence off --self-check off --fresh-model --temperature 0.8 --seeds 101,102,103 --tasks-dir coding-tasks-v2 --policy-version 2 --out experiments/temperature/t08
+python3 ml/run.py analysis.temperature_compare --runs t0=experiments/baseline-2026-12-11 t0.4=experiments/temperature/t04 t0.8=experiments/temperature/t08 --out experiments/temperature/compare
 ```
 
 ## 읽는 법

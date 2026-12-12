@@ -132,3 +132,4 @@
 | - | 후보 선택 흐름 관문 8회: 흐름은 설계대로 돎. Ollama의 생성 중단(500) 1건으로 본 측정 전 중단 | `2026-12-13-select-flow.md` |
 | - | 12월 11~13일에 작성한 코드, 원본 기록 예시, 표의 숫자를 원본까지 따라가는 방법 | `../code-walkthrough.md` |
 | - | 후보 선택 흐름 본 측정 900회(온도 0.8, 시드 3): select3 대 retry2 최종 통과 평균 qwen2.5:3b 39.7 대 27.3, gemma2:2b 32.0 대 22.7, llama3.2:3b 29.0 대 22.0 | `2026-12-13-select-flow-run.md` |
+| - | 2026-12-13 폴더 정리: 파이썬 코드를 `ml/`로 옮김. 이전 보고서의 `scripts/finetune`·`scripts/experiments` 경로 대응표 | `../../ml/README.md` |

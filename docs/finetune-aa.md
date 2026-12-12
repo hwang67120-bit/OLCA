@@ -33,15 +33,15 @@
 1. 예시 만들기 (새 기준선의 통과 본문만).
 
 ```bash
-python scripts/finetune/build-dataset.py --sources experiments/baseline-2026-12-11 --tasks-dir coding-tasks-v2 --out experiments/lora-aa/data
+python ml/run.py data.build_dataset --sources experiments/baseline-2026-12-11 --tasks-dir coding-tasks-v2 --out experiments/lora-aa/data
 ```
 
 2. 학습 15번: 묶음 0~4 × (시드 1, 시드 1 다시, 시드 2).
 
 ```bash
-python scripts/finetune/train-lora.py --data experiments/lora-aa/data --fold 0 --seed 1 --base-model Qwen/Qwen2.5-3B-Instruct --out experiments/lora-aa/s1/fold-0
-python scripts/finetune/train-lora.py --data experiments/lora-aa/data --fold 0 --seed 1 --base-model Qwen/Qwen2.5-3B-Instruct --out experiments/lora-aa/s1b/fold-0
-python scripts/finetune/train-lora.py --data experiments/lora-aa/data --fold 0 --seed 2 --base-model Qwen/Qwen2.5-3B-Instruct --out experiments/lora-aa/s2/fold-0
+python ml/run.py training.train_lora --data experiments/lora-aa/data --fold 0 --seed 1 --base-model Qwen/Qwen2.5-3B-Instruct --out experiments/lora-aa/s1/fold-0
+python ml/run.py training.train_lora --data experiments/lora-aa/data --fold 0 --seed 1 --base-model Qwen/Qwen2.5-3B-Instruct --out experiments/lora-aa/s1b/fold-0
+python ml/run.py training.train_lora --data experiments/lora-aa/data --fold 0 --seed 2 --base-model Qwen/Qwen2.5-3B-Instruct --out experiments/lora-aa/s2/fold-0
 ```
 
 3. 서버를 네 번 띄워 평가합니다. 어댑터 이름은 매번 `lora-fold0`~`lora-fold4`로 같게 둡니다(대조할 때 같은 이름끼리 짝짓습니다).
@@ -54,18 +54,18 @@ python scripts/finetune/train-lora.py --data experiments/lora-aa/data --fold 0 -
 | 4 | `s2` | `eval/s2/fold-<k>` |
 
 ```bash
-python scripts/experiments/run-matrix.py --ollama-url <서버> --models base --evidence off --seeds 101 --tasks-dir coding-tasks-v2 --policy-version 2 --out experiments/lora-aa/eval/base-1
-python scripts/experiments/run-matrix.py --ollama-url <서버> --models lora-fold0 --tasks <fold-0-tasks.txt의 내용> --evidence off --seeds 101 --tasks-dir coding-tasks-v2 --policy-version 2 --out experiments/lora-aa/eval/s1-1/fold-0
+python ml/run.py evaluation.run_matrix --ollama-url <서버> --models base --evidence off --seeds 101 --tasks-dir coding-tasks-v2 --policy-version 2 --out experiments/lora-aa/eval/base-1
+python ml/run.py evaluation.run_matrix --ollama-url <서버> --models lora-fold0 --tasks <fold-0-tasks.txt의 내용> --evidence off --seeds 101 --tasks-dir coding-tasks-v2 --policy-version 2 --out experiments/lora-aa/eval/s1-1/fold-0
 ```
 
 4. 대조.
 
 ```bash
-python scripts/experiments/compare-repeats.py --a experiments/lora-aa/eval/base-1 --b experiments/lora-aa/eval/base-2 --out experiments/lora-aa/compare/base-repeat
-python scripts/experiments/compare-repeats.py --a experiments/lora-aa/eval/s1-1/fold-0 … fold-4 --b experiments/lora-aa/eval/s1-2/fold-0 … fold-4 --out experiments/lora-aa/compare/same-adapter
-python scripts/experiments/compare-repeats.py --a …/s1-1/fold-* --b …/s1b/fold-* --out experiments/lora-aa/compare/same-seed-retrain
-python scripts/experiments/compare-repeats.py --a …/s1-1/fold-* --b …/s2/fold-* --out experiments/lora-aa/compare/other-seed
-python scripts/finetune/compare.py --folds experiments/lora-aa/data/folds.json --base experiments/lora-aa/eval/base-1 --tuned experiments/lora-aa/eval/s1-1/fold-0 … fold-4 --train-root experiments/lora-aa/s1 --out experiments/lora-aa/compare/before-after-s1.md
+python ml/run.py analysis.compare_repeats --a experiments/lora-aa/eval/base-1 --b experiments/lora-aa/eval/base-2 --out experiments/lora-aa/compare/base-repeat
+python ml/run.py analysis.compare_repeats --a experiments/lora-aa/eval/s1-1/fold-0 … fold-4 --b experiments/lora-aa/eval/s1-2/fold-0 … fold-4 --out experiments/lora-aa/compare/same-adapter
+python ml/run.py analysis.compare_repeats --a …/s1-1/fold-* --b …/s1b/fold-* --out experiments/lora-aa/compare/same-seed-retrain
+python ml/run.py analysis.compare_repeats --a …/s1-1/fold-* --b …/s2/fold-* --out experiments/lora-aa/compare/other-seed
+python ml/run.py analysis.compare_lora --folds experiments/lora-aa/data/folds.json --base experiments/lora-aa/eval/base-1 --tuned experiments/lora-aa/eval/s1-1/fold-0 … fold-4 --train-root experiments/lora-aa/s1 --out experiments/lora-aa/compare/before-after-s1.md
 ```
 
 ## 읽는 법
@@ -98,10 +98,10 @@ A/A 결과(`experiments/2026-12-11-lora-aa.md`)에서 LoRA는 점수를 올리�
 절차는 위와 같고 달라지는 것만 적습니다.
 
 ```bash
-python scripts/finetune/train-lora.py --data experiments/lora-aa/data --leak-control --seed 1 --base-model Qwen/Qwen2.5-3B-Instruct --out experiments/lora-leak/leak-s1
-python scripts/finetune/serve-hf.py --base-model Qwen/Qwen2.5-3B-Instruct --adapter lora-leak-s1=experiments/lora-leak/leak-s1/adapter --adapter lora-leak-s2=experiments/lora-leak/leak-s2/adapter
-python scripts/experiments/compare-repeats.py --ignore-model --a experiments/lora-aa/eval/s1-1/fold-0 … fold-4 --b experiments/lora-leak/eval/leak-s1 --out experiments/lora-leak/compare/held-out-vs-leak-s1
-python scripts/finetune/leak-check.py --data experiments/lora-aa/data --records experiments/lora-leak/eval/leak-s1 --out experiments/lora-leak/compare/leak-check/leak-s1
+python ml/run.py training.train_lora --data experiments/lora-aa/data --leak-control --seed 1 --base-model Qwen/Qwen2.5-3B-Instruct --out experiments/lora-leak/leak-s1
+python ml/run.py inference.serve_hf --base-model Qwen/Qwen2.5-3B-Instruct --adapter lora-leak-s1=experiments/lora-leak/leak-s1/adapter --adapter lora-leak-s2=experiments/lora-leak/leak-s2/adapter
+python ml/run.py analysis.compare_repeats --ignore-model --a experiments/lora-aa/eval/s1-1/fold-0 … fold-4 --b experiments/lora-leak/eval/leak-s1 --out experiments/lora-leak/compare/held-out-vs-leak-s1
+python ml/run.py data.leak_check --data experiments/lora-aa/data --records experiments/lora-leak/eval/leak-s1 --out experiments/lora-leak/compare/leak-check/leak-s1
 ```
 
 - `compare-repeats.py --ignore-model`은 모델 이름이 다른 두 쪽을 과제끼리 짝짓습니다. 반복 측정이 아니라 서로 다른 어댑터의 대조입니다.

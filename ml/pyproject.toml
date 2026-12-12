@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "olca-ml"
+version = "0.1.0"
+description = "OLCA의 학습·추론·평가·분석 코드"
+requires-python = ">=3.10"
+# 평가와 분석은 표준 라이브러리만 쓴다. 학습과 답안 생성에만 아래 gpu 묶음이 필요하다(버전은 requirements.txt).
+dependencies = []
+
+[project.optional-dependencies]
+gpu = ["torch", "transformers", "peft", "bitsandbytes", "accelerate"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

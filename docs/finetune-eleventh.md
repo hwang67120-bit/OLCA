@@ -49,11 +49,11 @@
 **배치 5~8 (수집 범위 확대).** 배치 4까지 사례는 30개였고 기준에 못 미쳤습니다([기록](experiments/2026-12-07-ab-eleventh-collect.md)). 과제 50개 중 31개는 수집에서 한 번도 돌리지 않았으므로, 돌리지 않은 과제가 남아 있으면 그 과제 전부를 다음 배치로 삼습니다(배치 5: 31개 × 모델 3 × 흐름 2 × 시드 2 = 372회 예정). 그 뒤 배치는 고친 기록이 있는 과제가 먼저이고, 기준에 못 미친 묶음을 많이 돕는 과제를 앞에 둡니다. 묶음 f의 사례는 f를 뺀 나머지 묶음의 학습 자료만 늘리기 때문입니다. 기준, 모델, 흐름, 온도는 그대로이고 배치 8 뒤에는 멈추고 보고합니다.
 
 ```bash
-python3 scripts/experiments/run-matrix.py --models qwen2.5,qwen2.5:3b,llama3.2:3b --tasks <과제 목록> --evidence off --self-check off,basic --fresh-model --temperature 0.7 --seeds 201,202 --out experiments/eleventh-collect/batch-1
+python3 ml/run.py evaluation.run_matrix --models qwen2.5,qwen2.5:3b,llama3.2:3b --tasks <과제 목록> --evidence off --self-check off,basic --fresh-model --temperature 0.7 --seeds 201,202 --out experiments/eleventh-collect/batch-1
 ```
 
 ```bash
-python3 scripts/finetune/collect-report.py --base-sources <1~9차 실험 폴더들> --batches experiments/eleventh-collect/batch-1 --out experiments/eleventh-collect/report-1
+python3 ml/run.py analysis.collect_report --base-sources <1~9차 실험 폴더들> --batches experiments/eleventh-collect/batch-1 --out experiments/eleventh-collect/report-1
 ```
 
 배치 6에서 기준을 채웠습니다(사례 44개, 문제 18개, 묶음별 학습 가능 34 / 39 / 32 / 32 / 39, [기록](experiments/2026-12-07-ab-eleventh-collect-2.md)).
@@ -100,33 +100,33 @@ python3 scripts/finetune/collect-report.py --base-sources <1~9차 실험 폴더�
 학습과 서버는 Windows(GPU), 측정은 10차와 같은 리눅스 컨테이너에서 합니다.
 
 ```bash
-python scripts/finetune/build-repair-dataset.py --sources <1~9차 실험 폴더들> --out experiments/eleventh/data
+python ml/run.py data.build_repair_dataset --sources <1~9차 실험 폴더들> --out experiments/eleventh/data
 ```
 
 ```bash
-python scripts/finetune/train-pair.py --data experiments/eleventh/data --fold 0 --condition A --base-model Qwen/Qwen2.5-3B-Instruct --plan-only
+python ml/run.py training.train_pair --data experiments/eleventh/data --fold 0 --condition A --base-model Qwen/Qwen2.5-3B-Instruct --plan-only
 ```
 
 ```bash
-python scripts/finetune/train-pair.py --data experiments/eleventh/data --fold 0 --condition A --base-model Qwen/Qwen2.5-3B-Instruct --out experiments/eleventh/a-fold-0
+python ml/run.py training.train_pair --data experiments/eleventh/data --fold 0 --condition A --base-model Qwen/Qwen2.5-3B-Instruct --out experiments/eleventh/a-fold-0
 ```
 
 ```bash
-python scripts/finetune/train-pair.py --data experiments/eleventh/data --fold 0 --condition B --base-model Qwen/Qwen2.5-3B-Instruct --out experiments/eleventh/b-fold-0
+python ml/run.py training.train_pair --data experiments/eleventh/data --fold 0 --condition B --base-model Qwen/Qwen2.5-3B-Instruct --out experiments/eleventh/b-fold-0
 ```
 
 ```bash
-python scripts/finetune/serve-hf.py --base-model Qwen/Qwen2.5-3B-Instruct --host 0.0.0.0 --adapter a-fold0=experiments/eleventh/a-fold-0/adapter --adapter b-fold0=experiments/eleventh/b-fold-0/adapter
+python ml/run.py inference.serve_hf --base-model Qwen/Qwen2.5-3B-Instruct --host 0.0.0.0 --adapter a-fold0=experiments/eleventh/a-fold-0/adapter --adapter b-fold0=experiments/eleventh/b-fold-0/adapter
 ```
 
 (서버에는 열 개 어댑터를 모두 줍니다: `a-fold0`~`a-fold4`, `b-fold0`~`b-fold4`.)
 
 ```bash
-python3 scripts/experiments/run-matrix.py --ollama-url http://host.docker.internal:11500 --models a-fold0,b-fold0 --tasks <data/fold-0-tasks.txt의 내용> --evidence off --out experiments/eleventh/eval-fold-0
+python3 ml/run.py evaluation.run_matrix --ollama-url http://host.docker.internal:11500 --models a-fold0,b-fold0 --tasks <data/fold-0-tasks.txt의 내용> --evidence off --out experiments/eleventh/eval-fold-0
 ```
 
 ```bash
-python3 scripts/finetune/compare-pair.py --data experiments/eleventh/data --train-root experiments/eleventh --evals experiments/eleventh/eval-fold-0 experiments/eleventh/eval-fold-1 experiments/eleventh/eval-fold-2 experiments/eleventh/eval-fold-3 experiments/eleventh/eval-fold-4 --out experiments/eleventh/compare.md
+python3 ml/run.py analysis.compare_pair --data experiments/eleventh/data --train-root experiments/eleventh --evals experiments/eleventh/eval-fold-0 experiments/eleventh/eval-fold-1 experiments/eleventh/eval-fold-2 experiments/eleventh/eval-fold-3 experiments/eleventh/eval-fold-4 --out experiments/eleventh/compare.md
 ```
 
 ## 산출물
@@ -164,7 +164,7 @@ python3 scripts/finetune/compare-pair.py --data experiments/eleventh/data --trai
 ## 시험
 
 ```bash
-python3 -m unittest discover -s scripts/finetune -p "test_*.py"
+python3 -m unittest discover -s ml/tests -p "test_*.py"
 ```
 
 ## 근거 범위와 집계 보완 (2026-12-09 추가)

@@ -18,7 +18,7 @@
 
 ```bash
 java -cp "$CP" com.example.olca.coding.cli.CodingRunCli --task java-sum --model qwen2.5:3b --no-evidence --temperature 0.8 --seed 201 --candidates 3
-python3 scripts/experiments/run-matrix.py --self-check select3,retry2 --temperature 0.8 --seeds 201,211,221 ...
+python3 ml/run.py evaluation.run_matrix --self-check select3,retry2 --temperature 0.8 --seeds 201,211,221 ...
 ```
 
 ## 측정 조건 (결과를 보기 전에 정함)
@@ -42,4 +42,4 @@ python3 scripts/experiments/run-matrix.py --self-check select3,retry2 --temperat
 - `select3`은 공개 사례를 통과하면 멈추므로 실제로 받은 답의 수가 `retry2`와 다를 수 있습니다. 집계에 실행당 받은 답 평균을 함께 냅니다.
 - Java와 Python 과제는 같은 문제를 공유합니다. 과제 수를 독립 표본으로 읽지 않습니다.
 
-집계: `scripts/experiments/select-flow-report.py`
+집계: `ml/run.py analysis.select_flow_report`

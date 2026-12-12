@@ -52,7 +52,7 @@ OLCA가 함수(메서드) 하나의 본문을 작성하고, 실행 결과를 보
 
 - 과제 id는 그대로이고, 어느 버전으로 돌렸는지는 `conditions.json`의 `tasksDir`과 과제별 `taskDigests`로 구분합니다.
 - 한 결과 폴더에 버전을 섞어 이어 돌리면 실행이 멈춥니다.
-- 저장된 답안을 새 버전으로 다시 채점하려면 `scripts/experiments/rejudge.py`를 씁니다(모델 호출 없음).
+- 저장된 답안을 새 버전으로 다시 채점하려면 `ml/run.py evaluation.rejudge`를 씁니다(모델 호출 없음).
 
 ### 허용 연산 정책의 판
 
@@ -116,7 +116,7 @@ curl -sS -X POST http://localhost:8080/api/coding/runs \
 
 ```bash
 bash scripts/evidence/build-evidence.sh
-python3 scripts/experiments/run-matrix.py --models qwen2.5 --out experiments/first
+python3 ml/run.py evaluation.run_matrix --models qwen2.5 --out experiments/first
 ```
 
 - 기본은 과제 50개 × 근거 없음·있음이라 모델 하나에 100번 실행합니다. `--tasks`, `--evidence on|off|both`, `--models a,b`로 줄이거나 늘립니다.
@@ -299,12 +299,12 @@ Java 답안에는 `List.subList`, `Collections.reverseOrder()`, `IllegalArgument
 - `guided`는 모델 요청 1회(수정), `diagnose`는 2회(원인 분석, 수정)입니다. 두 수정 요청은 원인 분석을 덧붙인 부분만 다릅니다. 이전 실행의 원인 분석과 2차 답안은 쓰지 않습니다.
 - 가져온 원본의 runId와 본문·피드백의 SHA-256이 실행 폴더의 `fixed-start.json`에 남습니다.
 
-쌍으로 돌리고 집계하는 스크립트는 `scripts/experiments/run-fix-pairs.py`이고 세 단계입니다. 원인 분석을 수정 결과보다 먼저 평가하도록 순서를 강제합니다.
+쌍으로 돌리고 집계하는 스크립트는 `ml/run.py evaluation.run_fix_pairs`이고 세 단계입니다. 원인 분석을 수정 결과보다 먼저 평가하도록 순서를 강제합니다.
 
 ```
-python3 scripts/experiments/run-fix-pairs.py run --source experiments/fifth --out experiments/sixth --model qwen2.5 --seed 101
-python3 scripts/experiments/run-fix-pairs.py judge --out experiments/sixth --task <과제> --verdict correct|partial|wrong --reason-file <근거 한 줄을 적은 UTF-8 파일>
-python3 scripts/experiments/run-fix-pairs.py summary --out experiments/sixth
+python3 ml/run.py evaluation.run_fix_pairs run --source experiments/fifth --out experiments/sixth --model qwen2.5 --seed 101
+python3 ml/run.py evaluation.run_fix_pairs judge --out experiments/sixth --task <과제> --verdict correct|partial|wrong --reason-file <근거 한 줄을 적은 UTF-8 파일>
+python3 ml/run.py evaluation.run_fix_pairs summary --out experiments/sixth
 ```
 
 1. `run`은 실행 결과를 화면에 내지 않고, `<out>/review/<과제>.md`에 요구사항·1차 본문·공개 피드백·새 원인 분석만 모읍니다.
@@ -315,10 +315,10 @@ python3 scripts/experiments/run-fix-pairs.py summary --out experiments/sixth
 
 ## 같은 요청에 응답이 달라지는지 재기
 
-온도 0에 같은 시드로 같은 요청을 보내도 실험 사이에 응답이 달라졌습니다(4차와 5차의 기존 흐름에서 1차 요청 50개는 모두 같았고 응답은 34개만 같았습니다). `scripts/experiments/trace-variance.py`는 이전 실험에 남은 1차 요청을 옵션까지 그대로 다시 보내, 어떤 상황에서 응답이 갈리는지 잽니다. 답안을 판정하지 않고 응답 글만 비교합니다.
+온도 0에 같은 시드로 같은 요청을 보내도 실험 사이에 응답이 달라졌습니다(4차와 5차의 기존 흐름에서 1차 요청 50개는 모두 같았고 응답은 34개만 같았습니다). `ml/run.py evaluation.trace_variance`는 이전 실험에 남은 1차 요청을 옵션까지 그대로 다시 보내, 어떤 상황에서 응답이 갈리는지 잽니다. 답안을 판정하지 않고 응답 글만 비교합니다.
 
 ```
-python3 scripts/experiments/trace-variance.py --source experiments/fifth --compare experiments/fourth --model qwen2.5 --out experiments/variance --logprobs
+python3 ml/run.py evaluation.trace_variance --source experiments/fifth --compare experiments/fourth --model qwen2.5 --out experiments/variance --logprobs
 ```
 
 - 대상: `--compare`를 주면 두 실험에서 1차 요청은 같고 1차 응답이 달랐던 과제만 고릅니다. `--tasks`로 직접 고를 수도 있습니다.

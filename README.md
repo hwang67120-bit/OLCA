@@ -4,6 +4,19 @@
 
 OLCA는 단순히 LLM을 호출하는 챗봇이 아니라, 공식 문서를 지식 베이스에 적재하고 RAG 검색, 리랭킹, 평가셋, 배포용 Docker, 검증용 Docker 샌드박스를 통해 답변 근거와 실행 가능성을 확인하는 백엔드 프로젝트입니다.
 
+## 저장소 구조
+
+| 폴더 | 언어 | 내용 |
+|---|---|---|
+| `src/` | Java | Spring 서비스. 용어 사전 챗봇(RAG)과 코드 에이전트 실행기(`coding` 패키지) |
+| `scripts/coding/` | 셸·Python | 실행기가 쓰는 판정 도구와 과제 생성 |
+| `scripts/knowledge/`, `scripts/evidence/` | 셸·Python | RAG 평가셋과 근거 자료 만들기 |
+| `scripts/dev/` | 셸 | 검증 샌드박스 |
+| `ml/` | Python | 학습·추론·평가·분석 패키지 `olca_ml` ([ml/README.md](ml/README.md)) |
+| `coding-tasks*/`, `coding-evidence/` | 자료 | 과제와 근거 |
+| `experiments/` | 기록 | 실험 결과 (읽기 전용) |
+| `docs/` | 문서 | 절차와 실험 보고서 (`docs/experiments/README.md`가 색인) |
+
 ## 핵심 결과
 
 ```text
