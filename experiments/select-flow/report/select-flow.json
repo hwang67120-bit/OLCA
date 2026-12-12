@@ -1,0 +1,360 @@
+{
+  "folders": [
+    "experiments/select-flow/qwen2.5-3b",
+    "experiments/select-flow/gemma2-2b",
+    "experiments/select-flow/llama3.2-3b"
+  ],
+  "runs": 900,
+  "temperatures": [
+    0.8
+  ],
+  "commits": [
+    "5b51e21dbcb6a9ad9e1367d55d36529054d8347c"
+  ],
+  "cells": [
+    {
+      "model": "gemma2:2b",
+      "flow": "select3",
+      "runs": 150,
+      "seeds": [
+        "201",
+        "211",
+        "221"
+      ],
+      "tasks": 50,
+      "notJudged": 0,
+      "statuses": {
+        "FAIL_AFTER_RETRY": 49,
+        "PASS_FIRST_TRY": 65,
+        "PASS_SELECTED": 31,
+        "RULE_VIOLATION": 5
+      },
+      "finalPassPerSeed": [
+        33,
+        30,
+        33
+      ],
+      "finalPassMean": 32.0,
+      "firstTryPass": 65,
+      "passedAtAttempt": {
+        "1": 65,
+        "2": 18,
+        "3": 13
+      },
+      "submittedButHiddenFailed": 7,
+      "abortedAnswers": 0,
+      "answersPerRunMean": 1.88
+    },
+    {
+      "model": "gemma2:2b",
+      "flow": "retry2",
+      "runs": 150,
+      "seeds": [
+        "201",
+        "211",
+        "221"
+      ],
+      "tasks": 50,
+      "notJudged": 0,
+      "statuses": {
+        "FAIL_AFTER_RETRY": 78,
+        "PASS_AFTER_FIX": 3,
+        "PASS_FIRST_TRY": 65,
+        "RULE_VIOLATION": 4
+      },
+      "finalPassPerSeed": [
+        18,
+        25,
+        25
+      ],
+      "finalPassMean": 22.67,
+      "firstTryPass": 65,
+      "passedAtAttempt": {
+        "1": 65,
+        "2": 3
+      },
+      "submittedButHiddenFailed": 6,
+      "abortedAnswers": 0,
+      "answersPerRunMean": 2.07
+    },
+    {
+      "model": "llama3.2:3b",
+      "flow": "select3",
+      "runs": 150,
+      "seeds": [
+        "201",
+        "211",
+        "221"
+      ],
+      "tasks": 50,
+      "notJudged": 0,
+      "statuses": {
+        "FAIL_AFTER_RETRY": 38,
+        "PASS_FIRST_TRY": 46,
+        "PASS_SELECTED": 41,
+        "RULE_VIOLATION": 25
+      },
+      "finalPassPerSeed": [
+        29,
+        32,
+        26
+      ],
+      "finalPassMean": 29.0,
+      "firstTryPass": 46,
+      "passedAtAttempt": {
+        "1": 46,
+        "2": 29,
+        "3": 12
+      },
+      "submittedButHiddenFailed": 3,
+      "abortedAnswers": 0,
+      "answersPerRunMean": 1.96
+    },
+    {
+      "model": "llama3.2:3b",
+      "flow": "retry2",
+      "runs": 150,
+      "seeds": [
+        "201",
+        "211",
+        "221"
+      ],
+      "tasks": 50,
+      "notJudged": 0,
+      "statuses": {
+        "FAIL_AFTER_RETRY": 62,
+        "PASS_AFTER_FIX": 20,
+        "PASS_FIRST_TRY": 46,
+        "RULE_VIOLATION": 22
+      },
+      "finalPassPerSeed": [
+        27,
+        19,
+        20
+      ],
+      "finalPassMean": 22.0,
+      "firstTryPass": 46,
+      "passedAtAttempt": {
+        "1": 46,
+        "2": 12,
+        "3": 8
+      },
+      "submittedButHiddenFailed": 0,
+      "abortedAnswers": 0,
+      "answersPerRunMean": 2.1
+    },
+    {
+      "model": "qwen2.5:3b",
+      "flow": "select3",
+      "runs": 150,
+      "seeds": [
+        "201",
+        "211",
+        "221"
+      ],
+      "tasks": 50,
+      "notJudged": 0,
+      "statuses": {
+        "FAIL_AFTER_RETRY": 24,
+        "PASS_FIRST_TRY": 75,
+        "PASS_SELECTED": 44,
+        "RULE_VIOLATION": 7
+      },
+      "finalPassPerSeed": [
+        41,
+        39,
+        39
+      ],
+      "finalPassMean": 39.67,
+      "firstTryPass": 75,
+      "passedAtAttempt": {
+        "1": 75,
+        "2": 26,
+        "3": 18
+      },
+      "submittedButHiddenFailed": 0,
+      "abortedAnswers": 1,
+      "answersPerRunMean": 1.77
+    },
+    {
+      "model": "qwen2.5:3b",
+      "flow": "retry2",
+      "runs": 150,
+      "seeds": [
+        "201",
+        "211",
+        "221"
+      ],
+      "tasks": 50,
+      "notJudged": 0,
+      "statuses": {
+        "FAIL_AFTER_RETRY": 63,
+        "PASS_AFTER_FIX": 7,
+        "PASS_FIRST_TRY": 75,
+        "RULE_VIOLATION": 5
+      },
+      "finalPassPerSeed": [
+        31,
+        24,
+        27
+      ],
+      "finalPassMean": 27.33,
+      "firstTryPass": 75,
+      "passedAtAttempt": {
+        "1": 75,
+        "2": 6,
+        "3": 1
+      },
+      "submittedButHiddenFailed": 0,
+      "abortedAnswers": 0,
+      "answersPerRunMean": 1.93
+    }
+  ],
+  "pairs": [
+    {
+      "model": "gemma2:2b",
+      "first": "select3",
+      "second": "retry2",
+      "shared": 150,
+      "bothPass": 68,
+      "onlyFirst": 28,
+      "onlySecond": 0,
+      "onlyFirstProblems": 19,
+      "onlySecondProblems": 0,
+      "passPerSeed": {
+        "201": "33 : 18",
+        "211": "30 : 25",
+        "221": "33 : 25"
+      },
+      "onlyFirstTasks": {
+        "java-chunk-sums": 1,
+        "java-collapse-runs": 1,
+        "java-dedupe-first-occurrence": 1,
+        "java-has-pair-sum": 2,
+        "java-is-sorted": 1,
+        "java-local-peaks": 1,
+        "java-longest-run": 1,
+        "java-max-adjacent-diff": 2,
+        "java-rotate-left": 1,
+        "java-smallest-missing-positive": 1,
+        "java-two-sum-indices": 1,
+        "java-unique-only": 1,
+        "python-collapse-runs": 1,
+        "python-count-distinct": 1,
+        "python-evens-first": 2,
+        "python-insert-position": 2,
+        "python-longest-run": 1,
+        "python-prefix-max": 2,
+        "python-remove-value": 2,
+        "python-running-sum": 2,
+        "python-second-largest": 1
+      },
+      "onlySecondTasks": {}
+    },
+    {
+      "model": "llama3.2:3b",
+      "first": "select3",
+      "second": "retry2",
+      "shared": 150,
+      "bothPass": 53,
+      "onlyFirst": 34,
+      "onlySecond": 13,
+      "onlyFirstProblems": 18,
+      "onlySecondProblems": 9,
+      "passPerSeed": {
+        "201": "29 : 27",
+        "211": "32 : 19",
+        "221": "26 : 20"
+      },
+      "onlyFirstTasks": {
+        "java-collapse-runs": 1,
+        "java-count-distinct": 1,
+        "java-dedupe-first-occurrence": 1,
+        "java-evens-first": 2,
+        "java-insert-position": 1,
+        "java-is-sorted": 1,
+        "java-local-peaks": 1,
+        "java-max-adjacent-diff": 1,
+        "java-rotate-left": 2,
+        "java-running-sum": 1,
+        "java-second-largest": 2,
+        "java-smallest-missing-positive": 1,
+        "java-sum-evens": 2,
+        "java-swap-pairs": 2,
+        "java-two-sum-indices": 2,
+        "python-count-distinct": 2,
+        "python-evens-first": 1,
+        "python-has-pair-sum": 3,
+        "python-insert-position": 2,
+        "python-is-palindrome": 1,
+        "python-local-peaks": 2,
+        "python-remove-value": 1,
+        "python-rotate-left": 1
+      },
+      "onlySecondTasks": {
+        "java-collapse-runs": 1,
+        "java-count-greater": 1,
+        "java-is-palindrome": 1,
+        "java-prefix-max": 1,
+        "java-sum-evens": 1,
+        "python-collapse-runs": 1,
+        "python-is-sorted": 2,
+        "python-majority-value": 1,
+        "python-prefix-max": 1,
+        "python-rotate-left": 1,
+        "python-sum-evens": 1,
+        "python-unique-only": 1
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "first": "select3",
+      "second": "retry2",
+      "shared": 150,
+      "bothPass": 79,
+      "onlyFirst": 40,
+      "onlySecond": 3,
+      "onlyFirstProblems": 20,
+      "onlySecondProblems": 3,
+      "passPerSeed": {
+        "201": "41 : 31",
+        "211": "39 : 24",
+        "221": "39 : 27"
+      },
+      "onlyFirstTasks": {
+        "java-chunk-sums": 2,
+        "java-collapse-runs": 1,
+        "java-count-greater": 1,
+        "java-dedupe-first-occurrence": 1,
+        "java-evens-first": 2,
+        "java-is-palindrome": 1,
+        "java-longest-run": 1,
+        "java-majority-value": 2,
+        "java-most-frequent": 2,
+        "java-remove-value": 1,
+        "java-second-largest": 1,
+        "java-smallest-missing-positive": 2,
+        "java-swap-pairs": 1,
+        "java-two-sum-indices": 2,
+        "python-collapse-runs": 1,
+        "python-count-greater": 2,
+        "python-evens-first": 1,
+        "python-has-pair-sum": 2,
+        "python-insert-position": 1,
+        "python-longest-run": 2,
+        "python-majority-value": 2,
+        "python-max-adjacent-diff": 2,
+        "python-prefix-max": 1,
+        "python-running-sum": 1,
+        "python-second-largest": 1,
+        "python-swap-pairs": 3,
+        "python-unique-only": 1
+      },
+      "onlySecondTasks": {
+        "java-second-largest": 1,
+        "python-evens-first": 1,
+        "python-most-frequent": 1
+      }
+    }
+  ]
+}
