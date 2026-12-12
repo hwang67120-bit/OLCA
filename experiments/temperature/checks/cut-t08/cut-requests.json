@@ -1,0 +1,98 @@
+{
+  "folder": "/home/mycom/work/olca-rerun-h3WWDymx/code/experiments/temperature/t08",
+  "runs": 600,
+  "runsWithoutRequestFile": [],
+  "requests": 852,
+  "byKind": [
+    {
+      "model": "gemma2:2b",
+      "flow": "off",
+      "kind": "answer",
+      "requests": 224,
+      "recorded": 224,
+      "cut": 0,
+      "atLimit": 0
+    },
+    {
+      "model": "llama3.2:3b",
+      "flow": "off",
+      "kind": "answer",
+      "requests": 233,
+      "recorded": 233,
+      "cut": 1,
+      "atLimit": 1
+    },
+    {
+      "model": "qwen2.5",
+      "flow": "off",
+      "kind": "answer",
+      "requests": 174,
+      "recorded": 174,
+      "cut": 0,
+      "atLimit": 0
+    },
+    {
+      "model": "qwen2.5:3b",
+      "flow": "off",
+      "kind": "answer",
+      "requests": 221,
+      "recorded": 221,
+      "cut": 0,
+      "atLimit": 0
+    }
+  ],
+  "byRun": [
+    {
+      "model": "gemma2:2b",
+      "flow": "off",
+      "hadCut": false,
+      "runs": 150,
+      "passed": 77
+    },
+    {
+      "model": "llama3.2:3b",
+      "flow": "off",
+      "hadCut": false,
+      "runs": 149,
+      "passed": 70
+    },
+    {
+      "model": "llama3.2:3b",
+      "flow": "off",
+      "hadCut": true,
+      "runs": 1,
+      "passed": 0
+    },
+    {
+      "model": "qwen2.5",
+      "flow": "off",
+      "hadCut": false,
+      "runs": 150,
+      "passed": 134
+    },
+    {
+      "model": "qwen2.5:3b",
+      "flow": "off",
+      "hadCut": false,
+      "runs": 150,
+      "passed": 81
+    }
+  ],
+  "cutRequests": [
+    {
+      "runId": "20261211T143920Z-python-swap-pairs-cb2015",
+      "model": "llama3.2:3b",
+      "flow": "off",
+      "taskId": "python-swap-pairs",
+      "status": "FAIL_AFTER_RETRY",
+      "index": 1,
+      "purpose": "answer-2",
+      "kind": "answer",
+      "numPredict": 1024,
+      "recorded": true,
+      "doneReason": "length",
+      "evalCount": 1024,
+      "cut": true
+    }
+  ]
+}

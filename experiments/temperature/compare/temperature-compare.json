@@ -1,0 +1,1440 @@
+{
+  "flow": "off",
+  "columns": [
+    {
+      "name": "t0",
+      "folder": "experiments/baseline-2026-12-11",
+      "runs": 200,
+      "conditions": {
+        "commit": "bf7191391b96c2ff26962e90e7226755d4e5b5f7",
+        "temperature": 0,
+        "seeds": [
+          101
+        ],
+        "ollamaVersion": "0.40.21",
+        "tasksDir": "coding-tasks-v2",
+        "policyVersion": "2",
+        "freshModel": true,
+        "models": {
+          "qwen2.5": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+          "qwen2.5:3b": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "llama3.2:3b": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+          "gemma2:2b": "8ccf136fdd5298f3ffe2d69862750ea7fb56555fa4d5b18c04e3fa4d82ee09d7"
+        }
+      },
+      "models": {
+        "qwen2.5": {
+          "runs": 50,
+          "seeds": [
+            101
+          ],
+          "tasks": 50,
+          "complete": true,
+          "temperatures": [
+            0
+          ],
+          "finalPassPerSeed": [
+            45
+          ],
+          "firstPassPerSeed": [
+            41
+          ],
+          "finalPassMean": 45.0,
+          "firstPassMean": 41.0,
+          "statuses": {
+            "FAIL_AFTER_RETRY": 4,
+            "PASS_AFTER_FIX": 4,
+            "PASS_FIRST_TRY": 41,
+            "RULE_VIOLATION": 1
+          },
+          "firstOutcomes": {
+            "FORMAT_ERROR": 4,
+            "PASSED": 41,
+            "RULE_VIOLATION": 1,
+            "TESTS_FAILED": 4
+          },
+          "alwaysPass": 45,
+          "neverPass": 5,
+          "mixed": {},
+          "passedAtLeastOnce": 45,
+          "alwaysPassTasks": [
+            "java-chunk-sums",
+            "java-collapse-runs",
+            "java-count-distinct",
+            "java-count-greater",
+            "java-dedupe-first-occurrence",
+            "java-evens-first",
+            "java-has-pair-sum",
+            "java-is-palindrome",
+            "java-is-sorted",
+            "java-local-peaks",
+            "java-majority-value",
+            "java-max-adjacent-diff",
+            "java-most-frequent",
+            "java-prefix-max",
+            "java-remove-value",
+            "java-rotate-left",
+            "java-running-sum",
+            "java-second-largest",
+            "java-sum-evens",
+            "java-swap-pairs",
+            "java-two-sum-indices",
+            "java-unique-only",
+            "python-chunk-sums",
+            "python-collapse-runs",
+            "python-count-distinct",
+            "python-count-greater",
+            "python-dedupe-first-occurrence",
+            "python-evens-first",
+            "python-has-pair-sum",
+            "python-insert-position",
+            "python-is-palindrome",
+            "python-is-sorted",
+            "python-local-peaks",
+            "python-longest-run",
+            "python-majority-value",
+            "python-max-adjacent-diff",
+            "python-prefix-max",
+            "python-remove-value",
+            "python-rotate-left",
+            "python-running-sum",
+            "python-second-largest",
+            "python-smallest-missing-positive",
+            "python-sum-evens",
+            "python-swap-pairs",
+            "python-two-sum-indices"
+          ],
+          "neverPassTasks": [
+            "java-insert-position",
+            "java-longest-run",
+            "java-smallest-missing-positive",
+            "python-most-frequent",
+            "python-unique-only"
+          ]
+        },
+        "qwen2.5:3b": {
+          "runs": 50,
+          "seeds": [
+            101
+          ],
+          "tasks": 50,
+          "complete": true,
+          "temperatures": [
+            0
+          ],
+          "finalPassPerSeed": [
+            29
+          ],
+          "firstPassPerSeed": [
+            27
+          ],
+          "finalPassMean": 29.0,
+          "firstPassMean": 27.0,
+          "statuses": {
+            "FAIL_AFTER_RETRY": 20,
+            "PASS_AFTER_FIX": 2,
+            "PASS_FIRST_TRY": 27,
+            "RULE_VIOLATION": 1
+          },
+          "firstOutcomes": {
+            "COMPILE_ERROR": 2,
+            "FORMAT_ERROR": 5,
+            "PASSED": 27,
+            "RULE_VIOLATION": 1,
+            "TESTS_FAILED": 15
+          },
+          "alwaysPass": 29,
+          "neverPass": 21,
+          "mixed": {},
+          "passedAtLeastOnce": 29,
+          "alwaysPassTasks": [
+            "java-count-distinct",
+            "java-count-greater",
+            "java-dedupe-first-occurrence",
+            "java-evens-first",
+            "java-has-pair-sum",
+            "java-insert-position",
+            "java-is-sorted",
+            "java-local-peaks",
+            "java-longest-run",
+            "java-majority-value",
+            "java-max-adjacent-diff",
+            "java-prefix-max",
+            "java-running-sum",
+            "java-sum-evens",
+            "java-unique-only",
+            "python-chunk-sums",
+            "python-collapse-runs",
+            "python-count-distinct",
+            "python-count-greater",
+            "python-dedupe-first-occurrence",
+            "python-evens-first",
+            "python-is-sorted",
+            "python-local-peaks",
+            "python-majority-value",
+            "python-prefix-max",
+            "python-remove-value",
+            "python-running-sum",
+            "python-sum-evens",
+            "python-unique-only"
+          ],
+          "neverPassTasks": [
+            "java-chunk-sums",
+            "java-collapse-runs",
+            "java-is-palindrome",
+            "java-most-frequent",
+            "java-remove-value",
+            "java-rotate-left",
+            "java-second-largest",
+            "java-smallest-missing-positive",
+            "java-swap-pairs",
+            "java-two-sum-indices",
+            "python-has-pair-sum",
+            "python-insert-position",
+            "python-is-palindrome",
+            "python-longest-run",
+            "python-max-adjacent-diff",
+            "python-most-frequent",
+            "python-rotate-left",
+            "python-second-largest",
+            "python-smallest-missing-positive",
+            "python-swap-pairs",
+            "python-two-sum-indices"
+          ]
+        },
+        "llama3.2:3b": {
+          "runs": 50,
+          "seeds": [
+            101
+          ],
+          "tasks": 50,
+          "complete": true,
+          "temperatures": [
+            0
+          ],
+          "finalPassPerSeed": [
+            35
+          ],
+          "firstPassPerSeed": [
+            24
+          ],
+          "finalPassMean": 35.0,
+          "firstPassMean": 24.0,
+          "statuses": {
+            "FAIL_AFTER_RETRY": 11,
+            "PASS_AFTER_FIX": 11,
+            "PASS_FIRST_TRY": 24,
+            "RULE_VIOLATION": 4
+          },
+          "firstOutcomes": {
+            "COMPILE_ERROR": 5,
+            "FORMAT_ERROR": 1,
+            "PASSED": 24,
+            "RULE_VIOLATION": 4,
+            "TESTS_FAILED": 16
+          },
+          "alwaysPass": 35,
+          "neverPass": 15,
+          "mixed": {},
+          "passedAtLeastOnce": 35,
+          "alwaysPassTasks": [
+            "java-count-distinct",
+            "java-count-greater",
+            "java-dedupe-first-occurrence",
+            "java-evens-first",
+            "java-has-pair-sum",
+            "java-insert-position",
+            "java-is-sorted",
+            "java-local-peaks",
+            "java-longest-run",
+            "java-majority-value",
+            "java-max-adjacent-diff",
+            "java-prefix-max",
+            "java-remove-value",
+            "java-rotate-left",
+            "java-running-sum",
+            "java-sum-evens",
+            "java-swap-pairs",
+            "java-two-sum-indices",
+            "python-collapse-runs",
+            "python-count-distinct",
+            "python-count-greater",
+            "python-evens-first",
+            "python-insert-position",
+            "python-is-palindrome",
+            "python-is-sorted",
+            "python-local-peaks",
+            "python-longest-run",
+            "python-max-adjacent-diff",
+            "python-prefix-max",
+            "python-remove-value",
+            "python-rotate-left",
+            "python-running-sum",
+            "python-second-largest",
+            "python-smallest-missing-positive",
+            "python-sum-evens"
+          ],
+          "neverPassTasks": [
+            "java-chunk-sums",
+            "java-collapse-runs",
+            "java-is-palindrome",
+            "java-most-frequent",
+            "java-second-largest",
+            "java-smallest-missing-positive",
+            "java-unique-only",
+            "python-chunk-sums",
+            "python-dedupe-first-occurrence",
+            "python-has-pair-sum",
+            "python-majority-value",
+            "python-most-frequent",
+            "python-swap-pairs",
+            "python-two-sum-indices",
+            "python-unique-only"
+          ]
+        },
+        "gemma2:2b": {
+          "runs": 50,
+          "seeds": [
+            101
+          ],
+          "tasks": 50,
+          "complete": true,
+          "temperatures": [
+            0
+          ],
+          "finalPassPerSeed": [
+            27
+          ],
+          "firstPassPerSeed": [
+            27
+          ],
+          "finalPassMean": 27.0,
+          "firstPassMean": 27.0,
+          "statuses": {
+            "FAIL_AFTER_RETRY": 23,
+            "PASS_FIRST_TRY": 27
+          },
+          "firstOutcomes": {
+            "FORMAT_ERROR": 1,
+            "PASSED": 27,
+            "TESTS_FAILED": 22
+          },
+          "alwaysPass": 27,
+          "neverPass": 23,
+          "mixed": {},
+          "passedAtLeastOnce": 27,
+          "alwaysPassTasks": [
+            "java-chunk-sums",
+            "java-collapse-runs",
+            "java-count-distinct",
+            "java-count-greater",
+            "java-has-pair-sum",
+            "java-is-sorted",
+            "java-majority-value",
+            "java-prefix-max",
+            "java-sum-evens",
+            "java-two-sum-indices",
+            "python-chunk-sums",
+            "python-collapse-runs",
+            "python-count-distinct",
+            "python-count-greater",
+            "python-dedupe-first-occurrence",
+            "python-evens-first",
+            "python-has-pair-sum",
+            "python-insert-position",
+            "python-is-sorted",
+            "python-longest-run",
+            "python-most-frequent",
+            "python-remove-value",
+            "python-rotate-left",
+            "python-running-sum",
+            "python-second-largest",
+            "python-sum-evens",
+            "python-unique-only"
+          ],
+          "neverPassTasks": [
+            "java-dedupe-first-occurrence",
+            "java-evens-first",
+            "java-insert-position",
+            "java-is-palindrome",
+            "java-local-peaks",
+            "java-longest-run",
+            "java-max-adjacent-diff",
+            "java-most-frequent",
+            "java-remove-value",
+            "java-rotate-left",
+            "java-running-sum",
+            "java-second-largest",
+            "java-smallest-missing-positive",
+            "java-swap-pairs",
+            "java-unique-only",
+            "python-is-palindrome",
+            "python-local-peaks",
+            "python-majority-value",
+            "python-max-adjacent-diff",
+            "python-prefix-max",
+            "python-smallest-missing-positive",
+            "python-swap-pairs",
+            "python-two-sum-indices"
+          ]
+        }
+      }
+    },
+    {
+      "name": "t0.4",
+      "folder": "experiments/temperature/t04",
+      "runs": 600,
+      "conditions": {
+        "commit": "4a4521b12a21a8526063b3a32ceeea156a820a5a",
+        "temperature": 0.4,
+        "seeds": [
+          101,
+          102,
+          103
+        ],
+        "ollamaVersion": "0.40.21",
+        "tasksDir": "coding-tasks-v2",
+        "policyVersion": "2",
+        "freshModel": true,
+        "models": {
+          "qwen2.5": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+          "qwen2.5:3b": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "llama3.2:3b": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+          "gemma2:2b": "8ccf136fdd5298f3ffe2d69862750ea7fb56555fa4d5b18c04e3fa4d82ee09d7"
+        }
+      },
+      "models": {
+        "qwen2.5": {
+          "runs": 150,
+          "seeds": [
+            101,
+            102,
+            103
+          ],
+          "tasks": 50,
+          "complete": true,
+          "temperatures": [
+            0.4
+          ],
+          "finalPassPerSeed": [
+            44,
+            45,
+            42
+          ],
+          "firstPassPerSeed": [
+            40,
+            40,
+            39
+          ],
+          "finalPassMean": 43.67,
+          "firstPassMean": 39.67,
+          "statuses": {
+            "FAIL_AFTER_RETRY": 14,
+            "PASS_AFTER_FIX": 12,
+            "PASS_FIRST_TRY": 119,
+            "RULE_VIOLATION": 5
+          },
+          "firstOutcomes": {
+            "COMPILE_ERROR": 2,
+            "FORMAT_ERROR": 11,
+            "PASSED": 119,
+            "RULE_VIOLATION": 4,
+            "TESTS_FAILED": 14
+          },
+          "alwaysPass": 41,
+          "neverPass": 4,
+          "mixed": {
+            "java-insert-position": "1/3",
+            "java-prefix-max": "2/3",
+            "java-rotate-left": "2/3",
+            "python-prefix-max": "1/3",
+            "python-smallest-missing-positive": "2/3"
+          },
+          "passedAtLeastOnce": 46,
+          "alwaysPassTasks": [
+            "java-chunk-sums",
+            "java-collapse-runs",
+            "java-count-distinct",
+            "java-count-greater",
+            "java-dedupe-first-occurrence",
+            "java-evens-first",
+            "java-has-pair-sum",
+            "java-is-palindrome",
+            "java-is-sorted",
+            "java-local-peaks",
+            "java-majority-value",
+            "java-max-adjacent-diff",
+            "java-most-frequent",
+            "java-remove-value",
+            "java-running-sum",
+            "java-second-largest",
+            "java-sum-evens",
+            "java-swap-pairs",
+            "java-two-sum-indices",
+            "java-unique-only",
+            "python-chunk-sums",
+            "python-collapse-runs",
+            "python-count-distinct",
+            "python-count-greater",
+            "python-dedupe-first-occurrence",
+            "python-evens-first",
+            "python-has-pair-sum",
+            "python-insert-position",
+            "python-is-palindrome",
+            "python-is-sorted",
+            "python-local-peaks",
+            "python-longest-run",
+            "python-majority-value",
+            "python-max-adjacent-diff",
+            "python-remove-value",
+            "python-rotate-left",
+            "python-running-sum",
+            "python-second-largest",
+            "python-sum-evens",
+            "python-swap-pairs",
+            "python-two-sum-indices"
+          ],
+          "neverPassTasks": [
+            "java-longest-run",
+            "java-smallest-missing-positive",
+            "python-most-frequent",
+            "python-unique-only"
+          ]
+        },
+        "qwen2.5:3b": {
+          "runs": 150,
+          "seeds": [
+            101,
+            102,
+            103
+          ],
+          "tasks": 50,
+          "complete": true,
+          "temperatures": [
+            0.4
+          ],
+          "finalPassPerSeed": [
+            31,
+            32,
+            27
+          ],
+          "firstPassPerSeed": [
+            29,
+            29,
+            23
+          ],
+          "finalPassMean": 30.0,
+          "firstPassMean": 27.0,
+          "statuses": {
+            "FAIL_AFTER_RETRY": 57,
+            "PASS_AFTER_FIX": 9,
+            "PASS_FIRST_TRY": 81,
+            "RULE_VIOLATION": 3
+          },
+          "firstOutcomes": {
+            "COMPILE_ERROR": 2,
+            "FORMAT_ERROR": 20,
+            "PASSED": 81,
+            "RULE_VIOLATION": 3,
+            "TESTS_FAILED": 43,
+            "TIMEOUT": 1
+          },
+          "alwaysPass": 22,
+          "neverPass": 15,
+          "mixed": {
+            "java-count-greater": "2/3",
+            "java-is-palindrome": "1/3",
+            "java-is-sorted": "2/3",
+            "java-longest-run": "2/3",
+            "java-second-largest": "2/3",
+            "python-chunk-sums": "2/3",
+            "python-count-greater": "2/3",
+            "python-insert-position": "1/3",
+            "python-is-palindrome": "2/3",
+            "python-local-peaks": "2/3",
+            "python-majority-value": "2/3",
+            "python-running-sum": "2/3",
+            "python-unique-only": "2/3"
+          },
+          "passedAtLeastOnce": 35,
+          "alwaysPassTasks": [
+            "java-count-distinct",
+            "java-dedupe-first-occurrence",
+            "java-evens-first",
+            "java-has-pair-sum",
+            "java-insert-position",
+            "java-local-peaks",
+            "java-majority-value",
+            "java-max-adjacent-diff",
+            "java-most-frequent",
+            "java-prefix-max",
+            "java-running-sum",
+            "java-smallest-missing-positive",
+            "java-sum-evens",
+            "java-unique-only",
+            "python-collapse-runs",
+            "python-count-distinct",
+            "python-dedupe-first-occurrence",
+            "python-is-sorted",
+            "python-most-frequent",
+            "python-prefix-max",
+            "python-remove-value",
+            "python-sum-evens"
+          ],
+          "neverPassTasks": [
+            "java-chunk-sums",
+            "java-collapse-runs",
+            "java-remove-value",
+            "java-rotate-left",
+            "java-swap-pairs",
+            "java-two-sum-indices",
+            "python-evens-first",
+            "python-has-pair-sum",
+            "python-longest-run",
+            "python-max-adjacent-diff",
+            "python-rotate-left",
+            "python-second-largest",
+            "python-smallest-missing-positive",
+            "python-swap-pairs",
+            "python-two-sum-indices"
+          ]
+        },
+        "llama3.2:3b": {
+          "runs": 150,
+          "seeds": [
+            101,
+            102,
+            103
+          ],
+          "tasks": 50,
+          "complete": true,
+          "temperatures": [
+            0.4
+          ],
+          "finalPassPerSeed": [
+            30,
+            34,
+            22
+          ],
+          "firstPassPerSeed": [
+            22,
+            27,
+            16
+          ],
+          "finalPassMean": 28.67,
+          "firstPassMean": 21.67,
+          "statuses": {
+            "FAIL_AFTER_RETRY": 57,
+            "PASS_AFTER_FIX": 21,
+            "PASS_FIRST_TRY": 65,
+            "RULE_VIOLATION": 7
+          },
+          "firstOutcomes": {
+            "COMPILE_ERROR": 17,
+            "FORMAT_ERROR": 11,
+            "PASSED": 65,
+            "RULE_VIOLATION": 5,
+            "TESTS_FAILED": 52
+          },
+          "alwaysPass": 17,
+          "neverPass": 10,
+          "mixed": {
+            "java-count-greater": "2/3",
+            "java-evens-first": "2/3",
+            "java-has-pair-sum": "2/3",
+            "java-insert-position": "1/3",
+            "java-local-peaks": "2/3",
+            "java-longest-run": "2/3",
+            "java-majority-value": "1/3",
+            "java-prefix-max": "1/3",
+            "java-remove-value": "1/3",
+            "java-two-sum-indices": "1/3",
+            "python-chunk-sums": "1/3",
+            "python-count-distinct": "2/3",
+            "python-count-greater": "1/3",
+            "python-evens-first": "2/3",
+            "python-has-pair-sum": "2/3",
+            "python-is-sorted": "1/3",
+            "python-longest-run": "2/3",
+            "python-majority-value": "1/3",
+            "python-max-adjacent-diff": "1/3",
+            "python-remove-value": "2/3",
+            "python-rotate-left": "2/3",
+            "python-second-largest": "2/3",
+            "python-smallest-missing-positive": "1/3"
+          },
+          "passedAtLeastOnce": 40,
+          "alwaysPassTasks": [
+            "java-count-distinct",
+            "java-dedupe-first-occurrence",
+            "java-is-sorted",
+            "java-max-adjacent-diff",
+            "java-rotate-left",
+            "java-second-largest",
+            "java-smallest-missing-positive",
+            "java-sum-evens",
+            "java-swap-pairs",
+            "python-collapse-runs",
+            "python-insert-position",
+            "python-is-palindrome",
+            "python-local-peaks",
+            "python-prefix-max",
+            "python-running-sum",
+            "python-sum-evens",
+            "python-swap-pairs"
+          ],
+          "neverPassTasks": [
+            "java-chunk-sums",
+            "java-collapse-runs",
+            "java-is-palindrome",
+            "java-most-frequent",
+            "java-running-sum",
+            "java-unique-only",
+            "python-dedupe-first-occurrence",
+            "python-most-frequent",
+            "python-two-sum-indices",
+            "python-unique-only"
+          ]
+        },
+        "gemma2:2b": {
+          "runs": 150,
+          "seeds": [
+            101,
+            102,
+            103
+          ],
+          "tasks": 50,
+          "complete": true,
+          "temperatures": [
+            0.4
+          ],
+          "finalPassPerSeed": [
+            25,
+            23,
+            26
+          ],
+          "firstPassPerSeed": [
+            24,
+            23,
+            26
+          ],
+          "finalPassMean": 24.67,
+          "firstPassMean": 24.33,
+          "statuses": {
+            "FAIL_AFTER_RETRY": 75,
+            "PASS_AFTER_FIX": 1,
+            "PASS_FIRST_TRY": 73,
+            "RULE_VIOLATION": 1
+          },
+          "firstOutcomes": {
+            "FORMAT_ERROR": 4,
+            "PASSED": 73,
+            "RULE_VIOLATION": 1,
+            "TESTS_FAILED": 72
+          },
+          "alwaysPass": 15,
+          "neverPass": 16,
+          "mixed": {
+            "java-chunk-sums": "2/3",
+            "java-collapse-runs": "1/3",
+            "java-dedupe-first-occurrence": "2/3",
+            "java-is-palindrome": "1/3",
+            "java-local-peaks": "2/3",
+            "java-majority-value": "1/3",
+            "java-prefix-max": "2/3",
+            "java-running-sum": "2/3",
+            "java-smallest-missing-positive": "1/3",
+            "java-two-sum-indices": "2/3",
+            "java-unique-only": "1/3",
+            "python-count-distinct": "1/3",
+            "python-evens-first": "2/3",
+            "python-longest-run": "2/3",
+            "python-majority-value": "1/3",
+            "python-rotate-left": "1/3",
+            "python-running-sum": "2/3",
+            "python-second-largest": "1/3",
+            "python-unique-only": "2/3"
+          },
+          "passedAtLeastOnce": 34,
+          "alwaysPassTasks": [
+            "java-count-distinct",
+            "java-count-greater",
+            "java-has-pair-sum",
+            "java-is-sorted",
+            "java-sum-evens",
+            "python-chunk-sums",
+            "python-collapse-runs",
+            "python-count-greater",
+            "python-dedupe-first-occurrence",
+            "python-has-pair-sum",
+            "python-insert-position",
+            "python-is-sorted",
+            "python-most-frequent",
+            "python-remove-value",
+            "python-sum-evens"
+          ],
+          "neverPassTasks": [
+            "java-evens-first",
+            "java-insert-position",
+            "java-longest-run",
+            "java-max-adjacent-diff",
+            "java-most-frequent",
+            "java-remove-value",
+            "java-rotate-left",
+            "java-second-largest",
+            "java-swap-pairs",
+            "python-is-palindrome",
+            "python-local-peaks",
+            "python-max-adjacent-diff",
+            "python-prefix-max",
+            "python-smallest-missing-positive",
+            "python-swap-pairs",
+            "python-two-sum-indices"
+          ]
+        }
+      }
+    },
+    {
+      "name": "t0.8",
+      "folder": "experiments/temperature/t08",
+      "runs": 600,
+      "conditions": {
+        "commit": "4a4521b12a21a8526063b3a32ceeea156a820a5a",
+        "temperature": 0.8,
+        "seeds": [
+          101,
+          102,
+          103
+        ],
+        "ollamaVersion": "0.40.21",
+        "tasksDir": "coding-tasks-v2",
+        "policyVersion": "2",
+        "freshModel": true,
+        "models": {
+          "qwen2.5": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+          "qwen2.5:3b": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "llama3.2:3b": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+          "gemma2:2b": "8ccf136fdd5298f3ffe2d69862750ea7fb56555fa4d5b18c04e3fa4d82ee09d7"
+        }
+      },
+      "models": {
+        "qwen2.5": {
+          "runs": 150,
+          "seeds": [
+            101,
+            102,
+            103
+          ],
+          "tasks": 50,
+          "complete": true,
+          "temperatures": [
+            0.8
+          ],
+          "finalPassPerSeed": [
+            47,
+            45,
+            42
+          ],
+          "firstPassPerSeed": [
+            44,
+            40,
+            37
+          ],
+          "finalPassMean": 44.67,
+          "firstPassMean": 40.33,
+          "statuses": {
+            "FAIL_AFTER_RETRY": 11,
+            "PASS_AFTER_FIX": 13,
+            "PASS_FIRST_TRY": 121,
+            "RULE_VIOLATION": 5
+          },
+          "firstOutcomes": {
+            "COMPILE_ERROR": 2,
+            "FORMAT_ERROR": 11,
+            "PASSED": 121,
+            "RULE_VIOLATION": 5,
+            "TESTS_FAILED": 11
+          },
+          "alwaysPass": 40,
+          "neverPass": 2,
+          "mixed": {
+            "java-is-palindrome": "2/3",
+            "java-longest-run": "1/3",
+            "java-majority-value": "2/3",
+            "java-rotate-left": "2/3",
+            "java-sum-evens": "2/3",
+            "python-most-frequent": "1/3",
+            "python-prefix-max": "2/3",
+            "python-smallest-missing-positive": "2/3"
+          },
+          "passedAtLeastOnce": 48,
+          "alwaysPassTasks": [
+            "java-chunk-sums",
+            "java-collapse-runs",
+            "java-count-distinct",
+            "java-count-greater",
+            "java-dedupe-first-occurrence",
+            "java-evens-first",
+            "java-has-pair-sum",
+            "java-insert-position",
+            "java-is-sorted",
+            "java-local-peaks",
+            "java-max-adjacent-diff",
+            "java-most-frequent",
+            "java-prefix-max",
+            "java-remove-value",
+            "java-running-sum",
+            "java-second-largest",
+            "java-swap-pairs",
+            "java-two-sum-indices",
+            "java-unique-only",
+            "python-chunk-sums",
+            "python-collapse-runs",
+            "python-count-distinct",
+            "python-count-greater",
+            "python-dedupe-first-occurrence",
+            "python-evens-first",
+            "python-has-pair-sum",
+            "python-insert-position",
+            "python-is-palindrome",
+            "python-is-sorted",
+            "python-local-peaks",
+            "python-longest-run",
+            "python-majority-value",
+            "python-max-adjacent-diff",
+            "python-remove-value",
+            "python-rotate-left",
+            "python-running-sum",
+            "python-second-largest",
+            "python-sum-evens",
+            "python-swap-pairs",
+            "python-two-sum-indices"
+          ],
+          "neverPassTasks": [
+            "java-smallest-missing-positive",
+            "python-unique-only"
+          ]
+        },
+        "qwen2.5:3b": {
+          "runs": 150,
+          "seeds": [
+            101,
+            102,
+            103
+          ],
+          "tasks": 50,
+          "complete": true,
+          "temperatures": [
+            0.8
+          ],
+          "finalPassPerSeed": [
+            34,
+            26,
+            21
+          ],
+          "firstPassPerSeed": [
+            31,
+            23,
+            20
+          ],
+          "finalPassMean": 27.0,
+          "firstPassMean": 24.67,
+          "statuses": {
+            "FAIL_AFTER_RETRY": 63,
+            "PASS_AFTER_FIX": 7,
+            "PASS_FIRST_TRY": 74,
+            "RULE_VIOLATION": 6
+          },
+          "firstOutcomes": {
+            "COMPILE_ERROR": 2,
+            "FORMAT_ERROR": 27,
+            "PASSED": 74,
+            "RULE_VIOLATION": 5,
+            "TESTS_FAILED": 42
+          },
+          "alwaysPass": 12,
+          "neverPass": 8,
+          "mixed": {
+            "java-chunk-sums": "2/3",
+            "java-count-greater": "1/3",
+            "java-dedupe-first-occurrence": "2/3",
+            "java-evens-first": "2/3",
+            "java-insert-position": "1/3",
+            "java-is-palindrome": "2/3",
+            "java-is-sorted": "2/3",
+            "java-longest-run": "2/3",
+            "java-majority-value": "2/3",
+            "java-most-frequent": "1/3",
+            "java-second-largest": "2/3",
+            "java-smallest-missing-positive": "2/3",
+            "java-sum-evens": "2/3",
+            "java-swap-pairs": "1/3",
+            "java-two-sum-indices": "1/3",
+            "java-unique-only": "2/3",
+            "python-chunk-sums": "2/3",
+            "python-collapse-runs": "1/3",
+            "python-count-distinct": "2/3",
+            "python-evens-first": "1/3",
+            "python-insert-position": "1/3",
+            "python-is-palindrome": "1/3",
+            "python-local-peaks": "1/3",
+            "python-longest-run": "1/3",
+            "python-max-adjacent-diff": "1/3",
+            "python-most-frequent": "2/3",
+            "python-remove-value": "2/3",
+            "python-running-sum": "1/3",
+            "python-second-largest": "1/3",
+            "python-swap-pairs": "1/3"
+          },
+          "passedAtLeastOnce": 42,
+          "alwaysPassTasks": [
+            "java-count-distinct",
+            "java-has-pair-sum",
+            "java-local-peaks",
+            "java-max-adjacent-diff",
+            "java-prefix-max",
+            "java-running-sum",
+            "python-count-greater",
+            "python-dedupe-first-occurrence",
+            "python-is-sorted",
+            "python-prefix-max",
+            "python-sum-evens",
+            "python-unique-only"
+          ],
+          "neverPassTasks": [
+            "java-collapse-runs",
+            "java-remove-value",
+            "java-rotate-left",
+            "python-has-pair-sum",
+            "python-majority-value",
+            "python-rotate-left",
+            "python-smallest-missing-positive",
+            "python-two-sum-indices"
+          ]
+        },
+        "llama3.2:3b": {
+          "runs": 150,
+          "seeds": [
+            101,
+            102,
+            103
+          ],
+          "tasks": 50,
+          "complete": true,
+          "temperatures": [
+            0.8
+          ],
+          "finalPassPerSeed": [
+            26,
+            28,
+            16
+          ],
+          "firstPassPerSeed": [
+            19,
+            17,
+            13
+          ],
+          "finalPassMean": 23.33,
+          "firstPassMean": 16.33,
+          "statuses": {
+            "FAIL_AFTER_RETRY": 61,
+            "PASS_AFTER_FIX": 21,
+            "PASS_FIRST_TRY": 49,
+            "RULE_VIOLATION": 19
+          },
+          "firstOutcomes": {
+            "COMPILE_ERROR": 17,
+            "FORMAT_ERROR": 5,
+            "PASSED": 49,
+            "RULE_VIOLATION": 18,
+            "TESTS_FAILED": 61
+          },
+          "alwaysPass": 10,
+          "neverPass": 14,
+          "mixed": {
+            "java-evens-first": "1/3",
+            "java-insert-position": "1/3",
+            "java-is-palindrome": "1/3",
+            "java-is-sorted": "2/3",
+            "java-local-peaks": "1/3",
+            "java-majority-value": "1/3",
+            "java-prefix-max": "1/3",
+            "java-remove-value": "2/3",
+            "java-rotate-left": "1/3",
+            "java-running-sum": "2/3",
+            "java-second-largest": "2/3",
+            "java-sum-evens": "2/3",
+            "java-swap-pairs": "1/3",
+            "java-two-sum-indices": "2/3",
+            "python-collapse-runs": "1/3",
+            "python-count-greater": "2/3",
+            "python-evens-first": "2/3",
+            "python-insert-position": "2/3",
+            "python-is-palindrome": "2/3",
+            "python-is-sorted": "2/3",
+            "python-longest-run": "1/3",
+            "python-max-adjacent-diff": "2/3",
+            "python-prefix-max": "1/3",
+            "python-remove-value": "2/3",
+            "python-second-largest": "1/3",
+            "python-smallest-missing-positive": "2/3"
+          },
+          "passedAtLeastOnce": 36,
+          "alwaysPassTasks": [
+            "java-count-distinct",
+            "java-count-greater",
+            "java-dedupe-first-occurrence",
+            "java-has-pair-sum",
+            "java-max-adjacent-diff",
+            "java-smallest-missing-positive",
+            "python-count-distinct",
+            "python-has-pair-sum",
+            "python-running-sum",
+            "python-sum-evens"
+          ],
+          "neverPassTasks": [
+            "java-chunk-sums",
+            "java-collapse-runs",
+            "java-longest-run",
+            "java-most-frequent",
+            "java-unique-only",
+            "python-chunk-sums",
+            "python-dedupe-first-occurrence",
+            "python-local-peaks",
+            "python-majority-value",
+            "python-most-frequent",
+            "python-rotate-left",
+            "python-swap-pairs",
+            "python-two-sum-indices",
+            "python-unique-only"
+          ]
+        },
+        "gemma2:2b": {
+          "runs": 150,
+          "seeds": [
+            101,
+            102,
+            103
+          ],
+          "tasks": 50,
+          "complete": true,
+          "temperatures": [
+            0.8
+          ],
+          "finalPassPerSeed": [
+            24,
+            27,
+            26
+          ],
+          "firstPassPerSeed": [
+            22,
+            27,
+            26
+          ],
+          "finalPassMean": 25.67,
+          "firstPassMean": 25.0,
+          "statuses": {
+            "FAIL_AFTER_RETRY": 71,
+            "PASS_AFTER_FIX": 2,
+            "PASS_FIRST_TRY": 75,
+            "RULE_VIOLATION": 2
+          },
+          "firstOutcomes": {
+            "COMPILE_ERROR": 2,
+            "FORMAT_ERROR": 6,
+            "PASSED": 75,
+            "RULE_VIOLATION": 1,
+            "TESTS_FAILED": 66
+          },
+          "alwaysPass": 14,
+          "neverPass": 12,
+          "mixed": {
+            "java-chunk-sums": "1/3",
+            "java-collapse-runs": "1/3",
+            "java-dedupe-first-occurrence": "1/3",
+            "java-evens-first": "1/3",
+            "java-has-pair-sum": "2/3",
+            "java-is-palindrome": "1/3",
+            "java-longest-run": "1/3",
+            "java-prefix-max": "1/3",
+            "java-remove-value": "1/3",
+            "java-rotate-left": "1/3",
+            "java-running-sum": "2/3",
+            "java-smallest-missing-positive": "1/3",
+            "java-two-sum-indices": "2/3",
+            "java-unique-only": "1/3",
+            "python-chunk-sums": "2/3",
+            "python-count-distinct": "2/3",
+            "python-evens-first": "2/3",
+            "python-insert-position": "2/3",
+            "python-longest-run": "2/3",
+            "python-prefix-max": "1/3",
+            "python-rotate-left": "2/3",
+            "python-running-sum": "2/3",
+            "python-second-largest": "2/3",
+            "python-unique-only": "1/3"
+          },
+          "passedAtLeastOnce": 38,
+          "alwaysPassTasks": [
+            "java-count-distinct",
+            "java-count-greater",
+            "java-is-sorted",
+            "java-local-peaks",
+            "java-majority-value",
+            "java-sum-evens",
+            "python-collapse-runs",
+            "python-count-greater",
+            "python-dedupe-first-occurrence",
+            "python-has-pair-sum",
+            "python-is-sorted",
+            "python-most-frequent",
+            "python-remove-value",
+            "python-sum-evens"
+          ],
+          "neverPassTasks": [
+            "java-insert-position",
+            "java-max-adjacent-diff",
+            "java-most-frequent",
+            "java-second-largest",
+            "java-swap-pairs",
+            "python-is-palindrome",
+            "python-local-peaks",
+            "python-majority-value",
+            "python-max-adjacent-diff",
+            "python-smallest-missing-positive",
+            "python-swap-pairs",
+            "python-two-sum-indices"
+          ]
+        }
+      }
+    }
+  ],
+  "models": [
+    "qwen2.5",
+    "qwen2.5:3b",
+    "llama3.2:3b",
+    "gemma2:2b"
+  ],
+  "comparedWithFirstColumn": {
+    "qwen2.5": {
+      "t0.4": {
+        "baseNeverNowSometimes": [
+          "java-insert-position"
+        ],
+        "baseAlwaysNowNotAlways": [
+          "java-prefix-max",
+          "java-rotate-left",
+          "python-prefix-max",
+          "python-smallest-missing-positive"
+        ]
+      },
+      "t0.8": {
+        "baseNeverNowSometimes": [
+          "java-insert-position",
+          "java-longest-run",
+          "python-most-frequent"
+        ],
+        "baseAlwaysNowNotAlways": [
+          "java-is-palindrome",
+          "java-majority-value",
+          "java-rotate-left",
+          "java-sum-evens",
+          "python-prefix-max",
+          "python-smallest-missing-positive"
+        ]
+      }
+    },
+    "qwen2.5:3b": {
+      "t0.4": {
+        "baseNeverNowSometimes": [
+          "java-is-palindrome",
+          "java-most-frequent",
+          "java-second-largest",
+          "java-smallest-missing-positive",
+          "python-insert-position",
+          "python-is-palindrome",
+          "python-most-frequent"
+        ],
+        "baseAlwaysNowNotAlways": [
+          "java-count-greater",
+          "java-is-sorted",
+          "java-longest-run",
+          "python-chunk-sums",
+          "python-count-greater",
+          "python-evens-first",
+          "python-local-peaks",
+          "python-majority-value",
+          "python-running-sum",
+          "python-unique-only"
+        ]
+      },
+      "t0.8": {
+        "baseNeverNowSometimes": [
+          "java-chunk-sums",
+          "java-is-palindrome",
+          "java-most-frequent",
+          "java-second-largest",
+          "java-smallest-missing-positive",
+          "java-swap-pairs",
+          "java-two-sum-indices",
+          "python-insert-position",
+          "python-is-palindrome",
+          "python-longest-run",
+          "python-max-adjacent-diff",
+          "python-most-frequent",
+          "python-second-largest",
+          "python-swap-pairs"
+        ],
+        "baseAlwaysNowNotAlways": [
+          "java-count-greater",
+          "java-dedupe-first-occurrence",
+          "java-evens-first",
+          "java-insert-position",
+          "java-is-sorted",
+          "java-longest-run",
+          "java-majority-value",
+          "java-sum-evens",
+          "java-unique-only",
+          "python-chunk-sums",
+          "python-collapse-runs",
+          "python-count-distinct",
+          "python-evens-first",
+          "python-local-peaks",
+          "python-majority-value",
+          "python-remove-value",
+          "python-running-sum"
+        ]
+      }
+    },
+    "llama3.2:3b": {
+      "t0.4": {
+        "baseNeverNowSometimes": [
+          "java-second-largest",
+          "java-smallest-missing-positive",
+          "python-chunk-sums",
+          "python-has-pair-sum",
+          "python-majority-value",
+          "python-swap-pairs"
+        ],
+        "baseAlwaysNowNotAlways": [
+          "java-count-greater",
+          "java-evens-first",
+          "java-has-pair-sum",
+          "java-insert-position",
+          "java-local-peaks",
+          "java-longest-run",
+          "java-majority-value",
+          "java-prefix-max",
+          "java-remove-value",
+          "java-running-sum",
+          "java-two-sum-indices",
+          "python-count-distinct",
+          "python-count-greater",
+          "python-evens-first",
+          "python-is-sorted",
+          "python-longest-run",
+          "python-max-adjacent-diff",
+          "python-remove-value",
+          "python-rotate-left",
+          "python-second-largest",
+          "python-smallest-missing-positive"
+        ]
+      },
+      "t0.8": {
+        "baseNeverNowSometimes": [
+          "java-is-palindrome",
+          "java-second-largest",
+          "java-smallest-missing-positive",
+          "python-has-pair-sum"
+        ],
+        "baseAlwaysNowNotAlways": [
+          "java-evens-first",
+          "java-insert-position",
+          "java-is-sorted",
+          "java-local-peaks",
+          "java-longest-run",
+          "java-majority-value",
+          "java-prefix-max",
+          "java-remove-value",
+          "java-rotate-left",
+          "java-running-sum",
+          "java-sum-evens",
+          "java-swap-pairs",
+          "java-two-sum-indices",
+          "python-collapse-runs",
+          "python-count-greater",
+          "python-evens-first",
+          "python-insert-position",
+          "python-is-palindrome",
+          "python-is-sorted",
+          "python-local-peaks",
+          "python-longest-run",
+          "python-max-adjacent-diff",
+          "python-prefix-max",
+          "python-remove-value",
+          "python-rotate-left",
+          "python-second-largest",
+          "python-smallest-missing-positive"
+        ]
+      }
+    },
+    "gemma2:2b": {
+      "t0.4": {
+        "baseNeverNowSometimes": [
+          "java-dedupe-first-occurrence",
+          "java-is-palindrome",
+          "java-local-peaks",
+          "java-running-sum",
+          "java-smallest-missing-positive",
+          "java-unique-only",
+          "python-majority-value"
+        ],
+        "baseAlwaysNowNotAlways": [
+          "java-chunk-sums",
+          "java-collapse-runs",
+          "java-majority-value",
+          "java-prefix-max",
+          "java-two-sum-indices",
+          "python-count-distinct",
+          "python-evens-first",
+          "python-longest-run",
+          "python-rotate-left",
+          "python-running-sum",
+          "python-second-largest",
+          "python-unique-only"
+        ]
+      },
+      "t0.8": {
+        "baseNeverNowSometimes": [
+          "java-dedupe-first-occurrence",
+          "java-evens-first",
+          "java-is-palindrome",
+          "java-local-peaks",
+          "java-longest-run",
+          "java-remove-value",
+          "java-rotate-left",
+          "java-running-sum",
+          "java-smallest-missing-positive",
+          "java-unique-only",
+          "python-prefix-max"
+        ],
+        "baseAlwaysNowNotAlways": [
+          "java-chunk-sums",
+          "java-collapse-runs",
+          "java-has-pair-sum",
+          "java-prefix-max",
+          "java-two-sum-indices",
+          "python-chunk-sums",
+          "python-count-distinct",
+          "python-evens-first",
+          "python-insert-position",
+          "python-longest-run",
+          "python-rotate-left",
+          "python-running-sum",
+          "python-second-largest",
+          "python-unique-only"
+        ]
+      }
+    }
+  }
+}

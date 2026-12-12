@@ -1,0 +1,98 @@
+{
+  "folder": "/home/mycom/work/olca-rerun-h3WWDymx/code/experiments/temperature/t04",
+  "runs": 600,
+  "runsWithoutRequestFile": [],
+  "requests": 849,
+  "byKind": [
+    {
+      "model": "gemma2:2b",
+      "flow": "off",
+      "kind": "answer",
+      "requests": 226,
+      "recorded": 226,
+      "cut": 0,
+      "atLimit": 0
+    },
+    {
+      "model": "llama3.2:3b",
+      "flow": "off",
+      "kind": "answer",
+      "requests": 230,
+      "recorded": 230,
+      "cut": 1,
+      "atLimit": 1
+    },
+    {
+      "model": "qwen2.5",
+      "flow": "off",
+      "kind": "answer",
+      "requests": 177,
+      "recorded": 177,
+      "cut": 0,
+      "atLimit": 0
+    },
+    {
+      "model": "qwen2.5:3b",
+      "flow": "off",
+      "kind": "answer",
+      "requests": 216,
+      "recorded": 216,
+      "cut": 0,
+      "atLimit": 0
+    }
+  ],
+  "byRun": [
+    {
+      "model": "gemma2:2b",
+      "flow": "off",
+      "hadCut": false,
+      "runs": 150,
+      "passed": 74
+    },
+    {
+      "model": "llama3.2:3b",
+      "flow": "off",
+      "hadCut": false,
+      "runs": 149,
+      "passed": 86
+    },
+    {
+      "model": "llama3.2:3b",
+      "flow": "off",
+      "hadCut": true,
+      "runs": 1,
+      "passed": 0
+    },
+    {
+      "model": "qwen2.5",
+      "flow": "off",
+      "hadCut": false,
+      "runs": 150,
+      "passed": 131
+    },
+    {
+      "model": "qwen2.5:3b",
+      "flow": "off",
+      "hadCut": false,
+      "runs": 150,
+      "passed": 90
+    }
+  ],
+  "cutRequests": [
+    {
+      "runId": "20261211T181159Z-python-two-sum-indices-8f29d1",
+      "model": "llama3.2:3b",
+      "flow": "off",
+      "taskId": "python-two-sum-indices",
+      "status": "FAIL_AFTER_RETRY",
+      "index": 0,
+      "purpose": "answer-1",
+      "kind": "answer",
+      "numPredict": 1024,
+      "recorded": true,
+      "doneReason": "length",
+      "evalCount": 1024,
+      "cut": true
+    }
+  ]
+}
