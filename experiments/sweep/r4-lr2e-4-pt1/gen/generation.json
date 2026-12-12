@@ -1,0 +1,146 @@
+{
+  "baseModel": "Qwen/Qwen2.5-3B-Instruct",
+  "baseRevision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "quantization": "bnb-4bit-nf4-double-bfloat16",
+  "generation": {
+    "do_sample": false,
+    "repetition_penalty": 1.0,
+    "num_beams": 1,
+    "modelDefaultRepetitionPenalty": 1.05
+  },
+  "version": "olca-hf-server-2;do_sample=False;modelDefaultRepetitionPenalty=1.05;num_beams=1;repetition_penalty=1.0",
+  "batchSize": 10,
+  "maxNewTokens": 1024,
+  "gpu": "NVIDIA RTX A6000",
+  "torch": "2.8.0+cu129",
+  "versions": {
+    "transformers": "4.57.6",
+    "peft": "0.21.2",
+    "bitsandbytes": "0.50.2",
+    "accelerate": "1.15.0"
+  },
+  "data": "experiments/lora-aa/data",
+  "models": {
+    "r4-lr2e-4-pt1-e1-fold0": {
+      "digest": "8660a32bfea6b04b3a5d20f7a95098ab92cbed19977435a09dc4c76aba35c071",
+      "adapter": "experiments/sweep/r4-lr2e-4-pt1/fold-0/adapter-epoch-1",
+      "fold": 0,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 21.2
+    },
+    "r4-lr2e-4-pt1-e2-fold0": {
+      "digest": "e69920f06fa4040ff856017025efb6a0d3287d1ce04768e7097fc97b59c2497c",
+      "adapter": "experiments/sweep/r4-lr2e-4-pt1/fold-0/adapter-epoch-2",
+      "fold": 0,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 21.1
+    },
+    "r4-lr2e-4-pt1-e3-fold0": {
+      "digest": "f1da8b3d4b28713859c7fa1477ec1cc6ea3719258a5f7fd08a68d276556a21f5",
+      "adapter": "experiments/sweep/r4-lr2e-4-pt1/fold-0/adapter-epoch-3",
+      "fold": 0,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 16.4
+    },
+    "r4-lr2e-4-pt1-e1-fold1": {
+      "digest": "e810ccccd856b27584f6c20edfc336536facd06838ca9cc872adfee63e7f0953",
+      "adapter": "experiments/sweep/r4-lr2e-4-pt1/fold-1/adapter-epoch-1",
+      "fold": 1,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 18.0
+    },
+    "r4-lr2e-4-pt1-e2-fold1": {
+      "digest": "3bbd8949613d26f5a3dbee35927542a68e5fee2182f38ff691c58cbe5fe91bf2",
+      "adapter": "experiments/sweep/r4-lr2e-4-pt1/fold-1/adapter-epoch-2",
+      "fold": 1,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 16.4
+    },
+    "r4-lr2e-4-pt1-e3-fold1": {
+      "digest": "7a15f7cb89243ca09d7d448896feb5ede045e490ecf0bed075673caf3413b640",
+      "adapter": "experiments/sweep/r4-lr2e-4-pt1/fold-1/adapter-epoch-3",
+      "fold": 1,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 10.4
+    },
+    "r4-lr2e-4-pt1-e1-fold2": {
+      "digest": "ed3603247b0089d38030803607940838da32be34367cd6a0e531377b2624051a",
+      "adapter": "experiments/sweep/r4-lr2e-4-pt1/fold-2/adapter-epoch-1",
+      "fold": 2,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 17.6
+    },
+    "r4-lr2e-4-pt1-e2-fold2": {
+      "digest": "468066165d0036aa39ccbb7e6b7ace7b4127639a0b86da457802d046e140c41c",
+      "adapter": "experiments/sweep/r4-lr2e-4-pt1/fold-2/adapter-epoch-2",
+      "fold": 2,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 19.1
+    },
+    "r4-lr2e-4-pt1-e3-fold2": {
+      "digest": "4529ea8dd6a37b54e2130d764b7a1bb1f8166e4d7d74bafa09f61a4d3ab45910",
+      "adapter": "experiments/sweep/r4-lr2e-4-pt1/fold-2/adapter-epoch-3",
+      "fold": 2,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 18.0
+    },
+    "r4-lr2e-4-pt1-e1-fold3": {
+      "digest": "65c3f2260287c6f2cc61df83849b2b3ddbd533d264a89abfdb2c5812a6c0d986",
+      "adapter": "experiments/sweep/r4-lr2e-4-pt1/fold-3/adapter-epoch-1",
+      "fold": 3,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 23.3
+    },
+    "r4-lr2e-4-pt1-e2-fold3": {
+      "digest": "011c97120dc6d6c15c6ba9ff7a39800cbadbaaa2c4e7c07a2cff7becf3f09274",
+      "adapter": "experiments/sweep/r4-lr2e-4-pt1/fold-3/adapter-epoch-2",
+      "fold": 3,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 14.8
+    },
+    "r4-lr2e-4-pt1-e3-fold3": {
+      "digest": "cf1d537526633eb3c8f1ea03788d4ce62a3b6d8f68838cf4dd81c25d5a2e6228",
+      "adapter": "experiments/sweep/r4-lr2e-4-pt1/fold-3/adapter-epoch-3",
+      "fold": 3,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 16.4
+    },
+    "r4-lr2e-4-pt1-e1-fold4": {
+      "digest": "00639c6513c2ee97b094e53ced9fcb3c664769cc021e3e8a998219e3195a7017",
+      "adapter": "experiments/sweep/r4-lr2e-4-pt1/fold-4/adapter-epoch-1",
+      "fold": 4,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 22.5
+    },
+    "r4-lr2e-4-pt1-e2-fold4": {
+      "digest": "9a76297c31cd274abfa1708f04f4fc98a199caae4397dc7106c522a2d1c59dc1",
+      "adapter": "experiments/sweep/r4-lr2e-4-pt1/fold-4/adapter-epoch-2",
+      "fold": 4,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 19.9
+    },
+    "r4-lr2e-4-pt1-e3-fold4": {
+      "digest": "db47116487a2afa8f89a8db61fbf20332fda533675a8be8ab4361a5e33b014d8",
+      "adapter": "experiments/sweep/r4-lr2e-4-pt1/fold-4/adapter-epoch-3",
+      "fold": 4,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 18.1
+    }
+  },
+  "examplesFileSha256": "fa5253e87d7f3308c78f794fa43f09409447579ff0e6556083534afecdd5a4ee"
+}

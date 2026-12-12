@@ -1,0 +1,93 @@
+{
+  "baseModel": "Qwen/Qwen2.5-3B-Instruct",
+  "fold": 0,
+  "heldOutProblems": [
+    "count-greater",
+    "evens-first",
+    "has-pair-sum",
+    "local-peaks",
+    "longest-run"
+  ],
+  "leakControl": false,
+  "trainedProblems": [
+    "chunk-sums",
+    "collapse-runs",
+    "count-distinct",
+    "dedupe-first-occurrence",
+    "insert-position",
+    "is-palindrome",
+    "is-sorted",
+    "majority-value",
+    "max-adjacent-diff",
+    "most-frequent",
+    "prefix-max",
+    "remove-value",
+    "rotate-left",
+    "running-sum",
+    "second-largest",
+    "smallest-missing-positive",
+    "sum-evens",
+    "swap-pairs",
+    "two-sum-indices",
+    "unique-only"
+  ],
+  "quantized": true,
+  "quantization": "bitsandbytes 4bit nf4, double quant, bfloat16 compute",
+  "examples": 40,
+  "tooLong": [],
+  "examplesSha256": "1f3dbd98039da408499b19b3c58d82a2dd1e2eba72945dcbb7c9d48cb2102be6",
+  "epochs": 3,
+  "learningRate": 0.0002,
+  "rank": 16,
+  "alpha": 32,
+  "dropout": 0.05,
+  "gradAccum": 4,
+  "maxLength": 1024,
+  "seed": 1,
+  "targetModules": [
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj"
+  ],
+  "examplesFileSha256": "fa5253e87d7f3308c78f794fa43f09409447579ff0e6556083534afecdd5a4ee",
+  "passesPerExample": 3,
+  "orderSha256PerEpoch": [
+    "039c3c92538d575483c91c5f05ec4b69091c258ff9a8a38636646ec7ba0dc2bc",
+    "3753d4d0753ab662cea8b038ef9520c4c1beac3373e1690b8a84e5480091afb2",
+    "9dc65b26dcc41deb8267cc6193156b2f7c78fc4789e5fa59d69248b4c366efda"
+  ],
+  "maxPerTask": 1,
+  "adapterSha256PerEpoch": [
+    "7ea836d7412e4cf3b6a9aec83c1781853804e36aaaaafb9a6d1b2861cca54173",
+    "e4a16ec1af4ccc60c88205df41297d6bd9c1a6f246179a23a19446e2283db07b",
+    "2ed0838cd29fa664a4ef4a487fec1aa27d41fa3729bff4c19ff7a13497fece65"
+  ],
+  "updatesAfterEpoch": [
+    10,
+    20,
+    30
+  ],
+  "adapterSha256": "2ed0838cd29fa664a4ef4a487fec1aa27d41fa3729bff4c19ff7a13497fece65",
+  "deterministicAlgorithms": false,
+  "gpu": "NVIDIA RTX A6000",
+  "updates": 30,
+  "meanLossPerEpoch": [
+    0.2836,
+    0.0913,
+    0.0412
+  ],
+  "seconds": 274.4,
+  "memoryCapGib": 10.0,
+  "peakReservedGib": 4.67,
+  "versions": {
+    "torch": "2.8.0+cu129",
+    "transformers": "4.57.6",
+    "peft": "0.21.2",
+    "bitsandbytes": "0.50.2",
+    "accelerate": "1.15.0"
+  }
+}

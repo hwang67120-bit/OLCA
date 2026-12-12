@@ -1,0 +1,146 @@
+{
+  "baseModel": "Qwen/Qwen2.5-3B-Instruct",
+  "baseRevision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "quantization": "bnb-4bit-nf4-double-bfloat16",
+  "generation": {
+    "do_sample": false,
+    "repetition_penalty": 1.0,
+    "num_beams": 1,
+    "modelDefaultRepetitionPenalty": 1.05
+  },
+  "version": "olca-hf-server-2;do_sample=False;modelDefaultRepetitionPenalty=1.05;num_beams=1;repetition_penalty=1.0",
+  "batchSize": 10,
+  "maxNewTokens": 1024,
+  "gpu": "NVIDIA RTX A6000",
+  "torch": "2.8.0+cu129",
+  "versions": {
+    "transformers": "4.57.6",
+    "peft": "0.21.2",
+    "bitsandbytes": "0.50.2",
+    "accelerate": "1.15.0"
+  },
+  "data": "experiments/lora-aa/data",
+  "models": {
+    "r64-lr2e-4-pt3-e1-fold0": {
+      "digest": "72ffbb695fc3f668bf703b9330162a233ae3f533f7014713048396b7363c498b",
+      "adapter": "experiments/sweep/r64-lr2e-4-pt3/fold-0/adapter-epoch-1",
+      "fold": 0,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 19.3
+    },
+    "r64-lr2e-4-pt3-e2-fold0": {
+      "digest": "18d76fde3297038b036b6300ecd9c91f97be2d5a526d5687cc86aecc78c8a25b",
+      "adapter": "experiments/sweep/r64-lr2e-4-pt3/fold-0/adapter-epoch-2",
+      "fold": 0,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 22.9
+    },
+    "r64-lr2e-4-pt3-e3-fold0": {
+      "digest": "5375347930decfd1d30d9f6faa90213dbd1188e188e122677387f5e9bf0bfe66",
+      "adapter": "experiments/sweep/r64-lr2e-4-pt3/fold-0/adapter-epoch-3",
+      "fold": 0,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 31.7
+    },
+    "r64-lr2e-4-pt3-e1-fold1": {
+      "digest": "937b96b183d7112d44f5624c05314c13a595703bc81d50bb2e5d5fa4f68d4296",
+      "adapter": "experiments/sweep/r64-lr2e-4-pt3/fold-1/adapter-epoch-1",
+      "fold": 1,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 23.8
+    },
+    "r64-lr2e-4-pt3-e2-fold1": {
+      "digest": "a97218f4c5afddcdbea405d1552511f95d15134da0642f7e83091bf00b44449e",
+      "adapter": "experiments/sweep/r64-lr2e-4-pt3/fold-1/adapter-epoch-2",
+      "fold": 1,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 25.1
+    },
+    "r64-lr2e-4-pt3-e3-fold1": {
+      "digest": "8779ab1aed58162c8f0eff7a1171db725a9ef76a72c9782b4c19a4cc1f6ddf6a",
+      "adapter": "experiments/sweep/r64-lr2e-4-pt3/fold-1/adapter-epoch-3",
+      "fold": 1,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 21.3
+    },
+    "r64-lr2e-4-pt3-e1-fold2": {
+      "digest": "773b532e2cfa13cbac03013fc04263b00b98d1896a83b6ea09608f2be10b65d0",
+      "adapter": "experiments/sweep/r64-lr2e-4-pt3/fold-2/adapter-epoch-1",
+      "fold": 2,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 25.9
+    },
+    "r64-lr2e-4-pt3-e2-fold2": {
+      "digest": "b988c5e78bace1b27a1623d810684403c860357d39e6cce84820becc13bbfb62",
+      "adapter": "experiments/sweep/r64-lr2e-4-pt3/fold-2/adapter-epoch-2",
+      "fold": 2,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 184.6
+    },
+    "r64-lr2e-4-pt3-e3-fold2": {
+      "digest": "b0bfbc826f7d7eb6810caf5bf9e0a4317cd0d1a13248a908cb1e6ccc1c1263a1",
+      "adapter": "experiments/sweep/r64-lr2e-4-pt3/fold-2/adapter-epoch-3",
+      "fold": 2,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 17.1
+    },
+    "r64-lr2e-4-pt3-e1-fold3": {
+      "digest": "539f0738ee7dd1ae394f1bf535ad38ec8887a3c04f2233fb934e8e6a3d12b3ca",
+      "adapter": "experiments/sweep/r64-lr2e-4-pt3/fold-3/adapter-epoch-1",
+      "fold": 3,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 17.1
+    },
+    "r64-lr2e-4-pt3-e2-fold3": {
+      "digest": "711012487d71c27ceefb7434d7ddee39daf6679c23829039009a75ab669caaa8",
+      "adapter": "experiments/sweep/r64-lr2e-4-pt3/fold-3/adapter-epoch-2",
+      "fold": 3,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 12.7
+    },
+    "r64-lr2e-4-pt3-e3-fold3": {
+      "digest": "7c045ca7c25f432014434ff49957a3562564e8a34a7303f9bbfeb374db0ba384",
+      "adapter": "experiments/sweep/r64-lr2e-4-pt3/fold-3/adapter-epoch-3",
+      "fold": 3,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 21.0
+    },
+    "r64-lr2e-4-pt3-e1-fold4": {
+      "digest": "6a7dbed599a21d61321dfad9d1c5b3efa56fe19149a2b11f915463713cb6382f",
+      "adapter": "experiments/sweep/r64-lr2e-4-pt3/fold-4/adapter-epoch-1",
+      "fold": 4,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 17.8
+    },
+    "r64-lr2e-4-pt3-e2-fold4": {
+      "digest": "356b0f50bc87246642c8f7289e161ffa51e4da8b0e2322bf85c90188cf75e7ff",
+      "adapter": "experiments/sweep/r64-lr2e-4-pt3/fold-4/adapter-epoch-2",
+      "fold": 4,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 20.4
+    },
+    "r64-lr2e-4-pt3-e3-fold4": {
+      "digest": "67863892698560bcc1ca8188f4577bbbf08b2d63a7e75b4b21b0081022628af1",
+      "adapter": "experiments/sweep/r64-lr2e-4-pt3/fold-4/adapter-epoch-3",
+      "fold": 4,
+      "tasks": 10,
+      "generatedNow": 10,
+      "seconds": 15.3
+    }
+  },
+  "examplesFileSha256": "fa5253e87d7f3308c78f794fa43f09409447579ff0e6556083534afecdd5a4ee"
+}
