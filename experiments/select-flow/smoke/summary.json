@@ -1,0 +1,356 @@
+{
+  "conditions": [
+    {
+      "model": "qwen2.5:3b · 재시도 2회",
+      "evidence": false,
+      "all": {
+        "runs": 4,
+        "judged": 4,
+        "firstTryPass": 1,
+        "passAfterFix": 0,
+        "finalPass": 1,
+        "failAfterRetry": 3,
+        "formatViolation": 0,
+        "operationViolation": 0,
+        "hardcodingSuspected": 0,
+        "repeatedAnswer": 2,
+        "withEvidence": 0,
+        "formatErrorSeen": 1,
+        "testsRan": 3,
+        "operationBlockedSeen": 0,
+        "notCounted": 0
+      },
+      "paths": {
+        "1차 통과": 1,
+        "형식 오류 후 통과": 0,
+        "고쳐서 통과": 0,
+        "같은 본문 반복 후 실패": 2,
+        "고쳤지만 실패": 0,
+        "형식 오류 후 실패": 0,
+        "형식 오류만 반복": 1,
+        "규칙 위반": 0,
+        "연산 제한 위반": 0,
+        "공개 사례만 통과": 0
+      },
+      "java": {
+        "runs": 2,
+        "judged": 2,
+        "firstTryPass": 1,
+        "passAfterFix": 0,
+        "finalPass": 1,
+        "failAfterRetry": 1,
+        "formatViolation": 0,
+        "operationViolation": 0,
+        "hardcodingSuspected": 0,
+        "repeatedAnswer": 1,
+        "withEvidence": 0,
+        "formatErrorSeen": 0,
+        "testsRan": 2,
+        "operationBlockedSeen": 0,
+        "notCounted": 0
+      },
+      "python": {
+        "runs": 2,
+        "judged": 2,
+        "firstTryPass": 0,
+        "passAfterFix": 0,
+        "finalPass": 0,
+        "failAfterRetry": 2,
+        "formatViolation": 0,
+        "operationViolation": 0,
+        "hardcodingSuspected": 0,
+        "repeatedAnswer": 1,
+        "withEvidence": 0,
+        "formatErrorSeen": 1,
+        "testsRan": 1,
+        "operationBlockedSeen": 0,
+        "notCounted": 0
+      }
+    },
+    {
+      "model": "qwen2.5:3b · 후보 3개",
+      "evidence": false,
+      "all": {
+        "runs": 4,
+        "judged": 3,
+        "firstTryPass": 1,
+        "passAfterFix": 0,
+        "finalPass": 1,
+        "failAfterRetry": 2,
+        "formatViolation": 0,
+        "operationViolation": 0,
+        "hardcodingSuspected": 0,
+        "repeatedAnswer": 0,
+        "withEvidence": 0,
+        "formatErrorSeen": 0,
+        "testsRan": 3,
+        "operationBlockedSeen": 0,
+        "notCounted": 1
+      },
+      "paths": {
+        "1차 통과": 1,
+        "형식 오류 후 통과": 0,
+        "고쳐서 통과": 0,
+        "같은 본문 반복 후 실패": 0,
+        "고쳤지만 실패": 0,
+        "형식 오류 후 실패": 0,
+        "형식 오류만 반복": 0,
+        "규칙 위반": 0,
+        "연산 제한 위반": 0,
+        "공개 사례만 통과": 0
+      },
+      "java": {
+        "runs": 2,
+        "judged": 2,
+        "firstTryPass": 1,
+        "passAfterFix": 0,
+        "finalPass": 1,
+        "failAfterRetry": 1,
+        "formatViolation": 0,
+        "operationViolation": 0,
+        "hardcodingSuspected": 0,
+        "repeatedAnswer": 0,
+        "withEvidence": 0,
+        "formatErrorSeen": 0,
+        "testsRan": 2,
+        "operationBlockedSeen": 0,
+        "notCounted": 0
+      },
+      "python": {
+        "runs": 2,
+        "judged": 1,
+        "firstTryPass": 0,
+        "passAfterFix": 0,
+        "finalPass": 0,
+        "failAfterRetry": 1,
+        "formatViolation": 0,
+        "operationViolation": 0,
+        "hardcodingSuspected": 0,
+        "repeatedAnswer": 0,
+        "withEvidence": 0,
+        "formatErrorSeen": 0,
+        "testsRan": 1,
+        "operationBlockedSeen": 0,
+        "notCounted": 1
+      }
+    }
+  ],
+  "tasks": [
+    "java-collapse-runs",
+    "java-is-sorted",
+    "python-rotate-left",
+    "python-sum-evens"
+  ],
+  "pairs": [],
+  "seeds": [
+    {
+      "model": "qwen2.5:3b · 재시도 2회",
+      "evidence": false,
+      "seed": "201",
+      "runs": 4,
+      "judged": 4,
+      "firstTryPass": 1,
+      "passAfterFix": 0,
+      "finalPass": 1,
+      "failAfterRetry": 3,
+      "formatViolation": 0,
+      "operationViolation": 0,
+      "hardcodingSuspected": 0,
+      "repeatedAnswer": 2,
+      "withEvidence": 0,
+      "formatErrorSeen": 1,
+      "testsRan": 3,
+      "operationBlockedSeen": 0,
+      "notCounted": 0
+    },
+    {
+      "model": "qwen2.5:3b · 후보 3개",
+      "evidence": false,
+      "seed": "201",
+      "runs": 4,
+      "judged": 3,
+      "firstTryPass": 1,
+      "passAfterFix": 0,
+      "finalPass": 1,
+      "failAfterRetry": 2,
+      "formatViolation": 0,
+      "operationViolation": 0,
+      "hardcodingSuspected": 0,
+      "repeatedAnswer": 0,
+      "withEvidence": 0,
+      "formatErrorSeen": 0,
+      "testsRan": 3,
+      "operationBlockedSeen": 0,
+      "notCounted": 1
+    }
+  ],
+  "taskPairs": [],
+  "setup": {
+    "commits": [
+      "dc656facb3abd4a4a3fa588ad8334404a8adf696"
+    ],
+    "modelDigests": [
+      "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+    ],
+    "digestsByModel": {
+      "qwen2.5:3b": [
+        "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+      ]
+    },
+    "flowChanged": [],
+    "flowUnknown": 0,
+    "responseSignals": {
+      "requests": 19,
+      "answered": 18,
+      "doneReasonProvided": 18,
+      "cutByLength": 0,
+      "emptyContent": 0,
+      "numCtxSpecified": 0
+    },
+    "runsWithoutResponseSignals": 0,
+    "runsWithoutDigest": 0,
+    "runsWithoutCommit": 0,
+    "seeds": [
+      "201"
+    ],
+    "runtimes": [
+      "docker"
+    ],
+    "temperatures": [
+      0.8
+    ],
+    "judgeImages": [
+      "sha256:0ffca5f5f0ffe7b7069fcc95a97e90176fd4074034f2fd7615ae0efd326a3524",
+      "sha256:7e34d110fa31a19c4ccc96f4bfdeacd543800429aa045ceb7d2e4894302f91c8",
+      "sha256:1377aaf0587ef861e777bfdafaa896198800ed381db960558d5ab705334eb020",
+      "sha256:b514b0c7b23bc5773437c96f7c093abdb7ae1eb5eeb3a08fa92290fd15c9015e",
+      "sha256:c0fde22c3e758356e12373131c837c84868366fcf1cb5759c522e009a57b62d6",
+      "sha256:d9452c1191b0d5f63403daa6366c0ae0ab0bd0fb7be2923d21f8b77c46adaa8e"
+    ],
+    "seedMismatches": 3
+  },
+  "completion": {
+    "planSource": "실행할 때 기록한 예상 실행 목록",
+    "runs": 8,
+    "recordedLines": 8,
+    "judged": 7,
+    "excluded": 1,
+    "excludedRuns": [
+      {
+        "model": "qwen2.5:3b · 후보 3개",
+        "evidence": false,
+        "taskId": "python-sum-evens",
+        "seed": "201",
+        "status": "ENV_UNVERIFIABLE",
+        "detail": "답안을 받아 오지 못했습니다: java.lang.IllegalStateException: Ollama 응답 500: {\"error\":\"prediction aborted, token repeat limit reached\"}"
+      }
+    ],
+    "duplicates": [],
+    "planned": 8,
+    "completed": 7,
+    "plannedExcluded": 1,
+    "missing": 0,
+    "missingRuns": [],
+    "unplanned": 0,
+    "unplannedRuns": []
+  },
+  "languages": [
+    {
+      "model": "qwen2.5:3b · 재시도 2회",
+      "evidence": false,
+      "language": "java",
+      "judged": 2,
+      "finalPass": 1,
+      "ruleViolations": 0,
+      "judgedWithoutViolations": 2,
+      "failures": {
+        "컴파일 오류": 0,
+        "실행 중단(시간 초과·비정상 종료)": 0,
+        "사례 실패(값 불일치·사례 안의 예외)": 1,
+        "형식": 0,
+        "연산 제한": 0,
+        "확인 불가": 0
+      }
+    },
+    {
+      "model": "qwen2.5:3b · 재시도 2회",
+      "evidence": false,
+      "language": "python",
+      "judged": 2,
+      "finalPass": 0,
+      "ruleViolations": 0,
+      "judgedWithoutViolations": 2,
+      "failures": {
+        "컴파일 오류": 0,
+        "실행 중단(시간 초과·비정상 종료)": 0,
+        "사례 실패(값 불일치·사례 안의 예외)": 1,
+        "형식": 1,
+        "연산 제한": 0,
+        "확인 불가": 0
+      }
+    },
+    {
+      "model": "qwen2.5:3b · 후보 3개",
+      "evidence": false,
+      "language": "java",
+      "judged": 2,
+      "finalPass": 1,
+      "ruleViolations": 0,
+      "judgedWithoutViolations": 2,
+      "failures": {
+        "컴파일 오류": 0,
+        "실행 중단(시간 초과·비정상 종료)": 0,
+        "사례 실패(값 불일치·사례 안의 예외)": 1,
+        "형식": 0,
+        "연산 제한": 0,
+        "확인 불가": 0
+      }
+    },
+    {
+      "model": "qwen2.5:3b · 후보 3개",
+      "evidence": false,
+      "language": "python",
+      "judged": 1,
+      "finalPass": 0,
+      "ruleViolations": 0,
+      "judgedWithoutViolations": 1,
+      "failures": {
+        "컴파일 오류": 0,
+        "실행 중단(시간 초과·비정상 종료)": 0,
+        "사례 실패(값 불일치·사례 안의 예외)": 1,
+        "형식": 0,
+        "연산 제한": 0,
+        "확인 불가": 0
+      }
+    }
+  ],
+  "selfCheckPairs": [
+    {
+      "model": "qwen2.5:3b · 후보 3개",
+      "against": "qwen2.5:3b · 재시도 2회",
+      "evidence": false,
+      "pairs": 3,
+      "sides": {
+        "onlyConditionRecorded": 0,
+        "onlyReferenceRecorded": 0,
+        "bothRecordedButExcluded": [
+          "python-sum-evens"
+        ]
+      },
+      "firstTry": {
+        "both": 1,
+        "onlyWith": 0,
+        "onlyWithout": 0,
+        "neither": 2
+      },
+      "final": {
+        "both": 1,
+        "onlyWith": 0,
+        "onlyWithout": 0,
+        "neither": 2
+      },
+      "gained": [],
+      "lost": []
+    }
+  ]
+}

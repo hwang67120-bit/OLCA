@@ -1,0 +1,104 @@
+{
+  "commit": "dc656facb3abd4a4a3fa588ad8334404a8adf696",
+  "uncommittedChanges": false,
+  "models": {
+    "qwen2.5:3b": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+  },
+  "ollamaVersion": "0.40.22",
+  "seeds": [
+    201
+  ],
+  "temperature": 0.8,
+  "runtime": "docker",
+  "tasks": [
+    "java-is-sorted",
+    "python-rotate-left",
+    "java-collapse-runs",
+    "python-sum-evens"
+  ],
+  "evidence": "off",
+  "selfCheck": "select3,retry2",
+  "selfCheckFixes": 3,
+  "freshModel": true,
+  "ollamaUrl": "http://192.168.0.6:11434",
+  "policyVersion": "2",
+  "tasksDir": "coding-tasks-v2",
+  "taskDigests": {
+    "java-is-sorted": "da8b9693ab9486aeecfed37ad9c8e7a95beb2dc49679c30848f47b67b8815df0",
+    "python-rotate-left": "dd463b00605baedc57de3e783f443d9712fe9f63335c1239235ec964938b7df7",
+    "java-collapse-runs": "bfbe55e7061deb650f1889dddd4ae7945c8d2eb35a5d9519f1095ace0c17a872",
+    "python-sum-evens": "289d9825d3686daa1724a17af75154d627951d2b2e57885defcc2ad42b06d27e"
+  },
+  "plan": [
+    [
+      "qwen2.5:3b · 후보 3개",
+      false,
+      "java-is-sorted",
+      "201"
+    ],
+    [
+      "qwen2.5:3b · 재시도 2회",
+      false,
+      "java-is-sorted",
+      "201"
+    ],
+    [
+      "qwen2.5:3b · 후보 3개",
+      false,
+      "python-rotate-left",
+      "201"
+    ],
+    [
+      "qwen2.5:3b · 재시도 2회",
+      false,
+      "python-rotate-left",
+      "201"
+    ],
+    [
+      "qwen2.5:3b · 후보 3개",
+      false,
+      "java-collapse-runs",
+      "201"
+    ],
+    [
+      "qwen2.5:3b · 재시도 2회",
+      false,
+      "java-collapse-runs",
+      "201"
+    ],
+    [
+      "qwen2.5:3b · 후보 3개",
+      false,
+      "python-sum-evens",
+      "201"
+    ],
+    [
+      "qwen2.5:3b · 재시도 2회",
+      false,
+      "python-sum-evens",
+      "201"
+    ]
+  ],
+  "invocations": [
+    {
+      "commit": "dc656facb3abd4a4a3fa588ad8334404a8adf696",
+      "uncommittedChanges": false,
+      "models": {
+        "qwen2.5:3b": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+      },
+      "ollamaVersion": "0.40.22",
+      "ollamaUrl": "http://192.168.0.6:11434",
+      "tasks": [
+        "java-is-sorted",
+        "python-rotate-left",
+        "java-collapse-runs",
+        "python-sum-evens"
+      ],
+      "evidence": "off",
+      "selfCheck": "select3,retry2",
+      "seeds": [
+        201
+      ]
+    }
+  ]
+}
