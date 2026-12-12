@@ -30,6 +30,8 @@ train = load("train-lora")
 serve = load("serve-hf")
 compare = load("compare")
 leak = load("leak-check")
+batch = load("generate-batch")
+replay = load("serve-replay")
 
 
 def write_run(root, run_id, task, status, outcomes, body="return 0;", evidence=0, injected=False, hardcoded=False,
@@ -124,6 +126,13 @@ class TrainTest(unittest.TestCase):
         examples = [dict(self.EXAMPLE, fold=fold) for fold in (0, 1, 1, 2)]
         self.assertEqual([example["fold"] for example in train.training_examples(examples, 1)], [0, 2])
 
+    def test_per_task_cap_keeps_the_first_examples_of_each_task(self):
+        examples = [dict(self.EXAMPLE, taskId=task, fold=0, body=body)
+                    for task, body in (("java-sum", "a"), ("java-sum", "b"), ("python-sum", "c"), ("java-sum", "d"))]
+        kept = train.training_examples(examples, 1, max_per_task=2)
+        self.assertEqual([example["body"] for example in kept], ["a", "b", "c"])
+        self.assertEqual(4, len(train.training_examples(examples, 1)))
+
     def test_leak_control_keeps_every_fold(self):
         examples = [dict(self.EXAMPLE, fold=fold) for fold in (0, 1, 2)]
         self.assertEqual([example["fold"] for example in train.training_examples(examples, None)], [0, 1, 2])
@@ -175,6 +184,92 @@ class LeakCheckTest(unittest.TestCase):
         self.assertEqual((1, 1, 1, 0, 1), (report["sameAsExample"], report["sameAsExampleFirstPassed"],
                                            report["different"], report["differentFirstPassed"], report["bodyMissing"]))
         self.assertNotIn(learned, written)
+
+
+class BatchAndReplayTest(unittest.TestCase):
+    """GPU 없이: 작업 고르기, 이어 만들기, 그리고 만든 응답을 실행기 요청에 그대로 돌려주는지."""
+
+    def setUp(self):
+        self.root = tempfile.TemporaryDirectory()
+        self.data = Path(self.root.name) / "data"
+        self.data.mkdir()
+        rows = [dict(taskId="java-sum", system="규칙 java", user="과제 java-sum"),
+                dict(taskId="java-sum", system="규칙 java", user="과제 java-sum"),
+                dict(taskId="python-sum", system="규칙 python", user="과제 python-sum"),
+                dict(taskId="java-max", system="규칙 java", user="과제 java-max")]
+        (self.data / "examples.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+        self.fold_of = {"sum": 0, "max": 1}
+        self.calls = []
+
+    def tearDown(self):
+        self.root.cleanup()
+
+    def generate(self, pairs):
+        self.calls.append(pairs)
+        return [("```java\n답 %s\n```" % user, {"done_reason": "stop", "eval_count": 3, "prompt_eval_count": 5})
+                for _, user in pairs]
+
+    def test_jobs_pick_their_tasks_and_finished_answers_are_not_generated_again(self):
+        self.assertEqual(dict(name="a", adapter="x/y@z/adapter", fold=0), batch.parse_job("a=x/y@z/adapter@0"))
+        self.assertEqual(dict(name="base", adapter=None, fold=None), batch.parse_job("base=@all"))
+        for bad in ("base", "base=", "a=dir@one", "=dir@0"):
+            with self.assertRaises(Exception):
+                batch.parse_job(bad)
+        prompts = batch.read_prompts(self.data)
+        jobs = [batch.parse_job("base=@all"), batch.parse_job("lora-fold0=some/adapter@0")]
+        out = Path(self.root.name) / "gen"
+        models = batch.run_jobs(jobs, prompts, self.fold_of, out, lambda job: "d-" + job["name"], self.generate, 2)
+        self.assertEqual((3, 3, 2, 2), (models["base"]["tasks"], models["base"]["generatedNow"],
+                                        models["lora-fold0"]["tasks"], models["lora-fold0"]["generatedNow"]))
+        rows = [json.loads(line) for line in (out / "responses.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual({("base", "java-max"), ("base", "java-sum"), ("base", "python-sum"),
+                          ("lora-fold0", "java-sum"), ("lora-fold0", "python-sum")},
+                         {(row["model"], row["taskId"]) for row in rows})
+        self.assertTrue(all(len(pairs) <= 2 for pairs in self.calls))
+        again = batch.run_jobs(jobs, prompts, self.fold_of, out, lambda job: "d-" + job["name"], self.generate, 2)
+        self.assertEqual((0, 0), (again["base"]["generatedNow"], again["lora-fold0"]["generatedNow"]))
+        self.assertEqual(5, len((out / "responses.jsonl").read_text(encoding="utf-8").splitlines()))
+
+    def test_replay_returns_the_stored_first_answer_and_marks_everything_else(self):
+        prompts = batch.read_prompts(self.data)
+        out = Path(self.root.name) / "gen"
+        batch.run_jobs([batch.parse_job("base=@all")], prompts, self.fold_of, out, lambda job: "d0", self.generate, 1)
+        (out / "generation.json").write_text(json.dumps(dict(version="olca-hf-server-2;do_sample=False")), encoding="utf-8")
+        digests, responses, version = replay.load([out])
+        self.assertTrue(version.endswith(";replay-first-answer-only"))
+        server = replay.build_server(0, digests, responses, version)
+        url = "http://127.0.0.1:%d" % server.server_address[1]
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+
+        def chat(model, system, user, temperature=0):
+            request = urllib.request.Request(url + "/api/chat", method="POST", data=json.dumps(dict(
+                model=model, stream=False, options=dict(temperature=temperature, seed=101, num_predict=1024),
+                messages=[dict(role="system", content=system), dict(role="user", content=user)])).encode("utf-8"))
+            with urllib.request.urlopen(request) as response:
+                return json.loads(response.read().decode("utf-8"))
+
+        try:
+            answer = chat("base", "규칙 java", "과제 java-sum")
+            self.assertEqual("```java\n답 과제 java-sum\n```", answer["message"]["content"])
+            self.assertEqual(("stop", 3), (answer["done_reason"], answer["eval_count"]))
+            retry = chat("base", "규칙 java", "과제 java-sum\n\n[이전 답안] …")
+            self.assertEqual(replay.MISSING, retry["message"]["content"])
+            self.assertNotIn("```", replay.MISSING)
+            with self.assertRaises(urllib.error.HTTPError) as refused:
+                chat("base", "규칙 java", "과제 java-sum", temperature=0.8)
+            self.assertEqual(400, refused.exception.code)
+            with self.assertRaises(urllib.error.HTTPError) as unknown:
+                chat("lora-fold0", "규칙 java", "과제 java-sum")
+            self.assertEqual(404, unknown.exception.code)
+            with urllib.request.urlopen(url + "/replay/stats") as response:
+                stats = json.loads(response.read().decode("utf-8"))
+            with urllib.request.urlopen(url + "/api/tags") as response:
+                tags = json.loads(response.read().decode("utf-8"))
+        finally:
+            server.shutdown()
+            server.server_close()
+        self.assertEqual(({"base": 1}, {"base": 1}), (stats["served"], stats["missing"]))
+        self.assertEqual([{"name": "base", "model": "base", "digest": "d0"}], tags["models"])
 
 
 class TrainRecordTest(unittest.TestCase):

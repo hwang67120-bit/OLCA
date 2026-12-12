@@ -34,9 +34,20 @@ def read_examples(data_dir):
         return [json.loads(line) for line in stream if line.strip()]
 
 
-def training_examples(examples, fold):
-    """평가할 묶음의 문제를 뺀 예시. fold가 None이면(누출 대조) 아무것도 빼지 않는다."""
-    return [example for example in examples if fold is None or example["fold"] != fold]
+def training_examples(examples, fold, max_per_task=None):
+    """평가할 묶음의 문제를 뺀 예시. fold가 None이면(누출 대조) 아무것도 빼지 않는다.
+
+    max_per_task를 주면 과제마다 파일에 먼저 나온 것부터 그 수만큼만 쓴다(build-dataset.py는 여러 실행에서
+    자주 나온 본문부터 적는다).
+    """
+    kept, seen = [], {}
+    for example in examples:
+        if fold is not None and example["fold"] == fold:
+            continue
+        seen[example["taskId"]] = seen.get(example["taskId"], 0) + 1
+        if max_per_task is None or seen[example["taskId"]] <= max_per_task:
+            kept.append(example)
+    return kept
 
 
 def target_text(example):
@@ -128,14 +139,19 @@ def main():
     parser.add_argument("--memory-cap-gib", type=float, default=6.5)
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--no-quantize", action="store_true", help="4비트로 줄이지 않는다(GPU 없는 곳의 동작 확인용)")
+    parser.add_argument("--max-per-task", type=int, help="과제당 쓸 예시 수 상한. 주지 않으면 자료에 있는 것을 모두 쓴다")
+    parser.add_argument("--save-each-epoch", action="store_true",
+                        help="에폭이 끝날 때마다 adapter-epoch-<n>/ 에도 저장한다(학습 한 번으로 학습량이 다른 어댑터를 얻는다)")
     args = parser.parse_args()
+    if args.max_per_task is not None and args.max_per_task < 1:
+        sys.exit("--max-per-task는 1 이상이어야 합니다.")
 
     folds = json.loads((Path(args.data) / "folds.json").read_text(encoding="utf-8"))
     if args.leak_control == (args.fold is not None):
         sys.exit("--fold와 --leak-control 가운데 하나만 주어야 합니다.")
     if args.fold is not None and not 0 <= args.fold < folds["folds"]:
         sys.exit("없는 묶음입니다: %d" % args.fold)
-    examples = training_examples(read_examples(args.data), args.fold)
+    examples = training_examples(read_examples(args.data), args.fold, args.max_per_task)
     if not examples:
         sys.exit("학습할 예시가 없습니다.")
     out = Path(args.out)
@@ -177,7 +193,7 @@ def main():
     trainable = [parameter for parameter in model.parameters() if parameter.requires_grad]
     optimizer = torch.optim.AdamW(trainable, lr=args.learning_rate)
     model.train()
-    losses, updates, orders = [], 0, []
+    losses, updates, orders, epoch_digests, epoch_updates = [], 0, [], [], []
     for epoch in range(args.epochs):
         order = list(range(len(encoded)))
         random.shuffle(order)
@@ -197,6 +213,12 @@ def main():
                 updates += 1
         losses.append(round(total / len(order), 4))
         print(json.dumps(dict(epoch=epoch + 1, meanLoss=losses[-1]), ensure_ascii=False), flush=True)
+        if args.save_each_epoch:
+            epoch_dir = out / ("adapter-epoch-%d" % (epoch + 1))
+            epoch_dir.mkdir(parents=True, exist_ok=True)
+            model.save_pretrained(str(epoch_dir))
+            epoch_digests.append(file_digest(adapter_file(epoch_dir)) if adapter_file(epoch_dir) else None)
+            epoch_updates.append(updates)
 
     out.mkdir(parents=True, exist_ok=True)
     model.save_pretrained(str(out / "adapter"))
@@ -212,7 +234,8 @@ def main():
         epochs=args.epochs, learningRate=args.learning_rate, rank=args.rank, alpha=args.alpha, dropout=args.dropout,
         gradAccum=args.grad_accum, maxLength=args.max_length, seed=args.seed, targetModules=TARGET_MODULES,
         examplesFileSha256=file_digest(Path(args.data) / "examples.jsonl"),
-        passesPerExample=args.epochs, orderSha256PerEpoch=orders,
+        passesPerExample=args.epochs, orderSha256PerEpoch=orders, maxPerTask=args.max_per_task,
+        adapterSha256PerEpoch=epoch_digests or None, updatesAfterEpoch=epoch_updates or None,
         adapterSha256=file_digest(adapter_file(out / "adapter")) if adapter_file(out / "adapter") else None,
         deterministicAlgorithms=bool(torch.are_deterministic_algorithms_enabled()),
         gpu=torch.cuda.get_device_name(0) if cuda else None,
