@@ -302,6 +302,49 @@ class SweepTest(unittest.TestCase):
         self.assertEqual({"기한이 지나 시작하지 않음"}, set(status.values()))
 
 
+class JudgeSweepTest(unittest.TestCase):
+    def test_report_reads_first_outcomes_only_and_pairs_single_axis(self):
+        judge = load("judge-sweep")
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            tasks = root / "tasks"
+            for task in ("java-a", "python-a", "java-b", "python-b"):
+                (tasks / task).mkdir(parents=True)
+                (tasks / task / "task.properties").write_text("", encoding="utf-8")
+            (root / "folds.json").write_text(json.dumps({"problems": {"a": 0, "b": 1}}), encoding="utf-8")
+            first = {"base": "PF PP", "r16-lr2e-4-pt3-e1": "PP FF", "r16-lr2e-4-pt3-e2": "PP PP", "r4-lr2e-4-pt3-e2": "FF"}
+            for name, folds in first.items():
+                models = {}
+                for fold, marks in enumerate(folds.split()):
+                    model = "%s-fold%d" % (name, fold)
+                    models[model] = {"fold": fold}
+                    runs = root / "out" / "runs" / model
+                    runs.mkdir(parents=True)
+                    (runs / "runs.jsonl").write_text("".join(json.dumps({
+                        "taskId": task, "status": "PASS_FIRST_TRY" if mark == "P" else "FAIL_AFTER_RETRY",
+                        "firstOutcome": "PASSED" if mark == "P" else "TESTS_FAILED"}) + "\n"
+                        for task, mark in zip(("java-" + "ab"[fold], "python-" + "ab"[fold]), marks)), encoding="utf-8")
+                gen = root / "sweep" / name.split("-e")[0] / "gen"
+                gen.mkdir(parents=True, exist_ok=True)
+                path = gen / "generation.json"
+                old = json.loads(path.read_text(encoding="utf-8"))["models"] if path.is_file() else {}
+                path.write_text(json.dumps({"models": {**old, **models}}), encoding="utf-8")
+            code = judge.main(["--root", str(root / "sweep"), "--folds", str(root / "folds.json"), "--out", str(root / "out"),
+                               "--tasks-dir", str(tasks), "--report-only"])
+            self.assertEqual(0, code)
+            report = json.loads((root / "out" / "sweep-judge.json").read_text(encoding="utf-8"))
+            combos = {(c["set"], c["epoch"]): c for c in report["combos"]}
+            self.assertEqual(3, combos[("base", None)]["firstPass"])
+            self.assertEqual((2, 3, ["python-a"], ["java-b", "python-b"]), tuple(
+                combos[("r16-lr2e-4-pt3", 1)][k] for k in ("firstPass", "baseFirstPassOnSameTasks", "gainedOverBase", "lostFromBase")))
+            partial = combos[("r4-lr2e-4-pt3", 2)]
+            self.assertEqual((False, 0, 1), (partial["complete"], partial["firstPass"], partial["baseFirstPassOnSameTasks"]))
+            self.assertEqual([{"others": {"rank": 16, "learningRate": "2e-4", "perTask": 3},
+                               "firstPassByLevel": {"1": 2, "2": 4}}], report["pairsByAxis"]["epoch"])
+            self.assertEqual([], report["pairsByAxis"]["rank"])        # 일부 조합은 쌍에 넣지 않는다
+            self.assertEqual([], report["tasksNeverFirstPassedAnywhere"])
+
+
 class TrainRecordTest(unittest.TestCase):
     def test_order_fingerprint_changes_with_the_order_and_adapter_file_is_found(self):
         encoded = [([1, 2], [1, 2]), ([3], [3]), ([4, 5], [4, 5])]

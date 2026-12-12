@@ -53,3 +53,16 @@ python scripts/finetune/sweep.py --data experiments/lora-aa/data --base-model Qw
 - 벌의 순서는 기준 벌, 기준에서 한 축만 바꾼 벌 넷, 나머지 순입니다. 기한에 걸려 뒤쪽이 빠져도 앞쪽만으로 축 하나씩의 효과는 읽을 수 있습니다.
 - 조합마다 학습 시드는 하나입니다. 조합 둘의 차이가 8/50 안팎이면 시드만 바꾼 것과 구별되지 않습니다(A/A). 축의 효과는 그 축의 한 수준에 속한 조합 전체의 평균으로 읽습니다.
 - 어댑터 가중치는 남기지 않습니다. 남는 것은 `train.json`(가중치 해시 포함)과 답안입니다. 답안을 다시 만들려면 다시 학습해야 합니다.
+
+## 노트북에서 판정하기
+
+`judge-sweep.py`가 등록된 모델(조합·에폭·묶음)마다 `run-matrix.py`를 평소 조건으로 돌리고, 조합별 1차 통과 표를 만듭니다. 끝난 모델은 건너뛰므로 멈췄다가 같은 명령으로 이어갈 수 있습니다.
+
+```bash
+python3 scripts/finetune/serve-replay.py --responses experiments/sweep/*/gen --port 11600
+python3 scripts/finetune/judge-sweep.py --root experiments/sweep --folds experiments/lora-aa/data/folds.json --out experiments/sweep-judge --classpath "$CP" --parallel 3
+```
+
+- 표에는 1차 결과만 넣습니다. 조합의 합계는 묶음 다섯 개가 모두 있을 때만 50개 기준이고, 일부만 있는 조합은 같은 과제의 기반 값과만 견줍니다.
+- 축의 효과는 한 축만 다르고 나머지가 같은 조합끼리만 나란히 놓습니다. 빈 조합이 있어 축별 평균은 내지 않습니다.
+- `runs/` 아래 `runs.jsonl`은 커밋하지 않습니다(컴파일 오류 문구에 답안 줄이 인용될 수 있습니다).
