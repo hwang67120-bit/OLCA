@@ -65,3 +65,23 @@ sys.exit(p.wait())' /root/venv/bin/pip install  transformers==4.57.6 peft==0.21.
 2026-12-12T16:30:45+09:00 ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -i C:\Users\grim6\.ssh\id_ed25519 -p 44125 root@38.147.83.29 "/root/venv/bin/python -c \"import torch,transformers,peft,bitsandbytes,accelerate;print(torch.__version__,transformers.__version__,peft.__version__,bitsandbytes.__version__,accelerate.__version__,torch.cuda.is_available())\""
 2026-12-12T16:30:57+09:00 ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -i C:\Users\grim6\.ssh\id_ed25519 -p 44125 root@38.147.83.29 "ps -eo pid=,comm=,args= | awk '$2 ~ /^python/ && $0 ~ /scripts\/finetune\/(sweep|train-lora|generate-batch)\.py/ {print $1}'"
 ~~~
+
+## Claude의 해석
+
+위의 기록은 Codex가 적은 것이고, 아래는 그 기록과 뒤이은 커밋(`e9fde7e`)을 읽은 정리입니다.
+
+- **학습은 아직 0회입니다.** 두 번의 유료 접속에서 한 일은 접속, 파일 전송, 라이브러리 설치까지입니다. 첫 번째는 pod의 시스템 Python이 pip 설치를 막아서(제 프롬프트가 이를 고려하지 않았습니다), 두 번째는 설치 직후 SSH 연결이 끊겨서 멈췄습니다. 두 번째의 끊김은 pod가 콘솔에서 정지된 시각과 겹치는 것으로 보이지만 기록으로 확인되지는 않습니다.
+- 확인된 것: pod는 RTX A6000, torch 2.8.0+cu129이고 가상 환경에서 지정한 버전(transformers 4.57.6, peft 0.21.2, bitsandbytes 0.50.2, accelerate 1.15.0)이 설치됩니다. 설치 뒤의 import와 GPU에서의 학습·생성은 확인되지 않았습니다.
+- pod 안에서 스스로 정지할 수 없습니다(`runpodctl`에 API 키가 필요). 정지는 콘솔에서 사람이 해야 합니다.
+- 이 문서 첫 줄의 "pod가 아직 켜져 있음"은 작성 시점의 안내문이고 지금의 상태가 아닙니다.
+
+### `tools/runpod-sweep`에 대해
+
+Codex가 다음 유료 접속을 위해 만든 것입니다: 올릴 파일을 해시와 함께 묶는 도구, pod에서 백그라운드로 도는 준비 스크립트, Windows에서 단계별로 부르는 제어 스크립트. 읽고 확인한 것은 다음과 같습니다.
+
+- 실험 코드(`scripts/finetune`)는 바꾸지 않았고, 올리는 것은 커밋 `639522a`의 그 파일들과 A/A의 데이터 파일입니다(해시 목록으로 대조).
+- 조합 실행 명령은 제가 준 것과 같습니다: 벌 열두 개와 순서, 동시 4벌, 기한 90분. 여기에 120분에서 끊는 제한이 pod 쪽에 걸려 있습니다.
+- 준비가 pod에서 백그라운드로 돌아 SSH가 끊겨도 이어집니다. 지난번에 멈춘 원인 하나를 없앱니다.
+- 묶음 파일(학습 예시 포함)과 결과 묶음은 `.gitignore`에 있고 커밋되지 않았습니다.
+
+이 도구는 "Codex는 실행하고 보고만 한다"는 범위를 넘어 Codex가 쓴 코드입니다. 측정이나 판정을 바꾸지 않는 전송·실행 보조라서 그대로 쓰는 데 문제는 없다고 보지만, 실제 pod에서는 한 번도 돌지 않았습니다. 다음 접속이 이 도구와 GPU 경로(`generate-batch.py`, `sweep.py`) 모두의 첫 실행입니다.
