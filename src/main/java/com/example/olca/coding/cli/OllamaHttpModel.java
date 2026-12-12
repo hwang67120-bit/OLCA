@@ -171,6 +171,10 @@ public class OllamaHttpModel implements AnswerProvider {
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
                 .build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        if (response.statusCode() == 500 && response.body().contains("token repeat limit reached")) {
+            // 서버가 반복 생성을 감지해 스스로 끊은 것이다. 서버 장애와 구분해 알린다.
+            throw new AnswerProvider.AnswerAborted("Ollama 응답 500: " + response.body());
+        }
         if (response.statusCode() != 200) {
             throw new IllegalStateException("Ollama 응답 " + response.statusCode() + ": " + response.body());
         }

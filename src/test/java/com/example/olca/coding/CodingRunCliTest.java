@@ -53,6 +53,14 @@ class CodingRunCliTest {
                 // 모델을 내리는 요청(keep_alive 0, 메시지 없음)은 준비한 응답을 쓰지 않는다.
                 reply = request.path("messages").isEmpty() ? "" : replies.isEmpty() ? SUM_BODY : replies.remove(0);
             }
+            if (reply.startsWith("!500:")) {
+                // 준비한 응답이 이 표시로 시작하면 서버 오류를 흉내 낸다.
+                byte[] error = OBJECT_MAPPER.writeValueAsBytes(Map.of("error", reply.substring(5)));
+                exchange.sendResponseHeaders(500, error.length);
+                exchange.getResponseBody().write(error);
+                exchange.close();
+                return;
+            }
             Map<String, Object> answer = new java.util.LinkedHashMap<>();
             answer.put("message", Map.of("role", "assistant", "content", reply));
             if (doneReason != null) {
@@ -204,6 +212,24 @@ class CodingRunCliTest {
         assertThat(requests.get(1).path("options").path("seed").asInt()).isEqualTo(302);
         // 두 요청은 시드만 다르다. 실패 내용이 다음 후보에 전달되지 않는다.
         assertThat(requests.get(1).path("messages")).isEqualTo(requests.get(0).path("messages"));
+
+        // 서버가 반복 생성을 끊은 후보(500, token repeat limit)는 버리고 다음 후보를 받는다. 다른 500은 검증 불가다.
+        requests.clear();
+        replies.add("!500:prediction aborted, token repeat limit reached");
+        ByteArrayOutputStream afterAbort = new ByteArrayOutputStream();
+        CodingRunCli.run(arguments("--task", "java-sum", "--model", "test-model", "--no-evidence", "--quiet",
+                        "--temperature", "0.8", "--seed", "301", "--candidates", "3"),
+                new PrintStream(afterAbort, true, StandardCharsets.UTF_8), new PrintStream(new ByteArrayOutputStream()));
+        JsonNode recovered = OBJECT_MAPPER.readTree(afterAbort.toString(StandardCharsets.UTF_8));
+        assertThat(recovered.path("status").asString()).isEqualTo("PASS_SELECTED");
+        assertThat(recovered.path("attempts").get(0).path("outcome").asString()).isEqualTo("ANSWER_ABORTED");
+        replies.add("!500:out of memory");
+        ByteArrayOutputStream afterError = new ByteArrayOutputStream();
+        CodingRunCli.run(arguments("--task", "java-sum", "--model", "test-model", "--no-evidence", "--quiet",
+                        "--temperature", "0.8", "--seed", "301", "--candidates", "3"),
+                new PrintStream(afterError, true, StandardCharsets.UTF_8), new PrintStream(new ByteArrayOutputStream()));
+        assertThat(OBJECT_MAPPER.readTree(afterError.toString(StandardCharsets.UTF_8)).path("status").asString())
+                .isEqualTo("ENV_UNVERIFIABLE");
 
         // 온도 0에서는 후보가 모두 같은 답이라 거부한다. 주입 답안과도 함께 쓸 수 없다.
         ByteArrayOutputStream err = new ByteArrayOutputStream();

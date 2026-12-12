@@ -321,6 +321,17 @@ public final class CodingRunner {
             try {
                 response = provider.answer(new AnswerRequest(number, PromptFactory.systemPrompt(task), userPrompt));
             } catch (Exception e) {
+                if (selecting && e instanceof AnswerProvider.AnswerAborted) {
+                    // 모델이 이 후보를 내지 못했다. 형식 오류처럼 버리고 다음 후보를 받는다. 기존 흐름에서는 종전대로 검증 불가다.
+                    detail = "모델 서버가 이 후보의 생성을 중단했습니다: " + e.getMessage();
+                    attempts.add(attempt(number, source, "ANSWER_ABORTED", detail, false, null, attemptDir));
+                    progress.onProgress(runId, taskId, Phase.ATTEMPT_RESULT, number, "후보를 받지 못했습니다(생성 중단).");
+                    if (number == maxAttempts) {
+                        status = Status.FAIL_AFTER_RETRY;
+                        detail = "후보 " + maxAttempts + "개 중 공개 사례를 모두 통과한 답이 없습니다. 마지막 후보: " + detail;
+                    }
+                    continue;
+                }
                 detail = "답안을 받아 오지 못했습니다: " + e;
                 attempts.add(attempt(number, source, "ANSWER_UNAVAILABLE", detail, false, null, attemptDir));
                 progress.onProgress(runId, taskId, Phase.ATTEMPT_RESULT, number, "답안을 받아 오지 못했습니다.");

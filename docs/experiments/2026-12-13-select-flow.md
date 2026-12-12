@@ -103,3 +103,29 @@ for l in pathlib.Path('\"'\"'experiments/select-flow/smoke/runs.jsonl'\"'\"').re
 2026-12-12T22:25:26+09:00 scp -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=30 -i C:\Users\grim6\.ssh\id_ed25519_olca mycom@192.168.0.109:/home/mycom/work/olca-rerun-h3WWDymx/code/experiments/select-flow/smoke/summary.md experiments/select-flow/smoke/summary.md
 2026-12-12T22:25:27+09:00 scp -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=30 -i C:\Users\grim6\.ssh\id_ed25519_olca mycom@192.168.0.109:/home/mycom/work/olca-rerun-h3WWDymx/code/experiments/select-flow/smoke/summary.json experiments/select-flow/smoke/summary.json
 ~~~
+
+## Claude의 해석
+
+본 측정은 시작되지 않았습니다. 관문 8회는 흐름이 설계대로 도는지 보는 것이었고, 통과 수치로 쓰지 않습니다.
+
+### 확인된 것
+
+- 후보마다 시드가 201, 202, 203으로 올라갔고, 2번째 이후 요청이 1번째와 같은 글이었고, 피드백 파일이 없었습니다(b, c, d). 후보 선택 흐름이 실제 모델과 Docker 판정에서 설계대로 돌았습니다.
+- 같은 과제의 1번째 판정이 두 흐름에서 4쌍 모두 같았습니다(e). 같은 온도·시드의 같은 요청이 재현됩니다.
+
+### 멈춘 이유
+
+`python-sum-evens`의 2번째 후보(시드 202) 요청에 Ollama가 500 "prediction aborted, token repeat limit reached"를 돌려줬습니다. 서버가 반복 생성을 감지해 스스로 끊은 것입니다. 실행기는 답안을 받지 못한 모든 경우를 환경 문제로 처리하므로 `ENV_UNVERIFIABLE`이 됐고, 관문 조건 a에 걸렸습니다. Codex가 멈춘 것은 지시대로입니다.
+
+이것은 환경 장애가 아니라 모델이 그 시드에서 답을 내지 못한 것입니다. 같은 요청은 같은 결과라 다시 돌려도 남습니다. 온도 0.8에서 후보를 여러 개 받으면 이런 요청이 섞일 수 있고, 그대로 두면 후보 선택 흐름에서만 검증 불가가 늘어 비교가 기웁니다.
+
+### 고친 것 (다음 커밋)
+
+- 후보 선택 흐름에서 이 응답(500이고 문구에 token repeat limit)은 그 후보를 버리고 다음 후보를 받습니다. 시도 기록에 `ANSWER_ABORTED`로 남습니다. 형식 오류인 후보를 버리는 것과 같은 취급입니다.
+- 다른 서버 오류는 종전대로 `ENV_UNVERIFIABLE`입니다. 기존 흐름(`retry2` 포함)의 동작은 바꾸지 않았습니다. 기존 기록과의 비교를 유지하기 위해서입니다.
+- 그 결과 `retry2`에서 같은 일이 생기면 그 실행은 검증 불가로 짝 비교에서 빠집니다. 집계에 생성 중단 수와 검증 불가 수를 함께 냅니다.
+
+### 주의
+
+- Ollama가 0.40.22입니다. 온도 측정은 0.40.21이었습니다. 이번 측정의 두 흐름은 같은 서버를 쓰므로 서로의 비교에는 영향이 없지만, 온도 측정의 수치와 직접 견줄 때는 버전이 다릅니다.
+- 관문 조건은 "RUN_ERROR 0, ENV_UNVERIFIABLE 0"에서 "select3의 ENV_UNVERIFIABLE 0"으로 바꿉니다. retry2의 생성 중단은 알려진 동작으로 수만 적습니다.

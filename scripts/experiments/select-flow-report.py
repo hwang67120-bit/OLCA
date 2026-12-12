@@ -53,6 +53,7 @@ def summarize(runs):
         firstTryPass=sum(run["status"] == "PASS_FIRST_TRY" for run in runs),
         passedAtAttempt=dict(sorted(Counter(str(run.get("attempts")) for run in runs if run["status"] in PASSED).items())),
         submittedButHiddenFailed=len(public_only),
+        abortedAnswers=sum((run.get("outcomes") or []).count("ANSWER_ABORTED") for run in runs),
         answersPerRunMean=round(sum(calls) / len(calls), 2) if calls else None)
 
 
@@ -101,17 +102,19 @@ def text(report):
     out = ["# 후보 선택 흐름 대조", "", "근거 없는 실행 %d회. 온도 %s. 커밋 %s. 폴더는 읽기만 했습니다." % (
         report["runs"], ", ".join(map(str, report["temperatures"])), ", ".join(c[:7] for c in report["commits"])), "",
            "## 흐름별", "",
-           "| 모델 | 흐름 | 실행 | 시드 | 최종 통과 평균 (시드별) | 1차 통과 | 통과한 시도 번호별 수 | 냈지만 비공개 실패 | 실행당 받은 답 평균 | 상태별 수 |",
-           "|---|---|---:|---:|---|---:|---|---:|---:|---|"]
+           "| 모델 | 흐름 | 실행 | 시드 | 최종 통과 평균 (시드별) | 1차 통과 | 통과한 시도 번호별 수 | 냈지만 비공개 실패 | 생성 중단된 후보 | 실행당 받은 답 평균 | 상태별 수 |",
+           "|---|---|---:|---:|---|---:|---|---:|---:|---:|---|"]
     for c in report["cells"]:
-        out.append("| %s | %s | %d%s | %d | %s (%s) | %d | %s | %d | %s | %s |" % (
+        out.append("| %s | %s | %d%s | %d | %s (%s) | %d | %s | %d | %d | %s | %s |" % (
             c["model"], c["flow"], c["runs"], " (판정 안 됨 %d)" % c["notJudged"] if c["notJudged"] else "", len(c["seeds"]),
             c["finalPassMean"], ", ".join(map(str, c["finalPassPerSeed"])), c["firstTryPass"],
             ", ".join("%s번째 %d" % item for item in c["passedAtAttempt"].items()) or "-", c["submittedButHiddenFailed"],
-            c["answersPerRunMean"], ", ".join("%s %d" % item for item in c["statuses"].items())))
+            c["abortedAnswers"], c["answersPerRunMean"], ", ".join("%s %d" % item for item in c["statuses"].items())))
     out += ["",
             "- \"최종 통과 평균\"은 시드별 통과 수(과제 수 기준)의 평균입니다.",
             "- \"냈지만 비공개 실패\"는 마지막 답이 공개 사례를 모두 통과하고 비공개 사례에서 떨어진 실행입니다.",
+            "- \"생성 중단된 후보\"는 모델 서버가 반복 생성을 감지해 끊은 요청 수입니다. 후보 선택 흐름은 그 후보를 버리고 다음을 받고, "
+            "기존 흐름은 실행 전체가 ENV_UNVERIFIABLE로 끝나 짝에서 빠집니다.",
             "- \"실행당 받은 답 평균\"은 판정된 실행의 시도 수 평균입니다. 흐름마다 모델 호출 수가 얼마나 다른지 보여 줍니다.", "",
             "## 같은 과제·시드끼리", "",
             "| 모델 | 흐름 A | 흐름 B | 짝 | 둘 다 통과 | A만 통과 (문제 수) | B만 통과 (문제 수) | 시드별 통과 A : B |",

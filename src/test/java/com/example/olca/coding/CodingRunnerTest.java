@@ -927,6 +927,40 @@ class CodingRunnerTest {
         assertThat(violation.status()).isEqualTo(Status.RULE_VIOLATION);
         assertThat(violation.attempts()).hasSize(2);
 
+        // 서버가 생성을 스스로 중단한 후보는 버리고 다음 후보를 받는다. 기존 흐름에서는 종전대로 검증 불가다.
+        AnswerProvider aborting = new AnswerProvider() {
+            @Override
+            public String source(int attempt) {
+                return SOURCE_INJECTED;
+            }
+
+            @Override
+            public String answer(AnswerRequest request) throws Exception {
+                if (request.attempt() == 1) {
+                    throw new AnswerAborted("token repeat limit reached");
+                }
+                return CORRECT;
+            }
+        };
+        CodingRunResult aborted = selecting.run("java-sum", aborting);
+        assertThat(aborted.status()).isEqualTo(Status.PASS_SELECTED);
+        assertThat(aborted.attempts().get(0).outcome()).isEqualTo("ANSWER_ABORTED");
+        assertThat(runner(TEST_TASKS, "local").run("java-sum", aborting).status()).isEqualTo(Status.ENV_UNVERIFIABLE);
+        AnswerProvider alwaysAborting = new AnswerProvider() {
+            @Override
+            public String source(int attempt) {
+                return SOURCE_INJECTED;
+            }
+
+            @Override
+            public String answer(AnswerRequest request) throws Exception {
+                throw new AnswerAborted("token repeat limit reached");
+            }
+        };
+        CodingRunResult allAborted = selecting.run("java-sum", alwaysAborting);
+        assertThat(allAborted.status()).isEqualTo(Status.FAIL_AFTER_RETRY);
+        assertThat(allAborted.attempts()).hasSize(3);
+
         assertThatThrownBy(() -> runner(TEST_TASKS, "local").withCandidates(1)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> runner(TEST_TASKS, "local").withSelfCheck(3).withCandidates(3))
                 .isInstanceOf(IllegalArgumentException.class);
