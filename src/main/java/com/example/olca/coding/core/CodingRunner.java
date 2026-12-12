@@ -47,6 +47,7 @@ public final class CodingRunner {
     private final SelfCheckMode selfCheckMode;
     private final FixedStart fixedStart;
     private final int retryLimit;
+    private final int candidateLimit;
 
     /**
      * BASIC: 실행 결과를 주고 다시 받기만 한다.
@@ -91,6 +92,23 @@ public final class CodingRunner {
             throw new IllegalArgumentException("재시도 횟수는 자체 검증과 함께 쓸 수 없습니다. 자체 검증은 수정 횟수로 정합니다.");
         }
         return new CodingRunner(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, 0, null, null, retries);
+    }
+
+    /**
+     * 후보 선택 흐름으로 바꾼 실행기를 돌려준다. 같은 첫 요청으로 답안을 최대 candidates개까지 차례로 받고(실패 내용은
+     * 전달하지 않는다), 공개 사례를 모두 통과한 첫 후보를 제출한 것으로 본다. 그 후보의 비공개 사례 결과가 공식 판정이고
+     * 그 뒤로는 후보를 더 받지 않는다. 규칙 위반은 어느 후보에서든 즉시 중단한다.
+     * 후보마다 답이 달라지도록 요청의 시드와 온도를 정하는 것은 답안을 주는 쪽의 일이다.
+     */
+    public CodingRunner withCandidates(int candidates) {
+        if (candidates < 2) {
+            throw new IllegalArgumentException("후보 수는 2 이상이어야 합니다.");
+        }
+        if (selfCheckFixLimit > 0 || fixedStart != null || retryLimit != DEFAULT_RETRIES) {
+            throw new IllegalArgumentException("후보 선택은 자체 검증, 재시도 횟수 변경, 고정한 실패 답안과 함께 쓸 수 없습니다.");
+        }
+        return new CodingRunner(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, 0, null, null, DEFAULT_RETRIES,
+                candidates);
     }
 
     /**
@@ -156,6 +174,14 @@ public final class CodingRunner {
     private CodingRunner(Path tasksRoot, Path runsRoot, JudgeRunner judgeRunner, String runtime,
                          EvidenceFinder evidenceFinder, int selfCheckFixLimit, SelfCheckMode selfCheckMode,
                          FixedStart fixedStart, int retryLimit) {
+        this(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, selfCheckFixLimit, selfCheckMode, fixedStart,
+                retryLimit, 0);
+    }
+
+    private CodingRunner(Path tasksRoot, Path runsRoot, JudgeRunner judgeRunner, String runtime,
+                         EvidenceFinder evidenceFinder, int selfCheckFixLimit, SelfCheckMode selfCheckMode,
+                         FixedStart fixedStart, int retryLimit, int candidateLimit) {
+        this.candidateLimit = candidateLimit;
         this.retryLimit = retryLimit;
         this.fixedStart = fixedStart;
         this.selfCheckFixLimit = selfCheckFixLimit;
@@ -230,7 +256,8 @@ public final class CodingRunner {
         int baseScore = Integer.MIN_VALUE;
         String baseFeedback = null;
         boolean caseFailuresShown = false;
-        int maxAttempts = selfCheck ? 1 + selfCheckFixLimit : 1 + retryLimit;
+        boolean selecting = candidateLimit > 0;
+        int maxAttempts = selecting ? candidateLimit : selfCheck ? 1 + selfCheckFixLimit : 1 + retryLimit;
         int firstNumber = 1;
         if (fixedStart != null) {
             // 1차 답안은 받지 않는다. 가져온 본문과 피드백을 그대로 남기고 2차(수정)부터 시작한다.
@@ -368,7 +395,8 @@ public final class CodingRunner {
                         number + "차 판정: " + outcomeName + " - " + firstLine(detail));
 
                 if (outcome.kind() == Kind.PASSED) {
-                    status = number == 1 ? Status.PASS_FIRST_TRY : Status.PASS_AFTER_FIX;
+                    status = number == 1 ? Status.PASS_FIRST_TRY
+                            : selecting ? Status.PASS_SELECTED : Status.PASS_AFTER_FIX;
                     break;
                 }
                 if (outcome.kind() == Kind.ENVIRONMENT_ERROR) {
@@ -382,6 +410,13 @@ public final class CodingRunner {
                 if (selfCheck && outcome.kind() == Kind.TESTS_FAILED && failedCount(outcome.result(), true) == 0) {
                     // 공개 사례가 모두 맞아 제출된 답안이다. 비공개 사례에서 틀렸으므로 공식 판정은 실패이고 더 고치지 않는다.
                     detail = "자체 검증(공개 사례)은 통과했지만 공식 판정의 비공개 사례 "
+                            + failedCount(outcome.result(), false) + "개가 실패했습니다.";
+                    status = Status.FAIL_AFTER_RETRY;
+                    break;
+                }
+                if (selecting && outcome.kind() == Kind.TESTS_FAILED && failedCount(outcome.result(), true) == 0) {
+                    // 공개 사례를 모두 통과해 뽑힌 후보다. 비공개 사례에서 틀렸으므로 공식 판정은 실패이고 후보를 더 받지 않는다.
+                    detail = number + "번째 후보가 공개 사례를 통과해 뽑혔지만 공식 판정의 비공개 사례 "
                             + failedCount(outcome.result(), false) + "개가 실패했습니다.";
                     status = Status.FAIL_AFTER_RETRY;
                     break;
@@ -421,6 +456,13 @@ public final class CodingRunner {
 
             if (number == maxAttempts) {
                 status = Status.FAIL_AFTER_RETRY;
+                if (selecting) {
+                    detail = "후보 " + maxAttempts + "개 중 공개 사례를 모두 통과한 답이 없습니다. 마지막 후보: " + detail;
+                }
+            } else if (selecting) {
+                // 실패 내용을 전달하지 않는다. 다음 후보도 첫 요청과 같은 글로 받는다.
+                progress.onProgress(runId, taskId, Phase.FEEDBACK_SENT, number,
+                        "이 후보는 버리고 같은 요청으로 다음 후보를 받습니다. 실패 내용은 전달하지 않습니다.");
             } else {
                 feedback = failureFeedback;
                 Path feedbackPath = runDir.resolve("feedback-" + number + ".txt");

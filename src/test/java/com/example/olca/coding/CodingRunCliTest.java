@@ -187,6 +187,36 @@ class CodingRunCliTest {
     }
 
     @Test
+    void candidatesRaiseTheSeedPerCandidateAndNeedATemperature() throws Exception {
+        replies.add("```java\nreturn input.size();\n```");
+        replies.add("```java\nint total = 0;\nfor (int value : input) {\n    total += value;\n}\nreturn total;\n```");
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+        int exit = CodingRunCli.run(arguments("--task", "java-sum", "--model", "test-model", "--no-evidence", "--quiet",
+                        "--temperature", "0.8", "--seed", "301", "--candidates", "3"),
+                new PrintStream(out, true, StandardCharsets.UTF_8), new PrintStream(new ByteArrayOutputStream()));
+
+        assertThat(exit).isZero();
+        JsonNode result = OBJECT_MAPPER.readTree(out.toString(StandardCharsets.UTF_8));
+        assertThat(result.path("status").asString()).isEqualTo("PASS_SELECTED");
+        assertThat(requests).hasSize(2);
+        assertThat(requests.get(0).path("options").path("seed").asInt()).isEqualTo(301);
+        assertThat(requests.get(1).path("options").path("seed").asInt()).isEqualTo(302);
+        // 두 요청은 시드만 다르다. 실패 내용이 다음 후보에 전달되지 않는다.
+        assertThat(requests.get(1).path("messages")).isEqualTo(requests.get(0).path("messages"));
+
+        // 온도 0에서는 후보가 모두 같은 답이라 거부한다. 주입 답안과도 함께 쓸 수 없다.
+        ByteArrayOutputStream err = new ByteArrayOutputStream();
+        assertThat(CodingRunCli.run(arguments("--task", "java-sum", "--model", "test-model", "--no-evidence", "--quiet",
+                        "--candidates", "3"),
+                new PrintStream(new ByteArrayOutputStream()), new PrintStream(err, true, StandardCharsets.UTF_8))).isEqualTo(2);
+        assertThat(err.toString(StandardCharsets.UTF_8)).contains("0보다 큰 --temperature");
+        assertThat(CodingRunCli.run(arguments("--task", "java-sum", "--model", "test-model", "--no-evidence", "--quiet",
+                        "--temperature", "0.8", "--candidates", "3", "--self-check"),
+                new PrintStream(new ByteArrayOutputStream()), new PrintStream(new ByteArrayOutputStream()))).isEqualTo(2);
+    }
+
+    @Test
     void temperatureIsSentAndRecordedAndDefaultsToZero() throws Exception {
         replies.add("```java\nreturn input.size();\n```");
         ByteArrayOutputStream out = new ByteArrayOutputStream();

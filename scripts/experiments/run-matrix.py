@@ -34,8 +34,8 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PASS_STATUSES = ("PASS_FIRST_TRY", "PASS_AFTER_FIX")
-CELL = {"PASS_FIRST_TRY": "1차 통과", "PASS_AFTER_FIX": "수정 후 통과", "FAIL_AFTER_RETRY": "실패",
+PASS_STATUSES = ("PASS_FIRST_TRY", "PASS_AFTER_FIX", "PASS_SELECTED")
+CELL = {"PASS_FIRST_TRY": "1차 통과", "PASS_AFTER_FIX": "수정 후 통과", "PASS_SELECTED": "후보 선택 후 통과", "FAIL_AFTER_RETRY": "실패",
         "RULE_VIOLATION": "규칙 위반", "format": "형식 위반", "operation": "연산 제한 위반", "ENV_UNVERIFIABLE": "환경 문제", "RUN_ERROR": "실행 오류"}
 
 
@@ -49,6 +49,7 @@ def parse_arguments():
                         help="자체 검증 조건을 쉼표로 구분해 적는다: off(기존 흐름), basic(실행 결과만 주고 다시 받음), "
                              "guided(나아졌는지 비교, 나빠진 수정 버림, 예외 줄, 사례 값 베끼기 차단), "
                              "diagnose(guided + 고치기 전에 원인 쓰기), retry3(자체 검증 없이 기존 흐름의 재시도만 3회. 숫자는 바꿀 수 있다). "
+                             "select3(같은 첫 요청으로 후보 3개까지 받아 공개 사례를 통과한 첫 답을 냄. 고치지 않음. 0보다 큰 --temperature 필요). "
                              "예: off,retry3,basic (기본 off)")
     parser.add_argument("--self-check-fixes", type=int, default=3, help="자체 검증에서 고칠 수 있는 최대 횟수 (기본 3)")
     parser.add_argument("--fresh-model", action="store_true",
@@ -121,8 +122,19 @@ def retries_of(mode):
     return int(found.group(1)) if found else None
 
 
+def candidates_of(mode):
+    """"select3"처럼 적은 조건의 후보 수. 그런 조건이 아니면 None.
+
+    같은 첫 요청으로 답을 여러 개 받아 공개 사례를 통과한 첫 답을 내는 흐름이다. 실패 내용은 전달하지 않는다.
+    """
+    found = re.fullmatch(r"select([2-9])", str(mode or ""))
+    return int(found.group(1)) if found else None
+
+
 def variant(model, mode):
     """기존 흐름과 다른 조건은 표에서 따로 보이도록 모델 이름 뒤에 방식을 붙인다."""
+    if candidates_of(mode):
+        return "%s · 후보 %d개" % (model, candidates_of(mode))
     if retries_of(mode):
         return "%s · 재시도 %d회" % (model, retries_of(mode))
     return model + SELF_CHECK_MARK[mode] if mode else model
@@ -229,6 +241,8 @@ def run_one(args, class_path, model, evidence, task, seed, runs_dir, fixed, self
         command.append("--no-evidence")
     if retries_of(self_check):
         command += ["--retries", str(retries_of(self_check))]
+    elif candidates_of(self_check):
+        command += ["--candidates", str(candidates_of(self_check))]
     elif self_check:
         command += ["--self-check", "--self-check-mode", self_check,
                     "--self-check-fixes", str(args.self_check_fixes)]
@@ -283,7 +297,8 @@ def options_of(evidence, self_check):
     evidence_options = {"both": [False, True], "on": [True], "off": [False]}[evidence]
     named = {"on": ["basic"], "both": ["off", "basic"]}.get(self_check)
     modes = named or [mode.strip() for mode in str(self_check or "off").split(",") if mode.strip()]
-    if not modes or any(mode not in ("off",) + SELF_CHECK_MODES and not retries_of(mode) for mode in modes):
+    if not modes or any(mode not in ("off",) + SELF_CHECK_MODES and not retries_of(mode) and not candidates_of(mode)
+                        for mode in modes):
         return evidence_options, None
     return evidence_options, [None if mode == "off" else mode for mode in dict.fromkeys(modes)]
 
@@ -364,6 +379,9 @@ def path(run):
     first = outcomes[0] if outcomes else run.get("firstOutcome")
     if status == "PASS_FIRST_TRY":
         return "1차 통과"
+    if candidates_of(run.get("selfCheck")) and status in ("PASS_SELECTED", "FAIL_AFTER_RETRY"):
+        # 후보 선택 흐름은 고치지 않는다. 기존 경로 이름에 넣지 않는다.
+        return "후보 선택 후 통과" if status == "PASS_SELECTED" else "후보 선택 실패"
     if status == "PASS_AFTER_FIX":
         return "형식 오류 후 통과" if first == "FORMAT_ERROR" else "고쳐서 통과"
     if status == "FAIL_AFTER_RETRY":
@@ -521,7 +539,7 @@ def summarize(runs, plan=None, plan_source="예상 실행 목록 확인 불가")
             recorded = [r for r in runs if r["baseModel"] == base and r["evidence"] == evidence]
             present = {mode_of(r) for r in recorded}
             retry_modes = sorted((m for m in present if retries_of(m)), key=retries_of)
-            checks = [m for m in SELF_CHECK_MODES if m in present]
+            checks = [m for m in SELF_CHECK_MODES if m in present] + sorted(m for m in present if candidates_of(m))
             # 기존 흐름(재시도 1회)과 짝짓고, 재시도 횟수를 늘린 조건이 있으면 자체 검증을 그것과도 짝짓는다.
             for reference, mode in ([(None, m) for m in retry_modes + checks]
                                     + [(r, m) for r in retry_modes for m in checks]):
@@ -768,7 +786,7 @@ def main():
         tasks = task_ids(args.tasks_dir, args.tasks)
         evidence_options, self_check_options = options_of(args.evidence, args.self_check)
         if self_check_options is None:
-            sys.exit("--self-check에는 off, retry3(기존 흐름에 재시도 3회), basic, guided, diagnose를 쉼표로 구분해 적습니다.")
+            sys.exit("--self-check에는 off, retry3(기존 흐름에 재시도 3회), select3(후보 3개 중 공개 사례를 통과한 첫 답), basic, guided, diagnose를 쉼표로 구분해 적습니다.")
         if True in evidence_options and not any(Path(args.evidence_dir).glob("*.jsonl")):
             sys.exit("근거 자료가 없습니다(%s). 먼저 bash scripts/evidence/build-evidence.sh 를 돌리거나 "
                      "--evidence off 로 실행하세요." % args.evidence_dir)

@@ -47,6 +47,8 @@ public final class CodingRunCli {
                                       한 번만 고치게 한다. --self-check-mode guided|diagnose와 함께 쓴다
               --fresh-model           모델 요청마다 모델을 내렸다가 다시 올린 뒤 보낸다. 직전 요청에 따라 응답이
                                       달라지는 영향을 없앤다(느려진다)
+              --candidates <k>        같은 첫 요청으로 답안을 최대 k개 받아 공개 사례를 모두 통과한 첫 답을 낸다.
+                                      실패 내용은 전달하지 않는다. 후보마다 시드를 1씩 올린다. 0보다 큰 --temperature가 필요하다
               --seed <정수>           모델 요청에 넣을 시드 (기본 42). 실제로 보낸 값은 model-requests.json에 남는다
               --temperature <실수>    모델 요청의 온도 (기본 0). 0이면 시드를 바꿔도 응답이 같다. 서로 다른 답안을 모을 때만 올린다
               --policy-version <1|2>  허용 연산 정책의 판 (기본 1). 2는 Python 답안의 raise를 추가로 허용
@@ -75,7 +77,7 @@ public final class CodingRunCli {
                 String name = args[index];
                 switch (name) {
                     case "--no-evidence", "--quiet", "--self-check", "--fresh-model" -> options.put(name, "true");
-                    case "--task", "--model", "--seed", "--temperature", "--self-check-fixes", "--self-check-mode", "--fix-from", "--retries", "--ollama-url", "--runtime", "--policy-version", "--inject-1", "--inject-2", "--root",
+                    case "--task", "--model", "--seed", "--temperature", "--self-check-fixes", "--self-check-mode", "--fix-from", "--retries", "--candidates", "--ollama-url", "--runtime", "--policy-version", "--inject-1", "--inject-2", "--root",
                          "--tasks-dir", "--runs-dir", "--evidence-dir" -> {
                         if (++index >= args.length) {
                             throw new IllegalArgumentException(name + " 뒤에 값이 필요합니다.");
@@ -156,6 +158,22 @@ public final class CodingRunCli {
                     throw new IllegalArgumentException("--retries는 1 이상의 정수여야 합니다.");
                 }
                 runner = runner.withRetries(retries);
+            }
+            if (options.containsKey("--candidates")) {
+                int candidates;
+                try {
+                    candidates = Integer.parseInt(options.get("--candidates"));
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException("--candidates는 2 이상의 정수여야 합니다.");
+                }
+                if (options.containsKey("--fix-from") || !injected.isEmpty()) {
+                    throw new IllegalArgumentException("--candidates는 --fix-from, --inject-1, --inject-2와 함께 쓸 수 없습니다.");
+                }
+                if (temperature == 0) {
+                    throw new IllegalArgumentException("--candidates에는 0보다 큰 --temperature가 필요합니다. 온도 0에서는 후보가 모두 같은 답입니다.");
+                }
+                runner = runner.withCandidates(candidates);
+                ollama.seedPerAttempt();
             }
             if (options.containsKey("--fix-from")) {
                 CodingRunner.SelfCheckMode mode;

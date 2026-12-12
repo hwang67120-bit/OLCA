@@ -32,6 +32,7 @@ public class OllamaHttpModel implements AnswerProvider {
     private final String model;
     private final Duration timeout;
     private final int seed;
+    private boolean seedPerAttempt;
     private final boolean freshModel;
     private final double temperature;
     private final URI psUri;
@@ -81,9 +82,16 @@ public class OllamaHttpModel implements AnswerProvider {
         return SOURCE_OLCA;
     }
 
+    /** 답안 요청의 시드를 시도 번호만큼 올린다(1차는 그대로). 후보 선택 흐름에서 후보마다 다른 답을 받기 위한 것이다. */
+    public OllamaHttpModel seedPerAttempt() {
+        this.seedPerAttempt = true;
+        return this;
+    }
+
     @Override
     public String answer(AnswerRequest request) throws Exception {
-        return ask("answer-" + request.attempt(), request.systemPrompt(), request.userPrompt(), MAX_ANSWER_TOKENS);
+        return ask("answer-" + request.attempt(), request.systemPrompt(), request.userPrompt(), MAX_ANSWER_TOKENS,
+                seedPerAttempt ? seed + request.attempt() - 1 : seed);
     }
 
     @Override
@@ -123,6 +131,10 @@ public class OllamaHttpModel implements AnswerProvider {
     }
 
     private String ask(String purpose, String systemPrompt, String userPrompt, int maxTokens) throws Exception {
+        return ask(purpose, systemPrompt, userPrompt, maxTokens, seed);
+    }
+
+    private String ask(String purpose, String systemPrompt, String userPrompt, int maxTokens, int seed) throws Exception {
         Map<String, Object> options = Map.of("temperature", temperature, "seed", seed, "num_predict", maxTokens);
         // 보내기 전에 적어 두고, 응답이 오면 같은 항목에 응답 쪽 기록을 덧붙인다. 실패한 요청은 response 없이 error만 남는다.
         Map<String, Object> sent = new java.util.LinkedHashMap<>();

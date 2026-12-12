@@ -884,6 +884,57 @@ class CodingRunnerTest {
     }
 
     @Test
+    void candidateFlowSubmitsTheFirstAnswerThatPassesPublicCasesWithoutFeedback() throws Exception {
+        CodingRunner selecting = runner(TEST_TASKS, "local").withCandidates(3);
+
+        // 틀린 답과 형식 오류는 버리고 같은 첫 요청으로 다음 후보를 받는다. 실패 내용은 전달하지 않는다.
+        RecordingProvider provider = new RecordingProvider(WRONG, "코드 블록이 없는 응답", CORRECT);
+        CodingRunResult third = selecting.run("java-sum", provider);
+        assertThat(third.status()).isEqualTo(Status.PASS_SELECTED);
+        assertThat(third.repairVerified()).isFalse();
+        assertThat(third.attempts()).hasSize(3);
+        assertThat(provider.userPrompts).hasSize(3);
+        assertThat(provider.userPrompts.get(1)).isEqualTo(provider.userPrompts.get(0));
+        assertThat(provider.userPrompts.get(2)).isEqualTo(provider.userPrompts.get(0))
+                .doesNotContain("[이전 답안의 실행 결과]");
+        assertThat(third.feedbackFile()).isNull();
+        assertThat(runDir(third).resolve("feedback-1.txt")).doesNotExist();
+
+        // 첫 후보가 통과하면 기존 흐름의 1차 통과와 같다.
+        CodingRunResult first = selecting.run("java-sum", new RecordingProvider(CORRECT, WRONG));
+        assertThat(first.status()).isEqualTo(Status.PASS_FIRST_TRY);
+        assertThat(first.attempts()).hasSize(1);
+
+        // 공개 사례만 통과한 후보는 뽑힌 것으로 보고, 비공개 사례에서 틀리면 실패로 끝낸다. 후보를 더 받지 않는다.
+        String positivesOnly = java("int total = 0;\nfor (int value : input) {\n    if (value > 0) {\n        total += value;\n    }\n}\nreturn total;");
+        RecordingProvider hidden = new RecordingProvider(WRONG, positivesOnly, CORRECT);
+        CodingRunResult publicOnly = selecting.run("java-sum", hidden);
+        assertThat(publicOnly.status()).isEqualTo(Status.FAIL_AFTER_RETRY);
+        assertThat(publicOnly.attempts()).hasSize(2);
+        assertThat(publicOnly.detail()).contains("2번째 후보", "비공개 사례 1개가 실패");
+        assertThat(hidden.userPrompts).hasSize(2);
+
+        // 공개 사례를 통과한 후보가 없으면 실패다.
+        CodingRunResult none = runner(TEST_TASKS, "local").withCandidates(2)
+                .run("java-sum", new RecordingProvider(WRONG, java("return 0;"), CORRECT));
+        assertThat(none.status()).isEqualTo(Status.FAIL_AFTER_RETRY);
+        assertThat(none.attempts()).hasSize(2);
+        assertThat(none.detail()).contains("후보 2개 중 공개 사례를 모두 통과한 답이 없습니다");
+
+        // 규칙 위반은 어느 후보에서든 즉시 중단한다.
+        CodingRunResult violation = selecting.run("java-sum", new RecordingProvider(WRONG,
+                "```java\nreturn 6;\n}\n\npublic static int extra() {\n    return 0;\n```", CORRECT));
+        assertThat(violation.status()).isEqualTo(Status.RULE_VIOLATION);
+        assertThat(violation.attempts()).hasSize(2);
+
+        assertThatThrownBy(() -> runner(TEST_TASKS, "local").withCandidates(1)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> runner(TEST_TASKS, "local").withSelfCheck(3).withCandidates(3))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> runner(TEST_TASKS, "local").withRetries(3).withCandidates(3))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
     void fixedStartNeedsTheSourceFilesAndAGuidedMode() throws Exception {
         Path empty = Files.createDirectories(runsRoot.resolve("no-source"));
         assertThatThrownBy(() -> CodingRunner.FixedStart.load(empty)).isInstanceOf(IllegalArgumentException.class);
