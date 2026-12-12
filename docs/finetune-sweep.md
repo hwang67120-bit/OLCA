@@ -33,3 +33,23 @@ python scripts/finetune/generate-batch.py --data experiments/lora-aa/data --base
 python3 scripts/finetune/serve-replay.py --responses experiments/replay-check/gen-b1 --port 11600
 python3 scripts/experiments/run-matrix.py --ollama-url http://127.0.0.1:11600 --models base --evidence off --seeds 101 --tasks-dir coding-tasks-v2 --policy-version 2 --out experiments/replay-check/eval-b1/base
 ```
+
+## 빌린 GPU에서 조합 돌리기
+
+`sweep.py`가 조합 한 벌(랭크, 학습률, 과제당 예시 수)마다 묶음 다섯 개를 차례로 처리합니다: 학습(에폭마다 어댑터 저장) → 그 어댑터 세 개의 1차 답안 생성 → 어댑터 삭제. 벌 여러 개를 동시에 돌릴 수 있고, 기한이 지나면 새 단계를 시작하지 않습니다.
+
+```bash
+python scripts/finetune/sweep.py --data experiments/lora-aa/data --base-model Qwen/Qwen2.5-3B-Instruct --root experiments/sweep --sets r16-lr2e-4-pt3 r4-lr2e-4-pt3 r16-lr2e-4-pt1 --parallel 4 --deadline-minutes 90
+```
+
+| 축 | 수준 |
+|---|---|
+| 학습량 | 1 / 2 / 3에폭 (학습 한 번에서 셋 다 나옴) |
+| 랭크 | 4 / 16 / 64 (alpha는 랭크의 두 배) |
+| 과제당 예시 | 1 / 3 |
+| 학습률 | 5e-5 / 2e-4 |
+
+- 벌 12개 × 에폭 3 = 조합 36개. 기준 벌(`r16-lr2e-4-pt3`의 3에폭)은 A/A의 s1과 같은 설정입니다.
+- 벌의 순서는 기준 벌, 기준에서 한 축만 바꾼 벌 넷, 나머지 순입니다. 기한에 걸려 뒤쪽이 빠져도 앞쪽만으로 축 하나씩의 효과는 읽을 수 있습니다.
+- 조합마다 학습 시드는 하나입니다. 조합 둘의 차이가 8/50 안팎이면 시드만 바꾼 것과 구별되지 않습니다(A/A). 축의 효과는 그 축의 한 수준에 속한 조합 전체의 평균으로 읽습니다.
+- 어댑터 가중치는 남기지 않습니다. 남는 것은 `train.json`(가중치 해시 포함)과 답안입니다. 답안을 다시 만들려면 다시 학습해야 합니다.

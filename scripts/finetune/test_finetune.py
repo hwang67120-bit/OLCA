@@ -32,6 +32,7 @@ compare = load("compare")
 leak = load("leak-check")
 batch = load("generate-batch")
 replay = load("serve-replay")
+sweep = load("sweep")
 
 
 def write_run(root, run_id, task, status, outcomes, body="return 0;", evidence=0, injected=False, hardcoded=False,
@@ -270,6 +271,35 @@ class BatchAndReplayTest(unittest.TestCase):
             server.server_close()
         self.assertEqual(({"base": 1}, {"base": 1}), (stats["served"], stats["missing"]))
         self.assertEqual([{"name": "base", "model": "base", "digest": "d0"}], tags["models"])
+
+
+class SweepTest(unittest.TestCase):
+    def test_set_names_become_training_options_and_model_names(self):
+        one = sweep.parse_set("r4-lr5e-05-pt1")
+        self.assertEqual((4, 8, 5e-05, 1), (one["rank"], one["alpha"], one["learningRate"], one["maxPerTask"]))
+        for bad in ("r0-lr1e-4-pt1", "r4-pt1", "x"):
+            with self.assertRaises(Exception):
+                sweep.parse_set(bad)
+        args = sweep.argparse.Namespace(data="D", base_model="M", root="R", seed=1, memory_cap_gib=10.0, batch_size=10)
+        command = sweep.train_command(args, one, 2)
+        for flag, value in (("--rank", "4"), ("--alpha", "8"), ("--learning-rate", "5e-05"), ("--max-per-task", "1"),
+                            ("--fold", "2"), ("--out", str(Path("R") / "r4-lr5e-05-pt1" / "fold-2"))):
+            self.assertEqual(value, command[command.index(flag) + 1])
+        self.assertIn("--save-each-epoch", command)
+        jobs = sweep.fold_jobs(args, one, 2)
+        self.assertEqual(3, len(jobs))
+        parsed = batch.parse_job(jobs[1])
+        self.assertEqual(("r4-lr5e-05-pt1-e2-fold2", 2), (parsed["name"], parsed["fold"]))
+        self.assertTrue(parsed["adapter"].endswith("adapter-epoch-2"))
+
+    def test_dry_run_starts_nothing_and_a_passed_deadline_starts_nothing(self):
+        with tempfile.TemporaryDirectory() as root:
+            common = ["--data", "D", "--base-model", "M", "--root", root + "/sweep", "--sets", "r16-lr2e-4-pt3"]
+            self.assertEqual(0, sweep.main(common + ["--dry-run"]))
+            self.assertFalse((Path(root) / "sweep").exists())
+            self.assertEqual(0, sweep.main(common + ["--deadline-minutes", "-1"]))
+            status = json.loads((Path(root) / "sweep" / "sweep-status.json").read_text(encoding="utf-8"))["steps"]
+        self.assertEqual({"기한이 지나 시작하지 않음"}, set(status.values()))
 
 
 class TrainRecordTest(unittest.TestCase):
