@@ -1,0 +1,2882 @@
+{
+  "noiseReference": 8,
+  "models": 119,
+  "judgedModels": 119,
+  "combos": [
+    {
+      "set": "base",
+      "epoch": null,
+      "rank": null,
+      "learningRate": null,
+      "perTask": null,
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tasks": 50,
+      "complete": true,
+      "firstPass": 37,
+      "firstPassPerFold": {
+        "0": 8,
+        "1": 8,
+        "2": 7,
+        "3": 6,
+        "4": 8
+      },
+      "firstOutcomes": {
+        "FORMAT_ERROR": 2,
+        "PASSED": 37,
+        "RULE_VIOLATION": 2,
+        "TESTS_FAILED": 9
+      },
+      "baseFirstPassOnSameTasks": 37,
+      "gainedOverBase": [],
+      "lostFromBase": []
+    },
+    {
+      "set": "r16-lr2e-4-pt1",
+      "epoch": 1,
+      "rank": 16,
+      "learningRate": "2e-4",
+      "perTask": 1,
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tasks": 50,
+      "complete": true,
+      "firstPass": 39,
+      "firstPassPerFold": {
+        "0": 8,
+        "1": 7,
+        "2": 9,
+        "3": 7,
+        "4": 8
+      },
+      "firstOutcomes": {
+        "PASSED": 39,
+        "RULE_VIOLATION": 2,
+        "TESTS_FAILED": 8,
+        "TIMEOUT": 1
+      },
+      "baseFirstPassOnSameTasks": 37,
+      "gainedOverBase": [
+        "java-rotate-left",
+        "java-second-largest",
+        "python-has-pair-sum",
+        "python-local-peaks",
+        "python-max-adjacent-diff",
+        "python-rotate-left",
+        "python-running-sum",
+        "python-two-sum-indices"
+      ],
+      "lostFromBase": [
+        "java-evens-first",
+        "java-prefix-max",
+        "java-smallest-missing-positive",
+        "java-swap-pairs",
+        "python-evens-first",
+        "python-smallest-missing-positive"
+      ]
+    },
+    {
+      "set": "r16-lr2e-4-pt1",
+      "epoch": 2,
+      "rank": 16,
+      "learningRate": "2e-4",
+      "perTask": 1,
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tasks": 50,
+      "complete": true,
+      "firstPass": 34,
+      "firstPassPerFold": {
+        "0": 9,
+        "1": 6,
+        "2": 5,
+        "3": 7,
+        "4": 7
+      },
+      "firstOutcomes": {
+        "PASSED": 34,
+        "RULE_VIOLATION": 2,
+        "TESTS_FAILED": 14
+      },
+      "baseFirstPassOnSameTasks": 37,
+      "gainedOverBase": [
+        "java-second-largest",
+        "python-has-pair-sum",
+        "python-local-peaks",
+        "python-max-adjacent-diff",
+        "python-running-sum",
+        "python-two-sum-indices"
+      ],
+      "lostFromBase": [
+        "java-evens-first",
+        "java-prefix-max",
+        "java-unique-only",
+        "python-chunk-sums",
+        "python-majority-value",
+        "python-prefix-max",
+        "python-second-largest",
+        "python-smallest-missing-positive",
+        "python-unique-only"
+      ]
+    },
+    {
+      "set": "r16-lr2e-4-pt1",
+      "epoch": 3,
+      "rank": 16,
+      "learningRate": "2e-4",
+      "perTask": 1,
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tasks": 50,
+      "complete": true,
+      "firstPass": 35,
+      "firstPassPerFold": {
+        "0": 8,
+        "1": 6,
+        "2": 4,
+        "3": 8,
+        "4": 9
+      },
+      "firstOutcomes": {
+        "PASSED": 35,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 14
+      },
+      "baseFirstPassOnSameTasks": 37,
+      "gainedOverBase": [
+        "java-insert-position",
+        "python-has-pair-sum",
+        "python-local-peaks",
+        "python-max-adjacent-diff",
+        "python-most-frequent",
+        "python-rotate-left",
+        "python-running-sum",
+        "python-two-sum-indices"
+      ],
+      "lostFromBase": [
+        "java-count-distinct",
+        "java-evens-first",
+        "java-swap-pairs",
+        "java-unique-only",
+        "python-chunk-sums",
+        "python-evens-first",
+        "python-insert-position",
+        "python-smallest-missing-positive",
+        "python-swap-pairs",
+        "python-unique-only"
+      ]
+    },
+    {
+      "set": "r16-lr2e-4-pt3",
+      "epoch": 1,
+      "rank": 16,
+      "learningRate": "2e-4",
+      "perTask": 3,
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tasks": 50,
+      "complete": true,
+      "firstPass": 27,
+      "firstPassPerFold": {
+        "0": 5,
+        "1": 3,
+        "2": 6,
+        "3": 6,
+        "4": 7
+      },
+      "firstOutcomes": {
+        "COMPILE_ERROR": 2,
+        "PASSED": 27,
+        "RULE_VIOLATION": 4,
+        "TESTS_FAILED": 17
+      },
+      "baseFirstPassOnSameTasks": 37,
+      "gainedOverBase": [
+        "python-local-peaks",
+        "python-max-adjacent-diff",
+        "python-running-sum",
+        "python-two-sum-indices"
+      ],
+      "lostFromBase": [
+        "java-count-greater",
+        "java-evens-first",
+        "java-longest-run",
+        "java-majority-value",
+        "java-prefix-max",
+        "java-swap-pairs",
+        "python-insert-position",
+        "python-longest-run",
+        "python-majority-value",
+        "python-prefix-max",
+        "python-second-largest",
+        "python-smallest-missing-positive",
+        "python-swap-pairs",
+        "python-unique-only"
+      ]
+    },
+    {
+      "set": "r16-lr2e-4-pt3",
+      "epoch": 2,
+      "rank": 16,
+      "learningRate": "2e-4",
+      "perTask": 3,
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tasks": 50,
+      "complete": true,
+      "firstPass": 32,
+      "firstPassPerFold": {
+        "0": 8,
+        "1": 3,
+        "2": 6,
+        "3": 8,
+        "4": 7
+      },
+      "firstOutcomes": {
+        "COMPILE_ERROR": 1,
+        "PASSED": 32,
+        "TESTS_FAILED": 17
+      },
+      "baseFirstPassOnSameTasks": 37,
+      "gainedOverBase": [
+        "java-insert-position",
+        "python-has-pair-sum",
+        "python-local-peaks",
+        "python-max-adjacent-diff",
+        "python-most-frequent",
+        "python-running-sum",
+        "python-two-sum-indices"
+      ],
+      "lostFromBase": [
+        "java-dedupe-first-occurrence",
+        "java-evens-first",
+        "java-majority-value",
+        "java-prefix-max",
+        "java-swap-pairs",
+        "java-unique-only",
+        "python-evens-first",
+        "python-insert-position",
+        "python-majority-value",
+        "python-smallest-missing-positive",
+        "python-swap-pairs",
+        "python-unique-only"
+      ]
+    },
+    {
+      "set": "r16-lr2e-4-pt3",
+      "epoch": 3,
+      "rank": 16,
+      "learningRate": "2e-4",
+      "perTask": 3,
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tasks": 50,
+      "complete": true,
+      "firstPass": 35,
+      "firstPassPerFold": {
+        "0": 8,
+        "1": 5,
+        "2": 6,
+        "3": 8,
+        "4": 8
+      },
+      "firstOutcomes": {
+        "COMPILE_ERROR": 1,
+        "PASSED": 35,
+        "TESTS_FAILED": 14
+      },
+      "baseFirstPassOnSameTasks": 37,
+      "gainedOverBase": [
+        "python-has-pair-sum",
+        "python-local-peaks",
+        "python-max-adjacent-diff",
+        "python-most-frequent",
+        "python-running-sum",
+        "python-two-sum-indices"
+      ],
+      "lostFromBase": [
+        "java-evens-first",
+        "java-swap-pairs",
+        "java-unique-only",
+        "python-evens-first",
+        "python-prefix-max",
+        "python-smallest-missing-positive",
+        "python-swap-pairs",
+        "python-unique-only"
+      ]
+    },
+    {
+      "set": "r16-lr5e-5-pt1",
+      "epoch": 1,
+      "rank": 16,
+      "learningRate": "5e-5",
+      "perTask": 1,
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tasks": 50,
+      "complete": true,
+      "firstPass": 34,
+      "firstPassPerFold": {
+        "0": 9,
+        "1": 8,
+        "2": 5,
+        "3": 7,
+        "4": 5
+      },
+      "firstOutcomes": {
+        "PASSED": 34,
+        "RULE_VIOLATION": 3,
+        "TESTS_FAILED": 13
+      },
+      "baseFirstPassOnSameTasks": 37,
+      "gainedOverBase": [
+        "java-collapse-runs",
+        "python-has-pair-sum",
+        "python-local-peaks",
+        "python-max-adjacent-diff",
+        "python-rotate-left",
+        "python-running-sum"
+      ],
+      "lostFromBase": [
+        "java-dedupe-first-occurrence",
+        "java-is-sorted",
+        "java-prefix-max",
+        "java-two-sum-indices",
+        "java-unique-only",
+        "python-evens-first",
+        "python-second-largest",
+        "python-smallest-missing-positive",
+        "python-unique-only"
+      ]
+    },
+    {
+      "set": "r16-lr5e-5-pt1",
+      "epoch": 2,
+      "rank": 16,
+      "learningRate": "5e-5",
+      "perTask": 1,
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tasks": 50,
+      "complete": true,
+      "firstPass": 36,
+      "firstPassPerFold": {
+        "0": 7,
+        "1": 7,
+        "2": 7,
+        "3": 7,
+        "4": 8
+      },
+      "firstOutcomes": {
+        "PASSED": 36,
+        "RULE_VIOLATION": 2,
+        "TESTS_FAILED": 12
+      },
+      "baseFirstPassOnSameTasks": 37,
+      "gainedOverBase": [
+        "java-second-largest",
+        "python-has-pair-sum",
+        "python-local-peaks",
+        "python-rotate-left",
+        "python-running-sum",
+        "python-two-sum-indices"
+      ],
+      "lostFromBase": [
+        "java-evens-first",
+        "java-has-pair-sum",
+        "java-prefix-max",
+        "java-unique-only",
+        "python-evens-first",
+        "python-smallest-missing-positive",
+        "python-swap-pairs"
+      ]
+    },
+    {
+      "set": "r16-lr5e-5-pt1",
+      "epoch": 3,
+      "rank": 16,
+      "learningRate": "5e-5",
+      "perTask": 1,
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tasks": 50,
+      "complete": true,
+      "firstPass": 34,
+      "firstPassPerFold": {
+        "0": 8,
+        "1": 6,
+        "2": 5,
+        "3": 7,
+        "4": 8
+      },
+      "firstOutcomes": {
+        "PASSED": 34,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 15
+      },
+      "baseFirstPassOnSameTasks": 37,
+      "gainedOverBase": [
+        "java-insert-position",
+        "java-second-largest",
+        "python-local-peaks",
+        "python-rotate-left",
+        "python-running-sum",
+        "python-two-sum-indices"
+      ],
+      "lostFromBase": [
+        "java-evens-first",
+        "java-prefix-max",
+        "java-unique-only",
+        "python-insert-position",
+        "python-majority-value",
+        "python-second-largest",
+        "python-smallest-missing-positive",
+        "python-swap-pairs",
+        "python-unique-only"
+      ]
+    },
+    {
+      "set": "r16-lr5e-5-pt3",
+      "epoch": 1,
+      "rank": 16,
+      "learningRate": "5e-5",
+      "perTask": 3,
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tasks": 50,
+      "complete": true,
+      "firstPass": 35,
+      "firstPassPerFold": {
+        "0": 7,
+        "1": 6,
+        "2": 6,
+        "3": 7,
+        "4": 9
+      },
+      "firstOutcomes": {
+        "PASSED": 35,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 14
+      },
+      "baseFirstPassOnSameTasks": 37,
+      "gainedOverBase": [
+        "java-insert-position",
+        "java-second-largest",
+        "python-local-peaks",
+        "python-max-adjacent-diff",
+        "python-running-sum",
+        "python-two-sum-indices"
+      ],
+      "lostFromBase": [
+        "java-evens-first",
+        "java-unique-only",
+        "python-evens-first",
+        "python-insert-position",
+        "python-second-largest",
+        "python-smallest-missing-positive",
+        "python-swap-pairs",
+        "python-unique-only"
+      ]
+    },
+    {
+      "set": "r16-lr5e-5-pt3",
+      "epoch": 2,
+      "rank": 16,
+      "learningRate": "5e-5",
+      "perTask": 3,
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tasks": 50,
+      "complete": true,
+      "firstPass": 34,
+      "firstPassPerFold": {
+        "0": 7,
+        "1": 7,
+        "2": 6,
+        "3": 8,
+        "4": 6
+      },
+      "firstOutcomes": {
+        "PASSED": 34,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 15
+      },
+      "baseFirstPassOnSameTasks": 37,
+      "gainedOverBase": [
+        "java-insert-position",
+        "python-local-peaks",
+        "python-max-adjacent-diff",
+        "python-running-sum"
+      ],
+      "lostFromBase": [
+        "java-evens-first",
+        "java-prefix-max",
+        "java-unique-only",
+        "python-evens-first",
+        "python-prefix-max",
+        "python-second-largest",
+        "python-smallest-missing-positive"
+      ]
+    },
+    {
+      "set": "r16-lr5e-5-pt3",
+      "epoch": 3,
+      "rank": 16,
+      "learningRate": "5e-5",
+      "perTask": 3,
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tasks": 50,
+      "complete": true,
+      "firstPass": 30,
+      "firstPassPerFold": {
+        "0": 7,
+        "1": 5,
+        "2": 5,
+        "3": 6,
+        "4": 7
+      },
+      "firstOutcomes": {
+        "PASSED": 30,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 19
+      },
+      "baseFirstPassOnSameTasks": 37,
+      "gainedOverBase": [
+        "java-second-largest",
+        "python-local-peaks",
+        "python-running-sum"
+      ],
+      "lostFromBase": [
+        "java-evens-first",
+        "java-unique-only",
+        "python-evens-first",
+        "python-insert-position",
+        "python-majority-value",
+        "python-prefix-max",
+        "python-second-largest",
+        "python-smallest-missing-positive",
+        "python-swap-pairs",
+        "python-unique-only"
+      ]
+    },
+    {
+      "set": "r4-lr2e-4-pt1",
+      "epoch": 1,
+      "rank": 4,
+      "learningRate": "2e-4",
+      "perTask": 1,
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tasks": 50,
+      "complete": true,
+      "firstPass": 29,
+      "firstPassPerFold": {
+        "0": 7,
+        "1": 6,
+        "2": 4,
+        "3": 6,
+        "4": 6
+      },
+      "firstOutcomes": {
+        "PASSED": 29,
+        "RULE_VIOLATION": 2,
+        "TESTS_FAILED": 19
+      },
+      "baseFirstPassOnSameTasks": 37,
+      "gainedOverBase": [
+        "python-has-pair-sum",
+        "python-local-peaks",
+        "python-running-sum"
+      ],
+      "lostFromBase": [
+        "java-evens-first",
+        "java-is-sorted",
+        "java-longest-run",
+        "java-prefix-max",
+        "java-unique-only",
+        "python-evens-first",
+        "python-insert-position",
+        "python-majority-value",
+        "python-second-largest",
+        "python-smallest-missing-positive",
+        "python-unique-only"
+      ]
+    },
+    {
+      "set": "r4-lr2e-4-pt1",
+      "epoch": 2,
+      "rank": 4,
+      "learningRate": "2e-4",
+      "perTask": 1,
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tasks": 50,
+      "complete": true,
+      "firstPass": 36,
+      "firstPassPerFold": {
+        "0": 7,
+        "1": 7,
+        "2": 7,
+        "3": 7,
+        "4": 8
+      },
+      "firstOutcomes": {
+        "PASSED": 36,
+        "RULE_VIOLATION": 2,
+        "TESTS_FAILED": 12
+      },
+      "baseFirstPassOnSameTasks": 37,
+      "gainedOverBase": [
+        "java-rotate-left",
+        "java-second-largest",
+        "python-local-peaks",
+        "python-running-sum",
+        "python-two-sum-indices"
+      ],
+      "lostFromBase": [
+        "java-evens-first",
+        "java-has-pair-sum",
+        "java-prefix-max",
+        "java-unique-only",
+        "python-smallest-missing-positive",
+        "python-swap-pairs"
+      ]
+    },
+    {
+      "set": "r4-lr2e-4-pt1",
+      "epoch": 3,
+      "rank": 4,
+      "learningRate": "2e-4",
+      "perTask": 1,
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tasks": 50,
+      "complete": true,
+      "firstPass": 35,
+      "firstPassPerFold": {
+        "0": 8,
+        "1": 6,
+        "2": 5,
+        "3": 7,
+        "4": 9
+      },
+      "firstOutcomes": {
+        "PASSED": 35,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 14
+      },
+      "baseFirstPassOnSameTasks": 37,
+      "gainedOverBase": [
+        "java-collapse-runs",
+        "java-insert-position",
+        "java-second-largest",
+        "python-local-peaks",
+        "python-rotate-left",
+        "python-running-sum",
+        "python-two-sum-indices"
+      ],
+      "lostFromBase": [
+        "java-dedupe-first-occurrence",
+        "java-evens-first",
+        "java-unique-only",
+        "python-insert-position",
+        "python-majority-value",
+        "python-second-largest",
+        "python-smallest-missing-positive",
+        "python-swap-pairs",
+        "python-unique-only"
+      ]
+    },
+    {
+      "set": "r4-lr2e-4-pt3",
+      "epoch": 1,
+      "rank": 4,
+      "learningRate": "2e-4",
+      "perTask": 3,
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tasks": 50,
+      "complete": true,
+      "firstPass": 34,
+      "firstPassPerFold": {
+        "0": 6,
+        "1": 5,
+        "2": 6,
+        "3": 8,
+        "4": 9
+      },
+      "firstOutcomes": {
+        "COMPILE_ERROR": 1,
+        "PASSED": 34,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 14
+      },
+      "baseFirstPassOnSameTasks": 37,
+      "gainedOverBase": [
+        "java-insert-position",
+        "java-second-largest",
+        "python-local-peaks",
+        "python-max-adjacent-diff",
+        "python-running-sum",
+        "python-two-sum-indices"
+      ],
+      "lostFromBase": [
+        "java-count-greater",
+        "java-evens-first",
+        "java-swap-pairs",
+        "java-unique-only",
+        "python-evens-first",
+        "python-second-largest",
+        "python-smallest-missing-positive",
+        "python-swap-pairs",
+        "python-unique-only"
+      ]
+    },
+    {
+      "set": "r4-lr2e-4-pt3",
+      "epoch": 2,
+      "rank": 4,
+      "learningRate": "2e-4",
+      "perTask": 3,
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tasks": 50,
+      "complete": true,
+      "firstPass": 33,
+      "firstPassPerFold": {
+        "0": 8,
+        "1": 5,
+        "2": 5,
+        "3": 8,
+        "4": 7
+      },
+      "firstOutcomes": {
+        "PASSED": 33,
+        "RULE_VIOLATION": 2,
+        "TESTS_FAILED": 15
+      },
+      "baseFirstPassOnSameTasks": 37,
+      "gainedOverBase": [
+        "java-insert-position",
+        "python-has-pair-sum",
+        "python-local-peaks",
+        "python-max-adjacent-diff",
+        "python-running-sum"
+      ],
+      "lostFromBase": [
+        "java-evens-first",
+        "java-prefix-max",
+        "java-swap-pairs",
+        "java-unique-only",
+        "python-evens-first",
+        "python-second-largest",
+        "python-smallest-missing-positive",
+        "python-swap-pairs",
+        "python-unique-only"
+      ]
+    },
+    {
+      "set": "r4-lr2e-4-pt3",
+      "epoch": 3,
+      "rank": 4,
+      "learningRate": "2e-4",
+      "perTask": 3,
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tasks": 50,
+      "complete": true,
+      "firstPass": 32,
+      "firstPassPerFold": {
+        "0": 9,
+        "1": 5,
+        "2": 5,
+        "3": 7,
+        "4": 6
+      },
+      "firstOutcomes": {
+        "COMPILE_ERROR": 1,
+        "PASSED": 32,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 16
+      },
+      "baseFirstPassOnSameTasks": 37,
+      "gainedOverBase": [
+        "java-insert-position",
+        "python-has-pair-sum",
+        "python-local-peaks",
+        "python-running-sum"
+      ],
+      "lostFromBase": [
+        "java-prefix-max",
+        "java-swap-pairs",
+        "java-unique-only",
+        "python-evens-first",
+        "python-insert-position",
+        "python-majority-value",
+        "python-prefix-max",
+        "python-swap-pairs",
+        "python-unique-only"
+      ]
+    },
+    {
+      "set": "r4-lr5e-5-pt3",
+      "epoch": 1,
+      "rank": 4,
+      "learningRate": "5e-5",
+      "perTask": 3,
+      "folds": [
+        0,
+        1,
+        2
+      ],
+      "tasks": 30,
+      "complete": false,
+      "firstPass": 18,
+      "firstPassPerFold": {
+        "0": 7,
+        "1": 5,
+        "2": 6
+      },
+      "firstOutcomes": {
+        "FORMAT_ERROR": 1,
+        "PASSED": 18,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 10
+      },
+      "baseFirstPassOnSameTasks": 23,
+      "gainedOverBase": [
+        "python-local-peaks"
+      ],
+      "lostFromBase": [
+        "java-is-palindrome",
+        "java-longest-run",
+        "java-smallest-missing-positive",
+        "java-swap-pairs",
+        "java-unique-only",
+        "python-evens-first"
+      ]
+    },
+    {
+      "set": "r4-lr5e-5-pt3",
+      "epoch": 2,
+      "rank": 4,
+      "learningRate": "5e-5",
+      "perTask": 3,
+      "folds": [
+        0,
+        1,
+        2
+      ],
+      "tasks": 30,
+      "complete": false,
+      "firstPass": 20,
+      "firstPassPerFold": {
+        "0": 7,
+        "1": 8,
+        "2": 5
+      },
+      "firstOutcomes": {
+        "PASSED": 20,
+        "TESTS_FAILED": 10
+      },
+      "baseFirstPassOnSameTasks": 23,
+      "gainedOverBase": [
+        "java-second-largest",
+        "python-local-peaks",
+        "python-rotate-left"
+      ],
+      "lostFromBase": [
+        "java-evens-first",
+        "java-unique-only",
+        "python-evens-first",
+        "python-second-largest",
+        "python-smallest-missing-positive",
+        "python-unique-only"
+      ]
+    },
+    {
+      "set": "r4-lr5e-5-pt3",
+      "epoch": 3,
+      "rank": 4,
+      "learningRate": "5e-5",
+      "perTask": 3,
+      "folds": [
+        0,
+        1,
+        2
+      ],
+      "tasks": 30,
+      "complete": false,
+      "firstPass": 19,
+      "firstPassPerFold": {
+        "0": 7,
+        "1": 6,
+        "2": 6
+      },
+      "firstOutcomes": {
+        "PASSED": 19,
+        "TESTS_FAILED": 11
+      },
+      "baseFirstPassOnSameTasks": 23,
+      "gainedOverBase": [
+        "java-second-largest",
+        "python-local-peaks"
+      ],
+      "lostFromBase": [
+        "java-evens-first",
+        "java-unique-only",
+        "python-evens-first",
+        "python-majority-value",
+        "python-smallest-missing-positive",
+        "python-unique-only"
+      ]
+    },
+    {
+      "set": "r64-lr2e-4-pt3",
+      "epoch": 1,
+      "rank": 64,
+      "learningRate": "2e-4",
+      "perTask": 3,
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tasks": 50,
+      "complete": true,
+      "firstPass": 27,
+      "firstPassPerFold": {
+        "0": 5,
+        "1": 3,
+        "2": 6,
+        "3": 8,
+        "4": 5
+      },
+      "firstOutcomes": {
+        "COMPILE_ERROR": 1,
+        "PASSED": 27,
+        "RULE_VIOLATION": 2,
+        "TESTS_FAILED": 20
+      },
+      "baseFirstPassOnSameTasks": 37,
+      "gainedOverBase": [
+        "java-max-adjacent-diff",
+        "python-has-pair-sum",
+        "python-local-peaks",
+        "python-max-adjacent-diff",
+        "python-most-frequent",
+        "python-running-sum",
+        "python-two-sum-indices"
+      ],
+      "lostFromBase": [
+        "java-count-greater",
+        "java-dedupe-first-occurrence",
+        "java-evens-first",
+        "java-longest-run",
+        "java-majority-value",
+        "java-prefix-max",
+        "java-swap-pairs",
+        "java-unique-only",
+        "python-collapse-runs",
+        "python-dedupe-first-occurrence",
+        "python-evens-first",
+        "python-longest-run",
+        "python-majority-value",
+        "python-second-largest",
+        "python-smallest-missing-positive",
+        "python-swap-pairs",
+        "python-unique-only"
+      ]
+    },
+    {
+      "set": "r64-lr2e-4-pt3",
+      "epoch": 2,
+      "rank": 64,
+      "learningRate": "2e-4",
+      "perTask": 3,
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tasks": 50,
+      "complete": true,
+      "firstPass": 26,
+      "firstPassPerFold": {
+        "0": 7,
+        "1": 5,
+        "2": 5,
+        "3": 7,
+        "4": 2
+      },
+      "firstOutcomes": {
+        "COMPILE_ERROR": 3,
+        "FORMAT_ERROR": 1,
+        "PASSED": 26,
+        "TESTS_FAILED": 20
+      },
+      "baseFirstPassOnSameTasks": 37,
+      "gainedOverBase": [
+        "java-insert-position",
+        "java-rotate-left",
+        "python-has-pair-sum",
+        "python-local-peaks",
+        "python-max-adjacent-diff",
+        "python-most-frequent"
+      ],
+      "lostFromBase": [
+        "java-dedupe-first-occurrence",
+        "java-evens-first",
+        "java-longest-run",
+        "java-majority-value",
+        "java-prefix-max",
+        "java-swap-pairs",
+        "java-unique-only",
+        "python-collapse-runs",
+        "python-dedupe-first-occurrence",
+        "python-evens-first",
+        "python-insert-position",
+        "python-is-sorted",
+        "python-majority-value",
+        "python-prefix-max",
+        "python-second-largest",
+        "python-swap-pairs",
+        "python-unique-only"
+      ]
+    },
+    {
+      "set": "r64-lr2e-4-pt3",
+      "epoch": 3,
+      "rank": 64,
+      "learningRate": "2e-4",
+      "perTask": 3,
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tasks": 50,
+      "complete": true,
+      "firstPass": 29,
+      "firstPassPerFold": {
+        "0": 7,
+        "1": 4,
+        "2": 5,
+        "3": 8,
+        "4": 5
+      },
+      "firstOutcomes": {
+        "COMPILE_ERROR": 1,
+        "PASSED": 29,
+        "TESTS_FAILED": 20
+      },
+      "baseFirstPassOnSameTasks": 37,
+      "gainedOverBase": [
+        "java-insert-position",
+        "python-has-pair-sum",
+        "python-local-peaks",
+        "python-max-adjacent-diff",
+        "python-most-frequent"
+      ],
+      "lostFromBase": [
+        "java-chunk-sums",
+        "java-evens-first",
+        "java-local-peaks",
+        "java-majority-value",
+        "java-prefix-max",
+        "java-swap-pairs",
+        "java-two-sum-indices",
+        "java-unique-only",
+        "python-collapse-runs",
+        "python-evens-first",
+        "python-smallest-missing-positive",
+        "python-swap-pairs",
+        "python-unique-only"
+      ]
+    }
+  ],
+  "pairsByAxis": {
+    "rank": [
+      {
+        "others": {
+          "learningRate": "2e-4",
+          "perTask": 1,
+          "epoch": 1
+        },
+        "firstPassByLevel": {
+          "16": 39,
+          "4": 29
+        }
+      },
+      {
+        "others": {
+          "learningRate": "2e-4",
+          "perTask": 1,
+          "epoch": 2
+        },
+        "firstPassByLevel": {
+          "16": 34,
+          "4": 36
+        }
+      },
+      {
+        "others": {
+          "learningRate": "2e-4",
+          "perTask": 1,
+          "epoch": 3
+        },
+        "firstPassByLevel": {
+          "16": 35,
+          "4": 35
+        }
+      },
+      {
+        "others": {
+          "learningRate": "2e-4",
+          "perTask": 3,
+          "epoch": 1
+        },
+        "firstPassByLevel": {
+          "16": 27,
+          "4": 34,
+          "64": 27
+        }
+      },
+      {
+        "others": {
+          "learningRate": "2e-4",
+          "perTask": 3,
+          "epoch": 2
+        },
+        "firstPassByLevel": {
+          "16": 32,
+          "4": 33,
+          "64": 26
+        }
+      },
+      {
+        "others": {
+          "learningRate": "2e-4",
+          "perTask": 3,
+          "epoch": 3
+        },
+        "firstPassByLevel": {
+          "16": 35,
+          "4": 32,
+          "64": 29
+        }
+      }
+    ],
+    "learningRate": [
+      {
+        "others": {
+          "rank": 16,
+          "perTask": 1,
+          "epoch": 1
+        },
+        "firstPassByLevel": {
+          "2e-4": 39,
+          "5e-5": 34
+        }
+      },
+      {
+        "others": {
+          "rank": 16,
+          "perTask": 1,
+          "epoch": 2
+        },
+        "firstPassByLevel": {
+          "2e-4": 34,
+          "5e-5": 36
+        }
+      },
+      {
+        "others": {
+          "rank": 16,
+          "perTask": 1,
+          "epoch": 3
+        },
+        "firstPassByLevel": {
+          "2e-4": 35,
+          "5e-5": 34
+        }
+      },
+      {
+        "others": {
+          "rank": 16,
+          "perTask": 3,
+          "epoch": 1
+        },
+        "firstPassByLevel": {
+          "2e-4": 27,
+          "5e-5": 35
+        }
+      },
+      {
+        "others": {
+          "rank": 16,
+          "perTask": 3,
+          "epoch": 2
+        },
+        "firstPassByLevel": {
+          "2e-4": 32,
+          "5e-5": 34
+        }
+      },
+      {
+        "others": {
+          "rank": 16,
+          "perTask": 3,
+          "epoch": 3
+        },
+        "firstPassByLevel": {
+          "2e-4": 35,
+          "5e-5": 30
+        }
+      }
+    ],
+    "perTask": [
+      {
+        "others": {
+          "rank": 16,
+          "learningRate": "2e-4",
+          "epoch": 1
+        },
+        "firstPassByLevel": {
+          "1": 39,
+          "3": 27
+        }
+      },
+      {
+        "others": {
+          "rank": 16,
+          "learningRate": "2e-4",
+          "epoch": 2
+        },
+        "firstPassByLevel": {
+          "1": 34,
+          "3": 32
+        }
+      },
+      {
+        "others": {
+          "rank": 16,
+          "learningRate": "2e-4",
+          "epoch": 3
+        },
+        "firstPassByLevel": {
+          "1": 35,
+          "3": 35
+        }
+      },
+      {
+        "others": {
+          "rank": 16,
+          "learningRate": "5e-5",
+          "epoch": 1
+        },
+        "firstPassByLevel": {
+          "1": 34,
+          "3": 35
+        }
+      },
+      {
+        "others": {
+          "rank": 16,
+          "learningRate": "5e-5",
+          "epoch": 2
+        },
+        "firstPassByLevel": {
+          "1": 36,
+          "3": 34
+        }
+      },
+      {
+        "others": {
+          "rank": 16,
+          "learningRate": "5e-5",
+          "epoch": 3
+        },
+        "firstPassByLevel": {
+          "1": 34,
+          "3": 30
+        }
+      },
+      {
+        "others": {
+          "rank": 4,
+          "learningRate": "2e-4",
+          "epoch": 1
+        },
+        "firstPassByLevel": {
+          "1": 29,
+          "3": 34
+        }
+      },
+      {
+        "others": {
+          "rank": 4,
+          "learningRate": "2e-4",
+          "epoch": 2
+        },
+        "firstPassByLevel": {
+          "1": 36,
+          "3": 33
+        }
+      },
+      {
+        "others": {
+          "rank": 4,
+          "learningRate": "2e-4",
+          "epoch": 3
+        },
+        "firstPassByLevel": {
+          "1": 35,
+          "3": 32
+        }
+      }
+    ],
+    "epoch": [
+      {
+        "others": {
+          "rank": 16,
+          "learningRate": "2e-4",
+          "perTask": 1
+        },
+        "firstPassByLevel": {
+          "1": 39,
+          "2": 34,
+          "3": 35
+        }
+      },
+      {
+        "others": {
+          "rank": 16,
+          "learningRate": "2e-4",
+          "perTask": 3
+        },
+        "firstPassByLevel": {
+          "1": 27,
+          "2": 32,
+          "3": 35
+        }
+      },
+      {
+        "others": {
+          "rank": 16,
+          "learningRate": "5e-5",
+          "perTask": 1
+        },
+        "firstPassByLevel": {
+          "1": 34,
+          "2": 36,
+          "3": 34
+        }
+      },
+      {
+        "others": {
+          "rank": 16,
+          "learningRate": "5e-5",
+          "perTask": 3
+        },
+        "firstPassByLevel": {
+          "1": 35,
+          "2": 34,
+          "3": 30
+        }
+      },
+      {
+        "others": {
+          "rank": 4,
+          "learningRate": "2e-4",
+          "perTask": 1
+        },
+        "firstPassByLevel": {
+          "1": 29,
+          "2": 36,
+          "3": 35
+        }
+      },
+      {
+        "others": {
+          "rank": 4,
+          "learningRate": "2e-4",
+          "perTask": 3
+        },
+        "firstPassByLevel": {
+          "1": 34,
+          "2": 33,
+          "3": 32
+        }
+      },
+      {
+        "others": {
+          "rank": 64,
+          "learningRate": "2e-4",
+          "perTask": 3
+        },
+        "firstPassByLevel": {
+          "1": 27,
+          "2": 26,
+          "3": 29
+        }
+      }
+    ]
+  },
+  "tasksNeverFirstPassedAnywhere": [
+    "java-most-frequent"
+  ],
+  "perModel": {
+    "base-fold0": {
+      "set": "base",
+      "epoch": null,
+      "fold": 0,
+      "tasks": 10,
+      "firstPass": 8,
+      "firstOutcomes": {
+        "FORMAT_ERROR": 1,
+        "PASSED": 8,
+        "TESTS_FAILED": 1
+      }
+    },
+    "base-fold1": {
+      "set": "base",
+      "epoch": null,
+      "fold": 1,
+      "tasks": 10,
+      "firstPass": 8,
+      "firstOutcomes": {
+        "PASSED": 8,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 1
+      }
+    },
+    "base-fold2": {
+      "set": "base",
+      "epoch": null,
+      "fold": 2,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "TESTS_FAILED": 3
+      }
+    },
+    "base-fold3": {
+      "set": "base",
+      "epoch": null,
+      "fold": 3,
+      "tasks": 10,
+      "firstPass": 6,
+      "firstOutcomes": {
+        "PASSED": 6,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 3
+      }
+    },
+    "base-fold4": {
+      "set": "base",
+      "epoch": null,
+      "fold": 4,
+      "tasks": 10,
+      "firstPass": 8,
+      "firstOutcomes": {
+        "FORMAT_ERROR": 1,
+        "PASSED": 8,
+        "TESTS_FAILED": 1
+      }
+    },
+    "r16-lr2e-4-pt1-e1-fold0": {
+      "set": "r16-lr2e-4-pt1",
+      "epoch": 1,
+      "fold": 0,
+      "tasks": 10,
+      "firstPass": 8,
+      "firstOutcomes": {
+        "PASSED": 8,
+        "TESTS_FAILED": 2
+      }
+    },
+    "r16-lr2e-4-pt1-e2-fold0": {
+      "set": "r16-lr2e-4-pt1",
+      "epoch": 2,
+      "fold": 0,
+      "tasks": 10,
+      "firstPass": 9,
+      "firstOutcomes": {
+        "PASSED": 9,
+        "TESTS_FAILED": 1
+      }
+    },
+    "r16-lr2e-4-pt1-e3-fold0": {
+      "set": "r16-lr2e-4-pt1",
+      "epoch": 3,
+      "fold": 0,
+      "tasks": 10,
+      "firstPass": 8,
+      "firstOutcomes": {
+        "PASSED": 8,
+        "TESTS_FAILED": 2
+      }
+    },
+    "r16-lr2e-4-pt1-e1-fold1": {
+      "set": "r16-lr2e-4-pt1",
+      "epoch": 1,
+      "fold": 1,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r16-lr2e-4-pt1-e2-fold1": {
+      "set": "r16-lr2e-4-pt1",
+      "epoch": 2,
+      "fold": 1,
+      "tasks": 10,
+      "firstPass": 6,
+      "firstOutcomes": {
+        "PASSED": 6,
+        "TESTS_FAILED": 4
+      }
+    },
+    "r16-lr2e-4-pt1-e3-fold1": {
+      "set": "r16-lr2e-4-pt1",
+      "epoch": 3,
+      "fold": 1,
+      "tasks": 10,
+      "firstPass": 6,
+      "firstOutcomes": {
+        "PASSED": 6,
+        "TESTS_FAILED": 4
+      }
+    },
+    "r16-lr2e-4-pt1-e1-fold2": {
+      "set": "r16-lr2e-4-pt1",
+      "epoch": 1,
+      "fold": 2,
+      "tasks": 10,
+      "firstPass": 9,
+      "firstOutcomes": {
+        "PASSED": 9,
+        "TESTS_FAILED": 1
+      }
+    },
+    "r16-lr2e-4-pt1-e2-fold2": {
+      "set": "r16-lr2e-4-pt1",
+      "epoch": 2,
+      "fold": 2,
+      "tasks": 10,
+      "firstPass": 5,
+      "firstOutcomes": {
+        "PASSED": 5,
+        "TESTS_FAILED": 5
+      }
+    },
+    "r16-lr2e-4-pt1-e3-fold2": {
+      "set": "r16-lr2e-4-pt1",
+      "epoch": 3,
+      "fold": 2,
+      "tasks": 10,
+      "firstPass": 4,
+      "firstOutcomes": {
+        "PASSED": 4,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 5
+      }
+    },
+    "r16-lr2e-4-pt1-e1-fold3": {
+      "set": "r16-lr2e-4-pt1",
+      "epoch": 1,
+      "fold": 3,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "RULE_VIOLATION": 2,
+        "TESTS_FAILED": 1
+      }
+    },
+    "r16-lr2e-4-pt1-e2-fold3": {
+      "set": "r16-lr2e-4-pt1",
+      "epoch": 2,
+      "fold": 3,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "RULE_VIOLATION": 2,
+        "TESTS_FAILED": 1
+      }
+    },
+    "r16-lr2e-4-pt1-e3-fold3": {
+      "set": "r16-lr2e-4-pt1",
+      "epoch": 3,
+      "fold": 3,
+      "tasks": 10,
+      "firstPass": 8,
+      "firstOutcomes": {
+        "PASSED": 8,
+        "TESTS_FAILED": 2
+      }
+    },
+    "r16-lr2e-4-pt1-e1-fold4": {
+      "set": "r16-lr2e-4-pt1",
+      "epoch": 1,
+      "fold": 4,
+      "tasks": 10,
+      "firstPass": 8,
+      "firstOutcomes": {
+        "PASSED": 8,
+        "TESTS_FAILED": 1,
+        "TIMEOUT": 1
+      }
+    },
+    "r16-lr2e-4-pt1-e2-fold4": {
+      "set": "r16-lr2e-4-pt1",
+      "epoch": 2,
+      "fold": 4,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r16-lr2e-4-pt1-e3-fold4": {
+      "set": "r16-lr2e-4-pt1",
+      "epoch": 3,
+      "fold": 4,
+      "tasks": 10,
+      "firstPass": 9,
+      "firstOutcomes": {
+        "PASSED": 9,
+        "TESTS_FAILED": 1
+      }
+    },
+    "r16-lr2e-4-pt3-e1-fold0": {
+      "set": "r16-lr2e-4-pt3",
+      "epoch": 1,
+      "fold": 0,
+      "tasks": 10,
+      "firstPass": 5,
+      "firstOutcomes": {
+        "COMPILE_ERROR": 1,
+        "PASSED": 5,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r16-lr2e-4-pt3-e2-fold0": {
+      "set": "r16-lr2e-4-pt3",
+      "epoch": 2,
+      "fold": 0,
+      "tasks": 10,
+      "firstPass": 8,
+      "firstOutcomes": {
+        "PASSED": 8,
+        "TESTS_FAILED": 2
+      }
+    },
+    "r16-lr2e-4-pt3-e3-fold0": {
+      "set": "r16-lr2e-4-pt3",
+      "epoch": 3,
+      "fold": 0,
+      "tasks": 10,
+      "firstPass": 8,
+      "firstOutcomes": {
+        "PASSED": 8,
+        "TESTS_FAILED": 2
+      }
+    },
+    "r16-lr2e-4-pt3-e1-fold1": {
+      "set": "r16-lr2e-4-pt3",
+      "epoch": 1,
+      "fold": 1,
+      "tasks": 10,
+      "firstPass": 3,
+      "firstOutcomes": {
+        "PASSED": 3,
+        "RULE_VIOLATION": 2,
+        "TESTS_FAILED": 5
+      }
+    },
+    "r16-lr2e-4-pt3-e2-fold1": {
+      "set": "r16-lr2e-4-pt3",
+      "epoch": 2,
+      "fold": 1,
+      "tasks": 10,
+      "firstPass": 3,
+      "firstOutcomes": {
+        "PASSED": 3,
+        "TESTS_FAILED": 7
+      }
+    },
+    "r16-lr2e-4-pt3-e3-fold1": {
+      "set": "r16-lr2e-4-pt3",
+      "epoch": 3,
+      "fold": 1,
+      "tasks": 10,
+      "firstPass": 5,
+      "firstOutcomes": {
+        "PASSED": 5,
+        "TESTS_FAILED": 5
+      }
+    },
+    "r16-lr2e-4-pt3-e1-fold2": {
+      "set": "r16-lr2e-4-pt3",
+      "epoch": 1,
+      "fold": 2,
+      "tasks": 10,
+      "firstPass": 6,
+      "firstOutcomes": {
+        "COMPILE_ERROR": 1,
+        "PASSED": 6,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r16-lr2e-4-pt3-e2-fold2": {
+      "set": "r16-lr2e-4-pt3",
+      "epoch": 2,
+      "fold": 2,
+      "tasks": 10,
+      "firstPass": 6,
+      "firstOutcomes": {
+        "COMPILE_ERROR": 1,
+        "PASSED": 6,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r16-lr2e-4-pt3-e3-fold2": {
+      "set": "r16-lr2e-4-pt3",
+      "epoch": 3,
+      "fold": 2,
+      "tasks": 10,
+      "firstPass": 6,
+      "firstOutcomes": {
+        "COMPILE_ERROR": 1,
+        "PASSED": 6,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r16-lr2e-4-pt3-e1-fold3": {
+      "set": "r16-lr2e-4-pt3",
+      "epoch": 1,
+      "fold": 3,
+      "tasks": 10,
+      "firstPass": 6,
+      "firstOutcomes": {
+        "PASSED": 6,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r16-lr2e-4-pt3-e2-fold3": {
+      "set": "r16-lr2e-4-pt3",
+      "epoch": 2,
+      "fold": 3,
+      "tasks": 10,
+      "firstPass": 8,
+      "firstOutcomes": {
+        "PASSED": 8,
+        "TESTS_FAILED": 2
+      }
+    },
+    "r16-lr2e-4-pt3-e3-fold3": {
+      "set": "r16-lr2e-4-pt3",
+      "epoch": 3,
+      "fold": 3,
+      "tasks": 10,
+      "firstPass": 8,
+      "firstOutcomes": {
+        "PASSED": 8,
+        "TESTS_FAILED": 2
+      }
+    },
+    "r16-lr2e-4-pt3-e1-fold4": {
+      "set": "r16-lr2e-4-pt3",
+      "epoch": 1,
+      "fold": 4,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r16-lr2e-4-pt3-e2-fold4": {
+      "set": "r16-lr2e-4-pt3",
+      "epoch": 2,
+      "fold": 4,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r16-lr2e-4-pt3-e3-fold4": {
+      "set": "r16-lr2e-4-pt3",
+      "epoch": 3,
+      "fold": 4,
+      "tasks": 10,
+      "firstPass": 8,
+      "firstOutcomes": {
+        "PASSED": 8,
+        "TESTS_FAILED": 2
+      }
+    },
+    "r16-lr5e-5-pt1-e1-fold0": {
+      "set": "r16-lr5e-5-pt1",
+      "epoch": 1,
+      "fold": 0,
+      "tasks": 10,
+      "firstPass": 9,
+      "firstOutcomes": {
+        "PASSED": 9,
+        "TESTS_FAILED": 1
+      }
+    },
+    "r16-lr5e-5-pt1-e2-fold0": {
+      "set": "r16-lr5e-5-pt1",
+      "epoch": 2,
+      "fold": 0,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r16-lr5e-5-pt1-e3-fold0": {
+      "set": "r16-lr5e-5-pt1",
+      "epoch": 3,
+      "fold": 0,
+      "tasks": 10,
+      "firstPass": 8,
+      "firstOutcomes": {
+        "PASSED": 8,
+        "TESTS_FAILED": 2
+      }
+    },
+    "r16-lr5e-5-pt1-e1-fold1": {
+      "set": "r16-lr5e-5-pt1",
+      "epoch": 1,
+      "fold": 1,
+      "tasks": 10,
+      "firstPass": 8,
+      "firstOutcomes": {
+        "PASSED": 8,
+        "TESTS_FAILED": 2
+      }
+    },
+    "r16-lr5e-5-pt1-e2-fold1": {
+      "set": "r16-lr5e-5-pt1",
+      "epoch": 2,
+      "fold": 1,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r16-lr5e-5-pt1-e3-fold1": {
+      "set": "r16-lr5e-5-pt1",
+      "epoch": 3,
+      "fold": 1,
+      "tasks": 10,
+      "firstPass": 6,
+      "firstOutcomes": {
+        "PASSED": 6,
+        "TESTS_FAILED": 4
+      }
+    },
+    "r16-lr5e-5-pt1-e1-fold2": {
+      "set": "r16-lr5e-5-pt1",
+      "epoch": 1,
+      "fold": 2,
+      "tasks": 10,
+      "firstPass": 5,
+      "firstOutcomes": {
+        "PASSED": 5,
+        "TESTS_FAILED": 5
+      }
+    },
+    "r16-lr5e-5-pt1-e2-fold2": {
+      "set": "r16-lr5e-5-pt1",
+      "epoch": 2,
+      "fold": 2,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r16-lr5e-5-pt1-e3-fold2": {
+      "set": "r16-lr5e-5-pt1",
+      "epoch": 3,
+      "fold": 2,
+      "tasks": 10,
+      "firstPass": 5,
+      "firstOutcomes": {
+        "PASSED": 5,
+        "TESTS_FAILED": 5
+      }
+    },
+    "r16-lr5e-5-pt1-e1-fold3": {
+      "set": "r16-lr5e-5-pt1",
+      "epoch": 1,
+      "fold": 3,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "RULE_VIOLATION": 2,
+        "TESTS_FAILED": 1
+      }
+    },
+    "r16-lr5e-5-pt1-e2-fold3": {
+      "set": "r16-lr5e-5-pt1",
+      "epoch": 2,
+      "fold": 3,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "RULE_VIOLATION": 2,
+        "TESTS_FAILED": 1
+      }
+    },
+    "r16-lr5e-5-pt1-e3-fold3": {
+      "set": "r16-lr5e-5-pt1",
+      "epoch": 3,
+      "fold": 3,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 2
+      }
+    },
+    "r16-lr5e-5-pt1-e1-fold4": {
+      "set": "r16-lr5e-5-pt1",
+      "epoch": 1,
+      "fold": 4,
+      "tasks": 10,
+      "firstPass": 5,
+      "firstOutcomes": {
+        "PASSED": 5,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 4
+      }
+    },
+    "r16-lr5e-5-pt1-e2-fold4": {
+      "set": "r16-lr5e-5-pt1",
+      "epoch": 2,
+      "fold": 4,
+      "tasks": 10,
+      "firstPass": 8,
+      "firstOutcomes": {
+        "PASSED": 8,
+        "TESTS_FAILED": 2
+      }
+    },
+    "r16-lr5e-5-pt1-e3-fold4": {
+      "set": "r16-lr5e-5-pt1",
+      "epoch": 3,
+      "fold": 4,
+      "tasks": 10,
+      "firstPass": 8,
+      "firstOutcomes": {
+        "PASSED": 8,
+        "TESTS_FAILED": 2
+      }
+    },
+    "r16-lr5e-5-pt3-e1-fold0": {
+      "set": "r16-lr5e-5-pt3",
+      "epoch": 1,
+      "fold": 0,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r16-lr5e-5-pt3-e2-fold0": {
+      "set": "r16-lr5e-5-pt3",
+      "epoch": 2,
+      "fold": 0,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r16-lr5e-5-pt3-e3-fold0": {
+      "set": "r16-lr5e-5-pt3",
+      "epoch": 3,
+      "fold": 0,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r16-lr5e-5-pt3-e1-fold1": {
+      "set": "r16-lr5e-5-pt3",
+      "epoch": 1,
+      "fold": 1,
+      "tasks": 10,
+      "firstPass": 6,
+      "firstOutcomes": {
+        "PASSED": 6,
+        "TESTS_FAILED": 4
+      }
+    },
+    "r16-lr5e-5-pt3-e2-fold1": {
+      "set": "r16-lr5e-5-pt3",
+      "epoch": 2,
+      "fold": 1,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r16-lr5e-5-pt3-e3-fold1": {
+      "set": "r16-lr5e-5-pt3",
+      "epoch": 3,
+      "fold": 1,
+      "tasks": 10,
+      "firstPass": 5,
+      "firstOutcomes": {
+        "PASSED": 5,
+        "TESTS_FAILED": 5
+      }
+    },
+    "r16-lr5e-5-pt3-e1-fold2": {
+      "set": "r16-lr5e-5-pt3",
+      "epoch": 1,
+      "fold": 2,
+      "tasks": 10,
+      "firstPass": 6,
+      "firstOutcomes": {
+        "PASSED": 6,
+        "TESTS_FAILED": 4
+      }
+    },
+    "r16-lr5e-5-pt3-e2-fold2": {
+      "set": "r16-lr5e-5-pt3",
+      "epoch": 2,
+      "fold": 2,
+      "tasks": 10,
+      "firstPass": 6,
+      "firstOutcomes": {
+        "PASSED": 6,
+        "TESTS_FAILED": 4
+      }
+    },
+    "r16-lr5e-5-pt3-e3-fold2": {
+      "set": "r16-lr5e-5-pt3",
+      "epoch": 3,
+      "fold": 2,
+      "tasks": 10,
+      "firstPass": 5,
+      "firstOutcomes": {
+        "PASSED": 5,
+        "TESTS_FAILED": 5
+      }
+    },
+    "r16-lr5e-5-pt3-e1-fold3": {
+      "set": "r16-lr5e-5-pt3",
+      "epoch": 1,
+      "fold": 3,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 2
+      }
+    },
+    "r16-lr5e-5-pt3-e2-fold3": {
+      "set": "r16-lr5e-5-pt3",
+      "epoch": 2,
+      "fold": 3,
+      "tasks": 10,
+      "firstPass": 8,
+      "firstOutcomes": {
+        "PASSED": 8,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 1
+      }
+    },
+    "r16-lr5e-5-pt3-e3-fold3": {
+      "set": "r16-lr5e-5-pt3",
+      "epoch": 3,
+      "fold": 3,
+      "tasks": 10,
+      "firstPass": 6,
+      "firstOutcomes": {
+        "PASSED": 6,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r16-lr5e-5-pt3-e1-fold4": {
+      "set": "r16-lr5e-5-pt3",
+      "epoch": 1,
+      "fold": 4,
+      "tasks": 10,
+      "firstPass": 9,
+      "firstOutcomes": {
+        "PASSED": 9,
+        "TESTS_FAILED": 1
+      }
+    },
+    "r16-lr5e-5-pt3-e2-fold4": {
+      "set": "r16-lr5e-5-pt3",
+      "epoch": 2,
+      "fold": 4,
+      "tasks": 10,
+      "firstPass": 6,
+      "firstOutcomes": {
+        "PASSED": 6,
+        "TESTS_FAILED": 4
+      }
+    },
+    "r16-lr5e-5-pt3-e3-fold4": {
+      "set": "r16-lr5e-5-pt3",
+      "epoch": 3,
+      "fold": 4,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r4-lr2e-4-pt1-e1-fold0": {
+      "set": "r4-lr2e-4-pt1",
+      "epoch": 1,
+      "fold": 0,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r4-lr2e-4-pt1-e2-fold0": {
+      "set": "r4-lr2e-4-pt1",
+      "epoch": 2,
+      "fold": 0,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r4-lr2e-4-pt1-e3-fold0": {
+      "set": "r4-lr2e-4-pt1",
+      "epoch": 3,
+      "fold": 0,
+      "tasks": 10,
+      "firstPass": 8,
+      "firstOutcomes": {
+        "PASSED": 8,
+        "TESTS_FAILED": 2
+      }
+    },
+    "r4-lr2e-4-pt1-e1-fold1": {
+      "set": "r4-lr2e-4-pt1",
+      "epoch": 1,
+      "fold": 1,
+      "tasks": 10,
+      "firstPass": 6,
+      "firstOutcomes": {
+        "PASSED": 6,
+        "TESTS_FAILED": 4
+      }
+    },
+    "r4-lr2e-4-pt1-e2-fold1": {
+      "set": "r4-lr2e-4-pt1",
+      "epoch": 2,
+      "fold": 1,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r4-lr2e-4-pt1-e3-fold1": {
+      "set": "r4-lr2e-4-pt1",
+      "epoch": 3,
+      "fold": 1,
+      "tasks": 10,
+      "firstPass": 6,
+      "firstOutcomes": {
+        "PASSED": 6,
+        "TESTS_FAILED": 4
+      }
+    },
+    "r4-lr2e-4-pt1-e1-fold2": {
+      "set": "r4-lr2e-4-pt1",
+      "epoch": 1,
+      "fold": 2,
+      "tasks": 10,
+      "firstPass": 4,
+      "firstOutcomes": {
+        "PASSED": 4,
+        "TESTS_FAILED": 6
+      }
+    },
+    "r4-lr2e-4-pt1-e2-fold2": {
+      "set": "r4-lr2e-4-pt1",
+      "epoch": 2,
+      "fold": 2,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r4-lr2e-4-pt1-e3-fold2": {
+      "set": "r4-lr2e-4-pt1",
+      "epoch": 3,
+      "fold": 2,
+      "tasks": 10,
+      "firstPass": 5,
+      "firstOutcomes": {
+        "PASSED": 5,
+        "TESTS_FAILED": 5
+      }
+    },
+    "r4-lr2e-4-pt1-e1-fold3": {
+      "set": "r4-lr2e-4-pt1",
+      "epoch": 1,
+      "fold": 3,
+      "tasks": 10,
+      "firstPass": 6,
+      "firstOutcomes": {
+        "PASSED": 6,
+        "RULE_VIOLATION": 2,
+        "TESTS_FAILED": 2
+      }
+    },
+    "r4-lr2e-4-pt1-e2-fold3": {
+      "set": "r4-lr2e-4-pt1",
+      "epoch": 2,
+      "fold": 3,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "RULE_VIOLATION": 2,
+        "TESTS_FAILED": 1
+      }
+    },
+    "r4-lr2e-4-pt1-e3-fold3": {
+      "set": "r4-lr2e-4-pt1",
+      "epoch": 3,
+      "fold": 3,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 2
+      }
+    },
+    "r4-lr2e-4-pt1-e1-fold4": {
+      "set": "r4-lr2e-4-pt1",
+      "epoch": 1,
+      "fold": 4,
+      "tasks": 10,
+      "firstPass": 6,
+      "firstOutcomes": {
+        "PASSED": 6,
+        "TESTS_FAILED": 4
+      }
+    },
+    "r4-lr2e-4-pt1-e2-fold4": {
+      "set": "r4-lr2e-4-pt1",
+      "epoch": 2,
+      "fold": 4,
+      "tasks": 10,
+      "firstPass": 8,
+      "firstOutcomes": {
+        "PASSED": 8,
+        "TESTS_FAILED": 2
+      }
+    },
+    "r4-lr2e-4-pt1-e3-fold4": {
+      "set": "r4-lr2e-4-pt1",
+      "epoch": 3,
+      "fold": 4,
+      "tasks": 10,
+      "firstPass": 9,
+      "firstOutcomes": {
+        "PASSED": 9,
+        "TESTS_FAILED": 1
+      }
+    },
+    "r4-lr2e-4-pt3-e1-fold0": {
+      "set": "r4-lr2e-4-pt3",
+      "epoch": 1,
+      "fold": 0,
+      "tasks": 10,
+      "firstPass": 6,
+      "firstOutcomes": {
+        "COMPILE_ERROR": 1,
+        "PASSED": 6,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r4-lr2e-4-pt3-e2-fold0": {
+      "set": "r4-lr2e-4-pt3",
+      "epoch": 2,
+      "fold": 0,
+      "tasks": 10,
+      "firstPass": 8,
+      "firstOutcomes": {
+        "PASSED": 8,
+        "TESTS_FAILED": 2
+      }
+    },
+    "r4-lr2e-4-pt3-e3-fold0": {
+      "set": "r4-lr2e-4-pt3",
+      "epoch": 3,
+      "fold": 0,
+      "tasks": 10,
+      "firstPass": 9,
+      "firstOutcomes": {
+        "PASSED": 9,
+        "TESTS_FAILED": 1
+      }
+    },
+    "r4-lr2e-4-pt3-e1-fold1": {
+      "set": "r4-lr2e-4-pt3",
+      "epoch": 1,
+      "fold": 1,
+      "tasks": 10,
+      "firstPass": 5,
+      "firstOutcomes": {
+        "PASSED": 5,
+        "TESTS_FAILED": 5
+      }
+    },
+    "r4-lr2e-4-pt3-e2-fold1": {
+      "set": "r4-lr2e-4-pt3",
+      "epoch": 2,
+      "fold": 1,
+      "tasks": 10,
+      "firstPass": 5,
+      "firstOutcomes": {
+        "PASSED": 5,
+        "TESTS_FAILED": 5
+      }
+    },
+    "r4-lr2e-4-pt3-e3-fold1": {
+      "set": "r4-lr2e-4-pt3",
+      "epoch": 3,
+      "fold": 1,
+      "tasks": 10,
+      "firstPass": 5,
+      "firstOutcomes": {
+        "PASSED": 5,
+        "TESTS_FAILED": 5
+      }
+    },
+    "r4-lr2e-4-pt3-e1-fold2": {
+      "set": "r4-lr2e-4-pt3",
+      "epoch": 1,
+      "fold": 2,
+      "tasks": 10,
+      "firstPass": 6,
+      "firstOutcomes": {
+        "PASSED": 6,
+        "TESTS_FAILED": 4
+      }
+    },
+    "r4-lr2e-4-pt3-e2-fold2": {
+      "set": "r4-lr2e-4-pt3",
+      "epoch": 2,
+      "fold": 2,
+      "tasks": 10,
+      "firstPass": 5,
+      "firstOutcomes": {
+        "PASSED": 5,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 4
+      }
+    },
+    "r4-lr2e-4-pt3-e3-fold2": {
+      "set": "r4-lr2e-4-pt3",
+      "epoch": 3,
+      "fold": 2,
+      "tasks": 10,
+      "firstPass": 5,
+      "firstOutcomes": {
+        "COMPILE_ERROR": 1,
+        "PASSED": 5,
+        "TESTS_FAILED": 4
+      }
+    },
+    "r4-lr2e-4-pt3-e1-fold3": {
+      "set": "r4-lr2e-4-pt3",
+      "epoch": 1,
+      "fold": 3,
+      "tasks": 10,
+      "firstPass": 8,
+      "firstOutcomes": {
+        "PASSED": 8,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 1
+      }
+    },
+    "r4-lr2e-4-pt3-e2-fold3": {
+      "set": "r4-lr2e-4-pt3",
+      "epoch": 2,
+      "fold": 3,
+      "tasks": 10,
+      "firstPass": 8,
+      "firstOutcomes": {
+        "PASSED": 8,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 1
+      }
+    },
+    "r4-lr2e-4-pt3-e3-fold3": {
+      "set": "r4-lr2e-4-pt3",
+      "epoch": 3,
+      "fold": 3,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 2
+      }
+    },
+    "r4-lr2e-4-pt3-e1-fold4": {
+      "set": "r4-lr2e-4-pt3",
+      "epoch": 1,
+      "fold": 4,
+      "tasks": 10,
+      "firstPass": 9,
+      "firstOutcomes": {
+        "PASSED": 9,
+        "TESTS_FAILED": 1
+      }
+    },
+    "r4-lr2e-4-pt3-e2-fold4": {
+      "set": "r4-lr2e-4-pt3",
+      "epoch": 2,
+      "fold": 4,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r4-lr2e-4-pt3-e3-fold4": {
+      "set": "r4-lr2e-4-pt3",
+      "epoch": 3,
+      "fold": 4,
+      "tasks": 10,
+      "firstPass": 6,
+      "firstOutcomes": {
+        "PASSED": 6,
+        "TESTS_FAILED": 4
+      }
+    },
+    "r4-lr5e-5-pt3-e1-fold0": {
+      "set": "r4-lr5e-5-pt3",
+      "epoch": 1,
+      "fold": 0,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r4-lr5e-5-pt3-e2-fold0": {
+      "set": "r4-lr5e-5-pt3",
+      "epoch": 2,
+      "fold": 0,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r4-lr5e-5-pt3-e3-fold0": {
+      "set": "r4-lr5e-5-pt3",
+      "epoch": 3,
+      "fold": 0,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r4-lr5e-5-pt3-e1-fold1": {
+      "set": "r4-lr5e-5-pt3",
+      "epoch": 1,
+      "fold": 1,
+      "tasks": 10,
+      "firstPass": 5,
+      "firstOutcomes": {
+        "PASSED": 5,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 4
+      }
+    },
+    "r4-lr5e-5-pt3-e2-fold1": {
+      "set": "r4-lr5e-5-pt3",
+      "epoch": 2,
+      "fold": 1,
+      "tasks": 10,
+      "firstPass": 8,
+      "firstOutcomes": {
+        "PASSED": 8,
+        "TESTS_FAILED": 2
+      }
+    },
+    "r4-lr5e-5-pt3-e3-fold1": {
+      "set": "r4-lr5e-5-pt3",
+      "epoch": 3,
+      "fold": 1,
+      "tasks": 10,
+      "firstPass": 6,
+      "firstOutcomes": {
+        "PASSED": 6,
+        "TESTS_FAILED": 4
+      }
+    },
+    "r4-lr5e-5-pt3-e1-fold2": {
+      "set": "r4-lr5e-5-pt3",
+      "epoch": 1,
+      "fold": 2,
+      "tasks": 10,
+      "firstPass": 6,
+      "firstOutcomes": {
+        "FORMAT_ERROR": 1,
+        "PASSED": 6,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r4-lr5e-5-pt3-e2-fold2": {
+      "set": "r4-lr5e-5-pt3",
+      "epoch": 2,
+      "fold": 2,
+      "tasks": 10,
+      "firstPass": 5,
+      "firstOutcomes": {
+        "PASSED": 5,
+        "TESTS_FAILED": 5
+      }
+    },
+    "r4-lr5e-5-pt3-e3-fold2": {
+      "set": "r4-lr5e-5-pt3",
+      "epoch": 3,
+      "fold": 2,
+      "tasks": 10,
+      "firstPass": 6,
+      "firstOutcomes": {
+        "PASSED": 6,
+        "TESTS_FAILED": 4
+      }
+    },
+    "r64-lr2e-4-pt3-e1-fold0": {
+      "set": "r64-lr2e-4-pt3",
+      "epoch": 1,
+      "fold": 0,
+      "tasks": 10,
+      "firstPass": 5,
+      "firstOutcomes": {
+        "PASSED": 5,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 4
+      }
+    },
+    "r64-lr2e-4-pt3-e2-fold0": {
+      "set": "r64-lr2e-4-pt3",
+      "epoch": 2,
+      "fold": 0,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r64-lr2e-4-pt3-e3-fold0": {
+      "set": "r64-lr2e-4-pt3",
+      "epoch": 3,
+      "fold": 0,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r64-lr2e-4-pt3-e1-fold1": {
+      "set": "r64-lr2e-4-pt3",
+      "epoch": 1,
+      "fold": 1,
+      "tasks": 10,
+      "firstPass": 3,
+      "firstOutcomes": {
+        "COMPILE_ERROR": 1,
+        "PASSED": 3,
+        "TESTS_FAILED": 6
+      }
+    },
+    "r64-lr2e-4-pt3-e2-fold1": {
+      "set": "r64-lr2e-4-pt3",
+      "epoch": 2,
+      "fold": 1,
+      "tasks": 10,
+      "firstPass": 5,
+      "firstOutcomes": {
+        "PASSED": 5,
+        "TESTS_FAILED": 5
+      }
+    },
+    "r64-lr2e-4-pt3-e3-fold1": {
+      "set": "r64-lr2e-4-pt3",
+      "epoch": 3,
+      "fold": 1,
+      "tasks": 10,
+      "firstPass": 4,
+      "firstOutcomes": {
+        "PASSED": 4,
+        "TESTS_FAILED": 6
+      }
+    },
+    "r64-lr2e-4-pt3-e1-fold2": {
+      "set": "r64-lr2e-4-pt3",
+      "epoch": 1,
+      "fold": 2,
+      "tasks": 10,
+      "firstPass": 6,
+      "firstOutcomes": {
+        "PASSED": 6,
+        "TESTS_FAILED": 4
+      }
+    },
+    "r64-lr2e-4-pt3-e2-fold2": {
+      "set": "r64-lr2e-4-pt3",
+      "epoch": 2,
+      "fold": 2,
+      "tasks": 10,
+      "firstPass": 5,
+      "firstOutcomes": {
+        "FORMAT_ERROR": 1,
+        "PASSED": 5,
+        "TESTS_FAILED": 4
+      }
+    },
+    "r64-lr2e-4-pt3-e3-fold2": {
+      "set": "r64-lr2e-4-pt3",
+      "epoch": 3,
+      "fold": 2,
+      "tasks": 10,
+      "firstPass": 5,
+      "firstOutcomes": {
+        "COMPILE_ERROR": 1,
+        "PASSED": 5,
+        "TESTS_FAILED": 4
+      }
+    },
+    "r64-lr2e-4-pt3-e1-fold3": {
+      "set": "r64-lr2e-4-pt3",
+      "epoch": 1,
+      "fold": 3,
+      "tasks": 10,
+      "firstPass": 8,
+      "firstOutcomes": {
+        "PASSED": 8,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 1
+      }
+    },
+    "r64-lr2e-4-pt3-e2-fold3": {
+      "set": "r64-lr2e-4-pt3",
+      "epoch": 2,
+      "fold": 3,
+      "tasks": 10,
+      "firstPass": 7,
+      "firstOutcomes": {
+        "PASSED": 7,
+        "TESTS_FAILED": 3
+      }
+    },
+    "r64-lr2e-4-pt3-e3-fold3": {
+      "set": "r64-lr2e-4-pt3",
+      "epoch": 3,
+      "fold": 3,
+      "tasks": 10,
+      "firstPass": 8,
+      "firstOutcomes": {
+        "PASSED": 8,
+        "TESTS_FAILED": 2
+      }
+    },
+    "r64-lr2e-4-pt3-e1-fold4": {
+      "set": "r64-lr2e-4-pt3",
+      "epoch": 1,
+      "fold": 4,
+      "tasks": 10,
+      "firstPass": 5,
+      "firstOutcomes": {
+        "PASSED": 5,
+        "TESTS_FAILED": 5
+      }
+    },
+    "r64-lr2e-4-pt3-e2-fold4": {
+      "set": "r64-lr2e-4-pt3",
+      "epoch": 2,
+      "fold": 4,
+      "tasks": 10,
+      "firstPass": 2,
+      "firstOutcomes": {
+        "COMPILE_ERROR": 3,
+        "PASSED": 2,
+        "TESTS_FAILED": 5
+      }
+    },
+    "r64-lr2e-4-pt3-e3-fold4": {
+      "set": "r64-lr2e-4-pt3",
+      "epoch": 3,
+      "fold": 4,
+      "tasks": 10,
+      "firstPass": 5,
+      "firstOutcomes": {
+        "PASSED": 5,
+        "TESTS_FAILED": 5
+      }
+    }
+  },
+  "failures": []
+}
