@@ -1,0 +1,2 @@
+prepare.sh text eol=lf
+files.sha256 text eol=lf

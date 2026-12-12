@@ -1,0 +1,6 @@
+payload.tar.gz
+payload-*.tmp
+results.tar.gz
+session-*.json
+tests.log
+__pycache__/
