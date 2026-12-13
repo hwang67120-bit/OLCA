@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OLCA · 테스트 모니터</title>
+<link rel="stylesheet" href="style.css">
+<header><strong><i>⌘</i> OLCA</strong><span>테스트 모니터</span><small>개발자 전용</small>
+ <div id="connection" role="status">연결 대기</div><button id="hide">코드 가리기</button></header>
+<main>
+ <section class="headline"><div><div id="meta">실행기 연결 중</div><h1 id="task">테스트 준비 중</h1></div>
+ <div class="stats"><span id="count">0 / 0</span><progress id="progress" max="1" value="0"></progress>
+ <div id="totals">이번 세션 · 완료 0</div></div></section>
+ <div class="grid">
+ <section class="editor"><div class="bar"><b id="filename">모델 응답</b><span id="phase">대기</span><button id="follow">최신 따라가기</button></div>
+ <nav id="tabs" aria-label="응답 시도"></nav>
+ <div id="scroll"><pre id="numbers" aria-hidden="true"></pre><pre id="code"></pre></div>
+ <div class="bar foot"><span id="size"></span><span id="source">생성된 원문 · 실행 전</span></div></section>
+ <section class="trace"><div class="bar"><b>진행 기록</b><span id="elapsed"></span></div>
+ <div id="timeline"></div><div id="verdict" role="status">첫 요청을 기다리는 중입니다.</div></section>
+ </div>
+ <div class="history"><b>최근 실행</b><select id="history" aria-label="실행 선택"><option>대기 중</option></select><span id="runid"></span></div>
+ <footer id="note">이 화면은 읽기 전용입니다. 화면을 닫아도 테스트는 계속됩니다.</footer>
+</main>
+<script src="app.js"></script>
+</html>

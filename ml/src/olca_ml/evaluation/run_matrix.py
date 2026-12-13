@@ -30,6 +30,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 from pathlib import Path
@@ -43,6 +44,8 @@ CELL = {"PASS_FIRST_TRY": "1차 통과", "PASS_AFTER_FIX": "수정 후 통과", 
 
 def parse_arguments():
     parser = argparse.ArgumentParser(description="코딩 과제 실험 실행과 집계")
+    parser.add_argument("--dev-events", action="store_true",
+                        help="개발자 화면 전용. 표준 출력에 생성 중인 답안과 판정 이벤트를 보냅니다.")
     parser.add_argument("--out", required=True, help="결과 폴더 (예: experiments/first)")
     parser.add_argument("--models", default="", help="쉼표로 구분한 Ollama 모델 이름")
     parser.add_argument("--tasks", default="", help="쉼표로 구분한 과제 id. 비우면 전체")
@@ -231,6 +234,37 @@ def response_signals(run_directory):
             "numCtxSpecified": sum(1 for request in requests if isinstance(request, dict) and request.get("numCtxSpecified"))}
 
 
+def emit_live(kind, **fields):
+    print("@live " + json.dumps(dict(type=kind, **fields), ensure_ascii=False), flush=True)
+
+
+def run_live(command, timeout):
+    """CLI의 이벤트만 즉시 전달한다. 기존 결과 JSON과 오류는 별도로 수집한다."""
+    output, errors = [], []
+
+    def forward(pipe):
+        for line in pipe:
+            if line.startswith(b"@live "):
+                print(line.decode("utf-8"), end="", flush=True)
+            elif line.startswith(b"{"):
+                output.append(line)
+
+    with subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc:
+        readers = [threading.Thread(target=forward, args=(proc.stdout,)),
+                   threading.Thread(target=lambda: errors.append(proc.stderr.read()))]
+        for reader in readers:
+            reader.start()
+        try:
+            proc.wait(timeout=timeout)
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait()
+            for reader in readers:
+                reader.join()
+    return subprocess.CompletedProcess(command, proc.returncode, b"".join(output), b"".join(errors))
+
+
 def run_one(args, class_path, model, evidence, task, seed, runs_dir, fixed, self_check):
     command = ["java", "-cp", class_path, "com.example.olca.coding.cli.CodingRunCli", "--task", task,
                "--model", model, "--seed", str(seed), "--ollama-url", args.ollama_url,
@@ -257,8 +291,11 @@ def run_one(args, class_path, model, evidence, task, seed, runs_dir, fixed, self
               "selfCheck": self_check or False, "freshModel": bool(args.fresh_model)}
     started = time.time()
     try:
-        done = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                              timeout=args.run_timeout)
+        if getattr(args, "dev_events", False):
+            done = run_live(command + ["--dev-events"], args.run_timeout)
+        else:
+            done = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                  timeout=args.run_timeout)
         lines = [line for line in done.stdout.decode("utf-8", errors="replace").splitlines() if line.startswith("{")]
         if done.returncode != 0 or not lines:
             raise RuntimeError(done.stderr.decode("utf-8", errors="replace").strip()[-500:] or "결과가 없습니다.")
@@ -267,6 +304,15 @@ def run_one(args, class_path, model, evidence, task, seed, runs_dir, fixed, self
         record.update(status="RUN_ERROR", detail=str(error))
     else:
         attempts = result.get("attempts") or []
+        if getattr(args, "dev_events", False):
+            for item in attempts:
+                folder = Path(result["runDirectory"]) / item["directory"]
+                try:
+                    files = sorted(p.name for p in folder.iterdir() if p.suffix in (".java", ".py") and p.is_file())
+                except OSError:
+                    files = None
+                emit_live("verdict", files=files, **{key: item.get(key) for key in (
+                    "attempt", "outcome", "detail", "publicFailed", "holdoutFailed", "repeatedPreviousAnswer")})
         first = attempts[0] if attempts else {}
         record.update(
             status=result["status"], runId=result["runId"], detail=result.get("detail"),
@@ -847,9 +893,15 @@ def main():
         print("실행할 조건 %d개 (이미 끝난 %d개는 건너뜀)" % (len(todo), len(work) - len(todo)), file=sys.stderr)
         with runs_file.open("a", encoding="utf-8") as handle:
             for number, (model, evidence, task, seed, self_check) in enumerate(todo, 1):
+                if args.dev_events:
+                    emit_live("start", number=number, total=len(todo), model=model, task=task, seed=seed,
+                              flow=self_check or "off", temperature=args.temperature or 0, evidence=evidence)
                 record = run_one(args, class_path, model, evidence, task, seed, out / "coding-runs", fixed, self_check)
                 handle.write(json.dumps(record, ensure_ascii=False) + "\n")
                 handle.flush()
+                if args.dev_events:
+                    emit_live("finish", status=record["status"], seconds=record["seconds"],
+                              error=record.get("detail") if record["status"] == "RUN_ERROR" else None)
                 print("[%d/%d] %s · %s · 시드 %d · %s → %s (%.0f초)" % (
                     number, len(todo), variant(model, self_check), task, seed, "근거 있음" if evidence else "근거 없음",
                     path(record), record["seconds"]), file=sys.stderr)

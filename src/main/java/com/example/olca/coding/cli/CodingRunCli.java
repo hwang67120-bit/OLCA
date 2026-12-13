@@ -58,6 +58,7 @@ public final class CodingRunCli {
               --tasks-dir, --runs-dir, --evidence-dir <폴더>
                                       기본: <루트>/coding-tasks, coding-runs, coding-evidence
               --quiet                 진행 상황을 내지 않음
+              --dev-events            개발자 전용. 표준 출력에 답안 스트림과 진행 이벤트 추가
             """;
 
     private CodingRunCli() {
@@ -76,7 +77,7 @@ public final class CodingRunCli {
             for (int index = 0; index < args.length; index++) {
                 String name = args[index];
                 switch (name) {
-                    case "--no-evidence", "--quiet", "--self-check", "--fresh-model" -> options.put(name, "true");
+                    case "--no-evidence", "--quiet", "--self-check", "--fresh-model", "--dev-events" -> options.put(name, "true");
                     case "--task", "--model", "--seed", "--temperature", "--self-check-fixes", "--self-check-mode", "--fix-from", "--retries", "--candidates", "--ollama-url", "--runtime", "--policy-version", "--inject-1", "--inject-2", "--root",
                          "--tasks-dir", "--runs-dir", "--evidence-dir" -> {
                         if (++index >= args.length) {
@@ -190,8 +191,15 @@ public final class CodingRunCli {
             RunProgressListener listener = options.containsKey("--quiet") ? RunProgressListener.NONE
                     : (runId, taskId, phase, attempt, message) ->
                     err.println("[" + phase + (attempt > 0 ? " " + attempt + "차" : "") + "] " + message);
-            CodingRunResult result = runner.run(options.get("--task"), provider, listener);
             ObjectMapper mapper = new ObjectMapper();
+            if (options.containsKey("--dev-events")) {
+                ollama.onAnswerChunk((attempt, text) -> out.println("@live " + mapper.writeValueAsString(
+                        Map.of("type", "chunk", "attempt", attempt, "text", text))));
+                listener = (id, task, phase, attempt, message) -> out.println("@live " + mapper.writeValueAsString(
+                        Map.of("type", "phase", "runId", id, "phase", phase, "attempt", attempt,
+                                "message", message == null ? "" : message)));
+            }
+            CodingRunResult result = runner.run(options.get("--task"), provider, listener);
             // 설정이 아니라 실제로 나간 요청의 옵션을 남긴다. 주입 답안만 쓴 실행이면 목록이 비어 있다.
             Files.writeString(Path.of(result.runDirectory(), "model-requests.json"),
                     mapper.writerWithDefaultPrettyPrinter().writeValueAsString(Map.of(
