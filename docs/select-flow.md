@@ -45,3 +45,6 @@ python3 ml/run.py evaluation.run_matrix --self-check select3,retry2 --temperatur
 집계: `ml/run.py analysis.select_flow_report`
 
 못 푼 과제가 막힌 곳: `ml/run.py analysis.unsolved_tasks` (모든 시드에서 통과가 0인 모델·과제를 "값이 틀림", "실행된 답 없음", "섞임"으로 나눈다)
+
+
+사례를 돌지 못한 답의 사유: `ml/run.py analysis.blocked_reasons` (형식 오류·규칙 위반의 종류와 막힌 연산의 이름을 센다. 시도 기록 `coding-runs/<runId>/result.json`을 읽고, 기록의 글과 답안은 옮기지 않는다)
