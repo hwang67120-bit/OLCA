@@ -1,0 +1,341 @@
+{
+  "conditions": [
+    {
+      "model": "qwen2.5:3b · 재시도 2회",
+      "evidence": false,
+      "all": {
+        "runs": 2,
+        "judged": 2,
+        "firstTryPass": 1,
+        "passAfterFix": 0,
+        "finalPass": 1,
+        "failAfterRetry": 1,
+        "formatViolation": 0,
+        "operationViolation": 0,
+        "hardcodingSuspected": 0,
+        "repeatedAnswer": 1,
+        "withEvidence": 0,
+        "formatErrorSeen": 0,
+        "testsRan": 2,
+        "operationBlockedSeen": 0,
+        "notCounted": 0
+      },
+      "paths": {
+        "1차 통과": 1,
+        "형식 오류 후 통과": 0,
+        "고쳐서 통과": 0,
+        "같은 본문 반복 후 실패": 1,
+        "고쳤지만 실패": 0,
+        "형식 오류 후 실패": 0,
+        "형식 오류만 반복": 0,
+        "규칙 위반": 0,
+        "연산 제한 위반": 0,
+        "공개 사례만 통과": 0
+      },
+      "java": {
+        "runs": 1,
+        "judged": 1,
+        "firstTryPass": 1,
+        "passAfterFix": 0,
+        "finalPass": 1,
+        "failAfterRetry": 0,
+        "formatViolation": 0,
+        "operationViolation": 0,
+        "hardcodingSuspected": 0,
+        "repeatedAnswer": 0,
+        "withEvidence": 0,
+        "formatErrorSeen": 0,
+        "testsRan": 1,
+        "operationBlockedSeen": 0,
+        "notCounted": 0
+      },
+      "python": {
+        "runs": 1,
+        "judged": 1,
+        "firstTryPass": 0,
+        "passAfterFix": 0,
+        "finalPass": 0,
+        "failAfterRetry": 1,
+        "formatViolation": 0,
+        "operationViolation": 0,
+        "hardcodingSuspected": 0,
+        "repeatedAnswer": 1,
+        "withEvidence": 0,
+        "formatErrorSeen": 0,
+        "testsRan": 1,
+        "operationBlockedSeen": 0,
+        "notCounted": 0
+      }
+    },
+    {
+      "model": "qwen2.5:3b · 후보 3개",
+      "evidence": false,
+      "all": {
+        "runs": 2,
+        "judged": 2,
+        "firstTryPass": 1,
+        "passAfterFix": 0,
+        "finalPass": 1,
+        "failAfterRetry": 1,
+        "formatViolation": 0,
+        "operationViolation": 0,
+        "hardcodingSuspected": 0,
+        "repeatedAnswer": 0,
+        "withEvidence": 0,
+        "formatErrorSeen": 0,
+        "testsRan": 2,
+        "operationBlockedSeen": 0,
+        "notCounted": 0
+      },
+      "paths": {
+        "1차 통과": 1,
+        "형식 오류 후 통과": 0,
+        "고쳐서 통과": 0,
+        "같은 본문 반복 후 실패": 0,
+        "고쳤지만 실패": 0,
+        "형식 오류 후 실패": 0,
+        "형식 오류만 반복": 0,
+        "규칙 위반": 0,
+        "연산 제한 위반": 0,
+        "공개 사례만 통과": 0
+      },
+      "java": {
+        "runs": 1,
+        "judged": 1,
+        "firstTryPass": 1,
+        "passAfterFix": 0,
+        "finalPass": 1,
+        "failAfterRetry": 0,
+        "formatViolation": 0,
+        "operationViolation": 0,
+        "hardcodingSuspected": 0,
+        "repeatedAnswer": 0,
+        "withEvidence": 0,
+        "formatErrorSeen": 0,
+        "testsRan": 1,
+        "operationBlockedSeen": 0,
+        "notCounted": 0
+      },
+      "python": {
+        "runs": 1,
+        "judged": 1,
+        "firstTryPass": 0,
+        "passAfterFix": 0,
+        "finalPass": 0,
+        "failAfterRetry": 1,
+        "formatViolation": 0,
+        "operationViolation": 0,
+        "hardcodingSuspected": 0,
+        "repeatedAnswer": 0,
+        "withEvidence": 0,
+        "formatErrorSeen": 0,
+        "testsRan": 1,
+        "operationBlockedSeen": 0,
+        "notCounted": 0
+      }
+    }
+  ],
+  "tasks": [
+    "java-is-sorted",
+    "python-rotate-left"
+  ],
+  "pairs": [],
+  "seeds": [
+    {
+      "model": "qwen2.5:3b · 재시도 2회",
+      "evidence": false,
+      "seed": "201",
+      "runs": 2,
+      "judged": 2,
+      "firstTryPass": 1,
+      "passAfterFix": 0,
+      "finalPass": 1,
+      "failAfterRetry": 1,
+      "formatViolation": 0,
+      "operationViolation": 0,
+      "hardcodingSuspected": 0,
+      "repeatedAnswer": 1,
+      "withEvidence": 0,
+      "formatErrorSeen": 0,
+      "testsRan": 2,
+      "operationBlockedSeen": 0,
+      "notCounted": 0
+    },
+    {
+      "model": "qwen2.5:3b · 후보 3개",
+      "evidence": false,
+      "seed": "201",
+      "runs": 2,
+      "judged": 2,
+      "firstTryPass": 1,
+      "passAfterFix": 0,
+      "finalPass": 1,
+      "failAfterRetry": 1,
+      "formatViolation": 0,
+      "operationViolation": 0,
+      "hardcodingSuspected": 0,
+      "repeatedAnswer": 0,
+      "withEvidence": 0,
+      "formatErrorSeen": 0,
+      "testsRan": 2,
+      "operationBlockedSeen": 0,
+      "notCounted": 0
+    }
+  ],
+  "taskPairs": [],
+  "setup": {
+    "commits": [
+      "6a325228dbf201b32c0ed34deb1ebe538d3b2293"
+    ],
+    "modelDigests": [
+      "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+    ],
+    "digestsByModel": {
+      "qwen2.5:3b": [
+        "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+      ]
+    },
+    "flowChanged": [],
+    "flowUnknown": 0,
+    "responseSignals": {
+      "requests": 8,
+      "answered": 8,
+      "doneReasonProvided": 8,
+      "cutByLength": 0,
+      "emptyContent": 0,
+      "numCtxSpecified": 0
+    },
+    "runsWithoutResponseSignals": 0,
+    "runsWithoutDigest": 0,
+    "runsWithoutCommit": 0,
+    "seeds": [
+      "201"
+    ],
+    "runtimes": [
+      "docker"
+    ],
+    "temperatures": [
+      0.8
+    ],
+    "judgeImages": [
+      "sha256:036bd01927602685c2da0fe96b19cca1ce6c7bb7eb8a73587f93bb83d1c8cd61",
+      "sha256:78ba8af9f58c50ce1a1ecaffdc580e587db3642deaae081d12fc65fbbe521f66",
+      "sha256:a666dc3a0ea7302aa71d898c4ecc39aa39d9f903033d209a7e6bb117b9af7d0d",
+      "sha256:448eaad482832eabcbeca89530ace636ee3d26b9651ff708b58ecc8a4ff11d8c"
+    ],
+    "seedMismatches": 1
+  },
+  "completion": {
+    "planSource": "실행할 때 기록한 예상 실행 목록",
+    "runs": 4,
+    "recordedLines": 4,
+    "judged": 4,
+    "excluded": 0,
+    "excludedRuns": [],
+    "duplicates": [],
+    "planned": 4,
+    "completed": 4,
+    "plannedExcluded": 0,
+    "missing": 0,
+    "missingRuns": [],
+    "unplanned": 0,
+    "unplannedRuns": []
+  },
+  "languages": [
+    {
+      "model": "qwen2.5:3b · 재시도 2회",
+      "evidence": false,
+      "language": "java",
+      "judged": 1,
+      "finalPass": 1,
+      "ruleViolations": 0,
+      "judgedWithoutViolations": 1,
+      "failures": {
+        "컴파일 오류": 0,
+        "실행 중단(시간 초과·비정상 종료)": 0,
+        "사례 실패(값 불일치·사례 안의 예외)": 0,
+        "형식": 0,
+        "연산 제한": 0,
+        "확인 불가": 0
+      }
+    },
+    {
+      "model": "qwen2.5:3b · 재시도 2회",
+      "evidence": false,
+      "language": "python",
+      "judged": 1,
+      "finalPass": 0,
+      "ruleViolations": 0,
+      "judgedWithoutViolations": 1,
+      "failures": {
+        "컴파일 오류": 0,
+        "실행 중단(시간 초과·비정상 종료)": 0,
+        "사례 실패(값 불일치·사례 안의 예외)": 1,
+        "형식": 0,
+        "연산 제한": 0,
+        "확인 불가": 0
+      }
+    },
+    {
+      "model": "qwen2.5:3b · 후보 3개",
+      "evidence": false,
+      "language": "java",
+      "judged": 1,
+      "finalPass": 1,
+      "ruleViolations": 0,
+      "judgedWithoutViolations": 1,
+      "failures": {
+        "컴파일 오류": 0,
+        "실행 중단(시간 초과·비정상 종료)": 0,
+        "사례 실패(값 불일치·사례 안의 예외)": 0,
+        "형식": 0,
+        "연산 제한": 0,
+        "확인 불가": 0
+      }
+    },
+    {
+      "model": "qwen2.5:3b · 후보 3개",
+      "evidence": false,
+      "language": "python",
+      "judged": 1,
+      "finalPass": 0,
+      "ruleViolations": 0,
+      "judgedWithoutViolations": 1,
+      "failures": {
+        "컴파일 오류": 0,
+        "실행 중단(시간 초과·비정상 종료)": 0,
+        "사례 실패(값 불일치·사례 안의 예외)": 1,
+        "형식": 0,
+        "연산 제한": 0,
+        "확인 불가": 0
+      }
+    }
+  ],
+  "selfCheckPairs": [
+    {
+      "model": "qwen2.5:3b · 후보 3개",
+      "against": "qwen2.5:3b · 재시도 2회",
+      "evidence": false,
+      "pairs": 2,
+      "sides": {
+        "onlyConditionRecorded": 0,
+        "onlyReferenceRecorded": 0,
+        "bothRecordedButExcluded": []
+      },
+      "firstTry": {
+        "both": 1,
+        "onlyWith": 0,
+        "onlyWithout": 0,
+        "neither": 1
+      },
+      "final": {
+        "both": 1,
+        "onlyWith": 0,
+        "onlyWithout": 0,
+        "neither": 1
+      },
+      "gained": [],
+      "lost": []
+    }
+  ]
+}
