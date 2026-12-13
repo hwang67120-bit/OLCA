@@ -1,0 +1,1152 @@
+{
+  "folders": [
+    "experiments/reason-first/qwen2.5-3b",
+    "experiments/reason-first/gemma2-2b",
+    "experiments/reason-first/llama3.2-3b"
+  ],
+  "flow": "plan-select3",
+  "runs": 450,
+  "models": [
+    "gemma2:2b",
+    "llama3.2:3b",
+    "qwen2.5:3b"
+  ],
+  "seeds": [
+    "201",
+    "211",
+    "221"
+  ],
+  "unsolvedByModel": {
+    "gemma2:2b": {
+      "값이 틀림": 11
+    },
+    "llama3.2:3b": {
+      "값이 틀림": 5,
+      "섞임": 7,
+      "실행된 답 없음": 1
+    },
+    "qwen2.5:3b": {
+      "섞임": 1,
+      "실행된 답 없음": 1
+    }
+  },
+  "unsolvedEverywhere": [],
+  "unsolved": [
+    {
+      "model": "gemma2:2b",
+      "task": "java-insert-position",
+      "runs": 3,
+      "label": "값이 틀림",
+      "endings": {
+        "사례 실패": 3
+      },
+      "candidateOutcomes": {
+        "TESTS_FAILED": 9
+      },
+      "candidates": 9,
+      "firstPublicFailed": [
+        3,
+        3,
+        3
+      ],
+      "lastPublicFailed": [
+        4,
+        3,
+        3
+      ],
+      "repeatedAnswerRuns": 0
+    },
+    {
+      "model": "gemma2:2b",
+      "task": "java-is-palindrome",
+      "runs": 3,
+      "label": "값이 틀림",
+      "endings": {
+        "공개만 통과": 3
+      },
+      "candidateOutcomes": {
+        "TESTS_FAILED": 4
+      },
+      "candidates": 4,
+      "firstPublicFailed": [
+        0,
+        3,
+        0
+      ],
+      "lastPublicFailed": [
+        0,
+        0,
+        0
+      ],
+      "repeatedAnswerRuns": 0
+    },
+    {
+      "model": "gemma2:2b",
+      "task": "java-most-frequent",
+      "runs": 3,
+      "label": "값이 틀림",
+      "endings": {
+        "사례 실패": 3
+      },
+      "candidateOutcomes": {
+        "TESTS_FAILED": 9
+      },
+      "candidates": 9,
+      "firstPublicFailed": [
+        3,
+        3,
+        3
+      ],
+      "lastPublicFailed": [
+        3,
+        3,
+        3
+      ],
+      "repeatedAnswerRuns": 0
+    },
+    {
+      "model": "gemma2:2b",
+      "task": "java-second-largest",
+      "runs": 3,
+      "label": "값이 틀림",
+      "endings": {
+        "사례 실패": 3
+      },
+      "candidateOutcomes": {
+        "TESTS_FAILED": 9
+      },
+      "candidates": 9,
+      "firstPublicFailed": [
+        4,
+        3,
+        3
+      ],
+      "lastPublicFailed": [
+        4,
+        5,
+        5
+      ],
+      "repeatedAnswerRuns": 0
+    },
+    {
+      "model": "gemma2:2b",
+      "task": "java-swap-pairs",
+      "runs": 3,
+      "label": "값이 틀림",
+      "endings": {
+        "사례 실패": 3
+      },
+      "candidateOutcomes": {
+        "TESTS_FAILED": 9
+      },
+      "candidates": 9,
+      "firstPublicFailed": [
+        3,
+        3,
+        3
+      ],
+      "lastPublicFailed": [
+        3,
+        5,
+        3
+      ],
+      "repeatedAnswerRuns": 0
+    },
+    {
+      "model": "gemma2:2b",
+      "task": "python-insert-position",
+      "runs": 3,
+      "label": "값이 틀림",
+      "endings": {
+        "사례 실패": 3
+      },
+      "candidateOutcomes": {
+        "TESTS_FAILED": 9
+      },
+      "candidates": 9,
+      "firstPublicFailed": [
+        3,
+        2,
+        2
+      ],
+      "lastPublicFailed": [
+        3,
+        2,
+        2
+      ],
+      "repeatedAnswerRuns": 0
+    },
+    {
+      "model": "gemma2:2b",
+      "task": "python-max-adjacent-diff",
+      "runs": 3,
+      "label": "값이 틀림",
+      "endings": {
+        "사례 실패": 3
+      },
+      "candidateOutcomes": {
+        "TESTS_FAILED": 9
+      },
+      "candidates": 9,
+      "firstPublicFailed": [
+        1,
+        1,
+        1
+      ],
+      "lastPublicFailed": [
+        1,
+        1,
+        1
+      ],
+      "repeatedAnswerRuns": 3
+    },
+    {
+      "model": "gemma2:2b",
+      "task": "python-rotate-left",
+      "runs": 3,
+      "label": "값이 틀림",
+      "endings": {
+        "사례 실패": 3
+      },
+      "candidateOutcomes": {
+        "TESTS_FAILED": 9
+      },
+      "candidates": 9,
+      "firstPublicFailed": [
+        2,
+        1,
+        2
+      ],
+      "lastPublicFailed": [
+        2,
+        1,
+        2
+      ],
+      "repeatedAnswerRuns": 0
+    },
+    {
+      "model": "gemma2:2b",
+      "task": "python-running-sum",
+      "runs": 3,
+      "label": "값이 틀림",
+      "endings": {
+        "사례 실패": 3
+      },
+      "candidateOutcomes": {
+        "TESTS_FAILED": 9
+      },
+      "candidates": 9,
+      "firstPublicFailed": [
+        5,
+        5,
+        5
+      ],
+      "lastPublicFailed": [
+        5,
+        5,
+        5
+      ],
+      "repeatedAnswerRuns": 1
+    },
+    {
+      "model": "gemma2:2b",
+      "task": "python-smallest-missing-positive",
+      "runs": 3,
+      "label": "값이 틀림",
+      "endings": {
+        "사례 실패": 3
+      },
+      "candidateOutcomes": {
+        "TESTS_FAILED": 9
+      },
+      "candidates": 9,
+      "firstPublicFailed": [
+        2,
+        4,
+        4
+      ],
+      "lastPublicFailed": [
+        3,
+        4,
+        3
+      ],
+      "repeatedAnswerRuns": 1
+    },
+    {
+      "model": "gemma2:2b",
+      "task": "python-swap-pairs",
+      "runs": 3,
+      "label": "값이 틀림",
+      "endings": {
+        "사례 실패": 3
+      },
+      "candidateOutcomes": {
+        "COMPILE_ERROR": 1,
+        "TESTS_FAILED": 8
+      },
+      "candidates": 9,
+      "firstPublicFailed": [
+        null,
+        5,
+        5
+      ],
+      "lastPublicFailed": [
+        4,
+        5,
+        5
+      ],
+      "repeatedAnswerRuns": 0
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-chunk-sums",
+      "runs": 3,
+      "label": "섞임",
+      "endings": {
+        "사례 실패": 1,
+        "한 번도 실행 안 됨": 1,
+        "형식 위반": 1
+      },
+      "candidateOutcomes": {
+        "COMPILE_ERROR": 5,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 1
+      },
+      "candidates": 7,
+      "firstPublicFailed": [
+        5,
+        null,
+        null
+      ],
+      "lastPublicFailed": [
+        null,
+        null,
+        null
+      ],
+      "repeatedAnswerRuns": 0
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-is-palindrome",
+      "runs": 3,
+      "label": "값이 틀림",
+      "endings": {
+        "공개만 통과": 1,
+        "사례 실패": 2
+      },
+      "candidateOutcomes": {
+        "COMPILE_ERROR": 3,
+        "FORMAT_ERROR": 1,
+        "TESTS_FAILED": 3
+      },
+      "candidates": 7,
+      "firstPublicFailed": [
+        5,
+        0,
+        5
+      ],
+      "lastPublicFailed": [
+        null,
+        0,
+        null
+      ],
+      "repeatedAnswerRuns": 0
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-most-frequent",
+      "runs": 3,
+      "label": "실행된 답 없음",
+      "endings": {
+        "연산 제한 위반": 1,
+        "한 번도 실행 안 됨": 1,
+        "형식 위반": 1
+      },
+      "candidateOutcomes": {
+        "COMPILE_ERROR": 3,
+        "RULE_VIOLATION": 2
+      },
+      "candidates": 5,
+      "firstPublicFailed": [
+        null,
+        null,
+        null
+      ],
+      "lastPublicFailed": [
+        null,
+        null,
+        null
+      ],
+      "repeatedAnswerRuns": 0
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-prefix-max",
+      "runs": 3,
+      "label": "값이 틀림",
+      "endings": {
+        "사례 실패": 3
+      },
+      "candidateOutcomes": {
+        "COMPILE_ERROR": 3,
+        "FORMAT_ERROR": 2,
+        "TESTS_FAILED": 4
+      },
+      "candidates": 9,
+      "firstPublicFailed": [
+        4,
+        3,
+        4
+      ],
+      "lastPublicFailed": [
+        null,
+        null,
+        3
+      ],
+      "repeatedAnswerRuns": 0
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-rotate-left",
+      "runs": 3,
+      "label": "섞임",
+      "endings": {
+        "사례 실패": 1,
+        "한 번도 실행 안 됨": 1,
+        "형식 위반": 1
+      },
+      "candidateOutcomes": {
+        "COMPILE_ERROR": 5,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 1
+      },
+      "candidates": 7,
+      "firstPublicFailed": [
+        null,
+        null,
+        null
+      ],
+      "lastPublicFailed": [
+        null,
+        null,
+        null
+      ],
+      "repeatedAnswerRuns": 0
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-swap-pairs",
+      "runs": 3,
+      "label": "섞임",
+      "endings": {
+        "사례 실패": 2,
+        "연산 제한 위반": 1
+      },
+      "candidateOutcomes": {
+        "COMPILE_ERROR": 1,
+        "FORMAT_ERROR": 3,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 2
+      },
+      "candidates": 7,
+      "firstPublicFailed": [
+        null,
+        null,
+        4
+      ],
+      "lastPublicFailed": [
+        5,
+        null,
+        null
+      ],
+      "repeatedAnswerRuns": 0
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-two-sum-indices",
+      "runs": 3,
+      "label": "값이 틀림",
+      "endings": {
+        "공개만 통과": 1,
+        "사례 실패": 2
+      },
+      "candidateOutcomes": {
+        "COMPILE_ERROR": 2,
+        "TESTS_FAILED": 6
+      },
+      "candidates": 8,
+      "firstPublicFailed": [
+        null,
+        3,
+        1
+      ],
+      "lastPublicFailed": [
+        0,
+        null,
+        1
+      ],
+      "repeatedAnswerRuns": 0
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "python-dedupe-first-occurrence",
+      "runs": 3,
+      "label": "섞임",
+      "endings": {
+        "사례 실패": 1,
+        "연산 제한 위반": 2
+      },
+      "candidateOutcomes": {
+        "RULE_VIOLATION": 2,
+        "TESTS_FAILED": 5
+      },
+      "candidates": 7,
+      "firstPublicFailed": [
+        6,
+        3,
+        6
+      ],
+      "lastPublicFailed": [
+        6,
+        null,
+        null
+      ],
+      "repeatedAnswerRuns": 0
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "python-majority-value",
+      "runs": 3,
+      "label": "섞임",
+      "endings": {
+        "사례 실패": 1,
+        "연산 제한 위반": 2
+      },
+      "candidateOutcomes": {
+        "RULE_VIOLATION": 2,
+        "TESTS_FAILED": 3
+      },
+      "candidates": 5,
+      "firstPublicFailed": [
+        1,
+        null,
+        null
+      ],
+      "lastPublicFailed": [
+        3,
+        null,
+        null
+      ],
+      "repeatedAnswerRuns": 0
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "python-most-frequent",
+      "runs": 3,
+      "label": "섞임",
+      "endings": {
+        "연산 제한 위반": 3
+      },
+      "candidateOutcomes": {
+        "FORMAT_ERROR": 1,
+        "RULE_VIOLATION": 3,
+        "TESTS_FAILED": 2
+      },
+      "candidates": 6,
+      "firstPublicFailed": [
+        null,
+        6,
+        5
+      ],
+      "lastPublicFailed": [
+        null,
+        null,
+        null
+      ],
+      "repeatedAnswerRuns": 0
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "python-second-largest",
+      "runs": 3,
+      "label": "값이 틀림",
+      "endings": {
+        "사례 실패": 3
+      },
+      "candidateOutcomes": {
+        "COMPILE_ERROR": 1,
+        "TESTS_FAILED": 8
+      },
+      "candidates": 9,
+      "firstPublicFailed": [
+        5,
+        6,
+        5
+      ],
+      "lastPublicFailed": [
+        5,
+        6,
+        5
+      ],
+      "repeatedAnswerRuns": 0
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "python-two-sum-indices",
+      "runs": 3,
+      "label": "값이 틀림",
+      "endings": {
+        "사례 실패": 3
+      },
+      "candidateOutcomes": {
+        "COMPILE_ERROR": 1,
+        "TESTS_FAILED": 8
+      },
+      "candidates": 9,
+      "firstPublicFailed": [
+        3,
+        6,
+        3
+      ],
+      "lastPublicFailed": [
+        6,
+        6,
+        6
+      ],
+      "repeatedAnswerRuns": 0
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "python-unique-only",
+      "runs": 3,
+      "label": "섞임",
+      "endings": {
+        "사례 실패": 2,
+        "연산 제한 위반": 1
+      },
+      "candidateOutcomes": {
+        "COMPILE_ERROR": 1,
+        "FORMAT_ERROR": 1,
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 5
+      },
+      "candidates": 8,
+      "firstPublicFailed": [
+        6,
+        6,
+        6
+      ],
+      "lastPublicFailed": [
+        6,
+        3,
+        null
+      ],
+      "repeatedAnswerRuns": 0
+    },
+    {
+      "model": "qwen2.5:3b",
+      "task": "java-rotate-left",
+      "runs": 3,
+      "label": "실행된 답 없음",
+      "endings": {
+        "연산 제한 위반": 3
+      },
+      "candidateOutcomes": {
+        "RULE_VIOLATION": 3
+      },
+      "candidates": 3,
+      "firstPublicFailed": [
+        null,
+        null,
+        null
+      ],
+      "lastPublicFailed": [
+        null,
+        null,
+        null
+      ],
+      "repeatedAnswerRuns": 0
+    },
+    {
+      "model": "qwen2.5:3b",
+      "task": "python-smallest-missing-positive",
+      "runs": 3,
+      "label": "섞임",
+      "endings": {
+        "공개만 통과": 1,
+        "사례 실패": 1,
+        "형식 위반": 1
+      },
+      "candidateOutcomes": {
+        "RULE_VIOLATION": 1,
+        "TESTS_FAILED": 7
+      },
+      "candidates": 8,
+      "firstPublicFailed": [
+        1,
+        5,
+        1
+      ],
+      "lastPublicFailed": [
+        3,
+        0,
+        null
+      ],
+      "repeatedAnswerRuns": 0
+    }
+  ],
+  "passes": [
+    {
+      "task": "java-chunk-sums",
+      "gemma2:2b": "3/3",
+      "llama3.2:3b": "0/3",
+      "qwen2.5:3b": "2/3"
+    },
+    {
+      "task": "java-collapse-runs",
+      "gemma2:2b": "3/3",
+      "llama3.2:3b": "1/3",
+      "qwen2.5:3b": "1/3"
+    },
+    {
+      "task": "java-count-distinct",
+      "gemma2:2b": "3/3",
+      "llama3.2:3b": "3/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "java-count-greater",
+      "gemma2:2b": "3/3",
+      "llama3.2:3b": "3/3",
+      "qwen2.5:3b": "2/3"
+    },
+    {
+      "task": "java-dedupe-first-occurrence",
+      "gemma2:2b": "2/3",
+      "llama3.2:3b": "2/3",
+      "qwen2.5:3b": "2/3"
+    },
+    {
+      "task": "java-evens-first",
+      "gemma2:2b": "1/3",
+      "llama3.2:3b": "3/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "java-has-pair-sum",
+      "gemma2:2b": "3/3",
+      "llama3.2:3b": "2/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "java-insert-position",
+      "gemma2:2b": "0/3",
+      "llama3.2:3b": "2/3",
+      "qwen2.5:3b": "2/3"
+    },
+    {
+      "task": "java-is-palindrome",
+      "gemma2:2b": "0/3",
+      "llama3.2:3b": "0/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "java-is-sorted",
+      "gemma2:2b": "3/3",
+      "llama3.2:3b": "1/3",
+      "qwen2.5:3b": "2/3"
+    },
+    {
+      "task": "java-local-peaks",
+      "gemma2:2b": "3/3",
+      "llama3.2:3b": "1/3",
+      "qwen2.5:3b": "2/3"
+    },
+    {
+      "task": "java-longest-run",
+      "gemma2:2b": "3/3",
+      "llama3.2:3b": "2/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "java-majority-value",
+      "gemma2:2b": "3/3",
+      "llama3.2:3b": "1/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "java-max-adjacent-diff",
+      "gemma2:2b": "1/3",
+      "llama3.2:3b": "1/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "java-most-frequent",
+      "gemma2:2b": "0/3",
+      "llama3.2:3b": "0/3",
+      "qwen2.5:3b": "1/3"
+    },
+    {
+      "task": "java-prefix-max",
+      "gemma2:2b": "3/3",
+      "llama3.2:3b": "0/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "java-remove-value",
+      "gemma2:2b": "3/3",
+      "llama3.2:3b": "2/3",
+      "qwen2.5:3b": "2/3"
+    },
+    {
+      "task": "java-rotate-left",
+      "gemma2:2b": "1/3",
+      "llama3.2:3b": "0/3",
+      "qwen2.5:3b": "0/3"
+    },
+    {
+      "task": "java-running-sum",
+      "gemma2:2b": "3/3",
+      "llama3.2:3b": "2/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "java-second-largest",
+      "gemma2:2b": "0/3",
+      "llama3.2:3b": "1/3",
+      "qwen2.5:3b": "2/3"
+    },
+    {
+      "task": "java-smallest-missing-positive",
+      "gemma2:2b": "1/3",
+      "llama3.2:3b": "2/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "java-sum-evens",
+      "gemma2:2b": "3/3",
+      "llama3.2:3b": "2/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "java-swap-pairs",
+      "gemma2:2b": "0/3",
+      "llama3.2:3b": "0/3",
+      "qwen2.5:3b": "1/3"
+    },
+    {
+      "task": "java-two-sum-indices",
+      "gemma2:2b": "3/3",
+      "llama3.2:3b": "0/3",
+      "qwen2.5:3b": "2/3"
+    },
+    {
+      "task": "java-unique-only",
+      "gemma2:2b": "2/3",
+      "llama3.2:3b": "1/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "python-chunk-sums",
+      "gemma2:2b": "3/3",
+      "llama3.2:3b": "3/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "python-collapse-runs",
+      "gemma2:2b": "3/3",
+      "llama3.2:3b": "2/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "python-count-distinct",
+      "gemma2:2b": "3/3",
+      "llama3.2:3b": "3/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "python-count-greater",
+      "gemma2:2b": "3/3",
+      "llama3.2:3b": "3/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "python-dedupe-first-occurrence",
+      "gemma2:2b": "3/3",
+      "llama3.2:3b": "0/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "python-evens-first",
+      "gemma2:2b": "3/3",
+      "llama3.2:3b": "3/3",
+      "qwen2.5:3b": "2/3"
+    },
+    {
+      "task": "python-has-pair-sum",
+      "gemma2:2b": "3/3",
+      "llama3.2:3b": "3/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "python-insert-position",
+      "gemma2:2b": "0/3",
+      "llama3.2:3b": "2/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "python-is-palindrome",
+      "gemma2:2b": "2/3",
+      "llama3.2:3b": "3/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "python-is-sorted",
+      "gemma2:2b": "3/3",
+      "llama3.2:3b": "2/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "python-local-peaks",
+      "gemma2:2b": "1/3",
+      "llama3.2:3b": "2/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "python-longest-run",
+      "gemma2:2b": "3/3",
+      "llama3.2:3b": "2/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "python-majority-value",
+      "gemma2:2b": "3/3",
+      "llama3.2:3b": "0/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "python-max-adjacent-diff",
+      "gemma2:2b": "0/3",
+      "llama3.2:3b": "1/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "python-most-frequent",
+      "gemma2:2b": "2/3",
+      "llama3.2:3b": "0/3",
+      "qwen2.5:3b": "2/3"
+    },
+    {
+      "task": "python-prefix-max",
+      "gemma2:2b": "1/3",
+      "llama3.2:3b": "2/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "python-remove-value",
+      "gemma2:2b": "3/3",
+      "llama3.2:3b": "3/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "python-rotate-left",
+      "gemma2:2b": "0/3",
+      "llama3.2:3b": "2/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "python-running-sum",
+      "gemma2:2b": "0/3",
+      "llama3.2:3b": "1/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "python-second-largest",
+      "gemma2:2b": "1/3",
+      "llama3.2:3b": "0/3",
+      "qwen2.5:3b": "2/3"
+    },
+    {
+      "task": "python-smallest-missing-positive",
+      "gemma2:2b": "0/3",
+      "llama3.2:3b": "2/3",
+      "qwen2.5:3b": "0/3"
+    },
+    {
+      "task": "python-sum-evens",
+      "gemma2:2b": "3/3",
+      "llama3.2:3b": "2/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "python-swap-pairs",
+      "gemma2:2b": "0/3",
+      "llama3.2:3b": "1/3",
+      "qwen2.5:3b": "3/3"
+    },
+    {
+      "task": "python-two-sum-indices",
+      "gemma2:2b": "2/3",
+      "llama3.2:3b": "0/3",
+      "qwen2.5:3b": "2/3"
+    },
+    {
+      "task": "python-unique-only",
+      "gemma2:2b": "3/3",
+      "llama3.2:3b": "0/3",
+      "qwen2.5:3b": "3/3"
+    }
+  ],
+  "passesByProblem": [
+    {
+      "problem": "chunk-sums",
+      "gemma2:2b": "6/6",
+      "llama3.2:3b": "3/6",
+      "qwen2.5:3b": "5/6"
+    },
+    {
+      "problem": "collapse-runs",
+      "gemma2:2b": "6/6",
+      "llama3.2:3b": "3/6",
+      "qwen2.5:3b": "4/6"
+    },
+    {
+      "problem": "count-distinct",
+      "gemma2:2b": "6/6",
+      "llama3.2:3b": "6/6",
+      "qwen2.5:3b": "6/6"
+    },
+    {
+      "problem": "count-greater",
+      "gemma2:2b": "6/6",
+      "llama3.2:3b": "6/6",
+      "qwen2.5:3b": "5/6"
+    },
+    {
+      "problem": "dedupe-first-occurrence",
+      "gemma2:2b": "5/6",
+      "llama3.2:3b": "2/6",
+      "qwen2.5:3b": "5/6"
+    },
+    {
+      "problem": "evens-first",
+      "gemma2:2b": "4/6",
+      "llama3.2:3b": "6/6",
+      "qwen2.5:3b": "5/6"
+    },
+    {
+      "problem": "has-pair-sum",
+      "gemma2:2b": "6/6",
+      "llama3.2:3b": "5/6",
+      "qwen2.5:3b": "6/6"
+    },
+    {
+      "problem": "insert-position",
+      "gemma2:2b": "0/6",
+      "llama3.2:3b": "4/6",
+      "qwen2.5:3b": "5/6"
+    },
+    {
+      "problem": "is-palindrome",
+      "gemma2:2b": "2/6",
+      "llama3.2:3b": "3/6",
+      "qwen2.5:3b": "6/6"
+    },
+    {
+      "problem": "is-sorted",
+      "gemma2:2b": "6/6",
+      "llama3.2:3b": "3/6",
+      "qwen2.5:3b": "5/6"
+    },
+    {
+      "problem": "local-peaks",
+      "gemma2:2b": "4/6",
+      "llama3.2:3b": "3/6",
+      "qwen2.5:3b": "5/6"
+    },
+    {
+      "problem": "longest-run",
+      "gemma2:2b": "6/6",
+      "llama3.2:3b": "4/6",
+      "qwen2.5:3b": "6/6"
+    },
+    {
+      "problem": "majority-value",
+      "gemma2:2b": "6/6",
+      "llama3.2:3b": "1/6",
+      "qwen2.5:3b": "6/6"
+    },
+    {
+      "problem": "max-adjacent-diff",
+      "gemma2:2b": "1/6",
+      "llama3.2:3b": "2/6",
+      "qwen2.5:3b": "6/6"
+    },
+    {
+      "problem": "most-frequent",
+      "gemma2:2b": "2/6",
+      "llama3.2:3b": "0/6",
+      "qwen2.5:3b": "3/6"
+    },
+    {
+      "problem": "prefix-max",
+      "gemma2:2b": "4/6",
+      "llama3.2:3b": "2/6",
+      "qwen2.5:3b": "6/6"
+    },
+    {
+      "problem": "remove-value",
+      "gemma2:2b": "6/6",
+      "llama3.2:3b": "5/6",
+      "qwen2.5:3b": "5/6"
+    },
+    {
+      "problem": "rotate-left",
+      "gemma2:2b": "1/6",
+      "llama3.2:3b": "2/6",
+      "qwen2.5:3b": "3/6"
+    },
+    {
+      "problem": "running-sum",
+      "gemma2:2b": "3/6",
+      "llama3.2:3b": "3/6",
+      "qwen2.5:3b": "6/6"
+    },
+    {
+      "problem": "second-largest",
+      "gemma2:2b": "1/6",
+      "llama3.2:3b": "1/6",
+      "qwen2.5:3b": "4/6"
+    },
+    {
+      "problem": "smallest-missing-positive",
+      "gemma2:2b": "1/6",
+      "llama3.2:3b": "4/6",
+      "qwen2.5:3b": "3/6"
+    },
+    {
+      "problem": "sum-evens",
+      "gemma2:2b": "6/6",
+      "llama3.2:3b": "4/6",
+      "qwen2.5:3b": "6/6"
+    },
+    {
+      "problem": "swap-pairs",
+      "gemma2:2b": "0/6",
+      "llama3.2:3b": "1/6",
+      "qwen2.5:3b": "4/6"
+    },
+    {
+      "problem": "two-sum-indices",
+      "gemma2:2b": "5/6",
+      "llama3.2:3b": "0/6",
+      "qwen2.5:3b": "4/6"
+    },
+    {
+      "problem": "unique-only",
+      "gemma2:2b": "5/6",
+      "llama3.2:3b": "1/6",
+      "qwen2.5:3b": "6/6"
+    }
+  ]
+}

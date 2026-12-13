@@ -1,0 +1,854 @@
+{
+  "folders": [
+    "experiments/reason-first/qwen2.5-3b",
+    "experiments/reason-first/gemma2-2b",
+    "experiments/reason-first/llama3.2-3b"
+  ],
+  "flow": "select3",
+  "runs": 450,
+  "runsWithoutAttemptRecords": [],
+  "operationNamesNotShown": 0,
+  "byModelLanguage": [
+    {
+      "model": "gemma2:2b",
+      "language": "java",
+      "answers": 149,
+      "blocked": 18,
+      "reasons": {
+        "규칙: 메서드 범위를 닫고 코드를 추가": 1,
+        "규칙: 본문 경계 표시를 지우거나 여러 번 씀": 2,
+        "규칙: 허용되지 않은 연산": 2,
+        "컴파일 오류": 5,
+        "형식: 본문 구간 밖을 다르게 보냄": 3,
+        "형식: 선언에서 지정자가 빠짐": 5
+      }
+    },
+    {
+      "model": "gemma2:2b",
+      "language": "python",
+      "answers": 133,
+      "blocked": 1,
+      "reasons": {
+        "컴파일 오류": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "language": "java",
+      "answers": 143,
+      "blocked": 56,
+      "reasons": {
+        "규칙: 고정 선언을 바꿈": 2,
+        "규칙: 메서드 범위를 닫고 코드를 추가": 3,
+        "규칙: 허용되지 않은 연산": 1,
+        "컴파일 오류": 31,
+        "형식: 선언에서 지정자가 빠짐": 18,
+        "형식: 코드 블록이 닫히지 않음": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "language": "python",
+      "answers": 151,
+      "blocked": 28,
+      "reasons": {
+        "규칙: 고정 선언을 바꿈": 5,
+        "규칙: 본문 경계 표시를 지우거나 여러 번 씀": 1,
+        "규칙: 허용되지 않은 연산": 13,
+        "컴파일 오류": 3,
+        "형식: 본문 구간 밖을 다르게 보냄": 5,
+        "형식: 코드 블록이 닫히지 않음": 1
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "language": "java",
+      "answers": 119,
+      "blocked": 27,
+      "reasons": {
+        "규칙: 고정 선언을 바꿈": 3,
+        "규칙: 허용되지 않은 연산": 4,
+        "컴파일 오류": 5,
+        "형식: 본문 구간 밖을 다르게 보냄": 8,
+        "형식: 선언에서 지정자가 빠짐": 7
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "language": "python",
+      "answers": 147,
+      "blocked": 37,
+      "reasons": {
+        "모델 서버가 생성을 중단": 1,
+        "형식: 본문 구간 밖을 다르게 보냄": 36
+      }
+    }
+  ],
+  "operations": [
+    {
+      "model": "gemma2:2b",
+      "language": "java",
+      "names": {
+        "java/util/Comparator.naturalOrder": 1,
+        "java/util/Map.values": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "language": "java",
+      "names": {
+        "java/util/Map.values": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "language": "python",
+      "names": {
+        "ImportFrom": 7,
+        "indirect or unsupported call": 3,
+        "_": 1,
+        "next": 1,
+        "pairwise": 1
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "language": "java",
+      "names": {
+        "java/util/Collections.rotate": 3,
+        "java/lang/IllegalStateException": 1
+      }
+    }
+  ],
+  "outsideChanged": [
+    {
+      "model": "gemma2:2b",
+      "language": "java",
+      "answers": 3,
+      "sides": {
+        "끝 표시 아래쪽: 답안 파일에 없는 줄이 있음": 3
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "language": "python",
+      "answers": 5,
+      "sides": {
+        "끝 표시 아래쪽: 답안 파일에 없는 줄이 있음": 1,
+        "시작 표시 위쪽: 답안 파일에 없는 줄이 있음": 4,
+        "시작 표시 위쪽: 줄이 빠졌거나 순서가 다름": 1
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "language": "java",
+      "answers": 8,
+      "sides": {
+        "끝 표시 아래쪽: 줄이 빠졌거나 순서가 다름": 8,
+        "시작 표시 위쪽: 답안 파일에 없는 줄이 있음": 3,
+        "시작 표시 위쪽: 줄이 빠졌거나 순서가 다름": 5
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "language": "python",
+      "answers": 36,
+      "sides": {
+        "끝 표시 아래쪽: 답안 파일에 없는 줄이 있음": 1,
+        "끝 표시 아래쪽: 줄이 빠졌거나 순서가 다름": 35,
+        "시작 표시 위쪽: 줄이 빠졌거나 순서가 다름": 35
+      }
+    }
+  ],
+  "stoppedByViolation": [
+    {
+      "model": "gemma2:2b",
+      "runs": 5,
+      "unusedCandidates": 6
+    },
+    {
+      "model": "llama3.2:3b",
+      "runs": 25,
+      "unusedCandidates": 33
+    },
+    {
+      "model": "qwen2.5:3b",
+      "runs": 7,
+      "unusedCandidates": 8
+    }
+  ],
+  "candidateLimit": 3,
+  "cells": [
+    {
+      "model": "gemma2:2b",
+      "task": "java-count-distinct",
+      "runs": 3,
+      "passes": 3,
+      "reasons": {
+        "컴파일 오류": 1
+      }
+    },
+    {
+      "model": "gemma2:2b",
+      "task": "java-count-greater",
+      "runs": 3,
+      "passes": 2,
+      "reasons": {
+        "규칙: 허용되지 않은 연산": 1
+      }
+    },
+    {
+      "model": "gemma2:2b",
+      "task": "java-dedupe-first-occurrence",
+      "runs": 3,
+      "passes": 1,
+      "reasons": {
+        "컴파일 오류": 1,
+        "형식: 선언에서 지정자가 빠짐": 3
+      }
+    },
+    {
+      "model": "gemma2:2b",
+      "task": "java-evens-first",
+      "runs": 3,
+      "passes": 0,
+      "reasons": {
+        "규칙: 본문 경계 표시를 지우거나 여러 번 씀": 1,
+        "형식: 본문 구간 밖을 다르게 보냄": 2
+      }
+    },
+    {
+      "model": "gemma2:2b",
+      "task": "java-insert-position",
+      "runs": 3,
+      "passes": 0,
+      "reasons": {
+        "컴파일 오류": 1
+      }
+    },
+    {
+      "model": "gemma2:2b",
+      "task": "java-most-frequent",
+      "runs": 3,
+      "passes": 0,
+      "reasons": {
+        "컴파일 오류": 1,
+        "형식: 선언에서 지정자가 빠짐": 1
+      }
+    },
+    {
+      "model": "gemma2:2b",
+      "task": "java-prefix-max",
+      "runs": 3,
+      "passes": 2,
+      "reasons": {
+        "형식: 선언에서 지정자가 빠짐": 1
+      }
+    },
+    {
+      "model": "gemma2:2b",
+      "task": "java-running-sum",
+      "runs": 3,
+      "passes": 1,
+      "reasons": {
+        "규칙: 본문 경계 표시를 지우거나 여러 번 씀": 1
+      }
+    },
+    {
+      "model": "gemma2:2b",
+      "task": "java-two-sum-indices",
+      "runs": 3,
+      "passes": 1,
+      "reasons": {
+        "규칙: 메서드 범위를 닫고 코드를 추가": 1,
+        "규칙: 허용되지 않은 연산": 1,
+        "형식: 본문 구간 밖을 다르게 보냄": 1
+      }
+    },
+    {
+      "model": "gemma2:2b",
+      "task": "java-unique-only",
+      "runs": 3,
+      "passes": 2,
+      "reasons": {
+        "컴파일 오류": 1
+      }
+    },
+    {
+      "model": "gemma2:2b",
+      "task": "python-swap-pairs",
+      "runs": 3,
+      "passes": 0,
+      "reasons": {
+        "컴파일 오류": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-chunk-sums",
+      "runs": 3,
+      "passes": 1,
+      "reasons": {
+        "규칙: 메서드 범위를 닫고 코드를 추가": 1,
+        "컴파일 오류": 2
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-collapse-runs",
+      "runs": 3,
+      "passes": 1,
+      "reasons": {
+        "규칙: 고정 선언을 바꿈": 1,
+        "컴파일 오류": 4,
+        "형식: 선언에서 지정자가 빠짐": 2
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-count-distinct",
+      "runs": 3,
+      "passes": 3,
+      "reasons": {
+        "컴파일 오류": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-count-greater",
+      "runs": 3,
+      "passes": 2,
+      "reasons": {
+        "컴파일 오류": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-dedupe-first-occurrence",
+      "runs": 3,
+      "passes": 2,
+      "reasons": {
+        "규칙: 메서드 범위를 닫고 코드를 추가": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-evens-first",
+      "runs": 3,
+      "passes": 3,
+      "reasons": {
+        "컴파일 오류": 1,
+        "형식: 선언에서 지정자가 빠짐": 1,
+        "형식: 코드 블록이 닫히지 않음": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-has-pair-sum",
+      "runs": 3,
+      "passes": 2,
+      "reasons": {
+        "규칙: 메서드 범위를 닫고 코드를 추가": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-insert-position",
+      "runs": 3,
+      "passes": 2,
+      "reasons": {
+        "컴파일 오류": 3,
+        "형식: 선언에서 지정자가 빠짐": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-is-sorted",
+      "runs": 3,
+      "passes": 3,
+      "reasons": {
+        "컴파일 오류": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-local-peaks",
+      "runs": 3,
+      "passes": 2,
+      "reasons": {
+        "컴파일 오류": 1,
+        "형식: 선언에서 지정자가 빠짐": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-majority-value",
+      "runs": 3,
+      "passes": 0,
+      "reasons": {
+        "컴파일 오류": 2
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-most-frequent",
+      "runs": 3,
+      "passes": 0,
+      "reasons": {
+        "규칙: 허용되지 않은 연산": 1,
+        "컴파일 오류": 4,
+        "형식: 선언에서 지정자가 빠짐": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-prefix-max",
+      "runs": 3,
+      "passes": 1,
+      "reasons": {
+        "컴파일 오류": 1,
+        "형식: 선언에서 지정자가 빠짐": 3
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-remove-value",
+      "runs": 3,
+      "passes": 3,
+      "reasons": {
+        "컴파일 오류": 1,
+        "형식: 선언에서 지정자가 빠짐": 2
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-rotate-left",
+      "runs": 3,
+      "passes": 2,
+      "reasons": {
+        "컴파일 오류": 1,
+        "형식: 선언에서 지정자가 빠짐": 2
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-running-sum",
+      "runs": 3,
+      "passes": 2,
+      "reasons": {
+        "형식: 선언에서 지정자가 빠짐": 2
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-second-largest",
+      "runs": 3,
+      "passes": 3,
+      "reasons": {
+        "형식: 선언에서 지정자가 빠짐": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-sum-evens",
+      "runs": 3,
+      "passes": 2,
+      "reasons": {
+        "컴파일 오류": 5
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-swap-pairs",
+      "runs": 3,
+      "passes": 3,
+      "reasons": {
+        "컴파일 오류": 2,
+        "형식: 선언에서 지정자가 빠짐": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-two-sum-indices",
+      "runs": 3,
+      "passes": 3,
+      "reasons": {
+        "컴파일 오류": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "java-unique-only",
+      "runs": 3,
+      "passes": 0,
+      "reasons": {
+        "규칙: 고정 선언을 바꿈": 1,
+        "형식: 선언에서 지정자가 빠짐": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "python-chunk-sums",
+      "runs": 3,
+      "passes": 0,
+      "reasons": {
+        "규칙: 허용되지 않은 연산": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "python-collapse-runs",
+      "runs": 3,
+      "passes": 1,
+      "reasons": {
+        "규칙: 허용되지 않은 연산": 2
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "python-count-greater",
+      "runs": 3,
+      "passes": 1,
+      "reasons": {
+        "규칙: 허용되지 않은 연산": 1,
+        "컴파일 오류": 1,
+        "형식: 본문 구간 밖을 다르게 보냄": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "python-dedupe-first-occurrence",
+      "runs": 3,
+      "passes": 0,
+      "reasons": {
+        "규칙: 허용되지 않은 연산": 2,
+        "형식: 본문 구간 밖을 다르게 보냄": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "python-evens-first",
+      "runs": 3,
+      "passes": 2,
+      "reasons": {
+        "규칙: 고정 선언을 바꿈": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "python-has-pair-sum",
+      "runs": 3,
+      "passes": 3,
+      "reasons": {
+        "형식: 본문 구간 밖을 다르게 보냄": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "python-is-palindrome",
+      "runs": 3,
+      "passes": 3,
+      "reasons": {
+        "형식: 코드 블록이 닫히지 않음": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "python-longest-run",
+      "runs": 3,
+      "passes": 2,
+      "reasons": {
+        "규칙: 허용되지 않은 연산": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "python-majority-value",
+      "runs": 3,
+      "passes": 0,
+      "reasons": {
+        "규칙: 고정 선언을 바꿈": 1,
+        "컴파일 오류": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "python-most-frequent",
+      "runs": 3,
+      "passes": 1,
+      "reasons": {
+        "규칙: 허용되지 않은 연산": 2,
+        "컴파일 오류": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "python-second-largest",
+      "runs": 3,
+      "passes": 2,
+      "reasons": {
+        "규칙: 허용되지 않은 연산": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "python-smallest-missing-positive",
+      "runs": 3,
+      "passes": 1,
+      "reasons": {
+        "규칙: 본문 경계 표시를 지우거나 여러 번 씀": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "python-swap-pairs",
+      "runs": 3,
+      "passes": 0,
+      "reasons": {
+        "규칙: 고정 선언을 바꿈": 2,
+        "규칙: 허용되지 않은 연산": 1
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "python-two-sum-indices",
+      "runs": 3,
+      "passes": 0,
+      "reasons": {
+        "규칙: 고정 선언을 바꿈": 1,
+        "형식: 본문 구간 밖을 다르게 보냄": 2
+      }
+    },
+    {
+      "model": "llama3.2:3b",
+      "task": "python-unique-only",
+      "runs": 3,
+      "passes": 0,
+      "reasons": {
+        "규칙: 허용되지 않은 연산": 2
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "task": "java-chunk-sums",
+      "runs": 3,
+      "passes": 3,
+      "reasons": {
+        "컴파일 오류": 2
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "task": "java-collapse-runs",
+      "runs": 3,
+      "passes": 1,
+      "reasons": {
+        "형식: 선언에서 지정자가 빠짐": 2
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "task": "java-count-greater",
+      "runs": 3,
+      "passes": 2,
+      "reasons": {
+        "규칙: 고정 선언을 바꿈": 1,
+        "컴파일 오류": 1
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "task": "java-dedupe-first-occurrence",
+      "runs": 3,
+      "passes": 3,
+      "reasons": {
+        "형식: 선언에서 지정자가 빠짐": 1
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "task": "java-is-palindrome",
+      "runs": 3,
+      "passes": 3,
+      "reasons": {
+        "형식: 본문 구간 밖을 다르게 보냄": 1
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "task": "java-longest-run",
+      "runs": 3,
+      "passes": 2,
+      "reasons": {
+        "규칙: 고정 선언을 바꿈": 1,
+        "형식: 본문 구간 밖을 다르게 보냄": 2
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "task": "java-majority-value",
+      "runs": 3,
+      "passes": 3,
+      "reasons": {
+        "형식: 본문 구간 밖을 다르게 보냄": 2
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "task": "java-most-frequent",
+      "runs": 3,
+      "passes": 2,
+      "reasons": {
+        "컴파일 오류": 1
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "task": "java-rotate-left",
+      "runs": 3,
+      "passes": 0,
+      "reasons": {
+        "규칙: 허용되지 않은 연산": 3,
+        "형식: 선언에서 지정자가 빠짐": 2
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "task": "java-second-largest",
+      "runs": 3,
+      "passes": 2,
+      "reasons": {
+        "규칙: 허용되지 않은 연산": 1,
+        "컴파일 오류": 1
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "task": "java-smallest-missing-positive",
+      "runs": 3,
+      "passes": 3,
+      "reasons": {
+        "형식: 본문 구간 밖을 다르게 보냄": 2
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "task": "java-swap-pairs",
+      "runs": 3,
+      "passes": 2,
+      "reasons": {
+        "형식: 본문 구간 밖을 다르게 보냄": 1
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "task": "java-two-sum-indices",
+      "runs": 3,
+      "passes": 2,
+      "reasons": {
+        "규칙: 고정 선언을 바꿈": 1,
+        "형식: 선언에서 지정자가 빠짐": 2
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "task": "python-count-distinct",
+      "runs": 3,
+      "passes": 3,
+      "reasons": {
+        "형식: 본문 구간 밖을 다르게 보냄": 1
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "task": "python-insert-position",
+      "runs": 3,
+      "passes": 2,
+      "reasons": {
+        "형식: 본문 구간 밖을 다르게 보냄": 1
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "task": "python-longest-run",
+      "runs": 3,
+      "passes": 3,
+      "reasons": {
+        "형식: 본문 구간 밖을 다르게 보냄": 4
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "task": "python-majority-value",
+      "runs": 3,
+      "passes": 3,
+      "reasons": {
+        "형식: 본문 구간 밖을 다르게 보냄": 1
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "task": "python-max-adjacent-diff",
+      "runs": 3,
+      "passes": 3,
+      "reasons": {
+        "형식: 본문 구간 밖을 다르게 보냄": 4
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "task": "python-most-frequent",
+      "runs": 3,
+      "passes": 1,
+      "reasons": {
+        "형식: 본문 구간 밖을 다르게 보냄": 2
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "task": "python-prefix-max",
+      "runs": 3,
+      "passes": 3,
+      "reasons": {
+        "형식: 본문 구간 밖을 다르게 보냄": 4
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "task": "python-running-sum",
+      "runs": 3,
+      "passes": 2,
+      "reasons": {
+        "형식: 본문 구간 밖을 다르게 보냄": 3
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "task": "python-second-largest",
+      "runs": 3,
+      "passes": 1,
+      "reasons": {
+        "형식: 본문 구간 밖을 다르게 보냄": 5
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "task": "python-smallest-missing-positive",
+      "runs": 3,
+      "passes": 0,
+      "reasons": {
+        "형식: 본문 구간 밖을 다르게 보냄": 9
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "task": "python-sum-evens",
+      "runs": 3,
+      "passes": 2,
+      "reasons": {
+        "모델 서버가 생성을 중단": 1,
+        "형식: 본문 구간 밖을 다르게 보냄": 2
+      }
+    }
+  ]
+}

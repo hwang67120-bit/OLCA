@@ -1,0 +1,282 @@
+{
+  "commit": "cddce220085646e724bccc6b25f9178c81c74c59",
+  "uncommittedChanges": false,
+  "models": {
+    "qwen2.5:3b": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+    "gemma2:2b": "8ccf136fdd5298f3ffe2d69862750ea7fb56555fa4d5b18c04e3fa4d82ee09d7",
+    "llama3.2:3b": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72"
+  },
+  "ollamaVersion": "0.40.22",
+  "seeds": [
+    201
+  ],
+  "temperature": 0.8,
+  "runtime": "docker",
+  "tasks": [
+    "python-smallest-missing-positive",
+    "java-rotate-left",
+    "python-rotate-left",
+    "java-is-palindrome",
+    "python-chunk-sums",
+    "java-count-distinct"
+  ],
+  "evidence": "off",
+  "selfCheck": "select3,plan-select3",
+  "selfCheckFixes": 3,
+  "freshModel": true,
+  "ollamaUrl": "http://192.168.0.6:11434",
+  "policyVersion": "2",
+  "tasksDir": "coding-tasks-v2",
+  "taskDigests": {
+    "python-smallest-missing-positive": "cf5457acaffb87f311c5c33ae5af92ee3864d821667bea4132bce825d64044fe",
+    "java-rotate-left": "876da59089f9a37c6180e47b6112816562a591fa93b32fa5770fbf5485a04235",
+    "python-rotate-left": "dd463b00605baedc57de3e783f443d9712fe9f63335c1239235ec964938b7df7",
+    "java-is-palindrome": "a68a7124d0116f93b73e1a188bd6bcc2093f1beeb75f76a2a1c27d5fdd2b26a7",
+    "python-chunk-sums": "4931eee3ab10e83317b0706194f286fd0e53b0bafbb0ccbc21d5ef346639f0a1",
+    "java-count-distinct": "aefcf79efdf0cb7b93d043fe5a9335e7d52fa27d7fe49634a7e07c26bb562bdf"
+  },
+  "plan": [
+    [
+      "qwen2.5:3b · 후보 3개",
+      false,
+      "python-smallest-missing-positive",
+      "201"
+    ],
+    [
+      "qwen2.5:3b · 후보 3개 · 말로 먼저",
+      false,
+      "python-smallest-missing-positive",
+      "201"
+    ],
+    [
+      "qwen2.5:3b · 후보 3개",
+      false,
+      "java-rotate-left",
+      "201"
+    ],
+    [
+      "qwen2.5:3b · 후보 3개 · 말로 먼저",
+      false,
+      "java-rotate-left",
+      "201"
+    ],
+    [
+      "qwen2.5:3b · 후보 3개",
+      false,
+      "python-rotate-left",
+      "201"
+    ],
+    [
+      "qwen2.5:3b · 후보 3개 · 말로 먼저",
+      false,
+      "python-rotate-left",
+      "201"
+    ],
+    [
+      "qwen2.5:3b · 후보 3개",
+      false,
+      "java-is-palindrome",
+      "201"
+    ],
+    [
+      "qwen2.5:3b · 후보 3개 · 말로 먼저",
+      false,
+      "java-is-palindrome",
+      "201"
+    ],
+    [
+      "qwen2.5:3b · 후보 3개",
+      false,
+      "python-chunk-sums",
+      "201"
+    ],
+    [
+      "qwen2.5:3b · 후보 3개 · 말로 먼저",
+      false,
+      "python-chunk-sums",
+      "201"
+    ],
+    [
+      "qwen2.5:3b · 후보 3개",
+      false,
+      "java-count-distinct",
+      "201"
+    ],
+    [
+      "qwen2.5:3b · 후보 3개 · 말로 먼저",
+      false,
+      "java-count-distinct",
+      "201"
+    ],
+    [
+      "gemma2:2b · 후보 3개",
+      false,
+      "python-smallest-missing-positive",
+      "201"
+    ],
+    [
+      "gemma2:2b · 후보 3개 · 말로 먼저",
+      false,
+      "python-smallest-missing-positive",
+      "201"
+    ],
+    [
+      "gemma2:2b · 후보 3개",
+      false,
+      "java-rotate-left",
+      "201"
+    ],
+    [
+      "gemma2:2b · 후보 3개 · 말로 먼저",
+      false,
+      "java-rotate-left",
+      "201"
+    ],
+    [
+      "gemma2:2b · 후보 3개",
+      false,
+      "python-rotate-left",
+      "201"
+    ],
+    [
+      "gemma2:2b · 후보 3개 · 말로 먼저",
+      false,
+      "python-rotate-left",
+      "201"
+    ],
+    [
+      "gemma2:2b · 후보 3개",
+      false,
+      "java-is-palindrome",
+      "201"
+    ],
+    [
+      "gemma2:2b · 후보 3개 · 말로 먼저",
+      false,
+      "java-is-palindrome",
+      "201"
+    ],
+    [
+      "gemma2:2b · 후보 3개",
+      false,
+      "python-chunk-sums",
+      "201"
+    ],
+    [
+      "gemma2:2b · 후보 3개 · 말로 먼저",
+      false,
+      "python-chunk-sums",
+      "201"
+    ],
+    [
+      "gemma2:2b · 후보 3개",
+      false,
+      "java-count-distinct",
+      "201"
+    ],
+    [
+      "gemma2:2b · 후보 3개 · 말로 먼저",
+      false,
+      "java-count-distinct",
+      "201"
+    ],
+    [
+      "llama3.2:3b · 후보 3개",
+      false,
+      "python-smallest-missing-positive",
+      "201"
+    ],
+    [
+      "llama3.2:3b · 후보 3개 · 말로 먼저",
+      false,
+      "python-smallest-missing-positive",
+      "201"
+    ],
+    [
+      "llama3.2:3b · 후보 3개",
+      false,
+      "java-rotate-left",
+      "201"
+    ],
+    [
+      "llama3.2:3b · 후보 3개 · 말로 먼저",
+      false,
+      "java-rotate-left",
+      "201"
+    ],
+    [
+      "llama3.2:3b · 후보 3개",
+      false,
+      "python-rotate-left",
+      "201"
+    ],
+    [
+      "llama3.2:3b · 후보 3개 · 말로 먼저",
+      false,
+      "python-rotate-left",
+      "201"
+    ],
+    [
+      "llama3.2:3b · 후보 3개",
+      false,
+      "java-is-palindrome",
+      "201"
+    ],
+    [
+      "llama3.2:3b · 후보 3개 · 말로 먼저",
+      false,
+      "java-is-palindrome",
+      "201"
+    ],
+    [
+      "llama3.2:3b · 후보 3개",
+      false,
+      "python-chunk-sums",
+      "201"
+    ],
+    [
+      "llama3.2:3b · 후보 3개 · 말로 먼저",
+      false,
+      "python-chunk-sums",
+      "201"
+    ],
+    [
+      "llama3.2:3b · 후보 3개",
+      false,
+      "java-count-distinct",
+      "201"
+    ],
+    [
+      "llama3.2:3b · 후보 3개 · 말로 먼저",
+      false,
+      "java-count-distinct",
+      "201"
+    ]
+  ],
+  "invocations": [
+    {
+      "commit": "cddce220085646e724bccc6b25f9178c81c74c59",
+      "uncommittedChanges": false,
+      "models": {
+        "qwen2.5:3b": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+        "gemma2:2b": "8ccf136fdd5298f3ffe2d69862750ea7fb56555fa4d5b18c04e3fa4d82ee09d7",
+        "llama3.2:3b": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72"
+      },
+      "ollamaVersion": "0.40.22",
+      "ollamaUrl": "http://192.168.0.6:11434",
+      "tasks": [
+        "python-smallest-missing-positive",
+        "java-rotate-left",
+        "python-rotate-left",
+        "java-is-palindrome",
+        "python-chunk-sums",
+        "java-count-distinct"
+      ],
+      "evidence": "off",
+      "selfCheck": "select3,plan-select3",
+      "seeds": [
+        201
+      ]
+    }
+  ]
+}

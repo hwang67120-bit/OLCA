@@ -1,0 +1,348 @@
+{
+  "folders": [
+    "experiments/reason-first/smoke2"
+  ],
+  "rows": [
+    {
+      "model": "gemma2:2b",
+      "flow": "plan-select3",
+      "language": "java",
+      "runs": 3,
+      "runsWithoutTimes": 0,
+      "answers": 5,
+      "requests": 5,
+      "judged": 5,
+      "totalSeconds": 88.6,
+      "modelSeconds": 32.4,
+      "judgeSeconds": 50.3,
+      "otherSeconds": 5.9,
+      "perRequest": {
+        "unloadMillis": 3.42,
+        "requestMillis": 3.07,
+        "loadMillis": 1.48,
+        "promptEvalMillis": 0.15,
+        "evalMillis": 1.4
+      },
+      "perJudge": {
+        "image": 3.82,
+        "prepare": 0.73,
+        "run": 4.79,
+        "compare": 0.72
+      },
+      "secondsPerRun": 29.5
+    },
+    {
+      "model": "gemma2:2b",
+      "flow": "plan-select3",
+      "language": "python",
+      "runs": 3,
+      "runsWithoutTimes": 0,
+      "answers": 7,
+      "requests": 7,
+      "judged": 7,
+      "totalSeconds": 83.1,
+      "modelSeconds": 50.0,
+      "judgeSeconds": 27.2,
+      "otherSeconds": 5.9,
+      "perRequest": {
+        "unloadMillis": 5.12,
+        "requestMillis": 2.02,
+        "loadMillis": 1.33,
+        "promptEvalMillis": 0.15,
+        "evalMillis": 0.52
+      },
+      "perJudge": {
+        "image": 0.98,
+        "prepare": 0.73,
+        "run": 1.39,
+        "compare": 0.78
+      },
+      "secondsPerRun": 27.7
+    },
+    {
+      "model": "gemma2:2b",
+      "flow": "select3",
+      "language": "java",
+      "runs": 3,
+      "runsWithoutTimes": 0,
+      "answers": 6,
+      "requests": 6,
+      "judged": 6,
+      "totalSeconds": 98.6,
+      "modelSeconds": 34.3,
+      "judgeSeconds": 58.3,
+      "otherSeconds": 6.0,
+      "perRequest": {
+        "unloadMillis": 3.14,
+        "requestMillis": 2.59,
+        "loadMillis": 1.58,
+        "promptEvalMillis": 0.13,
+        "evalMillis": 0.86
+      },
+      "perJudge": {
+        "image": 3.1,
+        "prepare": 1.29,
+        "run": 4.71,
+        "compare": 0.61
+      },
+      "secondsPerRun": 32.9
+    },
+    {
+      "model": "gemma2:2b",
+      "flow": "select3",
+      "language": "python",
+      "runs": 3,
+      "runsWithoutTimes": 0,
+      "answers": 7,
+      "requests": 7,
+      "judged": 7,
+      "totalSeconds": 69.6,
+      "modelSeconds": 35.4,
+      "judgeSeconds": 27.9,
+      "otherSeconds": 6.3,
+      "perRequest": {
+        "unloadMillis": 3.09,
+        "requestMillis": 1.97,
+        "loadMillis": 1.29,
+        "promptEvalMillis": 0.14,
+        "evalMillis": 0.5
+      },
+      "perJudge": {
+        "image": 1.05,
+        "prepare": 0.77,
+        "run": 1.41,
+        "compare": 0.75
+      },
+      "secondsPerRun": 23.2
+    },
+    {
+      "model": "llama3.2:3b",
+      "flow": "plan-select3",
+      "language": "java",
+      "runs": 3,
+      "runsWithoutTimes": 0,
+      "answers": 9,
+      "requests": 9,
+      "judged": 9,
+      "totalSeconds": 141.8,
+      "modelSeconds": 66.2,
+      "judgeSeconds": 69.7,
+      "otherSeconds": 5.9,
+      "perRequest": {
+        "unloadMillis": 3.33,
+        "requestMillis": 4.02,
+        "loadMillis": 1.83,
+        "promptEvalMillis": 0.21,
+        "evalMillis": 1.95
+      },
+      "perJudge": {
+        "image": 2.21,
+        "prepare": 0.77,
+        "run": 4.52,
+        "compare": 0.25
+      },
+      "secondsPerRun": 47.3
+    },
+    {
+      "model": "llama3.2:3b",
+      "flow": "plan-select3",
+      "language": "python",
+      "runs": 3,
+      "runsWithoutTimes": 0,
+      "answers": 6,
+      "requests": 6,
+      "judged": 6,
+      "totalSeconds": 84.4,
+      "modelSeconds": 53.6,
+      "judgeSeconds": 25.1,
+      "otherSeconds": 5.7,
+      "perRequest": {
+        "unloadMillis": 4.49,
+        "requestMillis": 4.45,
+        "loadMillis": 1.51,
+        "promptEvalMillis": 0.19,
+        "evalMillis": 2.72
+      },
+      "perJudge": {
+        "image": 1.31,
+        "prepare": 0.74,
+        "run": 1.4,
+        "compare": 0.73
+      },
+      "secondsPerRun": 28.1
+    },
+    {
+      "model": "llama3.2:3b",
+      "flow": "select3",
+      "language": "java",
+      "runs": 3,
+      "runsWithoutTimes": 0,
+      "answers": 6,
+      "requests": 6,
+      "judged": 6,
+      "totalSeconds": 107.1,
+      "modelSeconds": 42.7,
+      "judgeSeconds": 58.6,
+      "otherSeconds": 5.7,
+      "perRequest": {
+        "unloadMillis": 4.49,
+        "requestMillis": 2.63,
+        "loadMillis": 1.52,
+        "promptEvalMillis": 0.18,
+        "evalMillis": 0.86
+      },
+      "perJudge": {
+        "image": 3.56,
+        "prepare": 0.74,
+        "run": 4.75,
+        "compare": 0.72
+      },
+      "secondsPerRun": 35.7
+    },
+    {
+      "model": "llama3.2:3b",
+      "flow": "select3",
+      "language": "python",
+      "runs": 3,
+      "runsWithoutTimes": 0,
+      "answers": 7,
+      "requests": 7,
+      "judged": 6,
+      "totalSeconds": 66.4,
+      "modelSeconds": 37.8,
+      "judgeSeconds": 22.9,
+      "otherSeconds": 5.7,
+      "perRequest": {
+        "unloadMillis": 2.71,
+        "requestMillis": 2.69,
+        "loadMillis": 1.69,
+        "promptEvalMillis": 0.18,
+        "evalMillis": 0.78
+      },
+      "perJudge": {
+        "image": 0.99,
+        "prepare": 0.75,
+        "run": 1.44,
+        "compare": 0.63
+      },
+      "secondsPerRun": 22.1
+    },
+    {
+      "model": "qwen2.5:3b",
+      "flow": "plan-select3",
+      "language": "java",
+      "runs": 3,
+      "runsWithoutTimes": 0,
+      "answers": 5,
+      "requests": 5,
+      "judged": 5,
+      "totalSeconds": 72.8,
+      "modelSeconds": 21.1,
+      "judgeSeconds": 46.2,
+      "otherSeconds": 5.6,
+      "perRequest": {
+        "unloadMillis": 1.16,
+        "requestMillis": 3.05,
+        "loadMillis": 2.03,
+        "promptEvalMillis": 0.21,
+        "evalMillis": 0.77
+      },
+      "perJudge": {
+        "image": 3.7,
+        "prepare": 0.74,
+        "run": 4.45,
+        "compare": 0.34
+      },
+      "secondsPerRun": 24.3
+    },
+    {
+      "model": "qwen2.5:3b",
+      "flow": "plan-select3",
+      "language": "python",
+      "runs": 3,
+      "runsWithoutTimes": 0,
+      "answers": 6,
+      "requests": 6,
+      "judged": 6,
+      "totalSeconds": 66.3,
+      "modelSeconds": 28.3,
+      "judgeSeconds": 32.1,
+      "otherSeconds": 5.9,
+      "perRequest": {
+        "unloadMillis": 1.14,
+        "requestMillis": 3.59,
+        "loadMillis": 2.02,
+        "promptEvalMillis": 0.21,
+        "evalMillis": 1.31
+      },
+      "perJudge": {
+        "image": 1.3,
+        "prepare": 1.2,
+        "run": 1.41,
+        "compare": 1.43
+      },
+      "secondsPerRun": 22.1
+    },
+    {
+      "model": "qwen2.5:3b",
+      "flow": "select3",
+      "language": "java",
+      "runs": 3,
+      "runsWithoutTimes": 0,
+      "answers": 3,
+      "requests": 3,
+      "judged": 3,
+      "totalSeconds": 57.0,
+      "modelSeconds": 12.6,
+      "judgeSeconds": 38.9,
+      "otherSeconds": 5.5,
+      "perRequest": {
+        "unloadMillis": 1.27,
+        "requestMillis": 2.94,
+        "loadMillis": 2.03,
+        "promptEvalMillis": 0.2,
+        "evalMillis": 0.68
+      },
+      "perJudge": {
+        "image": 6.98,
+        "prepare": 0.72,
+        "run": 4.78,
+        "compare": 0.48
+      },
+      "secondsPerRun": 19.0
+    },
+    {
+      "model": "qwen2.5:3b",
+      "flow": "select3",
+      "language": "python",
+      "runs": 3,
+      "runsWithoutTimes": 0,
+      "answers": 7,
+      "requests": 7,
+      "judged": 4,
+      "totalSeconds": 49.5,
+      "modelSeconds": 27.2,
+      "judgeSeconds": 16.3,
+      "otherSeconds": 6.0,
+      "perRequest": {
+        "unloadMillis": 0.97,
+        "requestMillis": 2.92,
+        "loadMillis": 2.22,
+        "promptEvalMillis": 0.2,
+        "evalMillis": 0.47
+      },
+      "perJudge": {
+        "image": 1.22,
+        "prepare": 0.74,
+        "run": 1.38,
+        "compare": 0.74
+      },
+      "secondsPerRun": 16.5
+    }
+  ],
+  "totalSeconds": 985.2,
+  "modelSeconds": 441.6,
+  "judgeSeconds": 473.5,
+  "otherSeconds": 70.1,
+  "runsWithoutTimes": 0
+}
