@@ -806,3 +806,68 @@ R="experiments/reason-first/qwen2.5-3b experiments/reason-first/gemma2-2b experi
 tar cf - experiments/reason-first/smoke2/conditions.json experiments/reason-first/smoke2/summary.md experiments/reason-first/smoke2/summary.json experiments/reason-first/smoke2/runs.jsonl experiments/reason-first/qwen2.5-3b/conditions.json experiments/reason-first/qwen2.5-3b/summary.md experiments/reason-first/qwen2.5-3b/summary.json experiments/reason-first/qwen2.5-3b/runs.jsonl experiments/reason-first/gemma2-2b/conditions.json experiments/reason-first/gemma2-2b/summary.md experiments/reason-first/gemma2-2b/summary.json experiments/reason-first/gemma2-2b/runs.jsonl experiments/reason-first/llama3.2-3b/conditions.json experiments/reason-first/llama3.2-3b/summary.md experiments/reason-first/llama3.2-3b/summary.json experiments/reason-first/llama3.2-3b/runs.jsonl experiments/reason-first/smoke2-time/time.json experiments/reason-first/smoke2-time/time.md experiments/reason-first/report/select-flow.json experiments/reason-first/report/select-flow.md experiments/reason-first/unsolved-select3/unsolved.json experiments/reason-first/unsolved-select3/unsolved.md experiments/reason-first/unsolved-plan/unsolved.json experiments/reason-first/unsolved-plan/unsolved.md experiments/reason-first/blocked-select3/blocked.json experiments/reason-first/blocked-select3/blocked.md experiments/reason-first/blocked-plan/blocked.json experiments/reason-first/blocked-plan/blocked.md experiments/reason-first/time/time.json experiments/reason-first/time/time.md
 sha256sum experiments/reason-first/smoke2/conditions.json experiments/reason-first/smoke2/summary.md experiments/reason-first/smoke2/summary.json experiments/reason-first/smoke2/runs.jsonl experiments/reason-first/qwen2.5-3b/conditions.json experiments/reason-first/qwen2.5-3b/summary.md experiments/reason-first/qwen2.5-3b/summary.json experiments/reason-first/qwen2.5-3b/runs.jsonl experiments/reason-first/gemma2-2b/conditions.json experiments/reason-first/gemma2-2b/summary.md experiments/reason-first/gemma2-2b/summary.json experiments/reason-first/gemma2-2b/runs.jsonl experiments/reason-first/llama3.2-3b/conditions.json experiments/reason-first/llama3.2-3b/summary.md experiments/reason-first/llama3.2-3b/summary.json experiments/reason-first/llama3.2-3b/runs.jsonl experiments/reason-first/smoke2-time/time.json experiments/reason-first/smoke2-time/time.md experiments/reason-first/report/select-flow.json experiments/reason-first/report/select-flow.md experiments/reason-first/unsolved-select3/unsolved.json experiments/reason-first/unsolved-select3/unsolved.md experiments/reason-first/unsolved-plan/unsolved.json experiments/reason-first/unsolved-plan/unsolved.md experiments/reason-first/blocked-select3/blocked.json experiments/reason-first/blocked-select3/blocked.md experiments/reason-first/blocked-plan/blocked.json experiments/reason-first/blocked-plan/blocked.md experiments/reason-first/time/time.json experiments/reason-first/time/time.md
 ~~~
+
+## Claude의 해석
+
+위 내용은 Codex의 보고이고, 아래는 제가 이 커밋에 올라온 집계 파일(`experiments/reason-first/report`, `unsolved-*`, `blocked-*`, `time`, `smoke2-time`)을 읽고 쓴 것입니다. 실행 기록 원본(`coding-runs`)과 응답 원문은 보지 못했습니다. 2절의 확인 항목(a~e)은 Codex의 대조에 의존합니다.
+
+### 판정 속도 변경 (커밋 `cddce22`)
+
+| 확인한 것 | 결과 | 출처 |
+|---|---|---|
+| 같은 응답에 판정이 달라졌는가 | 응답 74개가 모두 지난 관문과 같았고(SHA-256), 판정이 달라진 것은 0건 | 2절 e (Codex 대조) |
+| 검사기 캐시가 동작했는가 | 캐시 폴더 18개 모두 클래스가 있고 빌드 로그는 비어 있음 | 2절 b (Codex 대조) |
+| Java 답안의 컴파일·실행 단계 | 판정 하나에 7.5~9.8초 → 4.5~4.8초 | 2절 f (`smoke-time`, `smoke2-time`) |
+| 900회 전체 | 341.9분, 실행당 22.8초. 지난 관문은 실행당 29.4초(36회 1,057초) | `time/time.md` |
+
+판정 결과는 그대로이고 Java 판정이 절반 가까이로 줄었습니다. 전체로는 실행당 약 22% 줄었습니다(관문 6개 과제와 본 측정 50개 과제는 과제 구성이 달라 정확한 비교는 아닙니다). 지금 비중은 판정 54%, 모델 37%, 나머지 9%입니다.
+
+### 다시 돌린 `select3`은 지난 측정과 같았습니다
+
+이번 `select3` 450회의 집계가 지난 후보 선택 측정(`experiments/select-flow/report/select-flow.md`)과 모든 칸에서 같습니다: 시드별 통과 수(qwen2.5:3b 41·39·39, gemma2:2b 33·30·33, llama3.2:3b 29·32·26), 통과한 시도 번호별 수, 상태별 수, 사례를 돌지 못한 답의 수(64/266, 19/282, 84/294). 지난 측정의 `runs.jsonl`은 이 저장소에 없어 실행 하나하나를 짝지어 보지는 못했고, 집계가 같다는 것까지만 확인했습니다.
+
+뜻: 같은 조건을 다시 돌려서 생기는 흔들림은 이 조건에서 집계에 나타나지 않습니다. 사전에 정한 기준 8은 "다시 돌리면 생기는 흔들림"보다는 훨씬 크고, 남는 불확실성은 시드와 과제가 달라질 때의 차이입니다.
+
+### 풀이를 말로 먼저 쓰게 한 효과: 최종 통과는 기준 안쪽
+
+사전에 정한 기준(`docs/reason-first.md`): 시드 평균 통과 수가 8 넘게 차이 나야 차이로 봅니다.
+
+| 모델 | `select3` | `plan-select3` | 차이 | 기준(±8) |
+|---|---:|---:|---:|---|
+| qwen2.5:3b | 39.67 (41, 39, 39) | 41.67 (44, 41, 40) | +2.0 | 안쪽 |
+| gemma2:2b | 32.0 (33, 30, 33) | 32.67 (32, 35, 31) | +0.67 | 안쪽 |
+| llama3.2:3b | 29.0 (29, 32, 26) | 24.67 (22, 24, 28) | −4.33 | 안쪽 |
+
+출처: `report/select-flow.md` "흐름별". **세 모델 모두 최종 통과에서는 차이를 말할 수 없습니다.** 나아졌다고도 나빠졌다고도 적지 않습니다.
+
+같은 과제·시드끼리 보면 한쪽만 통과한 짝이 양쪽에 다 있습니다(qwen2.5:3b 16 대 10, gemma2:2b 17 대 15, llama3.2:3b 26 대 39). 푸는 과제가 바뀔 뿐 수는 비슷합니다. Java와 Python은 같은 문제를 공유하므로 이 수로 새 유의확률을 만들지 않습니다.
+
+### 기준 밖에서 눈에 띄는 것 (결론이 아니라 관찰)
+
+| 관찰 | qwen2.5:3b | gemma2:2b | llama3.2:3b | 출처 |
+|---|---|---|---|---|
+| 1번째 답 통과 (150회 중) | 75 → 90 | 65 → 73 | 46 → 40 | "흐름별" |
+| 형식 오류가 난 답 | 51 → 5 | 8 → 0 | 25 → 28 | "응답 쪽 기록" |
+| 응답 하나의 출력 토큰 | 88 → 124 | 102 → 108 | 92 → 170 | 같음 |
+| 길이 제한에 잘린 응답 | 0 → 0 | 0 → 0 | 1 → 10 | 같음 |
+| 컴파일 오류가 난 답 | 5 → 18 | 6 → 3 | 34 → 55 | `blocked-select3`, `blocked-plan` |
+| 실행당 받은 답 | 1.77 → 1.51 | 1.88 → 1.84 | 1.96 → 2.09 | "흐름별" |
+| 못 푼 칸 (3시드 모두 실패) | 3 → 2 | 10 → 11 | 9 → 13 | `unsolved-select3`, `unsolved-plan` |
+
+- **qwen2.5:3b의 형식 문제가 거의 사라졌습니다.** "본문 구간 밖을 다르게 보냄"이 44개(Python 36, Java 8)에서 2개가 됐습니다. 답안 파일을 통째로 되돌려 보내던 버릇이, 말로 먼저 쓰고 코드 블록 하나에 담으라는 지시에서 줄었습니다. 그 결과 1번째 답 통과가 15개 늘고 받는 답 수가 줄었습니다. 그런데 최종 통과는 +2에 그칩니다. 후보를 3개까지 받는 흐름이 이미 형식 문제를 다음 후보로 넘겨 풀고 있었기 때문으로 읽힙니다(같은 흐름 안의 수치에서 추론한 것이고, 따로 확인하지 않았습니다).
+- **대신 qwen2.5:3b의 Java 컴파일 오류가 5 → 16으로 늘었습니다.** 형식에서 걸리던 답 일부가 이제 컴파일에서 걸리는 것인지, 새로 생긴 문제인지는 이 집계로 알 수 없습니다.
+- **llama3.2:3b에는 부담이 됐습니다.** 출력이 거의 두 배가 되고, 길이 제한에 잘린 응답이 10개, 컴파일 오류가 34 → 55입니다. 통과 수 차이(−4.33)는 기준 안쪽이지만 방향은 일관됩니다.
+- **gemma2:2b는 거의 그대로입니다.** 못 푼 11칸이 모두 "값이 틀림"입니다. 답은 실행되는데 값이 틀리는 것이므로 형식이나 지시문의 문제가 아닙니다.
+
+### 판단
+
+사전 기준으로는 "풀이를 말로 먼저 쓰게 하는 지시는 최종 통과를 바꾸지 못했다"입니다. 개발자가 정한 원칙(학습 부족이면 멈추고, 검사·프롬프트 부족이면 나아간다)에 비추면:
+
+- 형식 문제는 지시문으로 줄일 수 있는 문제였습니다(qwen2.5:3b 51 → 5). 다만 후보 선택이 이미 흡수하고 있어 통과 수로는 이어지지 않았습니다.
+- 남은 실패의 중심은 "값이 틀림"(gemma2:2b 11칸 전부)과 컴파일 오류(llama3.2:3b)입니다. 지시문을 한 번 더 고쳐서 풀릴 종류라는 근거는 이번 측정에 없습니다.
+
+어느 쪽으로 갈지는 개발자가 정합니다.
+
+### Codex가 지시와 다르게 한 것
+
+`runs.jsonl`의 `detail`에 컴파일러나 형식 검사가 인용한 답안 줄이 있어, Codex가 커밋 사본에서 그 부분을 생략 표시로 바꿨습니다(5절의 표: 합계 컴파일 27건, 형식 3건). 답안 본문을 올리지 않는다는 규칙에 맞는 처리이고, 제가 프롬프트에 적지 않았던 부분입니다. 노트북 원본은 그대로라고 보고됐습니다. 집계 도구는 노트북 원본으로 돌았으므로 집계 수치에는 영향이 없습니다.
