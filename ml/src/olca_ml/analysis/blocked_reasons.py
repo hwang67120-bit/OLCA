@@ -43,6 +43,14 @@ REASONS = (
     ("COMPILE_ERROR", "", "컴파일 오류"),
     ("ANSWER_ABORTED", "", "모델 서버가 생성을 중단"),
 )
+OUTSIDE = "형식: 본문 구간 밖을 다르게 보냄"
+# 본문 구간 밖이 어디서 어떻게 달랐는지. 실행기(AnswerExtractor.outsideDifference)가 쓰는 정해진 문구다.
+OUTSIDE_SIDES = (
+    ("시작 표시 위쪽에서 답안 파일과 다른 줄", "시작 표시 위쪽: 답안 파일에 없는 줄이 있음"),
+    ("시작 표시 위쪽: 줄이 빠졌거나 순서가 다릅니다", "시작 표시 위쪽: 줄이 빠졌거나 순서가 다름"),
+    ("끝 표시 아래쪽에서 답안 파일과 다른 줄", "끝 표시 아래쪽: 답안 파일에 없는 줄이 있음"),
+    ("끝 표시 아래쪽: 줄이 빠졌거나 순서가 다릅니다", "끝 표시 아래쪽: 줄이 빠졌거나 순서가 다름"),
+)
 OPERATION = re.compile(r"Unsupported answer operation: *([^\r\n]*)")
 NAME = re.compile(r"[A-Za-z_$<>][A-Za-z0-9_$<>./]{0,79}")   # 식별자 하나 (형·메서드·문법 요소 이름)
 # 정책 검사기(answer-policy.py, AnswerPolicy.java)가 이름 대신 쓰는 정해진 문구
@@ -63,6 +71,12 @@ def reason(outcome, detail):
         if outcome == expected and sentence in detail:
             return name
     return "기타 (%s)" % outcome
+
+
+def outside_sides(detail):
+    """본문 구간 밖이 달랐던 자리와 모양. 한 답이 위와 아래 둘 다에 해당할 수 있다."""
+    detail = str(detail or "")
+    return [name for sentence, name in OUTSIDE_SIDES if sentence in detail] or ["자리를 알 수 없음"]
 
 
 def operation(detail):
@@ -89,6 +103,7 @@ def build(folders, flow):
     by_model_language = defaultdict(Counter)   # (모델, 언어) → 종류별 답 수
     operations = defaultdict(Counter)          # (모델, 언어) → 막힌 연산 이름별 답 수
     by_cell = defaultdict(Counter)             # (모델, 과제) → 종류별 답 수
+    outside = defaultdict(Counter)             # (모델, 언어) → 본문 구간 밖이 달랐던 자리별 답 수
     answers = Counter()                        # (모델, 언어) → 받은 답 수
     passes, runs_of = Counter(), Counter()
     stopped = defaultdict(lambda: dict(runs=0, unusedCandidates=0))   # 규칙 위반으로 끝난 실행과 못 받은 후보 수
@@ -115,6 +130,9 @@ def build(folders, flow):
                     continue
                 by_model_language[key][name] += 1
                 by_cell[(model, task)][name] += 1
+                if name == OUTSIDE:
+                    outside[key]["답"] += 1
+                    outside[key].update(outside_sides(attempt.get("detail")))
                 if name == "규칙: 허용되지 않은 연산":
                     blocked = operation(attempt.get("detail"))
                     hidden_names += blocked is None
@@ -128,6 +146,8 @@ def build(folders, flow):
                               reasons=dict(sorted(by_model_language[(m, l)].items()))) for m, l in keys],
         operations=[dict(model=m, language=l, names=dict(sorted(operations[(m, l)].items(), key=lambda item: (-item[1], item[0]))))
                     for m, l in keys if operations[(m, l)]],
+        outsideChanged=[dict(model=m, language=l, answers=outside[(m, l)]["답"],
+                             sides={k: v for k, v in sorted(outside[(m, l)].items()) if k != "답"}) for m, l in keys if outside[(m, l)]],
         stoppedByViolation=[dict(model=m, **stopped[m]) for m in sorted(stopped)],
         candidateLimit=limit,
         cells=[dict(model=m, task=t, runs=runs_of[(m, t)], passes=passes[(m, t)], reasons=dict(sorted(by_cell[(m, t)].items())))
@@ -148,6 +168,12 @@ def text(report):
     for row in report["operations"]:
         out.append("| %s | %s | %s |" % (row["model"], row["language"], ", ".join("`%s` %d" % item for item in row["names"].items())))
     out += ["", "- 정책 검사기가 막은 연산의 이름입니다. 식별자 모양이 아니어서 적지 않은 것 %d개." % report["operationNamesNotShown"], "",
+            "## 본문 구간 밖을 다르게 보낸 답", "", "| 모델 | 언어 | 답 | 달랐던 자리별 수 |", "|---|---|---:|---|"]
+    for row in report["outsideChanged"]:
+        out.append("| %s | %s | %d | %s |" % (row["model"], row["language"], row["answers"],
+                                             ", ".join("%s %d" % item for item in row["sides"].items())))
+    out += ["", "- 모델이 답안 파일을 표시 줄과 함께 되돌려 보냈는데 표시 밖의 줄이 답안 파일과 달랐던 답입니다. 한 답이 위쪽과 아래쪽 둘 다에 셀 수 있습니다.",
+            "- 달라진 줄의 내용은 옮기지 않았습니다.", "",
             "## 규칙 위반으로 끝난 실행", "", "| 모델 | 실행 | 받지 못한 후보 |", "|---|---:|---:|"]
     for row in report["stoppedByViolation"]:
         out.append("| %s | %d | %s |" % (row["model"], row["runs"], row["unusedCandidates"] if report["candidateLimit"] else "-"))

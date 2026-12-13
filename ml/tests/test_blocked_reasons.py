@@ -26,7 +26,8 @@ class BlockedReasonsTest(unittest.TestCase):
             runs = [
                 write(folder, "r1", "java-max", "FAIL_AFTER_RETRY", [
                     ("FORMAT_ERROR", "코드 블록이 2개입니다. 하나만 보내야 합니다."),
-                    ("FORMAT_ERROR", "본문 구간 밖을 답안 파일과 다르게 보냈습니다. 시작 표시 위쪽에서 답안 파일과 다른 줄: " + SECRET),
+                    ("FORMAT_ERROR", "본문 구간 밖을 답안 파일과 다르게 보냈습니다. 시작 표시 위쪽에서 답안 파일과 다른 줄: " + SECRET
+                     + " 끝 표시 아래쪽: 줄이 빠졌거나 순서가 다릅니다."),
                     ("COMPILE_ERROR", "Solution.java:7: error\n" + SECRET)]),
                 write(folder, "r2", "java-max", "RULE_VIOLATION", [
                     ("RULE_VIOLATION", "Exception: Unsupported answer operation: java/lang/Math.floorMod\n\tat X")], seed=2),
@@ -54,6 +55,8 @@ class BlockedReasonsTest(unittest.TestCase):
             self.assertEqual({"java/lang/Math.floorMod": 1}, names["java"])
             self.assertEqual({"indirect or unsupported call": 1, "(이름을 적지 않음)": 1}, names["python"])
             self.assertEqual(1, report["operationNamesNotShown"])
+            self.assertEqual([{"model": "m", "language": "java", "answers": 1, "sides": {
+                "끝 표시 아래쪽: 줄이 빠졌거나 순서가 다름": 1, "시작 표시 위쪽: 답안 파일에 없는 줄이 있음": 1}}], report["outsideChanged"])
             # 규칙 위반으로 끝난 실행 4회: 후보 3개 중 1, 2, 1, 1번째에서 끝나 2+1+2+2개를 못 받았다
             self.assertEqual([{"model": "m", "runs": 4, "unusedCandidates": 7}], report["stoppedByViolation"])
             self.assertEqual((["gone"], 7), (report["runsWithoutAttemptRecords"], report["runs"]))
