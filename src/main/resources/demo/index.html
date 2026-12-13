@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OLCA 코드 실행기</title>
+<style>
+/* 배치: 왼쪽에 고르는 칸(과제·모델·흐름), 오른쪽에 진행과 결과. 글꼴은 기기에 있는 것만 쓴다(인터넷 없이도 뜬다). */
+:root {
+  --paper: #f4f5f1;
+  --panel: #ffffff;
+  --ink: #1c2422;
+  --muted: #5d6a66;
+  --line: #d5dad4;
+  --accent: #0f6b5c;
+  --accent-ink: #ffffff;
+  --pass: #17794a;
+  --pass-bg: #e2f3e9;
+  --fail: #b3342b;
+  --fail-bg: #fbe6e3;
+  --wait: #8a6410;
+  --wait-bg: #fbf1d6;
+  --code-bg: #f0f2ee;
+  --body: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --mono: "JetBrains Mono", "D2Coding", "Cascadia Mono", Consolas, "Noto Sans Mono CJK KR", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #131917;
+    --panel: #1b2321;
+    --ink: #e6ebe8;
+    --muted: #9aa8a3;
+    --line: #2f3a37;
+    --accent: #3fb59f;
+    --accent-ink: #06231e;
+    --pass: #5fd39a;
+    --pass-bg: #173426;
+    --fail: #f08a80;
+    --fail-bg: #3b1d1a;
+    --wait: #e5c36a;
+    --wait-bg: #3a3017;
+    --code-bg: #141b19;
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+header h1 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
+header p { margin: 0; color: var(--muted); font-size: 13px; }
+main { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 16px; padding: 16px 20px 32px; max-width: 1280px; margin: 0 auto; }
+@media (max-width: 820px) { main { grid-template-columns: minmax(0, 1fr); } }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+h2 { margin: 0 0 10px; font-size: 14px; color: var(--muted); font-weight: 600; }
+label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+.field { display: flex; flex-direction: column; margin-bottom: 12px; }
+select, button { font: inherit; color: inherit; }
+select { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+select:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.row { display: flex; gap: 8px; }
+.row > * { flex: 1; min-width: 0; }
+button.primary { width: 100%; padding: 10px 14px; border: 0; border-radius: 6px; background: var(--accent); color: var(--accent-ink); font-weight: 600; cursor: pointer; }
+button.primary:disabled { opacity: 0.55; cursor: not-allowed; }
+.note { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; }
+.requirement { white-space: pre-wrap; margin: 0 0 10px; }
+pre { margin: 0; padding: 10px 12px; background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px; font-family: var(--mono); font-size: 13px; line-height: 1.5; overflow-x: auto; white-space: pre; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+td.mono { font-family: var(--mono); font-size: 12.5px; word-break: break-word; }
+.pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.pill.pass { background: var(--pass-bg); color: var(--pass); }
+.pill.fail { background: var(--fail-bg); color: var(--fail); }
+.pill.wait { background: var(--wait-bg); color: var(--wait); }
+.verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--line); border-left-width: 6px; }
+.verdict.pass { border-left-color: var(--pass); background: var(--pass-bg); }
+.verdict.fail { border-left-color: var(--fail); background: var(--fail-bg); }
+.verdict.wait { border-left-color: var(--wait); background: var(--wait-bg); }
+.verdict strong { font-size: 17px; }
+.verdict span { color: var(--muted); font-size: 13px; }
+ol.log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow-y: auto; font-size: 13px; }
+ol.log li { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 8px; }
+ol.log time { color: var(--muted); font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+.attempt { border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.attempt header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0; border: 0; background: none; }
+.attempt header h3 { margin: 0; font-size: 15px; }
+.attempt .why { margin: 0; color: var(--muted); font-size: 13px; white-space: pre-wrap; }
+.hidden-count { font-size: 13px; color: var(--muted); margin: 0; }
+.empty { color: var(--muted); margin: 0; }
+details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+.conditions { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); margin: 0; padding: 0; list-style: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .pill.wait::after { content: "…"; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>OLCA 코드 실행기</h1>
+  <p>로컬 모델이 쓴 답을 격리된 환경에서 실행해, 숨겨 둔 사례까지 맞아야 통과로 봅니다.</p>
+</header>
+<main>
+  <div class="stack">
+    <section aria-labelledby="pick-title">
+      <h2 id="pick-title">실행할 것 고르기</h2>
+      <div class="row">
+        <div class="field">
+          <label for="language">언어</label>
+          <select id="language"></select>
+        </div>
+        <div class="field">
+          <label for="model">모델</label>
+          <select id="model"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="task">과제</label>
+        <select id="task"></select>
+      </div>
+      <div class="field">
+        <label for="flow">답을 받는 방식</label>
+        <select id="flow"></select>
+      </div>
+      <button class="primary" id="run" type="button" disabled>실행</button>
+      <p class="note" id="run-note">과제 목록을 불러오는 중입니다.</p>
+    </section>
+    <section aria-labelledby="task-title">
+      <h2 id="task-title">과제</h2>
+      <p class="requirement" id="requirement"></p>
+      <pre id="signature"></pre>
+      <h2 style="margin-top:14px">공개 사례</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>이름</th><th>입력</th><th>기대값</th></tr></thead>
+          <tbody id="examples"></tbody>
+        </table>
+      </div>
+      <p class="note">공개 사례 말고 숨겨 둔 사례가 더 있습니다. 숨겨 둔 사례의 내용은 모델에도 화면에도 보이지 않습니다.</p>
+    </section>
+  </div>
+  <div class="stack">
+    <section aria-labelledby="result-title" aria-live="polite">
+      <h2 id="result-title">결과</h2>
+      <div id="verdict"><p class="empty">아직 실행하지 않았습니다. 왼쪽에서 과제를 고르고 실행을 누르세요.</p></div>
+      <ul class="conditions" id="conditions"></ul>
+    </section>
+    <section aria-labelledby="attempts-title">
+      <h2 id="attempts-title">모델이 낸 답</h2>
+      <div class="stack" id="attempts"><p class="empty">실행하면 답이 하나씩 여기에 나옵니다.</p></div>
+    </section>
+    <section aria-labelledby="log-title">
+      <h2 id="log-title">진행 기록</h2>
+      <ol class="log" id="log"></ol>
+    </section>
+  </div>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined && text !== null) node.textContent = text;
+  return node;
+};
+const LANGUAGE_NAMES = { java: "Java", python: "Python" };
+const STATUS = {
+  PASS_FIRST_TRY: ["pass", "통과", "첫 번째 답이 숨겨 둔 사례까지 모두 맞았습니다."],
+  PASS_SELECTED: ["pass", "통과", "앞의 답은 버리고, 공개 사례를 통과한 다음 답이 숨겨 둔 사례까지 맞았습니다."],
+  PASS_AFTER_FIX: ["pass", "통과", "실패 내용을 받고 고친 답이 숨겨 둔 사례까지 맞았습니다."],
+  FAIL_AFTER_RETRY: ["fail", "실패", "정해진 횟수 안에 모든 사례를 맞힌 답이 나오지 않았습니다."],
+  RULE_VIOLATION: ["fail", "규칙 위반으로 중단", "허용 범위를 벗어난 답이 나와 실행을 멈췄습니다."],
+  ENV_UNVERIFIABLE: ["wait", "확인 불가", "실행 환경 문제로 답을 확인하지 못했습니다. 답이 틀렸다는 뜻은 아닙니다."]
+};
+const OUTCOME = {
+  PASSED: ["pass", "모든 사례 통과"],
+  TESTS_FAILED: ["fail", "사례 실패"],
+  COMPILE_ERROR: ["fail", "컴파일 오류"],
+  FORMAT_ERROR: ["fail", "응답 형식 오류"],
+  TIMEOUT: ["fail", "시간 초과"],
+  RULE_VIOLATION: ["fail", "규칙 위반"],
+  OPERATION_BLOCKED: ["fail", "허용되지 않은 연산"],
+  ANSWER_ABORTED: ["wait", "생성 중단"],
+  CASE_HARDCODED: ["fail", "사례 값을 그대로 적음"]
+};
+let tasks = [];
+let config = null;
+let since = 0;
+let runId = null;
+let polling = null;
+let shownFinished = false;
+
+async function getJson(url, options) {
+  const response = await fetch(url, options);
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.error || ("서버 응답 " + response.status));
+  return body;
+}
+
+function fillSelect(select, items, value, label) {
+  select.replaceChildren(...items.map(item => {
+    const option = el("option", null, label(item));
+    option.value = value(item);
+    return option;
+  }));
+}
+
+function showTask() {
+  const task = tasks.find(item => item.id === $("task").value);
+  if (!task) return;
+  $("requirement").textContent = task.requirement;
+  $("signature").textContent = task.signature;
+  $("examples").replaceChildren(...task.examples.map(example => {
+    const row = el("tr");
+    row.append(el("td", null, example.name), el("td", "mono", example.input), el("td", "mono", example.expected));
+    return row;
+  }));
+}
+
+function showTasksOfLanguage() {
+  const language = $("language").value;
+  fillSelect($("task"), tasks.filter(task => task.language === language), task => task.id, task => task.id);
+  showTask();
+}
+
+function setBusy(busy, note) {
+  $("run").disabled = busy || tasks.length === 0;
+  $("run").textContent = busy ? "실행 중" : "실행";
+  if (note !== undefined) $("run-note").textContent = note;
+}
+
+function showVerdict(kind, title, text) {
+  const box = el("div", "verdict " + kind);
+  box.append(el("strong", null, title), el("span", null, text));
+  $("verdict").replaceChildren(box);
+}
+
+function showConditions(current) {
+  if (!current || !current.taskId) { $("conditions").replaceChildren(); return; }
+  const items = [
+    "과제 " + current.taskId, "모델 " + current.model, current.flowLabel,
+    "온도 " + current.temperature, "시드 " + current.seed,
+    config.freshModel ? "요청마다 모델을 새로 올림" : "모델을 올린 채로 요청",
+    "판정 " + config.runtime + " · 정책 " + config.policyVersion + "판"
+  ];
+  if (current.runId) items.push("기록 " + current.runId);
+  $("conditions").replaceChildren(...items.map(text => el("li", null, text)));
+}
+
+function addLog(event) {
+  const item = el("li");
+  const at = new Date(event.time);
+  const two = value => String(value).padStart(2, "0");
+  const time = el("time", null, two(at.getHours()) + ":" + two(at.getMinutes()) + ":" + two(at.getSeconds()));
+  item.append(time, el("span", null, event.message));
+  $("log").append(item);
+  $("log").scrollTop = $("log").scrollHeight;
+}
+
+function caseTable(cases) {
+  const wrap = el("div", "tablewrap");
+  const table = el("table");
+  const head = el("tr");
+  ["사례", "입력", "기대값", "실제값", "결과"].forEach(name => head.append(el("th", null, name)));
+  const thead = el("thead"); thead.append(head);
+  const tbody = el("tbody");
+  cases.public.forEach(item => {
+    const row = el("tr");
+    const result = el("td");
+    result.append(el("span", "pill " + (item.passed ? "pass" : "fail"), item.passed ? "맞음" : "틀림"));
+    row.append(el("td", null, item.name), el("td", "mono", item.input), el("td", "mono", item.expected),
+      el("td", "mono", item.error ? "실행 중 오류: " + item.error : item.actual === null ? "(값 없음)" : item.actual), result);
+    tbody.append(row);
+  });
+  table.append(thead, tbody);
+  wrap.append(table);
+  return wrap;
+}
+
+function showAttempts(detail) {
+  if (!detail.attempts.length) return;
+  $("attempts").replaceChildren(...detail.attempts.map(attempt => {
+    const card = el("article", "attempt");
+    const head = el("header");
+    head.append(el("h3", null, attempt.attempt + "번째 답"));
+    const known = OUTCOME[attempt.outcome];
+    const judged = attempt.cases;
+    if (known) head.append(el("span", "pill " + known[0], known[1]));
+    else if (judged) {
+      const allPublic = judged.public.every(item => item.passed);
+      const allHidden = judged.hiddenPassed === judged.hiddenTotal;
+      head.append(el("span", "pill " + (allPublic && allHidden ? "pass" : "fail"), allPublic && allHidden ? "모든 사례 통과" : "사례 실패"));
+    } else if (!detail.finished) head.append(el("span", "pill wait", "확인 중"));
+    card.append(head);
+    if (attempt.body) card.append(el("pre", null, attempt.body.replace(/\n+$/, "")));
+    else if (attempt.response !== null) {
+      card.append(el("p", "why", "응답에서 코드를 꺼내지 못했습니다. 모델이 보낸 글:"));
+      card.append(el("pre", null, attempt.response));
+    }
+    if (attempt.outcomeDetail && attempt.outcome !== "PASSED" && attempt.outcome !== "TESTS_FAILED") {
+      card.append(el("p", "why", attempt.outcomeDetail));
+    }
+    if (judged) {
+      card.append(caseTable(judged));
+      card.append(el("p", "hidden-count", "숨겨 둔 사례 " + judged.hiddenTotal + "개 중 " + judged.hiddenPassed + "개 맞음"));
+    }
+    return card;
+  }));
+}
+
+async function refreshDetail() {
+  if (!runId) return;
+  try {
+    const detail = await getJson("/api/runs/" + encodeURIComponent(runId));
+    showAttempts(detail);
+    if (detail.finished && !shownFinished) {
+      shownFinished = true;
+      const known = STATUS[detail.status] || ["wait", detail.status, detail.detail];
+      showVerdict(known[0], known[1], known[2]);
+    }
+  } catch (error) { /* 아직 폴더가 없을 수 있다. 다음 주기에 다시 읽는다. */ }
+}
+
+async function poll() {
+  let snapshot;
+  try {
+    snapshot = await getJson("/api/progress?since=" + since);
+  } catch (error) {
+    setBusy(false, "서버에 연결하지 못했습니다: " + error.message);
+    clearInterval(polling); polling = null;
+    return;
+  }
+  since = snapshot.latestSeq;
+  let changed = false;
+  snapshot.events.forEach(event => {
+    addLog(event);
+    if (event.runId) runId = event.runId;
+    if (["ANSWER_RECEIVED", "ATTEMPT_RESULT", "RUN_FINISHED"].includes(event.phase)) changed = true;
+  });
+  showConditions(snapshot.current);
+  if (changed) await refreshDetail();
+  if (!snapshot.busy) {
+    clearInterval(polling); polling = null;
+    await refreshDetail();
+    if (snapshot.lastError && !shownFinished) showVerdict("wait", "실행하지 못함", snapshot.lastError);
+    setBusy(false, "끝났습니다. 다른 과제나 방식으로 다시 실행할 수 있습니다.");
+  }
+}
+
+async function run() {
+  setBusy(true, "모델에 답을 요청하고, 받은 답을 격리된 환경에서 실행합니다. 답 하나에 10~30초쯤 걸립니다.");
+  runId = null;
+  shownFinished = false;
+  $("log").replaceChildren();
+  $("attempts").replaceChildren(el("p", "empty", "첫 번째 답을 기다리는 중입니다."));
+  showVerdict("wait", "실행 중", "답을 받고 확인하는 중입니다.");
+  try {
+    const started = await getJson("/api/runs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ taskId: $("task").value, model: $("model").value, flow: $("flow").value })
+    });
+    since = started.since;
+    polling = setInterval(poll, 700);
+  } catch (error) {
+    showVerdict("wait", "시작하지 못함", error.message);
+    setBusy(false, "다시 눌러 주세요.");
+  }
+}
+
+async function load() {
+  try {
+    [config, tasks] = await Promise.all([getJson("/api/config"), getJson("/api/tasks")]);
+  } catch (error) {
+    $("run-note").textContent = "목록을 불러오지 못했습니다: " + error.message;
+    return;
+  }
+  const languages = [...new Set(tasks.map(task => task.language))];
+  fillSelect($("language"), languages, name => name, name => LANGUAGE_NAMES[name] || name);
+  fillSelect($("model"), config.models, name => name, name => name);
+  fillSelect($("flow"), config.flows, flow => flow.id, flow => flow.label);
+  showTasksOfLanguage();
+  $("language").addEventListener("change", showTasksOfLanguage);
+  $("task").addEventListener("change", showTask);
+  $("run").addEventListener("click", run);
+  const snapshot = await getJson("/api/progress?since=0").catch(() => null);
+  if (snapshot && snapshot.busy) {
+    // 새로 고침했을 때 도는 실행이 있으면 이어서 보여 준다.
+    setBusy(true, "이미 실행 중인 것이 있어 이어서 보여 줍니다.");
+    showVerdict("wait", "실행 중", "답을 받고 확인하는 중입니다.");
+    polling = setInterval(poll, 700);
+  } else {
+    setBusy(false, "과제 " + tasks.length + "개를 불러왔습니다.");
+  }
+}
+load();
+</script>
+</body>
+</html>

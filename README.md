@@ -218,6 +218,7 @@ verification-runs/latest-run.txt
 - [RAG metadata context troubleshooting](docs/troubleshooting/rag-metadata-context.md)
 - [RAG Java basic evaluation](docs/evaluation/rag-java-basic-eval.md)
 - [코딩 과제 실행 흐름](docs/coding-task-run.md)
+- [시범 화면](docs/demo.md)
 - [코딩 과제 실험 정리 (1~9차)](docs/experiments/README.md)
 - [LoRA 학습 전후 측정](docs/finetune-lora.md)
 - [11차: 정답 코드 학습과 수정 과정 학습 비교](docs/finetune-eleventh.md)

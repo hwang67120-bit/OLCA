@@ -45,3 +45,6 @@ coding-runs/
 
 # 폴더를 ml/runpod로 옮기기 전에 만든 묶음이 남아 있을 수 있다. 답안이 들어 있으므로 올리지 않는다.
 tools/runpod-sweep/
+
+# 시범 화면의 실행 기록
+demo-runs/
