@@ -12,6 +12,11 @@ ANSWER_NAME="$5"
 RUNNER_NAME="$6"
 RUN_TIMEOUT_SECONDS="${JUDGE_RUN_TIMEOUT_SECONDS:-10}"
 
+# 컴파일러와 검사기는 잠깐 돌고 끝나는 프로그램이라, 오래 도는 프로그램을 위한 최적화(2단계 JIT, 병렬 GC)를 끄면
+# 더 빨리 끝난다. 컴파일 결과물(클래스 파일)은 같다. 답안을 실행하는 자바(3단계)에는 붙이지 않는다.
+FAST_JVM=(-XX:TieredStopAtLevel=1 -XX:+UseSerialGC)
+FAST_JAVAC=(-J-XX:TieredStopAtLevel=1 -J-XX:+UseSerialGC)
+
 WORK="$(mktemp -d)" || exit 10
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/answer" "$WORK/pre-src" "$WORK/pre-out" "$WORK/src" "$WORK/out" || exit 10
@@ -21,7 +26,7 @@ mkdir -p "$WORK/answer" "$WORK/pre-src" "$WORK/pre-out" "$WORK/src" "$WORK/out" 
 # 환경은 이미 확인된 것이고, 가지 못했을 때는 이 확인으로 환경 문제(10)를 먼저 가려 종전과 같은 종료 코드를 낸다.
 preflight() {
   cp "$HARNESS_DIR/$ANSWER_NAME" "$HARNESS_DIR/$RUNNER_NAME" "$WORK/pre-src/" || return 1
-  (cd "$WORK/pre-src" && javac -proc:none -encoding UTF-8 -d "$WORK/pre-out" "$ANSWER_NAME" "$RUNNER_NAME") \
+  (cd "$WORK/pre-src" && javac "${FAST_JAVAC[@]}" -proc:none -encoding UTF-8 -d "$WORK/pre-out" "$ANSWER_NAME" "$RUNNER_NAME") \
     > "$RUN_DIR/preflight.log" 2>&1
 }
 compile_failed() {
@@ -33,18 +38,26 @@ echo "skipped: not needed unless a compile step fails" > "$RUN_DIR/preflight.log
 # 2) 답안 컴파일
 cp "$ANSWER_FILE" "$WORK/src/$ANSWER_NAME" || exit 10
 cp "$HARNESS_DIR/$RUNNER_NAME" "$WORK/src/" || exit 10
-(cd "$WORK/src" && javac -proc:none -encoding UTF-8 -d "$WORK/answer" "$ANSWER_NAME") \
+(cd "$WORK/src" && javac "${FAST_JAVAC[@]}" -proc:none -encoding UTF-8 -d "$WORK/answer" "$ANSWER_NAME") \
   > "$RUN_DIR/compile.log" 2>&1 || compile_failed
 
-java --add-exports java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED \
-  "$(dirname "$0")/AnswerPolicy.java" "$WORK/answer" > "$RUN_DIR/policy.log" 2>&1
+# 허용 연산 검사. 미리 컴파일해 둔 검사기(policy-classes)가 있으면 그것을 쓰고, 없으면 소스에서 바로 실행한다.
+# 둘은 같은 소스에서 나온 같은 검사기다.
+POLICY_CLASSES="$(dirname "$0")/policy-classes"
+if [ -f "$POLICY_CLASSES/AnswerPolicy.class" ]; then
+  java "${FAST_JVM[@]}" --add-exports java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED \
+    -cp "$POLICY_CLASSES" AnswerPolicy "$WORK/answer" > "$RUN_DIR/policy.log" 2>&1
+else
+  java "${FAST_JVM[@]}" --add-exports java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED \
+    "$(dirname "$0")/AnswerPolicy.java" "$WORK/answer" > "$RUN_DIR/policy.log" 2>&1
+fi
 status=$?
 case "$status" in
   0) ;;
   51) preflight || exit 10; exit 51 ;;   # 환경이 깨져 있으면 규칙 위반보다 환경 문제가 먼저다(종전 순서와 같게)
   *) cat "$RUN_DIR/policy.log" >> "$RUN_DIR/preflight.log"; exit 10 ;;
 esac
-(cd "$WORK/src" && javac -proc:none -encoding UTF-8 -sourcepath '' -cp "$WORK/answer" -d "$WORK/out" "$RUNNER_NAME") \
+(cd "$WORK/src" && javac "${FAST_JAVAC[@]}" -proc:none -encoding UTF-8 -sourcepath '' -cp "$WORK/answer" -d "$WORK/out" "$RUNNER_NAME") \
   >> "$RUN_DIR/compile.log" 2>&1 || compile_failed
 
 # 3) 전체 입력 실행

@@ -134,6 +134,13 @@ case "$RUNTIME" in
     POLICY_FILE=answer-policy.py
     [ "$LANGUAGE" = java ] && POLICY_FILE=AnswerPolicy.java
 
+    # 검사기 캐시 자리. 실행이 이미지를 고정해 둔 경우에만 쓴다(같은 이미지, 같은 검사기 소스).
+    POLICY_CACHE=""
+    if [ "$LANGUAGE" = java ] && [ "$#" -eq 4 ]; then
+      POLICY_SUM=$(sha256sum "$ROOT_DIR/scripts/coding/$POLICY_FILE" | cut -c1-16) || exit 90
+      POLICY_CACHE="$pin.policy-classes.${IMAGE_ID#sha256:}.$POLICY_SUM"
+    fi
+
     COMMON_ARGS=(
       run --rm
       --network none
@@ -154,8 +161,29 @@ case "$RUNTIME" in
       python3 -I -B /tool/judge-tool.py prepare /task "/answer/$ANSWER_NAME" /stage
     )
     # 답안 실행 단계: 템플릿과 실행 도우미, 입력 파일만 보인다. 기대값(cases)과 결과 폴더는 마운트하지 않는다.
+    # Java 허용 연산 검사기를 실행당 한 번만 컴파일한다. 답안마다 소스에서 다시 컴파일하던 것을 줄인다.
+    # 답안 코드가 없는 컨테이너에서 만들고, 답안 실행 단계에는 읽기 전용으로만 보인다. 실패하면 종전처럼 소스에서 실행한다.
+    POLICY_MOUNT=()
+    if [ -n "$POLICY_CACHE" ]; then
+      if [ ! -f "$POLICY_CACHE/AnswerPolicy.class" ]; then
+        building="$POLICY_CACHE.tmp.$$"
+        rm -rf "$building" && mkdir -p "$building" || exit 90
+        if docker "${COMMON_ARGS[@]}" \
+            -v "$ROOT_DIR/scripts/coding/$POLICY_FILE:/policy/$POLICY_FILE:ro" -v "$building:/policy-out" "$IMAGE_ID" \
+            javac --add-exports java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED -d /policy-out "/policy/$POLICY_FILE" \
+            > "$OUT_DIR/policy-build.log" 2>&1 && [ -f "$building/AnswerPolicy.class" ]; then
+          mv "$building" "$POLICY_CACHE" 2>/dev/null || rm -rf "$building"
+        else
+          rm -rf "$building"
+        fi
+      fi
+      if [ -f "$POLICY_CACHE/AnswerPolicy.class" ]; then
+        POLICY_MOUNT=(-v "$POLICY_CACHE:/sandbox/policy-classes:ro")
+      fi
+    fi
     RUN_ARGS=(
       "${COMMON_ARGS[@]}"
+      "${POLICY_MOUNT[@]}"
       -e "ANSWER_POLICY_VERSION=$ANSWER_POLICY_VERSION"
       -v "$TASK_DIR/$ANSWER_NAME:/harness/$ANSWER_NAME:ro"
       -v "$TASK_DIR/$RUNNER_NAME:/harness/$RUNNER_NAME:ro"
