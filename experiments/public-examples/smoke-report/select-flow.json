@@ -1,0 +1,272 @@
+{
+  "folders": [
+    "experiments/public-examples/smoke"
+  ],
+  "runs": 36,
+  "temperatures": [
+    0.8
+  ],
+  "commits": [
+    "a23f5810e9db69ec2b563041c5b364eadde0d2b8"
+  ],
+  "cells": [
+    {
+      "model": "gemma2:2b",
+      "flow": "select3",
+      "runs": 6,
+      "seeds": [
+        "201"
+      ],
+      "tasks": 6,
+      "notJudged": 0,
+      "statuses": {
+        "FAIL_AFTER_RETRY": 4,
+        "PASS_FIRST_TRY": 1,
+        "PASS_SELECTED": 1
+      },
+      "finalPassPerSeed": [
+        2
+      ],
+      "finalPassMean": 2.0,
+      "firstTryPass": 1,
+      "passedAtAttempt": {
+        "1": 1,
+        "2": 1
+      },
+      "submittedButHiddenFailed": 1,
+      "abortedAnswers": 0,
+      "answersPerRunMean": 2.17,
+      "cutByLength": 0,
+      "outputTokensPerAnswer": 72.0,
+      "formatErrorAnswers": 0,
+      "reasoningFirstRuns": 0,
+      "examplesShownRuns": 0,
+      "hardcodingSuspectedRuns": 1
+    },
+    {
+      "model": "gemma2:2b",
+      "flow": "ex-select3",
+      "runs": 6,
+      "seeds": [
+        "201"
+      ],
+      "tasks": 6,
+      "notJudged": 0,
+      "statuses": {
+        "FAIL_AFTER_RETRY": 4,
+        "PASS_FIRST_TRY": 2
+      },
+      "finalPassPerSeed": [
+        2
+      ],
+      "finalPassMean": 2.0,
+      "firstTryPass": 2,
+      "passedAtAttempt": {
+        "1": 2
+      },
+      "submittedButHiddenFailed": 1,
+      "abortedAnswers": 0,
+      "answersPerRunMean": 2.0,
+      "cutByLength": 0,
+      "outputTokensPerAnswer": 94.7,
+      "formatErrorAnswers": 0,
+      "reasoningFirstRuns": 0,
+      "examplesShownRuns": 6,
+      "hardcodingSuspectedRuns": 1
+    },
+    {
+      "model": "llama3.2:3b",
+      "flow": "select3",
+      "runs": 6,
+      "seeds": [
+        "201"
+      ],
+      "tasks": 6,
+      "notJudged": 0,
+      "statuses": {
+        "FAIL_AFTER_RETRY": 2,
+        "PASS_FIRST_TRY": 1,
+        "PASS_SELECTED": 1,
+        "RULE_VIOLATION": 2
+      },
+      "finalPassPerSeed": [
+        2
+      ],
+      "finalPassMean": 2.0,
+      "firstTryPass": 1,
+      "passedAtAttempt": {
+        "1": 1,
+        "3": 1
+      },
+      "submittedButHiddenFailed": 1,
+      "abortedAnswers": 0,
+      "answersPerRunMean": 2.17,
+      "cutByLength": 0,
+      "outputTokensPerAnswer": 81.8,
+      "formatErrorAnswers": 0,
+      "reasoningFirstRuns": 0,
+      "examplesShownRuns": 0,
+      "hardcodingSuspectedRuns": 1
+    },
+    {
+      "model": "llama3.2:3b",
+      "flow": "ex-select3",
+      "runs": 6,
+      "seeds": [
+        "201"
+      ],
+      "tasks": 6,
+      "notJudged": 0,
+      "statuses": {
+        "PASS_FIRST_TRY": 6
+      },
+      "finalPassPerSeed": [
+        6
+      ],
+      "finalPassMean": 6.0,
+      "firstTryPass": 6,
+      "passedAtAttempt": {
+        "1": 6
+      },
+      "submittedButHiddenFailed": 0,
+      "abortedAnswers": 0,
+      "answersPerRunMean": 1.0,
+      "cutByLength": 0,
+      "outputTokensPerAnswer": 93.7,
+      "formatErrorAnswers": 0,
+      "reasoningFirstRuns": 0,
+      "examplesShownRuns": 6,
+      "hardcodingSuspectedRuns": 0
+    },
+    {
+      "model": "qwen2.5:3b",
+      "flow": "select3",
+      "runs": 6,
+      "seeds": [
+        "201"
+      ],
+      "tasks": 6,
+      "notJudged": 0,
+      "statuses": {
+        "FAIL_AFTER_RETRY": 2,
+        "PASS_FIRST_TRY": 3,
+        "RULE_VIOLATION": 1
+      },
+      "finalPassPerSeed": [
+        3
+      ],
+      "finalPassMean": 3.0,
+      "firstTryPass": 3,
+      "passedAtAttempt": {
+        "1": 3
+      },
+      "submittedButHiddenFailed": 0,
+      "abortedAnswers": 0,
+      "answersPerRunMean": 1.67,
+      "cutByLength": 0,
+      "outputTokensPerAnswer": 54.9,
+      "formatErrorAnswers": 3,
+      "reasoningFirstRuns": 0,
+      "examplesShownRuns": 0,
+      "hardcodingSuspectedRuns": 0
+    },
+    {
+      "model": "qwen2.5:3b",
+      "flow": "ex-select3",
+      "runs": 6,
+      "seeds": [
+        "201"
+      ],
+      "tasks": 6,
+      "notJudged": 0,
+      "statuses": {
+        "FAIL_AFTER_RETRY": 2,
+        "PASS_FIRST_TRY": 2,
+        "PASS_SELECTED": 1,
+        "RULE_VIOLATION": 1
+      },
+      "finalPassPerSeed": [
+        3
+      ],
+      "finalPassMean": 3.0,
+      "firstTryPass": 2,
+      "passedAtAttempt": {
+        "1": 2,
+        "2": 1
+      },
+      "submittedButHiddenFailed": 0,
+      "abortedAnswers": 0,
+      "answersPerRunMean": 1.83,
+      "cutByLength": 0,
+      "outputTokensPerAnswer": 73.5,
+      "formatErrorAnswers": 3,
+      "reasoningFirstRuns": 0,
+      "examplesShownRuns": 6,
+      "hardcodingSuspectedRuns": 0
+    }
+  ],
+  "pairs": [
+    {
+      "model": "gemma2:2b",
+      "first": "ex-select3",
+      "second": "select3",
+      "firstTryBoth": 1,
+      "firstTryOnlyFirst": 1,
+      "firstTryOnlySecond": 0,
+      "shared": 6,
+      "bothPass": 2,
+      "onlyFirst": 0,
+      "onlySecond": 0,
+      "onlyFirstProblems": 0,
+      "onlySecondProblems": 0,
+      "passPerSeed": {
+        "201": "2 : 2"
+      },
+      "onlyFirstTasks": {},
+      "onlySecondTasks": {}
+    },
+    {
+      "model": "llama3.2:3b",
+      "first": "ex-select3",
+      "second": "select3",
+      "firstTryBoth": 1,
+      "firstTryOnlyFirst": 5,
+      "firstTryOnlySecond": 0,
+      "shared": 6,
+      "bothPass": 2,
+      "onlyFirst": 4,
+      "onlySecond": 0,
+      "onlyFirstProblems": 4,
+      "onlySecondProblems": 0,
+      "passPerSeed": {
+        "201": "6 : 2"
+      },
+      "onlyFirstTasks": {
+        "java-is-palindrome": 1,
+        "python-chunk-sums": 1,
+        "python-rotate-left": 1,
+        "python-smallest-missing-positive": 1
+      },
+      "onlySecondTasks": {}
+    },
+    {
+      "model": "qwen2.5:3b",
+      "first": "ex-select3",
+      "second": "select3",
+      "firstTryBoth": 2,
+      "firstTryOnlyFirst": 0,
+      "firstTryOnlySecond": 1,
+      "shared": 6,
+      "bothPass": 3,
+      "onlyFirst": 0,
+      "onlySecond": 0,
+      "onlyFirstProblems": 0,
+      "onlySecondProblems": 0,
+      "passPerSeed": {
+        "201": "3 : 3"
+      },
+      "onlyFirstTasks": {},
+      "onlySecondTasks": {}
+    }
+  ]
+}
