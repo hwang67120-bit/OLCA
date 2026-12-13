@@ -44,4 +44,4 @@ python3 ml/run.py evaluation.run_matrix --self-check select3,retry2 --temperatur
 
 집계: `ml/run.py analysis.select_flow_report`
 
-못 푼 과제가 막힌 곳: `ml/run.py analysis.unsolved_tasks` (모든 시드에서 통과가 0인 모델·과제를 "값이 틀림", "실행 전에 막힘", "섞임"으로 나눈다)
+못 푼 과제가 막힌 곳: `ml/run.py analysis.unsolved_tasks` (모든 시드에서 통과가 0인 모델·과제를 "값이 틀림", "실행된 답 없음", "섞임"으로 나눈다)

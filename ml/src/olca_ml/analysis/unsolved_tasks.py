@@ -8,8 +8,8 @@
 
 - 근거 없는 실행 중 지정한 흐름만 본다. 환경 문제와 실행 오류는 뺀다.
 - 모델·과제마다 시드 전체에서 통과가 0인 칸을 "못 푼 칸"으로 부른다.
-- 못 푼 칸의 실행 하나하나를 끝난 모양으로 나눈다(ENDINGS). 칸은 그 실행들이 모두 "값이 틀림" 쪽이면 "값이 틀림",
-  모두 "실행 전에 막힘" 쪽이면 "실행 전에 막힘", 아니면 "섞임"이다.
+- 못 푼 칸의 실행 하나하나를 끝난 모양으로 나눈다(ENDINGS). 칸은 그 실행들이 모두 사례 실패나 공개만 통과로 끝났으면
+  "값이 틀림", 어느 실행의 어느 답도 사례를 돌지 못했으면 "실행된 답 없음", 아니면 "섞임"이다.
 - 이 분류는 기록에 남은 판정 결과만 본 것이다. 왜 값이 틀렸는지(풀이를 모르는지, 문제를 잘못 읽었는지)는 여기서 알 수 없다.
 """
 import argparse
@@ -23,7 +23,7 @@ from olca_ml.domain.status import JUDGED_STATUSES as JUDGED, PASS_STATUSES as PA
 # 답이 실제로 사례를 돌았다는 뜻의 시도 결과
 EXECUTED = ("PASSED", "TESTS_FAILED", "TIMEOUT", "CRASHED")
 
-# 실행 하나가 끝난 모양. 앞의 둘은 "값이 틀림" 쪽, 뒤의 셋은 "실행 전에 막힘" 쪽
+# 실행 하나가 끝난 모양. 앞의 둘은 답이 사례를 돌고 값이 틀린 것, 뒤의 셋은 형식이나 규칙에서 끝난 것
 WRONG_VALUE = ("사례 실패", "공개만 통과")
 BLOCKED = ("한 번도 실행 안 됨", "형식 위반", "연산 제한 위반")
 ENDINGS = WRONG_VALUE + BLOCKED
@@ -61,24 +61,33 @@ def ending(run):
     return "사례 실패"
 
 
-def label(endings):
-    if all(e in WRONG_VALUE for e in endings):
+def ran(outcome):
+    return outcome in EXECUTED
+
+
+def label(runs):
+    if all(ending(run) in WRONG_VALUE for run in runs):
         return "값이 틀림"
-    if all(e in BLOCKED for e in endings):
-        return "실행 전에 막힘"
+    if not any(ran(outcome) for run in runs for outcome in run.get("outcomes") or []):
+        return "실행된 답 없음"
     return "섞임"
+
+
+def public_failed(run, index, field):
+    """그 순서의 답이 사례를 돌았을 때만 틀린 공개 사례 수. 돌지 못한 답의 0과 섞이지 않게 한다."""
+    outcomes = run.get("outcomes") or []
+    return run.get(field) if outcomes and ran(outcomes[index]) else None
 
 
 def cell(runs):
     endings = [ending(run) for run in runs]
-    executed = [run for run in runs if any(o in EXECUTED for o in run.get("outcomes") or [])]
     return dict(
-        runs=len(runs), label=label(endings), endings=dict(sorted(Counter(endings).items())),
+        runs=len(runs), label=label(runs), endings=dict(sorted(Counter(endings).items())),
         candidateOutcomes=dict(sorted(Counter(str(o) for run in runs for o in run.get("outcomes") or []).items())),
         candidates=sum(run.get("attempts", 0) for run in runs),
-        # 실행된 답이 있는 실행에서, 1번째 답과 마지막 답이 틀린 공개 사례 수
-        firstPublicFailed=[run.get("firstPublicFailed") for run in executed],
-        lastPublicFailed=[run.get("lastPublicFailed") for run in executed],
+        # 실행마다 1번째 답과 마지막 답이 틀린 공개 사례 수. 그 답이 사례를 돌지 못했으면 None
+        firstPublicFailed=[public_failed(run, 0, "firstPublicFailed") for run in runs],
+        lastPublicFailed=[public_failed(run, -1, "lastPublicFailed") for run in runs],
         repeatedAnswerRuns=sum(bool(run.get("repeatedAnswer")) for run in runs))
 
 
@@ -112,15 +121,16 @@ def text(report):
            "흐름 %s, 근거 없는 판정된 실행 %d회, 시드 %s. 폴더는 읽기만 했습니다." % (
                report["flow"], report["runs"], ", ".join(report["seeds"])), "",
            "## 모델별 못 푼 칸", "",
-           "| 모델 | 못 푼 칸 | 값이 틀림 | 실행 전에 막힘 | 섞임 |", "|---|---:|---:|---:|---:|"]
+           "| 모델 | 못 푼 칸 | 값이 틀림 | 실행된 답 없음 | 섞임 |", "|---|---:|---:|---:|---:|"]
     for model in models:
         counts = report["unsolvedByModel"][model]
         out.append("| %s | %d | %d | %d | %d |" % (model, sum(counts.values()), counts.get("값이 틀림", 0),
-                                                 counts.get("실행 전에 막힘", 0), counts.get("섞임", 0)))
+                                                 counts.get("실행된 답 없음", 0), counts.get("섞임", 0)))
     out += ["", "모든 모델이 못 푼 과제: %s" % (", ".join(report["unsolvedEverywhere"]) or "없음"), "",
             "- \"못 푼 칸\"은 한 모델이 한 과제를 모든 시드에서 통과하지 못한 경우입니다.",
             "- \"값이 틀림\"은 그 칸의 모든 실행에서 답이 사례를 돌았고 기대값과 달랐다는 뜻입니다. 이유(풀이를 모름, 문제를 잘못 읽음)는 이 표로 알 수 없습니다.",
-            "- \"실행 전에 막힘\"은 그 칸의 모든 실행이 형식·컴파일·연산 제한에서 끝나 답의 값이 맞는지 확인되지 않았다는 뜻입니다.", "",
+            "- \"실행된 답 없음\"은 그 칸의 어느 답도 사례를 돌지 못해(형식·컴파일·연산 제한) 값이 맞는지 한 번도 확인되지 않았다는 뜻입니다.",
+            "- \"섞임\"은 사례를 돈 답이 있지만 규칙 위반이나 형식 문제로 끝난 실행도 있는 칸입니다.", "",
             "## 못 푼 칸마다", "",
             "| 모델 | 과제 | 분류 | 실행이 끝난 모양 | 후보별 판정 (후보 수) | 1번째 답의 틀린 공개 사례 수 | 마지막 답의 틀린 공개 사례 수 | 같은 답을 다시 낸 실행 |",
             "|---|---|---|---|---|---|---|---:|"]
@@ -128,10 +138,11 @@ def text(report):
         out.append("| %s | %s | %s | %s | %s (%d) | %s | %s | %d |" % (
             c["model"], c["task"], c["label"], ", ".join("%s %d" % item for item in c["endings"].items()),
             ", ".join("%s %d" % item for item in c["candidateOutcomes"].items()) or "-", c["candidates"],
-            ", ".join(map(str, c["firstPublicFailed"])) or "-", ", ".join(map(str, c["lastPublicFailed"])) or "-",
+            ", ".join("-" if n is None else str(n) for n in c["firstPublicFailed"]),
+            ", ".join("-" if n is None else str(n) for n in c["lastPublicFailed"]),
             c["repeatedAnswerRuns"]))
     out += ["",
-            "- 틀린 공개 사례 수는 답이 한 번이라도 실행된 실행만 적습니다. 기록에는 1번째와 마지막 답의 수만 있습니다.", "",
+            "- 틀린 공개 사례 수는 실행마다 하나씩 적고, 그 순서의 답이 사례를 돌지 못했으면 \"-\"입니다. 기록에는 1번째와 마지막 답의 수만 있습니다.", "",
             "## 문제별 통과 (Java와 Python을 합침)", "",
             "| 문제 | %s |" % " | ".join(models), "|---|%s|" % "|".join("---:" for _ in models)]
     for row in report["passesByProblem"]:
