@@ -95,7 +95,7 @@ def attempts_of(folder, run):
 
 
 def limit_of(flow):
-    found = re.fullmatch(r"(?:plan-)?select(\d+)", flow)
+    found = re.fullmatch(r"(?:plan-|ex-)?select(\d+)", flow)
     return int(found.group(1)) if found else None
 
 

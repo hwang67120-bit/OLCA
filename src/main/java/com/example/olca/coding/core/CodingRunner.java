@@ -49,6 +49,7 @@ public final class CodingRunner {
     private final int retryLimit;
     private final int candidateLimit;
     private final boolean reasonFirst;
+    private final boolean showExamples;
 
     /**
      * BASIC: 실행 결과를 주고 다시 받기만 한다.
@@ -81,6 +82,9 @@ public final class CodingRunner {
         if (reasonFirst) {
             throw new IllegalArgumentException("풀이를 말로 먼저 쓰는 흐름은 자체 검증과 함께 쓸 수 없습니다.");
         }
+        if (showExamples) {
+            throw new IllegalArgumentException("공개 사례를 첫 요청에 넣는 흐름은 자체 검증과 함께 쓸 수 없습니다.");
+        }
         return new CodingRunner(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, fixLimit, mode);
     }
 
@@ -96,7 +100,7 @@ public final class CodingRunner {
             throw new IllegalArgumentException("재시도 횟수는 자체 검증과 함께 쓸 수 없습니다. 자체 검증은 수정 횟수로 정합니다.");
         }
         return new CodingRunner(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, 0, null, null, retries, 0,
-                reasonFirst);
+                reasonFirst, showExamples);
     }
 
     /**
@@ -113,7 +117,7 @@ public final class CodingRunner {
             throw new IllegalArgumentException("후보 선택은 자체 검증, 재시도 횟수 변경, 고정한 실패 답안과 함께 쓸 수 없습니다.");
         }
         return new CodingRunner(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, 0, null, null, DEFAULT_RETRIES,
-                candidates, reasonFirst);
+                candidates, reasonFirst, showExamples);
     }
 
     /**
@@ -126,7 +130,20 @@ public final class CodingRunner {
             throw new IllegalArgumentException("풀이를 말로 먼저 쓰는 흐름은 자체 검증, 고정한 실패 답안과 함께 쓸 수 없습니다.");
         }
         return new CodingRunner(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, 0, null, null, retryLimit,
-                candidateLimit, true);
+                candidateLimit, true, showExamples);
+    }
+
+    /**
+     * 공개 사례의 입력과 기대값을 첫 요청부터 보여 주는 실행기를 돌려준다. 달라지는 것은 요청의 글뿐이다(PromptFactory의
+     * 예시 구간). 종전에는 답이 틀린 뒤의 피드백에서만 보이던 정보다. 비공개 사례는 넣지 않고, 판정과 허용 범위 검사는 그대로다.
+     * 기존 흐름(재시도)과 후보 선택에 붙일 수 있고, 자체 검증과 고정한 실패 답안에는 붙일 수 없다.
+     */
+    public CodingRunner withPublicExamples() {
+        if (selfCheckFixLimit > 0 || fixedStart != null) {
+            throw new IllegalArgumentException("공개 사례를 첫 요청에 넣는 흐름은 자체 검증, 고정한 실패 답안과 함께 쓸 수 없습니다.");
+        }
+        return new CodingRunner(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, 0, null, null, retryLimit,
+                candidateLimit, reasonFirst, true);
     }
 
     /**
@@ -138,8 +155,8 @@ public final class CodingRunner {
         if (mode != SelfCheckMode.GUIDED && mode != SelfCheckMode.DIAGNOSE) {
             throw new IllegalArgumentException("고정한 실패 답안에서 출발하는 실행은 guided 또는 diagnose여야 합니다.");
         }
-        if (reasonFirst) {
-            throw new IllegalArgumentException("풀이를 말로 먼저 쓰는 흐름은 고정한 실패 답안과 함께 쓸 수 없습니다.");
+        if (reasonFirst || showExamples) {
+            throw new IllegalArgumentException("풀이를 말로 먼저 쓰는 흐름과 공개 사례를 넣는 흐름은 고정한 실패 답안과 함께 쓸 수 없습니다.");
         }
         return new CodingRunner(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, 1, mode, start);
     }
@@ -203,13 +220,15 @@ public final class CodingRunner {
                          EvidenceFinder evidenceFinder, int selfCheckFixLimit, SelfCheckMode selfCheckMode,
                          FixedStart fixedStart, int retryLimit, int candidateLimit) {
         this(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, selfCheckFixLimit, selfCheckMode, fixedStart,
-                retryLimit, candidateLimit, false);
+                retryLimit, candidateLimit, false, false);
     }
 
     private CodingRunner(Path tasksRoot, Path runsRoot, JudgeRunner judgeRunner, String runtime,
                          EvidenceFinder evidenceFinder, int selfCheckFixLimit, SelfCheckMode selfCheckMode,
-                         FixedStart fixedStart, int retryLimit, int candidateLimit, boolean reasonFirst) {
+                         FixedStart fixedStart, int retryLimit, int candidateLimit, boolean reasonFirst,
+                         boolean showExamples) {
         this.reasonFirst = reasonFirst;
+        this.showExamples = showExamples;
         this.candidateLimit = candidateLimit;
         this.retryLimit = retryLimit;
         this.fixedStart = fixedStart;
@@ -263,6 +282,7 @@ public final class CodingRunner {
         String previousAnswer = null;
 
         List<EvidenceFinder.Evidence> evidence = List.of();
+        List<PromptFactory.Example> examples = showExamples ? PromptFactory.publicExamples(task) : List.of();
         String evidenceFile = null;
         if (evidenceFinder != null) {
             progress.onProgress(runId, taskId, Phase.SEARCHING_EVIDENCE, 0, "공식 문서 근거를 찾고 있습니다.");
@@ -338,9 +358,9 @@ public final class CodingRunner {
                 }
             }
             String userPrompt = feedback == null
-                    ? PromptFactory.firstPrompt(task, evidence, reasonFirst)
+                    ? PromptFactory.firstPrompt(task, evidence, reasonFirst, examples)
                     : selfCheck ? PromptFactory.selfCheckPrompt(task, evidence, previousAnswer, feedback)
-                    : PromptFactory.retryPrompt(task, evidence, previousAnswer, feedback, reasonFirst);
+                    : PromptFactory.retryPrompt(task, evidence, previousAnswer, feedback, reasonFirst, examples);
             String systemPrompt = PromptFactory.systemPrompt(task, reasonFirst);
             write(attemptDir.resolve("prompt.txt"), "[system]\n" + systemPrompt + "\n[user]\n" + userPrompt);
 
@@ -538,6 +558,7 @@ public final class CodingRunner {
                 effectiveMode(selfCheckMode, analysisCalls),
                 List.copyOf(analysisCalls),
                 reasonFirst,
+                showExamples,
                 List.copyOf(attempts)
         );
         write(runDir.resolve("result.json"),

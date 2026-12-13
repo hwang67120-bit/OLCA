@@ -52,9 +52,65 @@ public final class PromptFactory {
     }
 
     public static String firstPrompt(CodingTask task, List<Evidence> evidence, boolean reasonFirst) {
+        return firstPrompt(task, evidence, reasonFirst, List.of());
+    }
+
+    /** examples가 비어 있지 않으면 과제 설명 바로 뒤에 공개 사례의 입력과 기대값을 넣는다. 달라지는 것은 그 구간뿐이다. */
+    public static String firstPrompt(CodingTask task, List<Evidence> evidence, boolean reasonFirst,
+                                     List<Example> examples) {
         // 근거는 과제 앞에 둔다. 근거가 있든 없든 프롬프트가 같은 답안 파일과 같은 마지막 지시로 끝나야
         // 두 조건의 차이가 근거의 내용에서만 나온다.
-        return evidenceSection(evidence) + firstPrompt(task, reasonFirst);
+        return evidenceSection(evidence) + firstPrompt(task, reasonFirst, examples);
+    }
+
+    /** 공개 사례 하나. 실패했을 때 피드백으로 알려 주는 것과 같은 정보(이름, 입력, 기대값)다. */
+    public record Example(String name, String input, String expected) {
+    }
+
+    /**
+     * 과제의 공개 사례를 읽는다. 비공개 사례는 읽어도 돌려주지 않는다. 판정 도구(judge-tool.py)와 같은 형식으로 읽는다:
+     * 탭으로 나눈 이름, 공개 여부, 입력, 기대값.
+     */
+    public static List<Example> publicExamples(CodingTask task) throws java.io.IOException {
+        List<Example> examples = new java.util.ArrayList<>();
+        for (String line : java.nio.file.Files.readAllLines(task.directory().resolve("cases.tsv"),
+                java.nio.charset.StandardCharsets.UTF_8)) {
+            if (line.isBlank()) {
+                continue;
+            }
+            String[] parts = line.split("\t", -1);
+            if (parts.length != 4) {
+                throw new IllegalStateException("사례 파일의 줄 형식이 다릅니다: " + task.id());
+            }
+            if ("public".equals(parts[1])) {
+                examples.add(new Example(parts[0], parts[2], parts[3]));
+            }
+        }
+        if (examples.isEmpty()) {
+            throw new IllegalStateException("공개 사례가 없는 과제입니다: " + task.id());
+        }
+        return List.copyOf(examples);
+    }
+
+    /** 예시 구간. 없으면 빈 문자열이라 프롬프트가 종전과 한 글자도 다르지 않다. */
+    static String examplesSection(List<Example> examples) {
+        if (examples.isEmpty()) {
+            return "";
+        }
+        StringBuilder section = new StringBuilder("""
+                [예시]
+                아래 입력에는 아래 기대값이 나와야 합니다. 예시는 확인하는 입력의 일부입니다. 여기에 없는 입력으로도 확인하므로,
+                예시의 입력을 알아보고 값을 돌려주는 코드가 아니라 요구사항 전체를 만족하는 코드를 써야 합니다.
+                """);
+        if (examples.stream().anyMatch(example -> example.input().contains(" | "))) {
+            section.append("입력에 값이 여러 개면 \" | \"로 나눠 적었습니다. 순서는 고정된 선언의 매개변수 순서와 같습니다.\n");
+        }
+        for (Example example : examples) {
+            section.append("- ").append(example.name()).append('\n')
+                    .append("  입력: ").append(example.input()).append('\n')
+                    .append("  기대값: ").append(example.expected()).append('\n');
+        }
+        return section.append('\n').toString();
     }
 
     /** 공식 문서에서 찾은 근거. 없으면 빈 문자열이라 프롬프트가 근거 없이 그대로 나간다. */
@@ -86,11 +142,15 @@ public final class PromptFactory {
 
     /** reasonFirst이면 마지막 확인 문장만 달라진다(말로 먼저 쓴 뒤 코드 블록 하나). */
     public static String firstPrompt(CodingTask task, boolean reasonFirst) {
+        return firstPrompt(task, reasonFirst, List.of());
+    }
+
+    public static String firstPrompt(CodingTask task, boolean reasonFirst, List<Example> examples) {
         return """
                 [과제]
                 %s
 
-                [고정된 선언]
+                %s[고정된 선언]
                 %s
 
                 [답안 파일]
@@ -100,7 +160,7 @@ public final class PromptFactory {
                 %s
 
                 다시 확인: %s import, 클래스, 선언, 표시 줄은 쓰지 않습니다.
-                """.formatted(task.requirement(), task.signature(),
+                """.formatted(task.requirement(), examplesSection(examples), task.signature(),
                 CodingTask.BODY_BEGIN, CodingTask.BODY_END, task.template(),
                 reasonFirst ? "풀이를 말로 먼저 쓴 뒤, 두 표시 줄 사이에 들어갈 코드만 담은 코드 블록 하나를 씁니다."
                         : "답은 두 표시 줄 사이에 들어갈 코드만 담은 코드 블록 하나입니다.");
@@ -113,7 +173,12 @@ public final class PromptFactory {
 
     public static String retryPrompt(CodingTask task, List<Evidence> evidence, String previousAnswer,
                                      String feedback, boolean reasonFirst) {
-        return firstPrompt(task, evidence, reasonFirst) + """
+        return retryPrompt(task, evidence, previousAnswer, feedback, reasonFirst, List.of());
+    }
+
+    public static String retryPrompt(CodingTask task, List<Evidence> evidence, String previousAnswer,
+                                     String feedback, boolean reasonFirst, List<Example> examples) {
+        return firstPrompt(task, evidence, reasonFirst, examples) + """
 
                 [이전 답안]
                 %s

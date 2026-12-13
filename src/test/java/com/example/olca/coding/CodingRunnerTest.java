@@ -10,6 +10,7 @@ import com.example.olca.coding.core.EvidenceFinder;
 import com.example.olca.coding.core.EvidencePolicy;
 import com.example.olca.coding.core.InjectedAnswerProvider;
 import com.example.olca.coding.core.JudgeRunner;
+import com.example.olca.coding.core.PromptFactory;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -922,6 +923,58 @@ class CodingRunnerTest {
         assertThatThrownBy(() -> runner(TEST_TASKS, "local").withSelfCheck(2).withReasoningFirst())
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> runner(TEST_TASKS, "local").withReasoningFirst().withSelfCheck(2))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void publicExamplesAddOnlyTheExampleSectionAndNeverShowHiddenCases() throws Exception {
+        RecordingProvider plain = new RecordingProvider(CORRECT);
+        CodingRunResult before = runner(TEST_TASKS, "local").run("java-sum", plain);
+        assertThat(before.publicExamplesShown()).isFalse();
+        assertThat(plain.userPrompts.get(0)).doesNotContain("[예시]");
+
+        // 예시 구간만 더해진다. 그 구간을 빼면 종전 요청과 한 글자도 다르지 않다.
+        RecordingProvider shown = new RecordingProvider(CORRECT);
+        CodingRunResult first = runner(TEST_TASKS, "local").withPublicExamples().run("java-sum", shown);
+        assertThat(first.status()).isEqualTo(Status.PASS_FIRST_TRY);
+        assertThat(first.publicExamplesShown()).isTrue();
+        String prompt = shown.userPrompts.get(0);
+        assertThat(prompt).contains("[예시]", "- 빈 입력\n  입력: []\n  기대값: 0\n", "- 양수\n  입력: [1, 2, 3]\n  기대값: 6\n");
+        int from = prompt.indexOf("[예시]");
+        int to = prompt.indexOf("[고정된 선언]");
+        assertThat(prompt.substring(0, from) + prompt.substring(to)).isEqualTo(plain.userPrompts.get(0));
+        assertThat(shown.systemPrompts.get(0)).isEqualTo(plain.systemPrompts.get(0));
+
+        // 비공개 사례는 이름도 입력도 기대값도 넣지 않는다.
+        for (String line : Files.readAllLines(TEST_TASKS.resolve("java-sum").resolve("cases.tsv"))) {
+            String[] parts = line.split("\t", -1);
+            if (parts.length == 4 && !"public".equals(parts[1])) {
+                assertThat(prompt).doesNotContain(parts[0]).doesNotContain("입력: " + parts[2] + "\n");
+            }
+        }
+
+        // 입력에 값이 여러 개인 과제에서만 표기 설명 한 줄이 붙는다.
+        CodingTask sum = CodingTask.load(TEST_TASKS, "java-sum");
+        assertThat(prompt).doesNotContain("나눠 적었습니다");
+        assertThat(PromptFactory.firstPrompt(sum, false, List.of(new PromptFactory.Example("둘", "[1, 2] | 0", "[1, 2]"))))
+                .contains("\" | \"로 나눠 적었습니다", "  입력: [1, 2] | 0\n  기대값: [1, 2]\n");
+
+        // 재시도 요청에도 예시가 남고, 후보 선택에서는 후보마다 같은 요청이다.
+        RecordingProvider retrying = new RecordingProvider(WRONG, CORRECT);
+        CodingRunResult retried = runner(TEST_TASKS, "local").withRetries(2).withPublicExamples().run("java-sum", retrying);
+        assertThat(retried.status()).isEqualTo(Status.PASS_AFTER_FIX);
+        assertThat(retrying.userPrompts.get(1)).contains("[예시]", "[이전 답안의 실행 결과]");
+        RecordingProvider candidates = new RecordingProvider(WRONG, CORRECT);
+        CodingRunResult selected = runner(TEST_TASKS, "local").withCandidates(3).withPublicExamples().run("java-sum", candidates);
+        assertThat(selected.status()).isEqualTo(Status.PASS_SELECTED);
+        assertThat(candidates.userPrompts.get(1)).isEqualTo(candidates.userPrompts.get(0)).contains("[예시]");
+
+        // 말로 먼저 쓰기와 함께 쓸 수 있고, 자체 검증과는 함께 쓸 수 없다.
+        assertThat(runner(TEST_TASKS, "local").withPublicExamples().withReasoningFirst()
+                .run("java-sum", new RecordingProvider(CORRECT)).publicExamplesShown()).isTrue();
+        assertThatThrownBy(() -> runner(TEST_TASKS, "local").withSelfCheck(2).withPublicExamples())
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> runner(TEST_TASKS, "local").withPublicExamples().withSelfCheck(2))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 

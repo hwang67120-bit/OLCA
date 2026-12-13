@@ -53,6 +53,7 @@ def parse_arguments():
                              "diagnose(guided + 고치기 전에 원인 쓰기), retry3(자체 검증 없이 기존 흐름의 재시도만 3회. 숫자는 바꿀 수 있다). "
                              "select3(같은 첫 요청으로 후보 3개까지 받아 공개 사례를 통과한 첫 답을 냄. 고치지 않음. 0보다 큰 --temperature 필요). "
                              "plan, plan-retry2, plan-select3(코드 앞에 풀이를 말로 먼저 쓰게 함. 요청의 글만 다르고 나머지는 뒤에 붙은 흐름과 같음). "
+                             "ex, ex-retry2, ex-select3(공개 사례의 입력과 기대값을 첫 요청부터 넣음. 비공개 사례는 넣지 않음. 나머지는 뒤에 붙은 흐름과 같음). "
                              "예: off,retry3,basic (기본 off)")
     parser.add_argument("--self-check-fixes", type=int, default=3, help="자체 검증에서 고칠 수 있는 최대 횟수 (기본 3)")
     parser.add_argument("--fresh-model", action="store_true",
@@ -124,11 +125,20 @@ def plan_of(mode):
     return str(mode or "") == "plan" or str(mode or "").startswith("plan-")
 
 
+def examples_of(mode):
+    """"ex", "ex-retry2", "ex-select3"처럼 공개 사례의 입력과 기대값을 첫 요청부터 넣는 조건인지."""
+    return str(mode or "") == "ex" or str(mode or "").startswith("ex-")
+
+
 def base_of(mode):
-    """말로 먼저 쓰기를 뺀 나머지 흐름. "plan"은 기존 흐름(None), "plan-select3"은 "select3"이다."""
-    if not plan_of(mode):
-        return mode
-    return str(mode)[len("plan-"):] or None
+    """앞에 붙은 "plan-"이나 "ex-"를 뺀 나머지 흐름. "plan"과 "ex"는 기존 흐름(None), "ex-select3"은 "select3"이다.
+
+    두 접두어를 겹쳐 쓰는 조건("ex-plan-select3")은 받지 않는다.
+    """
+    for prefix, found in (("plan", plan_of(mode)), ("ex", examples_of(mode))):
+        if found:
+            return str(mode)[len(prefix) + 1:] or None
+    return mode
 
 
 def retries_of(mode):
@@ -150,6 +160,8 @@ def variant(model, mode):
     """기존 흐름과 다른 조건은 표에서 따로 보이도록 모델 이름 뒤에 방식을 붙인다."""
     if plan_of(mode):
         return variant(model, base_of(mode)) + " · 말로 먼저"
+    if examples_of(mode):
+        return variant(model, base_of(mode)) + " · 예시 먼저"
     if candidates_of(mode):
         return "%s · 후보 %d개" % (model, candidates_of(mode))
     if retries_of(mode):
@@ -260,6 +272,8 @@ def run_one(args, class_path, model, evidence, task, seed, runs_dir, fixed, self
         command.append("--no-evidence")
     if plan_of(self_check):
         command.append("--reason-first")
+    if examples_of(self_check):
+        command.append("--show-examples")
     if retries_of(self_check):
         command += ["--retries", str(retries_of(self_check))]
     elif candidates_of(self_check):
@@ -302,6 +316,7 @@ def run_one(args, class_path, model, evidence, task, seed, runs_dir, fixed, self
             # 요청한 흐름(selfCheck)과 실제로 돈 흐름이 다를 수 있다(원인 분석 호출 실패). 기록만 하고 집계 조건은 바꾸지 않는다.
             effectiveSelfCheck=result.get("effectiveSelfCheckMode"),
             reasoningFirst=bool(result.get("reasoningFirst")),   # 실행기가 실제로 말로 먼저 쓰게 했는지
+            examplesShown=bool(result.get("publicExamplesShown")),   # 실행기가 실제로 공개 사례를 첫 요청에 넣었는지
             analysisFailures=[call.get("failure") for call in result.get("analysisCalls") or [] if not call.get("delivered")],
             responseSignals=response_signals(result.get("runDirectory", "")))
     record["seconds"] = round(time.time() - started, 1)
@@ -320,8 +335,9 @@ def options_of(evidence, self_check):
     named = {"on": ["basic"], "both": ["off", "basic"]}.get(self_check)
     modes = named or [mode.strip() for mode in str(self_check or "off").split(",") if mode.strip()]
     # 말로 먼저 쓰기는 기존 흐름, 재시도, 후보 선택에만 붙는다(자체 검증에는 붙지 않는다).
-    if not modes or any(mode != "plan" and not retries_of(mode) and not candidates_of(mode)
-                        and (plan_of(mode) or mode not in ("off",) + SELF_CHECK_MODES) for mode in modes):
+    if not modes or any(mode not in ("plan", "ex") and not retries_of(mode) and not candidates_of(mode)
+                        and (plan_of(mode) or examples_of(mode) or mode not in ("off",) + SELF_CHECK_MODES)
+                        for mode in modes):
         return evidence_options, None
     return evidence_options, [None if mode == "off" else mode for mode in dict.fromkeys(modes)]
 
@@ -554,11 +570,13 @@ def summarize(runs, plan=None, plan_source="예상 실행 목록 확인 불가")
             cell = lambda r: (r["taskId"], str(seed_of(r)))
             recorded = [r for r in runs if r["baseModel"] == base and r["evidence"] == evidence]
             present = {mode_of(r) for r in recorded}
-            retry_modes = sorted((m for m in present if retries_of(m) and not plan_of(m)), key=retries_of)
+            prefixed = lambda m: plan_of(m) or examples_of(m)
+            retry_modes = sorted((m for m in present if retries_of(m) and not prefixed(m)), key=retries_of)
             checks = [m for m in SELF_CHECK_MODES if m in present] + sorted(
-                m for m in present if candidates_of(m) and not plan_of(m))
+                m for m in present if candidates_of(m) and not prefixed(m))
             # 말로 먼저 쓴 조건은 그것만 뺀 같은 흐름과 짝짓는다("plan-select3"은 "select3"과, "plan"은 기존 흐름과).
-            plan_pairs = [(base_of(m), m) for m in sorted(m for m in present if plan_of(m))]
+            # 예시를 먼저 준 조건도 같은 방식으로 짝짓는다("ex-select3"은 "select3"과).
+            plan_pairs = [(base_of(m), m) for m in sorted(m for m in present if prefixed(m))]
             # 기존 흐름(재시도 1회)과 짝짓고, 재시도 횟수를 늘린 조건이 있으면 자체 검증을 그것과도 짝짓는다.
             for reference, mode in ([(None, m) for m in retry_modes + checks]
                                     + [(r, m) for r in retry_modes for m in checks] + plan_pairs):

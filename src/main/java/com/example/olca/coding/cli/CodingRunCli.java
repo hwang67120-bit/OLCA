@@ -50,6 +50,7 @@ public final class CodingRunCli {
               --candidates <k>        같은 첫 요청으로 답안을 최대 k개 받아 공개 사례를 모두 통과한 첫 답을 낸다.
                                       실패 내용은 전달하지 않는다. 후보마다 시드를 1씩 올린다. 0보다 큰 --temperature가 필요하다
               --reason-first          코드 앞에 풀이를 말로 먼저 쓰게 한다. 요청의 글만 달라지고 답을 꺼내는 방식과 판정은 같다.
+              --show-examples         공개 사례의 입력과 기대값을 첫 요청부터 넣는다. 비공개 사례는 넣지 않고 판정은 같다.
                                       --retries, --candidates와 함께 쓸 수 있고 --self-check, --fix-from과는 쓸 수 없다
               --seed <정수>           모델 요청에 넣을 시드 (기본 42). 실제로 보낸 값은 model-requests.json에 남는다
               --temperature <실수>    모델 요청의 온도 (기본 0). 0이면 시드를 바꿔도 응답이 같다. 서로 다른 답안을 모을 때만 올린다
@@ -78,7 +79,8 @@ public final class CodingRunCli {
             for (int index = 0; index < args.length; index++) {
                 String name = args[index];
                 switch (name) {
-                    case "--no-evidence", "--quiet", "--self-check", "--fresh-model", "--reason-first" -> options.put(name, "true");
+                    case "--no-evidence", "--quiet", "--self-check", "--fresh-model", "--reason-first", "--show-examples" ->
+                            options.put(name, "true");
                     case "--task", "--model", "--seed", "--temperature", "--self-check-fixes", "--self-check-mode", "--fix-from", "--retries", "--candidates", "--ollama-url", "--runtime", "--policy-version", "--inject-1", "--inject-2", "--root",
                          "--tasks-dir", "--runs-dir", "--evidence-dir" -> {
                         if (++index >= args.length) {
@@ -182,6 +184,12 @@ public final class CodingRunCli {
                     throw new IllegalArgumentException("--reason-first는 --self-check, --fix-from과 함께 쓸 수 없습니다.");
                 }
                 runner = runner.withReasoningFirst();
+            }
+            if (options.containsKey("--show-examples")) {
+                if (options.containsKey("--self-check") || options.containsKey("--fix-from")) {
+                    throw new IllegalArgumentException("--show-examples는 --self-check, --fix-from과 함께 쓸 수 없습니다.");
+                }
+                runner = runner.withPublicExamples();
             }
             if (options.containsKey("--fix-from")) {
                 CodingRunner.SelfCheckMode mode;

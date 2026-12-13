@@ -34,6 +34,8 @@ public record CodingRunResult(
         List<AnalysisCall> analysisCalls,
         /** 코드 앞에 풀이를 말로 먼저 쓰게 한 실행이면 true. 요청의 글만 다르다. */
         boolean reasoningFirst,
+        /** 공개 사례의 입력과 기대값을 첫 요청부터 넣은 실행이면 true. 요청의 글만 다르다. */
+        boolean publicExamplesShown,
         List<Attempt> attempts
 ) {
     /** failure는 전달됐으면 null, 아니면 사유(예외 문자열 또는 "빈 응답"). */

@@ -195,6 +195,22 @@ class CodingRunCliTest {
     }
 
     @Test
+    void showExamplesSendsThePublicCasesAndRecordsIt() throws Exception {
+        replies.add("```java\nint total = 0;\nfor (int value : input) {\n    total += value;\n}\nreturn total;\n```");
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+        int exit = CodingRunCli.run(arguments("--task", "java-sum", "--model", "test-model", "--no-evidence", "--quiet",
+                        "--show-examples"),
+                new PrintStream(out, true, StandardCharsets.UTF_8), new PrintStream(new ByteArrayOutputStream()));
+
+        assertThat(exit).isZero();
+        JsonNode result = OBJECT_MAPPER.readTree(out.toString(StandardCharsets.UTF_8));
+        assertThat(result.path("status").asString()).isEqualTo("PASS_FIRST_TRY");
+        assertThat(result.path("publicExamplesShown").asBoolean()).isTrue();
+        assertThat(requests.get(0).path("messages").toString()).contains("[예시]", "기대값: 6");
+    }
+
+    @Test
     void reasonFirstSendsTheReasoningRuleAndRecordsIt() throws Exception {
         replies.add("값을 차례로 더한다. 빈 입력이면 0이다.\n```java\nint total = 0;\nfor (int value : input) {\n    total += value;\n}\nreturn total;\n```");
         ByteArrayOutputStream out = new ByteArrayOutputStream();

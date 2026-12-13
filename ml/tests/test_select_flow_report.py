@@ -37,6 +37,17 @@ class SelectFlowReportTest(unittest.TestCase):
             self.assertTrue(all(flag not in plain for flag in ("--candidates", "--retries", "--self-check")))
             matrix.run_one(args, "cp", "m", False, "java-sum", 201, Path("runs"), fixed, "select3")
             self.assertNotIn("--reason-first", called.call_args[0][0])
+            self.assertNotIn("--show-examples", called.call_args[0][0])
+        # 공개 사례를 첫 요청에 넣는 흐름: 실행기에 --show-examples를 넘기고, 실행기가 남긴 값을 기록한다.
+        shown = json.dumps({"status": "PASS_FIRST_TRY", "runId": "r", "publicExamplesShown": True, "attempts": [{"outcome": "PASSED"}]})
+        done = subprocess.CompletedProcess([], 0, stdout=(shown + "\n").encode(), stderr=b"")
+        with mock.patch.object(matrix.subprocess, "run", return_value=done) as called:
+            record = matrix.run_one(args, "cp", "m", False, "java-sum", 201, Path("runs"), fixed, "ex-select3")
+            command = called.call_args[0][0]
+            self.assertIn("--show-examples", command)
+            self.assertNotIn("--reason-first", command)
+            self.assertEqual("3", command[command.index("--candidates") + 1])
+            self.assertEqual(("ex-select3", True, False), (record["selfCheck"], record["examplesShown"], record["reasoningFirst"]))
 
     def test_pairs_a_reason_first_flow_with_the_same_flow_without_it(self):
         with tempfile.TemporaryDirectory() as root:
@@ -67,6 +78,26 @@ class SelectFlowReportTest(unittest.TestCase):
             self.assertEqual((1, 400.0, 1, 2), (plan["cutByLength"], plan["outputTokensPerAnswer"], plan["formatErrorAnswers"],
                                                plan["reasoningFirstRuns"]))
             self.assertIsNone(next(c for c in report["cells"] if c["flow"] == "plan")["outputTokensPerAnswer"])
+
+    def test_pairs_an_examples_first_flow_with_the_same_flow_without_it(self):
+        with tempfile.TemporaryDirectory() as root:
+            folder = Path(root) / "runs"
+            folder.mkdir()
+            runs = [dict(run("java-sum", 201, "ex-select3", "PASS_FIRST_TRY"), examplesShown=True),
+                    run("java-sum", 201, "select3", "PASS_SELECTED", 2),
+                    dict(run("java-max", 201, "ex-select3", "FAIL_AFTER_RETRY", 1, 1), examplesShown=True, hardcodingSuspected=True),
+                    run("java-max", 201, "select3", "PASS_FIRST_TRY")]
+            (folder / "runs.jsonl").write_text("".join(json.dumps(r) + "\n" for r in runs), encoding="utf-8")
+            out = Path(root) / "out"
+            self.assertEqual(0, mod.main(["--runs", str(folder), "--out", str(out)]))
+            report = json.loads((out / "select-flow.json").read_text(encoding="utf-8"))
+            self.assertEqual([("ex-select3", "select3")], [(p["first"], p["second"]) for p in report["pairs"]])
+            pair = report["pairs"][0]
+            self.assertEqual((2, 1, 0, 1, 1), (pair["shared"], pair["bothPass"], pair["onlyFirst"], pair["onlySecond"],
+                                              pair["firstTryOnlyFirst"]))
+            shown = next(c for c in report["cells"] if c["flow"] == "ex-select3")
+            self.assertEqual((2, 1, 0), (shown["examplesShownRuns"], shown["hardcodingSuspectedRuns"], shown["reasoningFirstRuns"]))
+            self.assertIn("예시를 넣었다고 기록된 실행", (out / "select-flow.md").read_text(encoding="utf-8"))
 
     def test_compares_select_with_other_flows_on_the_same_task_and_seed(self):
         with tempfile.TemporaryDirectory() as root:
@@ -102,6 +133,14 @@ class SelectFlowReportTest(unittest.TestCase):
         self.assertEqual(("m · 말로 먼저", "m · 후보 3개 · 말로 먼저", "m · 재시도 2회 · 말로 먼저"),
                          (matrix.variant("m", "plan"), matrix.variant("m", "plan-select3"), matrix.variant("m", "plan-retry2")))
         self.assertEqual([None, "plan", "select3", "plan-select3"], matrix.options_of("off", "off,plan,select3,plan-select3")[1])
+        # 공개 사례를 첫 요청에 넣는 흐름은 앞에 "ex"를 붙여 적는다. "plan"과 겹쳐 쓰지 않는다.
+        self.assertEqual((True, None, "select3", 3, 2, False),
+                         (matrix.examples_of("ex"), matrix.base_of("ex"), matrix.base_of("ex-select3"),
+                          matrix.candidates_of("ex-select3"), matrix.retries_of("ex-retry2"), matrix.examples_of("select3")))
+        self.assertEqual("m · 후보 3개 · 예시 먼저", matrix.variant("m", "ex-select3"))
+        self.assertEqual([None, "ex", "select3", "ex-select3"], matrix.options_of("off", "off,ex,select3,ex-select3")[1])
+        for wrong in ("ex-basic", "ex-", "ex-off", "exx", "ex-plan-select3", "plan-ex-select3"):
+            self.assertIsNone(matrix.options_of("off", wrong)[1], wrong)
         for wrong in ("plan-basic", "plan-", "plan-off", "planx"):
             self.assertIsNone(matrix.options_of("off", wrong)[1], wrong)
         self.assertEqual("후보 선택 후 통과", matrix.path({"status": "PASS_SELECTED", "selfCheck": "plan-select3", "outcomes": []}))
