@@ -49,6 +49,8 @@ public final class CodingRunCli {
                                       달라지는 영향을 없앤다(느려진다)
               --candidates <k>        같은 첫 요청으로 답안을 최대 k개 받아 공개 사례를 모두 통과한 첫 답을 낸다.
                                       실패 내용은 전달하지 않는다. 후보마다 시드를 1씩 올린다. 0보다 큰 --temperature가 필요하다
+              --reason-first          코드 앞에 풀이를 말로 먼저 쓰게 한다. 요청의 글만 달라지고 답을 꺼내는 방식과 판정은 같다.
+                                      --retries, --candidates와 함께 쓸 수 있고 --self-check, --fix-from과는 쓸 수 없다
               --seed <정수>           모델 요청에 넣을 시드 (기본 42). 실제로 보낸 값은 model-requests.json에 남는다
               --temperature <실수>    모델 요청의 온도 (기본 0). 0이면 시드를 바꿔도 응답이 같다. 서로 다른 답안을 모을 때만 올린다
               --policy-version <1|2>  허용 연산 정책의 판 (기본 1). 2는 Python 답안의 raise를 추가로 허용
@@ -76,7 +78,7 @@ public final class CodingRunCli {
             for (int index = 0; index < args.length; index++) {
                 String name = args[index];
                 switch (name) {
-                    case "--no-evidence", "--quiet", "--self-check", "--fresh-model" -> options.put(name, "true");
+                    case "--no-evidence", "--quiet", "--self-check", "--fresh-model", "--reason-first" -> options.put(name, "true");
                     case "--task", "--model", "--seed", "--temperature", "--self-check-fixes", "--self-check-mode", "--fix-from", "--retries", "--candidates", "--ollama-url", "--runtime", "--policy-version", "--inject-1", "--inject-2", "--root",
                          "--tasks-dir", "--runs-dir", "--evidence-dir" -> {
                         if (++index >= args.length) {
@@ -174,6 +176,12 @@ public final class CodingRunCli {
                 }
                 runner = runner.withCandidates(candidates);
                 ollama.seedPerAttempt();
+            }
+            if (options.containsKey("--reason-first")) {
+                if (options.containsKey("--self-check") || options.containsKey("--fix-from")) {
+                    throw new IllegalArgumentException("--reason-first는 --self-check, --fix-from과 함께 쓸 수 없습니다.");
+                }
+                runner = runner.withReasoningFirst();
             }
             if (options.containsKey("--fix-from")) {
                 CodingRunner.SelfCheckMode mode;

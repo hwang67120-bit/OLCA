@@ -145,11 +145,11 @@ class RunMatrixSummaryTest(unittest.TestCase):
             write(dict(requests=[dict(purpose="answer-1", options=dict(seed=1))]))
             self.assertIsNone(matrix.response_signals(temp))                                    # 응답 기록 이전의 실행기
             write(dict(requests=[
-                dict(numCtxSpecified=False, response=dict(doneReasonProvided=True, doneReason="length", emptyContent=False)),
+                dict(numCtxSpecified=False, response=dict(doneReasonProvided=True, doneReason="length", emptyContent=False, evalCount=120)),
                 dict(numCtxSpecified=False, response=dict(doneReasonProvided=False, doneReason=None, emptyContent=True)),
                 dict(numCtxSpecified=False, error="timeout")]))
             self.assertEqual(matrix.response_signals(temp), dict(requests=3, answered=2, doneReasonProvided=1, cutByLength=1,
-                                                                 emptyContent=1, numCtxSpecified=0))
+                                                                 emptyContent=1, outputTokens=120, numCtxSpecified=0))
 
     def test_summarize_only_can_write_outside_the_record_folder(self):
         with tempfile.TemporaryDirectory() as temp:

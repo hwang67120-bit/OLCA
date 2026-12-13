@@ -195,6 +195,27 @@ class CodingRunCliTest {
     }
 
     @Test
+    void reasonFirstSendsTheReasoningRuleAndRecordsIt() throws Exception {
+        replies.add("값을 차례로 더한다. 빈 입력이면 0이다.\n```java\nint total = 0;\nfor (int value : input) {\n    total += value;\n}\nreturn total;\n```");
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+        int exit = CodingRunCli.run(arguments("--task", "java-sum", "--model", "test-model", "--no-evidence", "--quiet",
+                        "--reason-first"),
+                new PrintStream(out, true, StandardCharsets.UTF_8), new PrintStream(new ByteArrayOutputStream()));
+
+        assertThat(exit).isZero();
+        JsonNode result = OBJECT_MAPPER.readTree(out.toString(StandardCharsets.UTF_8));
+        assertThat(result.path("status").asString()).isEqualTo("PASS_FIRST_TRY");
+        assertThat(result.path("reasoningFirst").asBoolean()).isTrue();
+        assertThat(requests.get(0).path("messages").toString()).contains("풀이를 말로 먼저 씁니다");
+
+        // 자체 검증과는 함께 쓸 수 없다.
+        assertThat(CodingRunCli.run(arguments("--task", "java-sum", "--model", "test-model", "--no-evidence", "--quiet",
+                        "--reason-first", "--self-check"),
+                new PrintStream(new ByteArrayOutputStream()), new PrintStream(new ByteArrayOutputStream()))).isEqualTo(2);
+    }
+
+    @Test
     void candidatesRaiseTheSeedPerCandidateAndNeedATemperature() throws Exception {
         replies.add("```java\nreturn input.size();\n```");
         replies.add("```java\nint total = 0;\nfor (int value : input) {\n    total += value;\n}\nreturn total;\n```");

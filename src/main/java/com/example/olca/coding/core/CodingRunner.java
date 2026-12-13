@@ -48,6 +48,7 @@ public final class CodingRunner {
     private final FixedStart fixedStart;
     private final int retryLimit;
     private final int candidateLimit;
+    private final boolean reasonFirst;
 
     /**
      * BASIC: 실행 결과를 주고 다시 받기만 한다.
@@ -77,6 +78,9 @@ public final class CodingRunner {
         if (fixLimit < 1) {
             throw new IllegalArgumentException("자체 검증의 수정 횟수는 1 이상이어야 합니다.");
         }
+        if (reasonFirst) {
+            throw new IllegalArgumentException("풀이를 말로 먼저 쓰는 흐름은 자체 검증과 함께 쓸 수 없습니다.");
+        }
         return new CodingRunner(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, fixLimit, mode);
     }
 
@@ -91,7 +95,8 @@ public final class CodingRunner {
         if (selfCheckFixLimit > 0) {
             throw new IllegalArgumentException("재시도 횟수는 자체 검증과 함께 쓸 수 없습니다. 자체 검증은 수정 횟수로 정합니다.");
         }
-        return new CodingRunner(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, 0, null, null, retries);
+        return new CodingRunner(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, 0, null, null, retries, 0,
+                reasonFirst);
     }
 
     /**
@@ -108,7 +113,20 @@ public final class CodingRunner {
             throw new IllegalArgumentException("후보 선택은 자체 검증, 재시도 횟수 변경, 고정한 실패 답안과 함께 쓸 수 없습니다.");
         }
         return new CodingRunner(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, 0, null, null, DEFAULT_RETRIES,
-                candidates);
+                candidates, reasonFirst);
+    }
+
+    /**
+     * 코드 앞에 풀이를 말로 먼저 쓰게 하는 실행기를 돌려준다. 달라지는 것은 요청의 글뿐이다(PromptFactory의 reasonFirst).
+     * 답을 꺼내는 방식, 허용 범위 검사, 판정, 재시도·후보 선택의 동작은 그대로다. 기존 흐름(재시도)과 후보 선택에 붙일 수 있고,
+     * 자체 검증과 고정한 실패 답안에는 붙일 수 없다.
+     */
+    public CodingRunner withReasoningFirst() {
+        if (selfCheckFixLimit > 0 || fixedStart != null) {
+            throw new IllegalArgumentException("풀이를 말로 먼저 쓰는 흐름은 자체 검증, 고정한 실패 답안과 함께 쓸 수 없습니다.");
+        }
+        return new CodingRunner(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, 0, null, null, retryLimit,
+                candidateLimit, true);
     }
 
     /**
@@ -119,6 +137,9 @@ public final class CodingRunner {
     public CodingRunner withFixedStart(FixedStart start, SelfCheckMode mode) {
         if (mode != SelfCheckMode.GUIDED && mode != SelfCheckMode.DIAGNOSE) {
             throw new IllegalArgumentException("고정한 실패 답안에서 출발하는 실행은 guided 또는 diagnose여야 합니다.");
+        }
+        if (reasonFirst) {
+            throw new IllegalArgumentException("풀이를 말로 먼저 쓰는 흐름은 고정한 실패 답안과 함께 쓸 수 없습니다.");
         }
         return new CodingRunner(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, 1, mode, start);
     }
@@ -181,6 +202,14 @@ public final class CodingRunner {
     private CodingRunner(Path tasksRoot, Path runsRoot, JudgeRunner judgeRunner, String runtime,
                          EvidenceFinder evidenceFinder, int selfCheckFixLimit, SelfCheckMode selfCheckMode,
                          FixedStart fixedStart, int retryLimit, int candidateLimit) {
+        this(tasksRoot, runsRoot, judgeRunner, runtime, evidenceFinder, selfCheckFixLimit, selfCheckMode, fixedStart,
+                retryLimit, candidateLimit, false);
+    }
+
+    private CodingRunner(Path tasksRoot, Path runsRoot, JudgeRunner judgeRunner, String runtime,
+                         EvidenceFinder evidenceFinder, int selfCheckFixLimit, SelfCheckMode selfCheckMode,
+                         FixedStart fixedStart, int retryLimit, int candidateLimit, boolean reasonFirst) {
+        this.reasonFirst = reasonFirst;
         this.candidateLimit = candidateLimit;
         this.retryLimit = retryLimit;
         this.fixedStart = fixedStart;
@@ -309,17 +338,17 @@ public final class CodingRunner {
                 }
             }
             String userPrompt = feedback == null
-                    ? PromptFactory.firstPrompt(task, evidence)
+                    ? PromptFactory.firstPrompt(task, evidence, reasonFirst)
                     : selfCheck ? PromptFactory.selfCheckPrompt(task, evidence, previousAnswer, feedback)
-                    : PromptFactory.retryPrompt(task, evidence, previousAnswer, feedback);
-            write(attemptDir.resolve("prompt.txt"),
-                    "[system]\n" + PromptFactory.systemPrompt(task) + "\n[user]\n" + userPrompt);
+                    : PromptFactory.retryPrompt(task, evidence, previousAnswer, feedback, reasonFirst);
+            String systemPrompt = PromptFactory.systemPrompt(task, reasonFirst);
+            write(attemptDir.resolve("prompt.txt"), "[system]\n" + systemPrompt + "\n[user]\n" + userPrompt);
 
             progress.onProgress(runId, taskId, Phase.ASKING_MODEL, number,
                     number + "차 답안을 요청하고 있습니다. (출처: " + source + ")");
             String response;
             try {
-                response = provider.answer(new AnswerRequest(number, PromptFactory.systemPrompt(task), userPrompt));
+                response = provider.answer(new AnswerRequest(number, systemPrompt, userPrompt));
             } catch (Exception e) {
                 if (selecting && e instanceof AnswerProvider.AnswerAborted) {
                     // 모델이 이 후보를 내지 못했다. 형식 오류처럼 버리고 다음 후보를 받는다. 기존 흐름에서는 종전대로 검증 불가다.
@@ -508,6 +537,7 @@ public final class CodingRunner {
                 selfCheckMode == null ? null : selfCheckMode.name().toLowerCase(),
                 effectiveMode(selfCheckMode, analysisCalls),
                 List.copyOf(analysisCalls),
+                reasonFirst,
                 List.copyOf(attempts)
         );
         write(runDir.resolve("result.json"),

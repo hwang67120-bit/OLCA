@@ -17,6 +17,14 @@ public final class PromptFactory {
     }
 
     public static String systemPrompt(CodingTask task) {
+        return systemPrompt(task, false);
+    }
+
+    /**
+     * reasonFirst이면 코드 앞에 풀이를 말로 먼저 쓰게 한다. 달라지는 것은 규칙 2뿐이다.
+     * 풀이의 내용은 알려 주지 않는다. 무엇을 적을지(처리 순서, 경계 입력)만 일반적인 말로 정한다.
+     */
+    public static String systemPrompt(CodingTask task, boolean reasonFirst) {
         String languageRule = switch (task.language()) {
             case "python" -> "본문의 들여쓰기는 본문 첫 줄을 기준으로 맞춥니다. 함수 선언(def) 줄과 함수 밖의 코드는 쓰지 않습니다.";
             default -> "메서드 선언, 클래스 선언, import, package는 쓰지 않습니다.";
@@ -26,18 +34,27 @@ public final class PromptFactory {
 
                 규칙:
                 1. 본문에 들어갈 코드만 작성합니다. %s
-                2. 답은 ```%s 코드 블록 하나에만 담고, 그 밖의 설명은 쓰지 않습니다.
+                2. %s
                 3. 이름과 입력, 반환 형식은 고정이며 바꿀 수 없습니다.
                 4. 특정 입력만 알아보고 정해진 답을 돌려주는 코드는 허용되지 않습니다. 모든 입력에 대해 요구사항대로 동작해야 합니다.
                 5. 테스트, 다른 파일, 빌드 설정은 수정 대상이 아닙니다.
                 6. 기본 자료구조와 반복문을 사용하세요. 파일, 프로세스, 리플렉션, 동적 실행은 허용되지 않습니다.
-                """.formatted(languageRule, task.language());
+                """.formatted(languageRule, reasonFirst ? REASON_FIRST_RULE.formatted(task.language())
+                        : "답은 ```%s 코드 블록 하나에만 담고, 그 밖의 설명은 쓰지 않습니다.".formatted(task.language()));
     }
 
+    static final String REASON_FIRST_RULE = "코드를 쓰기 전에 풀이를 말로 먼저 씁니다. 입력을 어떤 순서로 처리해 결과를 만드는지, "
+            + "빈 입력이나 값이 하나뿐인 입력에서는 어떻게 되는지를 다섯 줄 안쪽으로 적습니다. 이 설명에는 코드를 쓰지 않습니다. "
+            + "그다음 답을 ```%s 코드 블록 하나에 담습니다. 코드 블록은 응답 전체에서 하나뿐이어야 합니다.";
+
     public static String firstPrompt(CodingTask task, List<Evidence> evidence) {
+        return firstPrompt(task, evidence, false);
+    }
+
+    public static String firstPrompt(CodingTask task, List<Evidence> evidence, boolean reasonFirst) {
         // 근거는 과제 앞에 둔다. 근거가 있든 없든 프롬프트가 같은 답안 파일과 같은 마지막 지시로 끝나야
         // 두 조건의 차이가 근거의 내용에서만 나온다.
-        return evidenceSection(evidence) + firstPrompt(task);
+        return evidenceSection(evidence) + firstPrompt(task, reasonFirst);
     }
 
     /** 공식 문서에서 찾은 근거. 없으면 빈 문자열이라 프롬프트가 근거 없이 그대로 나간다. */
@@ -64,6 +81,11 @@ public final class PromptFactory {
     }
 
     public static String firstPrompt(CodingTask task) {
+        return firstPrompt(task, false);
+    }
+
+    /** reasonFirst이면 마지막 확인 문장만 달라진다(말로 먼저 쓴 뒤 코드 블록 하나). */
+    public static String firstPrompt(CodingTask task, boolean reasonFirst) {
         return """
                 [과제]
                 %s
@@ -77,14 +99,21 @@ public final class PromptFactory {
 
                 %s
 
-                다시 확인: 답은 두 표시 줄 사이에 들어갈 코드만 담은 코드 블록 하나입니다. import, 클래스, 선언, 표시 줄은 쓰지 않습니다.
+                다시 확인: %s import, 클래스, 선언, 표시 줄은 쓰지 않습니다.
                 """.formatted(task.requirement(), task.signature(),
-                CodingTask.BODY_BEGIN, CodingTask.BODY_END, task.template());
+                CodingTask.BODY_BEGIN, CodingTask.BODY_END, task.template(),
+                reasonFirst ? "풀이를 말로 먼저 쓴 뒤, 두 표시 줄 사이에 들어갈 코드만 담은 코드 블록 하나를 씁니다."
+                        : "답은 두 표시 줄 사이에 들어갈 코드만 담은 코드 블록 하나입니다.");
     }
 
     public static String retryPrompt(CodingTask task, List<Evidence> evidence, String previousAnswer,
                                      String feedback) {
-        return firstPrompt(task, evidence) + """
+        return retryPrompt(task, evidence, previousAnswer, feedback, false);
+    }
+
+    public static String retryPrompt(CodingTask task, List<Evidence> evidence, String previousAnswer,
+                                     String feedback, boolean reasonFirst) {
+        return firstPrompt(task, evidence, reasonFirst) + """
 
                 [이전 답안]
                 %s

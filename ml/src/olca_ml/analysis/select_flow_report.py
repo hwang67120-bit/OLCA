@@ -53,7 +53,20 @@ def summarize(runs):
         passedAtAttempt=dict(sorted(Counter(str(run.get("attempts")) for run in runs if run["status"] in PASSED).items())),
         submittedButHiddenFailed=len(public_only),
         abortedAnswers=sum((run.get("outcomes") or []).count("ANSWER_ABORTED") for run in runs),
-        answersPerRunMean=round(sum(calls) / len(calls), 2) if calls else None)
+        answersPerRunMean=round(sum(calls) / len(calls), 2) if calls else None,
+        **signals(runs))
+
+
+def signals(runs):
+    """모델 응답 쪽 기록: 길이 제한에 잘린 응답 수, 응답 하나의 평균 출력 토큰 수, 형식 오류가 한 번이라도 난 실행 수."""
+    recorded = [run["responseSignals"] for run in runs if isinstance(run.get("responseSignals"), dict)]
+    answered = sum(signal.get("answered", 0) for signal in recorded)
+    tokens = [signal["outputTokens"] for signal in recorded if "outputTokens" in signal]
+    return dict(
+        cutByLength=sum(signal.get("cutByLength", 0) for signal in recorded),
+        outputTokensPerAnswer=round(sum(tokens) / answered, 1) if tokens and answered else None,
+        formatErrorAnswers=sum((run.get("outcomes") or []).count("FORMAT_ERROR") for run in runs),
+        reasoningFirstRuns=sum(bool(run.get("reasoningFirst")) for run in runs))
 
 
 def pair(left, right):
@@ -67,7 +80,11 @@ def pair(left, right):
     for key in shared:
         by_seed[key[1]][0] += a[key]["status"] in PASSED
         by_seed[key[1]][1] += b[key]["status"] in PASSED
-    return dict(shared=len(shared), bothPass=sum(a[k]["status"] in PASSED and b[k]["status"] in PASSED for k in shared),
+    first_only_left = [key for key in shared if a[key]["status"] == "PASS_FIRST_TRY" and b[key]["status"] != "PASS_FIRST_TRY"]
+    first_only_right = [key for key in shared if b[key]["status"] == "PASS_FIRST_TRY" and a[key]["status"] != "PASS_FIRST_TRY"]
+    return dict(firstTryBoth=sum(a[k]["status"] == "PASS_FIRST_TRY" and b[k]["status"] == "PASS_FIRST_TRY" for k in shared),
+                firstTryOnlyFirst=len(first_only_left), firstTryOnlySecond=len(first_only_right),
+                shared=len(shared), bothPass=sum(a[k]["status"] in PASSED and b[k]["status"] in PASSED for k in shared),
                 onlyFirst=len(only_left), onlySecond=len(only_right),
                 onlyFirstProblems=len({problem(key[0]) for key in only_left}),
                 onlySecondProblems=len({problem(key[0]) for key in only_right}),
@@ -86,9 +103,14 @@ def build(folders):
     pairs = []
     for model in models:
         for select in [flow for flow in flows if flow.startswith("select")]:
-            for other in [flow for flow in flows if not flow.startswith("select")]:
+            for other in [flow for flow in flows if not flow.startswith("select") and not flow.startswith("plan")]:
                 if (model, select) in groups and (model, other) in groups:
                     pairs.append(dict(model=model, first=select, second=other, **pair(groups[(model, select)], groups[(model, other)])))
+        # 말로 먼저 쓴 흐름은 그것만 뺀 같은 흐름과 짝짓는다("plan-select3" 대 "select3", "plan" 대 "off").
+        for plan in [flow for flow in flows if flow == "plan" or flow.startswith("plan-")]:
+            base = plan[len("plan-"):] or "off"
+            if (model, plan) in groups and (model, base) in groups:
+                pairs.append(dict(model=model, first=plan, second=base, **pair(groups[(model, plan)], groups[(model, base)])))
     return dict(folders=[str(folder) for folder in folders], runs=len(runs),
                 temperatures=sorted({run.get("temperature") for run in runs}, key=str),
                 commits=sorted({str(run.get("commit")) for run in runs}),
@@ -122,7 +144,19 @@ def text(report):
         out.append("| %s | %s | %s | %d | %d | %d (%d) | %d (%d) | %s |" % (
             p["model"], p["first"], p["second"], p["shared"], p["bothPass"], p["onlyFirst"], p["onlyFirstProblems"],
             p["onlySecond"], p["onlySecondProblems"], ", ".join("%s → %s" % item for item in p["passPerSeed"].items())))
+    out += ["", "## 1번째 답만 놓고 (같은 과제·시드끼리)", "",
+            "| 모델 | 흐름 A | 흐름 B | 짝 | 둘 다 1차 통과 | A만 1차 통과 | B만 1차 통과 |", "|---|---|---|---:|---:|---:|---:|"]
+    for p in report["pairs"]:
+        out.append("| %s | %s | %s | %d | %d | %d | %d |" % (p["model"], p["first"], p["second"], p["shared"],
+                                                          p["firstTryBoth"], p["firstTryOnlyFirst"], p["firstTryOnlySecond"]))
+    out += ["", "## 응답 쪽 기록", "",
+            "| 모델 | 흐름 | 길이 제한에 잘린 응답 | 응답 하나의 평균 출력 토큰 | 형식 오류가 난 답 | 말로 먼저로 기록된 실행 |", "|---|---|---:|---:|---:|---:|"]
+    for c in report["cells"]:
+        out.append("| %s | %s | %d | %s | %d | %d |" % (c["model"], c["flow"], c["cutByLength"],
+                                                    "-" if c["outputTokensPerAnswer"] is None else c["outputTokensPerAnswer"],
+                                                    c["formatErrorAnswers"], c["reasoningFirstRuns"]))
     out += ["",
+            "- 출력 토큰은 모델 서버가 알려 준 수(eval_count)입니다. 이 값을 기록하기 전의 실행은 \"-\"입니다.",
             "- Java와 Python 과제는 같은 문제를 공유합니다. 괄호 안은 문제 수(25개 기준)이고, 과제 수를 독립 표본으로 읽지 않습니다.",
             "- 같은 시드라도 두 흐름의 1차 답은 같은 요청입니다(온도와 시드가 같음). 갈리는 것은 2번째 이후입니다.", ""]
     return "\n".join(out)

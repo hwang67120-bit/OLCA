@@ -32,6 +32,8 @@ public record CodingRunResult(
         String effectiveSelfCheckMode,
         /** 원인 분석 호출마다 한 줄. 분석을 요청하지 않는 방식이면 빈 목록. */
         List<AnalysisCall> analysisCalls,
+        /** 코드 앞에 풀이를 말로 먼저 쓰게 한 실행이면 true. 요청의 글만 다르다. */
+        boolean reasoningFirst,
         List<Attempt> attempts
 ) {
     /** failure는 전달됐으면 null, 아니면 사유(예외 문자열 또는 "빈 응답"). */

@@ -884,6 +884,48 @@ class CodingRunnerTest {
     }
 
     @Test
+    void reasoningFirstChangesOnlyTheRequestTextAndStillReadsOneCodeBlock() throws Exception {
+        // 기존 요청: 설명을 금지한다.
+        RecordingProvider plain = new RecordingProvider(CORRECT);
+        CodingRunResult before = runner(TEST_TASKS, "local").run("java-sum", plain);
+        assertThat(before.reasoningFirst()).isFalse();
+        assertThat(plain.systemPrompts.get(0)).contains("그 밖의 설명은 쓰지 않습니다").doesNotContain("풀이를 말로 먼저");
+
+        // 말로 먼저: 규칙 2와 마지막 확인 문장만 달라진다. 코드 블록 밖의 글은 답으로 읽지 않는다.
+        String explained = "1. 합계를 0으로 둔다.\n2. 값을 차례로 더한다.\n3. 빈 입력이면 0이다.\n\n" + CORRECT;
+        RecordingProvider reasoning = new RecordingProvider(explained);
+        CodingRunResult first = runner(TEST_TASKS, "local").withReasoningFirst().run("java-sum", reasoning);
+        assertThat(first.status()).isEqualTo(Status.PASS_FIRST_TRY);
+        assertThat(first.reasoningFirst()).isTrue();
+        assertThat(reasoning.systemPrompts.get(0)).contains("풀이를 말로 먼저 씁니다", "코드 블록은 응답 전체에서 하나뿐")
+                .doesNotContain("그 밖의 설명은 쓰지 않습니다");
+        assertThat(reasoning.userPrompts.get(0)).contains("풀이를 말로 먼저 쓴 뒤");
+        assertThat(reasoning.userPrompts.get(0).replace("풀이를 말로 먼저 쓴 뒤, 두 표시 줄 사이에 들어갈 코드만 담은 코드 블록 하나를 씁니다.",
+                "답은 두 표시 줄 사이에 들어갈 코드만 담은 코드 블록 하나입니다.")).isEqualTo(plain.userPrompts.get(0));
+        assertThat(Files.readString(runDir(first).resolve("attempt-1").resolve("body.txt"))).doesNotContain("합계를 0으로");
+
+        // 설명 속에 코드 블록을 하나 더 쓰면 기존과 같은 형식 오류다. 재시도 요청에도 말로 먼저 쓰라는 문장이 남는다.
+        RecordingProvider twoBlocks = new RecordingProvider("```java\nint total = 0;\n```\n설명\n" + CORRECT, explained);
+        CodingRunResult retried = runner(TEST_TASKS, "local").withRetries(2).withReasoningFirst().run("java-sum", twoBlocks);
+        assertThat(retried.attempts().get(0).outcome()).isEqualTo("FORMAT_ERROR");
+        assertThat(retried.status()).isEqualTo(Status.PASS_AFTER_FIX);
+        assertThat(twoBlocks.userPrompts.get(1)).contains("풀이를 말로 먼저 쓴 뒤", "[이전 답안의 실행 결과]");
+
+        // 후보 선택과 함께: 후보마다 같은 요청이고 규칙은 그대로다.
+        RecordingProvider candidates = new RecordingProvider(WRONG, explained);
+        CodingRunResult selected = runner(TEST_TASKS, "local").withCandidates(3).withReasoningFirst().run("java-sum", candidates);
+        assertThat(selected.status()).isEqualTo(Status.PASS_SELECTED);
+        assertThat(candidates.userPrompts.get(1)).isEqualTo(candidates.userPrompts.get(0));
+        assertThat(candidates.systemPrompts.get(1)).contains("풀이를 말로 먼저 씁니다");
+
+        // 자체 검증과는 함께 쓸 수 없다.
+        assertThatThrownBy(() -> runner(TEST_TASKS, "local").withSelfCheck(2).withReasoningFirst())
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> runner(TEST_TASKS, "local").withReasoningFirst().withSelfCheck(2))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
     void candidateFlowSubmitsTheFirstAnswerThatPassesPublicCasesWithoutFeedback() throws Exception {
         CodingRunner selecting = runner(TEST_TASKS, "local").withCandidates(3);
 
@@ -993,6 +1035,7 @@ class CodingRunnerTest {
     private static class RecordingProvider implements AnswerProvider {
         private final InjectedAnswerProvider delegate;
         private final List<String> userPrompts = new ArrayList<>();
+        private final List<String> systemPrompts = new ArrayList<>();
         private final List<String> analysisPrompts = new ArrayList<>();
 
         @Override
@@ -1017,6 +1060,7 @@ class CodingRunnerTest {
         @Override
         public String answer(AnswerRequest request) throws Exception {
             userPrompts.add(request.userPrompt());
+            systemPrompts.add(request.systemPrompt());
             return delegate.answer(request);
         }
     }
