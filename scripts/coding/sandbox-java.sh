@@ -17,26 +17,35 @@ trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/answer" "$WORK/pre-src" "$WORK/pre-out" "$WORK/src" "$WORK/out" || exit 10
 
 # 1) 환경 확인: 손대지 않은 템플릿과 실행 도우미가 컴파일되는지 본다.
-cp "$HARNESS_DIR/$ANSWER_NAME" "$HARNESS_DIR/$RUNNER_NAME" "$WORK/pre-src/" || exit 10
-(cd "$WORK/pre-src" && javac -proc:none -encoding UTF-8 -d "$WORK/pre-out" "$ANSWER_NAME" "$RUNNER_NAME") \
-  > "$RUN_DIR/preflight.log" 2>&1 || exit 10
+# 답안이 실행까지 가지 못할 때(컴파일 실패, 허용되지 않은 연산)만 돌린다. 답안과 실행 도우미가 둘 다 컴파일됐다면
+# 환경은 이미 확인된 것이고, 가지 못했을 때는 이 확인으로 환경 문제(10)를 먼저 가려 종전과 같은 종료 코드를 낸다.
+preflight() {
+  cp "$HARNESS_DIR/$ANSWER_NAME" "$HARNESS_DIR/$RUNNER_NAME" "$WORK/pre-src/" || return 1
+  (cd "$WORK/pre-src" && javac -proc:none -encoding UTF-8 -d "$WORK/pre-out" "$ANSWER_NAME" "$RUNNER_NAME") \
+    > "$RUN_DIR/preflight.log" 2>&1
+}
+compile_failed() {
+  preflight || exit 10
+  exit 20
+}
+echo "skipped: not needed unless a compile step fails" > "$RUN_DIR/preflight.log"
 
 # 2) 답안 컴파일
 cp "$ANSWER_FILE" "$WORK/src/$ANSWER_NAME" || exit 10
 cp "$HARNESS_DIR/$RUNNER_NAME" "$WORK/src/" || exit 10
 (cd "$WORK/src" && javac -proc:none -encoding UTF-8 -d "$WORK/answer" "$ANSWER_NAME") \
-  > "$RUN_DIR/compile.log" 2>&1 || exit 20
+  > "$RUN_DIR/compile.log" 2>&1 || compile_failed
 
 java --add-exports java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED \
   "$(dirname "$0")/AnswerPolicy.java" "$WORK/answer" > "$RUN_DIR/policy.log" 2>&1
 status=$?
 case "$status" in
   0) ;;
-  51) exit 51 ;;
+  51) preflight || exit 10; exit 51 ;;   # 환경이 깨져 있으면 규칙 위반보다 환경 문제가 먼저다(종전 순서와 같게)
   *) cat "$RUN_DIR/policy.log" >> "$RUN_DIR/preflight.log"; exit 10 ;;
 esac
 (cd "$WORK/src" && javac -proc:none -encoding UTF-8 -sourcepath '' -cp "$WORK/answer" -d "$WORK/out" "$RUNNER_NAME") \
-  >> "$RUN_DIR/compile.log" 2>&1 || exit 20
+  >> "$RUN_DIR/compile.log" 2>&1 || compile_failed
 
 # 3) 전체 입력 실행
 rm -f "$RUN_DIR/raw.tsv"

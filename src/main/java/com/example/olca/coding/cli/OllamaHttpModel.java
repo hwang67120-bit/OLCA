@@ -156,9 +156,13 @@ public class OllamaHttpModel implements AnswerProvider {
 
     private String send(Map<String, Object> sent, Map<String, Object> options, String systemPrompt, String userPrompt)
             throws Exception {
+        // 시간은 기록만 한다(밀리초). 어디에 시간이 드는지 보려는 것이고 요청과 판정에는 쓰지 않는다.
+        long started = System.nanoTime();
         if (freshModel) {
             unload();
         }
+        sent.put("unloadMillis", (System.nanoTime() - started) / 1_000_000);
+        long requested = System.nanoTime();
         String body = OBJECT_MAPPER.writeValueAsString(Map.of(
                 "model", model,
                 "stream", false,
@@ -171,6 +175,7 @@ public class OllamaHttpModel implements AnswerProvider {
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
                 .build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        sent.put("requestMillis", (System.nanoTime() - requested) / 1_000_000);
         if (response.statusCode() == 500 && response.body().contains("token repeat limit reached")) {
             // 서버가 반복 생성을 감지해 스스로 끊은 것이다. 서버 장애와 구분해 알린다.
             throw new AnswerProvider.AnswerAborted("Ollama 응답 500: " + response.body());
@@ -192,6 +197,11 @@ public class OllamaHttpModel implements AnswerProvider {
         received.put("promptEvalCount",
                 reply.path("prompt_eval_count").isNumber() ? reply.path("prompt_eval_count").asInt() : null);
         received.put("servedModel", reply.path("model").isString() ? reply.path("model").asString() : null);
+        // 서버가 알려 준 시간(나노초)을 밀리초로 적는다: 모델 올리기, 프롬프트 읽기, 답 생성, 전체.
+        for (String[] field : new String[][] {{"load_duration", "loadMillis"}, {"prompt_eval_duration", "promptEvalMillis"},
+                {"eval_duration", "evalMillis"}, {"total_duration", "totalMillis"}}) {
+            received.put(field[1], reply.path(field[0]).isNumber() ? reply.path(field[0]).asLong() / 1_000_000 : null);
+        }
         sent.put("response", received);
         return content.asString();
     }

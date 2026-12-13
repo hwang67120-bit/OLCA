@@ -27,7 +27,7 @@ ANSWER_FILE="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"
 mkdir -p "$3" && OUT_DIR="$(cd "$3" && pwd)" || exit 2
 STAGE_DIR="$OUT_DIR/stage"
 RUN_DIR="$OUT_DIR/run"
-rm -rf "$STAGE_DIR" "$RUN_DIR" "$OUT_DIR/judge-result.json" "$OUT_DIR/stage.txt"
+rm -rf "$STAGE_DIR" "$RUN_DIR" "$OUT_DIR/judge-result.json" "$OUT_DIR/stage.txt" "$OUT_DIR/stage-times.txt"
 mkdir -p "$STAGE_DIR" "$RUN_DIR" || exit 90
 
 RUNTIME="${JUDGE_RUNTIME:-docker}"
@@ -52,10 +52,12 @@ case "$ANSWER_POLICY_VERSION" in
 esac
 printf '%s\n' "$ANSWER_POLICY_VERSION" > "$OUT_DIR/policy-version.txt"
 
-# 진행 표시용. 판정에는 쓰이지 않는다.
+# 진행 표시용. 판정에는 쓰이지 않는다. stage-times.txt에는 단계가 시작된 시각(epoch 밀리초)을 남긴다.
 stage() {
   printf '%s\n' "$1" >> "$OUT_DIR/stage.txt"
+  printf '%s %s\n' "$1" "$(date +%s%3N)" >> "$OUT_DIR/stage-times.txt"
 }
+trap 'printf "end %s\n" "$(date +%s%3N)" >> "$OUT_DIR/stage-times.txt"' EXIT
 
 environment_error() {
   printf '%s\n' "$1" >> "$OUT_DIR/environment-error.log"
@@ -186,7 +188,18 @@ case "$RUNTIME" in
       printf 'docker %s | docker %s\n' "${RUN_ARGS[*]}" "${COLLECT_ARGS[*]}"
       printf 'docker %s\n' "${COMPARE_ARGS[*]}"
     } > "$OUT_DIR/command.txt"
-    docker run --rm --network none "$IMAGE_ID" "${VERSION_COMMAND[@]}" > "$OUT_DIR/toolchain-version.txt" 2>&1 || true
+    # 도구 버전은 이미지가 정한다. 실행이 이미지를 고정해 둔 경우(4번째 인자) 같은 이미지·언어의 버전을 한 번만 묻고
+    # 고정 파일 옆에 적어 두었다가 다음 답안에서 그대로 쓴다. 답안마다 컨테이너를 하나 덜 띄운다.
+    VERSION_CACHE=""
+    [ "$#" -eq 4 ] && VERSION_CACHE="$pin.$LANGUAGE-version.${IMAGE_ID#sha256:}"
+    if [ -n "$VERSION_CACHE" ] && [ -s "$VERSION_CACHE" ]; then
+      cp "$VERSION_CACHE" "$OUT_DIR/toolchain-version.txt" || exit 90
+    else
+      docker run --rm --network none "$IMAGE_ID" "${VERSION_COMMAND[@]}" > "$OUT_DIR/toolchain-version.txt" 2>&1 || true
+      if [ -n "$VERSION_CACHE" ] && [ -s "$OUT_DIR/toolchain-version.txt" ]; then
+        cp "$OUT_DIR/toolchain-version.txt" "$VERSION_CACHE" || true
+      fi
+    fi
 
     stage prepare
     docker "${PREPARE_ARGS[@]}" > "$OUT_DIR/prepare.log" 2>&1
