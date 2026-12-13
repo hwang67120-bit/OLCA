@@ -34,6 +34,7 @@ import time
 import urllib.request
 from pathlib import Path
 from olca_ml.domain.status import PASS_STATUSES
+from olca_ml.domain.status import violation_kind  # noqa: F401  (이 모듈의 이름으로도 쓰인다)
 
 ROOT = REPO_ROOT
 CELL = {"PASS_FIRST_TRY": "1차 통과", "PASS_AFTER_FIX": "수정 후 통과", "PASS_SELECTED": "후보 선택 후 통과", "FAIL_AFTER_RETRY": "실패",
@@ -361,13 +362,6 @@ def failure_kind(run):
 def counted(run):
     """모델의 성적으로 셀 수 있는 실행인지. 환경 문제와 실행 오류는 뺀다."""
     return run["status"] not in ("ENV_UNVERIFIABLE", "RUN_ERROR")
-
-
-def violation_kind(run):
-    """규칙 위반을 형식 문제와 연산 제한으로 나눈다. 규칙 위반이 아니면 None."""
-    if run["status"] != "RULE_VIOLATION":
-        return None
-    return "operation" if "Unsupported answer operation" in str(run.get("detail") or "") else "format"
 
 
 PATHS = ("1차 통과", "형식 오류 후 통과", "고쳐서 통과", "같은 본문 반복 후 실패", "고쳤지만 실패",

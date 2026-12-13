@@ -43,3 +43,5 @@ python3 ml/run.py evaluation.run_matrix --self-check select3,retry2 --temperatur
 - Java와 Python 과제는 같은 문제를 공유합니다. 과제 수를 독립 표본으로 읽지 않습니다.
 
 집계: `ml/run.py analysis.select_flow_report`
+
+못 푼 과제가 막힌 곳: `ml/run.py analysis.unsolved_tasks` (모든 시드에서 통과가 0인 모델·과제를 "값이 틀림", "실행 전에 막힘", "섞임"으로 나눈다)

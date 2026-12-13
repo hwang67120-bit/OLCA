@@ -18,3 +18,10 @@ PASS_STATUSES_FOR_TRAINING_DATA = (PASS_FIRST_TRY, PASS_AFTER_FIX)
 
 # 판정까지 간 상태(환경 문제와 실행 오류를 뺀 것).
 JUDGED_STATUSES = PASS_STATUSES + (FAIL_AFTER_RETRY, RULE_VIOLATION)
+
+
+def violation_kind(run):
+    """규칙 위반을 형식 문제("format")와 연산 제한("operation")으로 나눈다. 규칙 위반이 아니면 None."""
+    if run["status"] != RULE_VIOLATION:
+        return None
+    return "operation" if "Unsupported answer operation" in str(run.get("detail") or "") else "format"
