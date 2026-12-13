@@ -18,8 +18,8 @@ import json
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
+from olca_ml.domain.status import PASS_STATUSES as PASSED
 
-PASSED = ("PASS_FIRST_TRY", "PASS_AFTER_FIX")
 
 
 def flow_of(run):

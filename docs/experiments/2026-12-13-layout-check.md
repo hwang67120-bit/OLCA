@@ -137,3 +137,20 @@ D:\genai-test\release-20261203-3.3b\GenAILab\runtime-main\python.exe -m olca_ml.
 D:\genai-test\release-20261203-3.3b\GenAILab\runtime-main\python.exe -m olca_ml.training.train_lora --data experiments\lora-aa\data --fold 1 --seed 1 --base-model x --rank 16 --alpha 32 --learning-rate 0.0002 --max-per-task 3 --epochs 3 --save-each-epoch --memory-cap-gib 10.0 --out C:\Users\grim6\AppData\Local\Temp\sweep-dry\r16-lr2e-4-pt3\fold-1
 D:\genai-test\release-20261203-3.3b\GenAILab\runtime-main\python.exe -m olca_ml.inference.generate_batch --data experiments\lora-aa\data --base-model x --batch-size 10 --out C:\Users\grim6\AppData\Local\Temp\sweep-dry\r16-lr2e-4-pt3\gen --job r16-lr2e-4-pt3-e1-fold1=C:\Users\grim6\AppData\Local\Temp\sweep-dry\r16-lr2e-4-pt3\fold-1\adapter-epoch-1@1 --job r16-lr2e-4-pt3-e2-fold1=C:\Users\grim6\AppData\Local\Temp\sweep-dry\r16-lr2e-4-pt3\fold-1\adapter-epoch-2@1 --job r16-lr2e-4-pt3-e3-fold1=C:\Users\grim6\AppData\Local\Temp\sweep-dry\r16-lr2e-4-pt3\fold-1\adapter-epoch-3@1
 ~~~
+
+## Claude의 해석
+
+폴더를 옮긴 뒤에도 실행 환경 세 곳(이 세션, 노트북, Windows)에서 같은 결과가 나왔습니다.
+
+| 확인 | 결과 | 한 쪽 |
+|---|---|---|
+| 파이썬 시험 76개, 자바 `*CodingRun*` | 통과 | 노트북 (Codex), 이 세션 (Claude) |
+| 후보 선택 흐름 집계를 새 경로로 다시 만들어 커밋된 파일과 대조 | 차이 없음 | 노트북 (Codex) |
+| 실제 판정 4회 (Ollama → 실행기 → Docker) | 관문(smoke2)의 같은 과제·흐름·시드와 상태·1차 판정 일치 | 노트북 (Codex) |
+| 학습·생성 모듈 불러오기, 조합 실행기 모의 실행 | 종료 코드 0, 명령이 `-m olca_ml.…` 형태로 나옴 | Windows (Codex) |
+
+확인되지 않은 것: 실제 GPU 학습과 답안 생성은 돌리지 않았습니다(도움말과 모의 실행까지). RunPod 도구(`ml/runpod`)도 새 위치에서 실행해 보지 않았습니다.
+
+### Windows에 남은 파일
+
+`tools/runpod-sweep/`에 `payload.tar.gz`, `results.tar.gz`, `session-….json`이 추적되지 않은 채 남아 있습니다. 이 폴더의 무시 규칙(`.gitignore`)이 `ml/runpod/`로 함께 옮겨져서, 옛 위치의 파일은 더 이상 무시되지 않습니다. `results.tar.gz`에는 답안이 들어 있어 `git add -A` 한 번이면 올라갈 수 있는 상태였습니다. 다음 커밋에서 최상위 `.gitignore`에 `tools/runpod-sweep/`를 넣어 막았습니다. 파일을 지우거나 옮기는 것은 하지 않았습니다(Windows의 파일이라 제가 할 수 없고, 결정도 필요합니다).

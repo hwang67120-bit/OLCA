@@ -26,8 +26,8 @@ import random
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
+from olca_ml.domain.status import PASS_STATUSES_FOR_TRAINING_DATA as PASS_STATUSES
 
-PASS_STATUSES = ("PASS_FIRST_TRY", "PASS_AFTER_FIX")
 
 
 def problem_of(task_id):

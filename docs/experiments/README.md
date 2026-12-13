@@ -133,3 +133,4 @@
 | - | 12월 11~13일에 작성한 코드, 원본 기록 예시, 표의 숫자를 원본까지 따라가는 방법 | `../code-walkthrough.md` |
 | - | 후보 선택 흐름 본 측정 900회(온도 0.8, 시드 3): select3 대 retry2 최종 통과 평균 qwen2.5:3b 39.7 대 27.3, gemma2:2b 32.0 대 22.7, llama3.2:3b 29.0 대 22.0 | `2026-12-13-select-flow-run.md` |
 | - | 2026-12-13 폴더 정리: 파이썬 코드를 `ml/`로 옮김. 이전 보고서의 `scripts/finetune`·`scripts/experiments` 경로 대응표 | `../../ml/README.md` |
+| - | 폴더 정리 뒤 확인: 시험, 기존 집계 재현, 실제 판정 4회, Windows 모의 실행 모두 이전과 같음 | `2026-12-13-layout-check.md` |

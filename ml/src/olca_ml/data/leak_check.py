@@ -18,8 +18,8 @@ import json
 import sys
 from collections import defaultdict
 from pathlib import Path
+from olca_ml.domain.status import PASS_STATUSES_FOR_TRAINING_DATA as PASSED
 
-PASSED = ("PASS_FIRST_TRY", "PASS_AFTER_FIX")
 
 
 def example_hashes(data_dir):

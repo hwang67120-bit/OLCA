@@ -9,8 +9,8 @@ import json
 import sys
 from collections import defaultdict
 from pathlib import Path
+from olca_ml.domain.status import PASS_STATUSES as PASSED
 
-PASSED = ("PASS_FIRST_TRY", "PASS_AFTER_FIX")
 SETUP_KEYS = ("commit", "uncommittedChanges", "models", "ollamaVersion", "temperature",
               "runtime", "seeds", "freshModel", "selfCheckFixes", "tasksDir", "taskDigests", "policyVersion")
 

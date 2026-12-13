@@ -19,8 +19,8 @@ import json
 import sys
 from math import comb
 from pathlib import Path
+from olca_ml.domain.status import PASS_STATUSES
 
-PASS_STATUSES = ("PASS_FIRST_TRY", "PASS_AFTER_FIX")
 NOT_COUNTED = ("ENV_UNVERIFIABLE", "RUN_ERROR")
 LABEL = {"PASS_FIRST_TRY": "1차 통과", "PASS_AFTER_FIX": "수정 후 통과", "FAIL_AFTER_RETRY": "실패",
          "RULE_VIOLATION": "규칙 위반", "ENV_UNVERIFIABLE": "환경 문제", "RUN_ERROR": "실행 오류"}

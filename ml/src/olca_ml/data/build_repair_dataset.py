@@ -27,13 +27,13 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-PASS_STATUSES = ("PASS_FIRST_TRY", "PASS_AFTER_FIX")
 MAX_COUNTEREXAMPLES = 3
 
 
 
 
 from olca_ml.data import build_dataset as base
+from olca_ml.domain.status import PASS_STATUSES_FOR_TRAINING_DATA as PASS_STATUSES
 problem_of, language_of = base.problem_of, base.language_of
 
 

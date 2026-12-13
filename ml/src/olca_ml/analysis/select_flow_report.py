@@ -14,9 +14,8 @@ import json
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
+from olca_ml.domain.status import JUDGED_STATUSES as JUDGED, PASS_STATUSES as PASSED
 
-PASSED = ("PASS_FIRST_TRY", "PASS_AFTER_FIX", "PASS_SELECTED")
-JUDGED = PASSED + ("FAIL_AFTER_RETRY", "RULE_VIOLATION")
 
 
 def flow_of(run):
