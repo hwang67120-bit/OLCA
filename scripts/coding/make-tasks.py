@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""scripts/coding/task-specs.json의 문제 정의로 과제 폴더(coding-tasks/<언어>-<이름>/)를 만든다.
+"""scripts/coding/task-specs-v2.json의 문제 정의로 과제 폴더(coding-tasks-v2/<언어>-<이름>/)를 만든다.
 
   python3 scripts/coding/make-tasks.py [--check] [--specs <정의 파일> --out <과제 폴더>]
 
---specs와 --out은 과제의 다른 버전을 따로 만들 때 쓴다(예: scripts/coding/task-specs-v2.json →
-coding-tasks-v2/). 둘은 함께 줘야 하고, 주지 않으면 기본 정의와 coding-tasks/를 쓴다.
+--specs와 --out은 다른 정의로 과제 폴더를 따로 만들 때 쓴다. 둘은 함께 줘야 하고, 주지 않으면 위의 기본 정의와 폴더를 쓴다.
 
 문제 하나가 Java 과제와 Python 과제 두 개가 된다. 만드는 것은 요구사항 글, 고정된 선언, 빈 답안 템플릿,
 실행 도우미, 판정 사례뿐이다. 정답 구현은 정의에도, 만들어지는 폴더에도 없다.
@@ -17,8 +16,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SPECS = ROOT / "scripts/coding/task-specs.json"
-TASKS = ROOT / "coding-tasks"
+SPECS = ROOT / "scripts/coding/task-specs-v2.json"
+TASKS = ROOT / "coding-tasks-v2"
 
 JAVA_RETURN = {"list": "List<Integer>", "int": "int", "bool": "boolean"}
 PYTHON_RETURN = {"list": "list[int]", "int": "int", "bool": "bool"}

@@ -1,24 +1,25 @@
 #!/usr/bin/env python3
-"""과제 × 모델 × 근거 유무로 코딩 과제를 돌리고 통과율 표를 만든다. 표준 라이브러리만 쓴다.
+"""과제 × 모델 × 시드 × 흐름으로 코딩 과제를 돌리고 통과율 표를 만든다. 표준 라이브러리만 쓴다.
 
-  python3 ml/run.py evaluation.run_matrix --models qwen2.5 --out experiments/first
-  python3 ml/run.py evaluation.run_matrix --models qwen2.5 --seeds 11,222,3333 --out experiments/third
-  python3 ml/run.py evaluation.run_matrix --summarize-only --out experiments/first
+  python3 ml/run.py evaluation.run_matrix --models qwen2.5:3b --flow retry2,select3 --temperature 0.8 \
+      --seeds 201,211,221 --fresh-model --out experiments/<새 폴더>
+  python3 ml/run.py evaluation.run_matrix --summarize-only --out experiments/<폴더> --summary-out <다른 폴더>
 
-실행 하나는 서버 없이 도는 명령줄 실행기(CodingRunCli)를 한 번 부르는 것이다. 판정, 실패 전달, 재시도, 증적은
-평소와 같다. 결과는 <out>/runs.jsonl에 한 줄씩 쌓이고, 끝나면 <out>/summary.md와 summary.json을 쓴다.
+실행 하나는 명령줄 실행기(CodingRunCli)를 한 번 부르는 것이다. 결과는 <out>/runs.jsonl에 한 줄씩 쌓이고,
+끝나면 <out>/summary.md와 summary.json을 쓴다.
 
+- 돌릴 수 있는 흐름은 둘이다. 재시도(off는 1번, retryN은 N번)와 후보 선택(selectK).
+- 집계는 저장된 측정 기록도 읽는다. 그 기록에는 지금은 돌릴 수 없는 조건(근거 있음, 자체 검증, 풀이 먼저, 예시 먼저)이
+  들어 있어서, 그 이름과 짝 비교를 읽는 코드는 남아 있다. 기록의 "selfCheck" 항목이 흐름 이름이고 "evidence"는 근거 유무다.
 - 중간에 멈춰도 같은 명령을 다시 돌리면 이미 끝난 조건은 건너뛴다.
 - "환경 문제로 검증 불가"는 모델의 성적이 아니므로 통과율의 분모에서 빼고, 다시 돌릴 때 재시도한다.
 - 규칙 위반은 분모에 넣되 둘로 나눠 센다. 형식 위반(응답 모양 때문에 답안이 실행되지 못함)과
   연산 제한 위반(허용되지 않은 연산을 씀)이다. 형식 위반을 뺀 "실행된 답안 중 통과"도 함께 낸다.
-- 재시도 효과는 따로 돌리지 않는다. 실행 한 번에 1차 결과와 최종 결과가 함께 남으므로 둘을 비교한다.
-- 반복은 --seeds로 한다. 과제마다 같은 시드로 근거 없음 1회와 있음 1회를 이어서 돌려 짝을 만든다.
-  온도는 0으로 고정이고, 시드는 모델 요청의 options.seed로 나간다. 실제로 나간 값은 실행 폴더의
-  model-requests.json에서 다시 읽어 기록한다.
+- 반복은 --seeds로 한다. 시드는 모델 요청의 options.seed로 나간다. 실제로 나간 값은 실행 폴더의
+  model-requests.json에서 다시 읽어 기록한다. 온도 0에서는 시드를 바꿔도 응답이 같다.
 - 시작할 때 커밋, 모델 digest, 시드, Ollama 버전을 <out>/conditions.json에 적는다. 같은 폴더에 이어서 돌릴 때 이 값이
   달라졌으면 멈춘다. 짝 비교의 양쪽이 같은 조건에서 나오게 하기 위해서다.
-- 요청한 모델·과제·시드·근거·흐름 조합을 예상 실행 목록(plan)으로 conditions.json에 남긴다. 과제나 흐름을 바꿔 이어 돌리면
+- 요청한 모델·과제·시드·흐름 조합을 예상 실행 목록(plan)으로 conditions.json에 남긴다. 과제나 흐름을 바꿔 이어 돌리면
   목록에 더해진다. 집계는 이 목록과 기록을 대조해 완료·제외·누락·중복·계획 밖을 따로 센다.
 - 이미 끝난 실험 폴더를 다시 집계할 때는 --summarize-only --summary-out <다른 폴더>로 원본을 덮어쓰지 않는다.
 """
@@ -46,16 +47,10 @@ def parse_arguments():
     parser.add_argument("--out", required=True, help="결과 폴더 (예: experiments/first)")
     parser.add_argument("--models", default="", help="쉼표로 구분한 Ollama 모델 이름")
     parser.add_argument("--tasks", default="", help="쉼표로 구분한 과제 id. 비우면 전체")
-    parser.add_argument("--evidence", choices=("both", "on", "off"), default="both", help="근거 조건 (기본 both)")
-    parser.add_argument("--self-check", default="off",
-                        help="자체 검증 조건을 쉼표로 구분해 적는다: off(기존 흐름), basic(실행 결과만 주고 다시 받음), "
-                             "guided(나아졌는지 비교, 나빠진 수정 버림, 예외 줄, 사례 값 베끼기 차단), "
-                             "diagnose(guided + 고치기 전에 원인 쓰기), retry3(자체 검증 없이 기존 흐름의 재시도만 3회. 숫자는 바꿀 수 있다). "
+    parser.add_argument("--flow", "--self-check", dest="self_check", default="off",
+                        help="흐름을 쉼표로 구분해 적는다: off(실패 내용을 주고 1번 다시 받음), retry3(다시 받는 횟수를 3으로. 숫자는 바꿀 수 있다), "
                              "select3(같은 첫 요청으로 후보 3개까지 받아 공개 사례를 통과한 첫 답을 냄. 고치지 않음. 0보다 큰 --temperature 필요). "
-                             "plan, plan-retry2, plan-select3(코드 앞에 풀이를 말로 먼저 쓰게 함. 요청의 글만 다르고 나머지는 뒤에 붙은 흐름과 같음). "
-                             "ex, ex-retry2, ex-select3(공개 사례의 입력과 기대값을 첫 요청부터 넣음. 비공개 사례는 넣지 않음. 나머지는 뒤에 붙은 흐름과 같음). "
-                             "예: off,retry3,basic (기본 off)")
-    parser.add_argument("--self-check-fixes", type=int, default=3, help="자체 검증에서 고칠 수 있는 최대 횟수 (기본 3)")
+                             "예: retry2,select3 (기본 off)")
     parser.add_argument("--fresh-model", action="store_true",
                         help="모델 요청마다 모델을 내렸다가 다시 올린다. 직전 요청에 따라 응답이 달라지는 영향을 없앤다")
     parser.add_argument("--temperature", type=float, default=0.0,
@@ -65,12 +60,11 @@ def parse_arguments():
     parser.add_argument("--runtime", choices=("docker", "local"), default="docker",
                         help="판정 환경. local은 격리되지 않는 개발용이라 결과를 근거로 쓰면 안 된다")
     parser.add_argument("--ollama-url", default=os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434"))
-    parser.add_argument("--tasks-dir", default=str(ROOT / "coding-tasks"))
-    parser.add_argument("--evidence-dir", default=str(ROOT / "coding-evidence"))
+    parser.add_argument("--tasks-dir", default=str(ROOT / "coding-tasks-v2"))
     parser.add_argument("--classpath", default="", help="비우면 gradle에서 얻는다")
     parser.add_argument("--run-timeout", type=int, default=1800, help="실행 하나의 제한 시간(초)")
-    parser.add_argument("--policy-version", choices=("1", "2"), default="1",
-                        help="허용 연산 정책의 판 (기본 1). 2는 Python 답안의 raise(내장 예외)를 추가로 허용")
+    parser.add_argument("--policy-version", choices=("1", "2"), default="2",
+                        help="허용 연산 정책의 판 (기본 2). 1은 Python 답안의 raise(내장 예외)를 막는다")
     parser.add_argument("--summarize-only", action="store_true", help="새로 돌리지 않고 runs.jsonl만 집계")
     parser.add_argument("--summary-out", default="",
                         help="--summarize-only와 함께: 집계 결과를 쓸 다른 폴더. 주면 --out 폴더는 읽기만 한다(기존 summary를 덮어쓰지 않음)")
@@ -260,32 +254,22 @@ def response_signals(run_directory):
             "numCtxSpecified": sum(1 for request in requests if isinstance(request, dict) and request.get("numCtxSpecified"))}
 
 
-def run_one(args, class_path, model, evidence, task, seed, runs_dir, fixed, self_check):
+def run_one(args, class_path, model, task, seed, runs_dir, fixed, self_check):
     command = ["java", "-cp", class_path, "com.example.olca.coding.cli.CodingRunCli", "--task", task,
                "--model", model, "--seed", str(seed), "--ollama-url", args.ollama_url,
                "--runtime", args.runtime, "--quiet",
                "--root", str(ROOT), "--tasks-dir", args.tasks_dir, "--runs-dir", str(runs_dir),
-               "--evidence-dir", args.evidence_dir]
-    if args.policy_version != "1":
-        command += ["--policy-version", args.policy_version]
-    if not evidence:
-        command.append("--no-evidence")
-    if plan_of(self_check):
-        command.append("--reason-first")
-    if examples_of(self_check):
-        command.append("--show-examples")
+               "--policy-version", args.policy_version]
     if retries_of(self_check):
         command += ["--retries", str(retries_of(self_check))]
     elif candidates_of(self_check):
         command += ["--candidates", str(candidates_of(self_check))]
-    elif base_of(self_check):
-        command += ["--self-check", "--self-check-mode", self_check,
-                    "--self-check-fixes", str(args.self_check_fixes)]
     if args.fresh_model:
         command.append("--fresh-model")
     if args.temperature:
         command += ["--temperature", repr(args.temperature)]
-    record = {"model": model, "evidence": evidence, "taskId": task, "seed": seed, "runtime": args.runtime,
+    # "evidence"는 근거 유무다. 근거를 넣는 흐름은 없앴지만, 저장된 기록과 같은 모양으로 읽히도록 항목은 남긴다.
+    record = {"model": model, "evidence": False, "taskId": task, "seed": seed, "runtime": args.runtime,
               "temperature": args.temperature or 0, "commit": fixed["commit"], "modelDigest": fixed["models"][model],
               "selfCheck": self_check or False, "freshModel": bool(args.fresh_model)}
     started = time.time()
@@ -303,7 +287,7 @@ def run_one(args, class_path, model, evidence, task, seed, runs_dir, fixed, self
         first = attempts[0] if attempts else {}
         record.update(
             status=result["status"], runId=result["runId"], detail=result.get("detail"),
-            evidenceCount=result.get("evidenceCount", 0), attempts=len(attempts),
+            attempts=len(attempts),
             firstOutcome=first.get("outcome"), firstPublicFailed=first.get("publicFailed", 0),
             firstHoldoutFailed=first.get("holdoutFailed", 0),
             hardcodingSuspected=any(attempt.get("hardcodingSuspected") for attempt in attempts),
@@ -313,11 +297,6 @@ def run_one(args, class_path, model, evidence, task, seed, runs_dir, fixed, self
             lastHoldoutFailed=attempts[-1].get("holdoutFailed", 0) if attempts else 0,
             judgeImages=sorted({attempt["imageId"] for attempt in attempts if attempt.get("imageId")}),
             sentSeeds=sent_seeds(result.get("runDirectory", "")),
-            # 요청한 흐름(selfCheck)과 실제로 돈 흐름이 다를 수 있다(원인 분석 호출 실패). 기록만 하고 집계 조건은 바꾸지 않는다.
-            effectiveSelfCheck=result.get("effectiveSelfCheckMode"),
-            reasoningFirst=bool(result.get("reasoningFirst")),   # 실행기가 실제로 말로 먼저 쓰게 했는지
-            examplesShown=bool(result.get("publicExamplesShown")),   # 실행기가 실제로 공개 사례를 첫 요청에 넣었는지
-            analysisFailures=[call.get("failure") for call in result.get("analysisCalls") or [] if not call.get("delivered")],
             responseSignals=response_signals(result.get("runDirectory", "")))
     record["seconds"] = round(time.time() - started, 1)
     return record
@@ -329,12 +308,20 @@ def plan_keys(models, tasks, seeds, evidence_options, self_check_options):
             for evidence in evidence_options for self_check in self_check_options]
 
 
+def runnable_flows(text):
+    """명령줄의 흐름 설정을 조건 목록으로 바꾼다. 지금 돌릴 수 있는 흐름(off, retryN, selectK)이 아니면 None."""
+    modes = [mode.strip() for mode in str(text or "off").split(",") if mode.strip()]
+    if not modes or any(mode != "off" and not (retries_of(mode) or candidates_of(mode)) or base_of(mode) != mode
+                        for mode in modes):
+        return None
+    return [None if mode == "off" else mode for mode in dict.fromkeys(modes)]
+
+
 def options_of(evidence, self_check):
-    """명령줄의 근거·자체 검증 설정을 조건 목록으로 바꾼다. 자체 검증 설정이 잘못됐으면 None."""
+    """저장된 conditions.json의 근거·흐름 설정을 조건 목록으로 바꾼다. 옛 조건 이름도 읽는다. 설정이 잘못됐으면 None."""
     evidence_options = {"both": [False, True], "on": [True], "off": [False]}[evidence]
     named = {"on": ["basic"], "both": ["off", "basic"]}.get(self_check)
     modes = named or [mode.strip() for mode in str(self_check or "off").split(",") if mode.strip()]
-    # 말로 먼저 쓰기는 기존 흐름, 재시도, 후보 선택에만 붙는다(자체 검증에는 붙지 않는다).
     if not modes or any(mode not in ("plan", "ex") and not retries_of(mode) and not candidates_of(mode)
                         and (plan_of(mode) or examples_of(mode) or mode not in ("off",) + SELF_CHECK_MODES)
                         for mode in modes):
@@ -821,12 +808,9 @@ def main():
         if not 0 <= args.temperature <= 2:
             sys.exit("--temperature는 0 이상 2 이하여야 합니다.")
         tasks = task_ids(args.tasks_dir, args.tasks)
-        evidence_options, self_check_options = options_of(args.evidence, args.self_check)
+        evidence_options, self_check_options = [False], runnable_flows(args.self_check)
         if self_check_options is None:
-            sys.exit("--self-check에는 off, retry3(기존 흐름에 재시도 3회), select3(후보 3개 중 공개 사례를 통과한 첫 답), basic, guided, diagnose를 쉼표로 구분해 적습니다.")
-        if True in evidence_options and not any(Path(args.evidence_dir).glob("*.jsonl")):
-            sys.exit("근거 자료가 없습니다(%s). 먼저 bash scripts/evidence/build-evidence.sh 를 돌리거나 "
-                     "--evidence off 로 실행하세요." % args.evidence_dir)
+            sys.exit("--flow에는 off, retry3(다시 받는 횟수 3), select3(후보 3개 중 공개 사례를 통과한 첫 답)을 쉼표로 구분해 적습니다.")
         check_bash()
         digests, ollama_version = model_conditions(args.ollama_url, models)
         commit, dirty = commit_conditions()
@@ -834,7 +818,7 @@ def main():
             print("주의: 커밋되지 않은 변경이 있습니다. 기록되는 커밋과 실제 코드가 다를 수 있습니다.", file=sys.stderr)
         fixed = {"commit": commit, "uncommittedChanges": dirty, "models": digests, "ollamaVersion": ollama_version,
                  "seeds": seeds, "temperature": args.temperature or 0, "runtime": args.runtime, "tasks": tasks,
-                 "evidence": args.evidence, "selfCheck": args.self_check, "selfCheckFixes": args.self_check_fixes,
+                 "evidence": "off", "selfCheck": args.self_check,
                  "freshModel": args.fresh_model, "ollamaUrl": args.ollama_url,
                  "policyVersion": args.policy_version,
                  "tasksDir": Path(args.tasks_dir).name, "taskDigests": task_digests(args.tasks_dir, tasks)}
@@ -864,15 +848,14 @@ def main():
                              % ", ".join(moved))
                 fixed["taskDigests"] = {**before["taskDigests"], **fixed["taskDigests"]}
             # 실행 범위: 달라도 되지만(조건을 나눠 돌리는 경우) 무엇이 달라졌는지 알리고, 예상 실행 목록은 합쳐서 남긴다.
-            for name, title in (("tasks", "과제 목록"), ("evidence", "근거 설정"), ("selfCheck", "자체 검증 설정"), ("ollamaUrl", "모델 서버 주소")):
+            for name, title in (("tasks", "과제 목록"), ("evidence", "근거 설정"), ("selfCheck", "흐름 설정"), ("ollamaUrl", "모델 서버 주소")):
                 if name not in before:
                     print("주의: 이전 실행의 %s이(가) 기록돼 있지 않아 대조할 수 없습니다(확인 불가)." % title, file=sys.stderr)
                 elif before[name] != fixed[name]:
                     print("알림: 이전 실행과 %s이(가) 다릅니다. 예상 실행 목록에 이번 조합을 더합니다." % title, file=sys.stderr)
-            changed = [name for name in ("commit", "models", "seeds", "runtime", "selfCheckFixes", "freshModel", "temperature",
-                                         "policyVersion")
-                       if before.get(name, fixed[name] if name == "selfCheckFixes" else False if name == "freshModel"
-                                     else "1" if name == "policyVersion" else None) != fixed[name]]
+            changed = [name for name in ("commit", "models", "seeds", "runtime", "freshModel", "temperature", "policyVersion")
+                       if before.get(name, False if name == "freshModel" else "1" if name == "policyVersion" else None)
+                       != fixed[name]]
             if changed:
                 sys.exit("이 폴더의 이전 실행과 조건이 다릅니다(%s). 짝 비교가 섞이지 않게 다른 --out 폴더를 쓰세요."
                          % ", ".join(changed))
@@ -882,19 +865,19 @@ def main():
         conditions_file.write_text(json.dumps(fixed, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         class_path = args.classpath or classpath()
         done = {key(run) for run in read_runs(runs_file) if counted(run)}
-        # 같은 과제, 같은 시드의 근거 없음과 있음을 이어서 돌린다.
+        # 같은 과제, 같은 시드의 흐름들을 이어서 돌린다.
         work = [(model, evidence, task, seed, self_check) for model in models for task in tasks for seed in seeds
                 for evidence in evidence_options for self_check in self_check_options]
         todo = [item for item in work if (variant(item[0], item[4]), item[1], item[2], str(item[3])) not in done]
         print("실행할 조건 %d개 (이미 끝난 %d개는 건너뜀)" % (len(todo), len(work) - len(todo)), file=sys.stderr)
         with runs_file.open("a", encoding="utf-8") as handle:
             for number, (model, evidence, task, seed, self_check) in enumerate(todo, 1):
-                record = run_one(args, class_path, model, evidence, task, seed, out / "coding-runs", fixed, self_check)
+                record = run_one(args, class_path, model, task, seed, out / "coding-runs", fixed, self_check)
                 handle.write(json.dumps(record, ensure_ascii=False) + "\n")
                 handle.flush()
-                print("[%d/%d] %s · %s · 시드 %d · %s → %s (%.0f초)" % (
-                    number, len(todo), variant(model, self_check), task, seed, "근거 있음" if evidence else "근거 없음",
-                    path(record), record["seconds"]), file=sys.stderr)
+                print("[%d/%d] %s · %s · 시드 %d → %s (%.0f초)" % (
+                    number, len(todo), variant(model, self_check), task, seed, path(record), record["seconds"]),
+                    file=sys.stderr)
         if model_conditions(args.ollama_url, models)[0] != digests:
             print("주의: 실행하는 동안 모델 digest가 바뀌었습니다. 이 결과는 짝 비교에 쓰면 안 됩니다.", file=sys.stderr)
 

@@ -15,14 +15,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Ollama의 /api/chat을 직접 부른다. 서버(스프링) 없이 명령줄에서 실험을 돌릴 때 쓴다.
+ * Ollama의 /api/chat을 직접 부른다. 명령줄 실행기와 시범 서버가 함께 쓴다.
  * 온도와 응답 길이는 서버 쪽 OllamaAnswerProvider와 같은 값이다.
  */
 public class OllamaHttpModel implements AnswerProvider {
 
     private static final int MAX_ANSWER_TOKENS = 1024;
-    private static final int MAX_KEYWORD_TOKENS = 96;
-    private static final int MAX_ANALYSIS_TOKENS = 400;
     /** 시드를 지정하지 않았을 때 쓰는 값. 온도 0에 시드를 고정해도 실행 환경에 따라 답이 달라질 수 있다. */
     public static final int DEFAULT_SEED = 42;
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
@@ -94,15 +92,6 @@ public class OllamaHttpModel implements AnswerProvider {
                 seedPerAttempt ? seed + request.attempt() - 1 : seed);
     }
 
-    @Override
-    public String analysis(AnswerRequest request) throws Exception {
-        return ask("analysis-" + request.attempt(), request.systemPrompt(), request.userPrompt(), MAX_ANALYSIS_TOKENS);
-    }
-
-    public String keywords(String systemPrompt, String userPrompt) throws Exception {
-        return ask("keywords", systemPrompt, userPrompt, MAX_KEYWORD_TOKENS);
-    }
-
     /** 모델을 내리고, 내려간 것이 확인될 때까지(최대 30초) 기다린다. 다음 요청에서 다시 올라온다. */
     private void unload() throws Exception {
         String body = OBJECT_MAPPER.writeValueAsString(Map.of("model", model, "messages", List.of(), "keep_alive", 0));
@@ -128,10 +117,6 @@ public class OllamaHttpModel implements AnswerProvider {
             Thread.sleep(200);
         }
         throw new IllegalStateException("모델이 30초 안에 내려가지 않았습니다: " + model);
-    }
-
-    private String ask(String purpose, String systemPrompt, String userPrompt, int maxTokens) throws Exception {
-        return ask(purpose, systemPrompt, userPrompt, maxTokens, seed);
     }
 
     private String ask(String purpose, String systemPrompt, String userPrompt, int maxTokens, int seed) throws Exception {

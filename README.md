@@ -37,9 +37,7 @@
 | `src/main/java/.../coding/cli` | Java | 명령줄 진입점과 Ollama 호출 |
 | `src/main/java/.../coding/demo` | Java | 시범 화면 서버 ([docs/demo.md](docs/demo.md)) |
 | `scripts/coding/` | 셸·Python·Java | 격리 실행과 판정, 허용 연산 검사, 과제 생성기 |
-| `scripts/evidence/` | 셸·Python | 근거 자료 만들기 (근거 유무 실험용) |
-| `coding-tasks-v2/` | 자료 | 최종 기준 과제 50개 |
-| `coding-tasks/` | 자료 | 이전 판 과제 (초기 측정에 사용) |
+| `coding-tasks-v2/` | 자료 | 과제 50개 |
 | `ml/` | Python | 측정·집계·분석과 LoRA 학습 패키지 `olca_ml` ([ml/README.md](ml/README.md)) |
 | `experiments/` | 기록 | 측정 결과 원본 (읽기 전용) |
 | `docs/` | 문서 | 절차와 보고서. 색인은 [docs/experiments/README.md](docs/experiments/README.md) |
@@ -68,7 +66,7 @@ python3 -m unittest discover -s ml/tests -p "test_*.py"
 과제 하나 실행:
 
 ```bash
-./gradlew -q codingRun --args="--task java-count-distinct --model qwen2.5:3b --tasks-dir coding-tasks-v2 --policy-version 2 --candidates 3 --temperature 0.8 --seed 201"
+./gradlew -q codingRun --args="--task java-count-distinct --model qwen2.5:3b --candidates 3 --temperature 0.8 --seed 201 --fresh-model"
 ```
 
 시범 화면 (브라우저에서 `http://127.0.0.1:8090/`):
@@ -91,11 +89,19 @@ java -cp "$CP" com.example.olca.coding.demo.DemoServer
 | 시간이 드는 곳과 줄인 것 | [docs/run-time.md](docs/run-time.md) |
 | 시범 화면 | [docs/demo.md](docs/demo.md) |
 
-## 이전 버전
+## 걷어낸 것
 
-이 저장소는 Java/Spring 기반 공식 문서 검색(RAG) 챗봇에서 시작했습니다. 평가 도구로 방향을 바꾸면서 챗봇·검색 코드와 그 평가셋(47개), 배포용 Docker 설정은 걷어냈습니다. 지우기 직전의 전체 코드는 커밋 `6ca8988`에 있습니다.
+저장소에는 최종 흐름(재시도, 후보 선택)과 LoRA 학습 코드만 남겼습니다. 나머지는 Git 기록에 있습니다.
 
-2026-12-15 이전의 보고서에 나오는 `scripts/dev/`, `scripts/knowledge/`, `/api/coding/...` 경로는 그 커밋 기준입니다. 판정용 이미지 정의는 `scripts/dev/ai-verification-sandbox.Dockerfile`에서 `scripts/coding/judge.Dockerfile`로 옮겼습니다.
+| 걷어낸 것 | 마지막으로 들어 있는 커밋 |
+|---|---|
+| 처음의 Java/Spring 공식 문서 검색(RAG) 챗봇, 그 평가셋(47개), 배포용 Docker 설정 | `6ca8988` |
+| 효과가 없던 실험 흐름: 근거 문서 넣기, 자체 검증, 풀이 먼저 쓰기, 예시 먼저 보여 주기 | `02c9e16` |
+| 일회성 추적·재채점 도구, 첫 판 과제 폴더 `coding-tasks/` | `02c9e16` |
+
+- 그 실험들의 결과와 해석은 `docs/experiments/`에, 측정 원본은 `experiments/`에 그대로 있습니다. 집계 도구는 그 원본을 다시 집계할 수 있습니다.
+- 2026-12-15 이전의 보고서에 나오는 경로와 명령(`scripts/dev/`, `scripts/knowledge/`, `coding-tasks/`, `--self-check`, `--no-evidence` 등)은 위 커밋 기준입니다.
+- 판정용 이미지 정의는 `scripts/dev/ai-verification-sandbox.Dockerfile`에서 `scripts/coding/judge.Dockerfile`로 옮겼습니다.
 
 ## 라이선스
 

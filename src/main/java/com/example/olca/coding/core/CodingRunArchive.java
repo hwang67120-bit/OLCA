@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * 앱이 보여 줄 과제 목록과 지난 실행의 증적을 읽기만 한다. 실행과 판정에는 관여하지 않는다.
+ * 시범 화면이 보여 줄 과제 목록과 지난 실행의 증적을 읽기만 한다. 실행과 판정에는 관여하지 않는다.
  */
 public class CodingRunArchive {
 
@@ -23,8 +23,7 @@ public class CodingRunArchive {
     public record AttemptFiles(int attempt, String rawResponse, String answer) {
     }
 
-    public record RunDetail(JsonNode result, List<AttemptFiles> attempts, String feedback, String answerDiff,
-                            String evidence) {
+    public record RunDetail(JsonNode result, List<AttemptFiles> attempts, String feedback, String answerDiff) {
     }
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
@@ -79,8 +78,7 @@ public class CodingRunArchive {
         }
         return new RunDetail(result, attempts,
                 readOrNull(runDir.resolve("feedback-1.txt")),
-                readOrNull(runDir.resolve("answer.diff")),
-                readOrNull(runDir.resolve("evidence.json")));
+                readOrNull(runDir.resolve("answer.diff")));
     }
 
     private static String readOrNull(Path path) throws IOException {

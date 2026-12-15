@@ -15,39 +15,31 @@ def run(task, seed, flow, status, attempts=1, public=0, hidden=0, evidence=False
 
 
 class SelectFlowReportTest(unittest.TestCase):
-    def test_run_matrix_passes_reason_first_to_the_runner_and_records_it(self):
+    def test_run_matrix_starts_only_the_two_remaining_flows(self):
         import argparse
         import subprocess
         from unittest import mock
-        args = argparse.Namespace(ollama_url="http://x", runtime="local", tasks_dir="t", evidence_dir="e", policy_version="2",
+        args = argparse.Namespace(ollama_url="http://x", runtime="local", tasks_dir="t", policy_version="2",
                                   fresh_model=False, temperature=0.8, run_timeout=5)
         fixed = {"commit": "abc", "models": {"m": "digest"}}
-        reply = json.dumps({"status": "PASS_FIRST_TRY", "runId": "r", "reasoningFirst": True, "attempts": [{"outcome": "PASSED"}]})
+        reply = json.dumps({"status": "PASS_FIRST_TRY", "runId": "r", "attempts": [{"outcome": "PASSED"}]})
         done = subprocess.CompletedProcess([], 0, stdout=(reply + "\n").encode(), stderr=b"")
         with mock.patch.object(matrix.subprocess, "run", return_value=done) as called:
-            record = matrix.run_one(args, "cp", "m", False, "java-sum", 201, Path("runs"), fixed, "plan-select3")
+            record = matrix.run_one(args, "cp", "m", "java-sum", 201, Path("runs"), fixed, "select3")
             command = called.call_args[0][0]
-            self.assertIn("--reason-first", command)
             self.assertEqual("3", command[command.index("--candidates") + 1])
-            self.assertNotIn("--self-check", command)
-            self.assertEqual(("plan-select3", True), (record["selfCheck"], record["reasoningFirst"]))
-            matrix.run_one(args, "cp", "m", False, "java-sum", 201, Path("runs"), fixed, "plan")
+            self.assertEqual("2", command[command.index("--policy-version") + 1])
+            self.assertNotIn("--retries", command)
+            self.assertEqual(("select3", False), (record["selfCheck"], record["evidence"]))
+            matrix.run_one(args, "cp", "m", "java-sum", 201, Path("runs"), fixed, "retry2")
+            self.assertEqual("2", called.call_args[0][0][called.call_args[0][0].index("--retries") + 1])
+            matrix.run_one(args, "cp", "m", "java-sum", 201, Path("runs"), fixed, None)
             plain = called.call_args[0][0]
-            self.assertIn("--reason-first", plain)
-            self.assertTrue(all(flag not in plain for flag in ("--candidates", "--retries", "--self-check")))
-            matrix.run_one(args, "cp", "m", False, "java-sum", 201, Path("runs"), fixed, "select3")
-            self.assertNotIn("--reason-first", called.call_args[0][0])
-            self.assertNotIn("--show-examples", called.call_args[0][0])
-        # 공개 사례를 첫 요청에 넣는 흐름: 실행기에 --show-examples를 넘기고, 실행기가 남긴 값을 기록한다.
-        shown = json.dumps({"status": "PASS_FIRST_TRY", "runId": "r", "publicExamplesShown": True, "attempts": [{"outcome": "PASSED"}]})
-        done = subprocess.CompletedProcess([], 0, stdout=(shown + "\n").encode(), stderr=b"")
-        with mock.patch.object(matrix.subprocess, "run", return_value=done) as called:
-            record = matrix.run_one(args, "cp", "m", False, "java-sum", 201, Path("runs"), fixed, "ex-select3")
-            command = called.call_args[0][0]
-            self.assertIn("--show-examples", command)
-            self.assertNotIn("--reason-first", command)
-            self.assertEqual("3", command[command.index("--candidates") + 1])
-            self.assertEqual(("ex-select3", True, False), (record["selfCheck"], record["examplesShown"], record["reasoningFirst"]))
+            self.assertTrue(all(flag not in plain for flag in ("--candidates", "--retries")))
+        # 새로 돌릴 수 있는 흐름은 재시도와 후보 선택뿐이다. 저장된 기록에만 있는 조건 이름은 실행 요청으로 받지 않는다.
+        self.assertEqual([None, "retry2", "select3"], matrix.runnable_flows("off,retry2,select3"))
+        for removed in ("basic", "guided", "diagnose", "plan", "plan-select3", "ex", "ex-select3", "select1"):
+            self.assertIsNone(matrix.runnable_flows(removed), removed)
 
     def test_pairs_a_reason_first_flow_with_the_same_flow_without_it(self):
         with tempfile.TemporaryDirectory() as root:
@@ -127,13 +119,13 @@ class SelectFlowReportTest(unittest.TestCase):
         self.assertEqual(3, matrix.candidates_of("select3"))
         self.assertIsNone(matrix.candidates_of("select1"))
         self.assertEqual("m · 후보 3개", matrix.variant("m", "select3"))
-        # 말로 먼저 쓰기는 기존 흐름, 재시도, 후보 선택 앞에 "plan"을 붙여 적는다.
+        # 아래는 저장된 기록을 읽을 때 쓰는 이름이다. 말로 먼저 쓴 조건은 앞에 "plan"이 붙어 있다.
         self.assertEqual((True, None, "select3", 3, 2), (matrix.plan_of("plan"), matrix.base_of("plan"), matrix.base_of("plan-select3"),
                                                         matrix.candidates_of("plan-select3"), matrix.retries_of("plan-retry2")))
         self.assertEqual(("m · 말로 먼저", "m · 후보 3개 · 말로 먼저", "m · 재시도 2회 · 말로 먼저"),
                          (matrix.variant("m", "plan"), matrix.variant("m", "plan-select3"), matrix.variant("m", "plan-retry2")))
         self.assertEqual([None, "plan", "select3", "plan-select3"], matrix.options_of("off", "off,plan,select3,plan-select3")[1])
-        # 공개 사례를 첫 요청에 넣는 흐름은 앞에 "ex"를 붙여 적는다. "plan"과 겹쳐 쓰지 않는다.
+        # 공개 사례를 첫 요청에 넣은 조건은 앞에 "ex"가 붙어 있다.
         self.assertEqual((True, None, "select3", 3, 2, False),
                          (matrix.examples_of("ex"), matrix.base_of("ex"), matrix.base_of("ex-select3"),
                           matrix.candidates_of("ex-select3"), matrix.retries_of("ex-retry2"), matrix.examples_of("select3")))

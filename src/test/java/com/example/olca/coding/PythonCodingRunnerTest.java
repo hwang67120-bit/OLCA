@@ -4,7 +4,6 @@ import com.example.olca.coding.core.AnswerProvider;
 import com.example.olca.coding.core.CodingRunResult;
 import com.example.olca.coding.core.CodingRunResult.Status;
 import com.example.olca.coding.core.CodingRunner;
-import com.example.olca.coding.core.InjectedAnswerProvider;
 import com.example.olca.coding.core.JudgeRunner;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -24,7 +23,7 @@ class PythonCodingRunnerTest {
 
     private static final Path PROJECT_ROOT = Path.of("").toAbsolutePath();
     private static final Path TEST_TASKS = PROJECT_ROOT.resolve("src/test/resources/coding-tasks");
-    private static final Path REAL_TASKS = PROJECT_ROOT.resolve("coding-tasks");
+    private static final Path REAL_TASKS = PROJECT_ROOT.resolve("coding-tasks-v2");
 
     private static final String CORRECT = "```python\nresult = 0\nfor value in values:\n    result += value\nreturn result\n```";
     private static final String WRONG = "```python\nreturn len(values)\n```";

@@ -35,7 +35,7 @@ import java.util.regex.Pattern;
 /**
  * 시범용 화면. 과제와 모델, 흐름을 고르면 측정에 쓴 것과 같은 실행기(CodingRunner)로 한 번 실행하고 과정을 보여 준다.
  *
- * 스프링과 데이터베이스 없이 뜬다. 실행기와 판정 스크립트, 모델 요청은 측정(CodingRunCli)과 같은 코드다.
+ * JDK의 HTTP 서버만 써서 뜬다. 실행기와 판정 스크립트, 모델 요청은 측정(CodingRunCli)과 같은 코드다.
  * 이 서버가 더하는 것은 화면과, 실행 폴더의 기록을 읽어 보여 주는 일뿐이다. 판정에는 관여하지 않는다.
  * 한 번에 실행 하나만 받는다. 요청마다 모델을 내렸다 올리므로 동시에 돌리면 서로의 결과에 영향을 준다.
  */
@@ -46,10 +46,9 @@ public final class DemoServer {
     private static final int MAX_EVENTS = 500;
     private static final int MAX_BODY_BYTES = 4096;
 
-    /** 화면에서 고를 수 있는 흐름. 이름은 측정 기록의 selfCheck 값과 같다. */
+    /** 화면에서 고를 수 있는 흐름. 이름은 측정 도구(run_matrix)의 흐름 이름과 같다. */
     enum Flow {
         SELECT3("select3", "답 3개까지 받기", 0.8),
-        EX_SELECT3("ex-select3", "예시를 보여 주고 답 3개까지 받기", 0.8),
         RETRY2("retry2", "틀리면 결과를 알려 주고 2번까지 고치게 하기", 0.0);
 
         final String id;
@@ -344,21 +343,17 @@ public final class DemoServer {
         return nextSeq - 1;
     }
 
-    /** 측정(CodingRunCli)과 같은 순서로 실행기를 만든다: 근거 없음, 정책 판, 흐름, 후보마다 시드 올리기. */
+    /** 측정(CodingRunCli)과 같은 순서로 실행기를 만든다: 정책 판, 흐름, 후보마다 시드 올리기. */
     private void execute(String taskId, String model, Flow flow) {
         try {
             OllamaHttpModel ollama = new OllamaHttpModel(settings.ollamaUrl(), model, Duration.ofMinutes(10),
                     settings.seed(), settings.freshModel(), flow.temperature);
             CodingRunner runner = new CodingRunner(settings.tasksDir(), settings.runsDir(),
                     new JudgeRunner(settings.root(), settings.runtime(), 600).withPolicyVersion(settings.policyVersion()),
-                    settings.runtime(), null);
+                    settings.runtime());
             switch (flow) {
                 case SELECT3 -> {
                     runner = runner.withCandidates(3);
-                    ollama.seedPerAttempt();
-                }
-                case EX_SELECT3 -> {
-                    runner = runner.withCandidates(3).withPublicExamples();
                     ollama.seedPerAttempt();
                 }
                 case RETRY2 -> runner = runner.withRetries(2);

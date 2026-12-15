@@ -83,7 +83,7 @@ class DemoServerTest {
 
         JsonNode config = OBJECT_MAPPER.readTree(get("/api/config").body());
         assertThat(config.path("models").get(0).asString()).isEqualTo("test-model");
-        assertThat(config.path("flows").size()).isEqualTo(3);
+        assertThat(config.path("flows").size()).isEqualTo(2);
 
         String tasks = get("/api/tasks").body();
         JsonNode sum = null;
@@ -148,17 +148,17 @@ class DemoServerTest {
         assertThat(answers.get(0).path("messages").toString()).doesNotContain("[예시]");
         assertThat(Files.isRegularFile(runsRoot.resolve(runId).resolve("model-requests.json"))).isTrue();
 
-        // 예시를 보여 주는 흐름은 요청에 예시 구간이 들어간다.
-        post("/api/runs", Map.of("taskId", "java-sum", "model", "test-model", "flow", "ex-select3"));
-        waitUntilIdle();
+        // 공개 사례는 화면에만 보여 주고 모델 요청에는 넣지 않는다.
         synchronized (requests) {
-            assertThat(requests.get(requests.size() - 1).path("messages").toString()).contains("[예시]");
+            assertThat(requests).allSatisfy(request ->
+                    assertThat(request.path("messages").toString()).doesNotContain("[예시]"));
         }
     }
 
     @Test
     void refusesWhatThePageDidNotOffer() throws Exception {
         assertThat(post("/api/runs", Map.of("taskId", "../etc", "model", "test-model", "flow", "select3")).statusCode()).isEqualTo(400);
+        assertThat(post("/api/runs", Map.of("taskId", "java-sum", "model", "test-model", "flow", "ex-select3")).statusCode()).isEqualTo(400);
         assertThat(post("/api/runs", Map.of("taskId", "java-sum", "model", "other-model", "flow", "select3")).statusCode()).isEqualTo(400);
         assertThat(post("/api/runs", Map.of("taskId", "java-sum", "model", "test-model", "flow", "guided")).statusCode()).isEqualTo(400);
         assertThat(get("/api/runs/..%2F..%2Fetc").statusCode()).isEqualTo(400);

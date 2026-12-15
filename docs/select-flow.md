@@ -1,5 +1,7 @@
 # 후보 선택 흐름
 
+> **2026-12-15 정리 이후**: 이 문서에 나오는 것 중 일부는 저장소에서 걷어냈습니다(근거 검색, 자체 검증과 `--fix-from`, `run_fix_pairs`, `rejudge`, `trace_outputs`, 첫 판 과제 `coding-tasks/`). 그 부분은 커밋 `02c9e16` 기준의 기록입니다. LoRA 학습·생성·비교 코드는 `ml/`에 그대로 있습니다.
+
 같은 첫 요청으로 답안을 여러 개 받아, 공개 사례를 모두 통과한 첫 답을 내는 흐름입니다. 기록 재집계(`docs/experiments/2026-12-12-sweep-judge.md`)에서 본 차이가 실제 흐름과 새 시드에서도 나오는지 확인하려고 만들었습니다.
 
 ## 동작
@@ -18,7 +20,7 @@
 
 ```bash
 java -cp "$CP" com.example.olca.coding.cli.CodingRunCli --task java-sum --model qwen2.5:3b --no-evidence --temperature 0.8 --seed 201 --candidates 3
-python3 ml/run.py evaluation.run_matrix --self-check select3,retry2 --temperature 0.8 --seeds 201,211,221 ...
+python3 ml/run.py evaluation.run_matrix --flow select3,retry2 --temperature 0.8 --seeds 201,211,221 ...
 ```
 
 ## 측정 조건 (결과를 보기 전에 정함)

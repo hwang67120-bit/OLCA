@@ -1,7 +1,7 @@
 package com.example.olca.coding.core;
 
 /**
- * 답안 본문을 만들어 내는 쪽. 기본 구현은 OLCA의 LLM이고, 검증용으로 주입 구현을 끼울 수 있다.
+ * 답안 본문을 만들어 내는 쪽. 기본 구현은 Ollama 모델이고, 시험에서는 준비한 응답을 돌려주는 구현을 끼운다.
  */
 public interface AnswerProvider {
 
@@ -14,14 +14,6 @@ public interface AnswerProvider {
     String source(int attempt);
 
     String answer(AnswerRequest request) throws Exception;
-
-    /**
-     * 고치기 전에 이전 답안이 왜 틀렸는지 글로 쓰게 하는 요청. 답안이 아니라 분석 글을 돌려준다.
-     * 지원하지 않는 구현은 null을 돌려주고, 그러면 분석 없이 바로 고치게 한다.
-     */
-    default String analysis(AnswerRequest request) throws Exception {
-        return null;
-    }
 
     /**
      * 모델 서버가 받은 요청의 생성을 스스로 중단했다(같은 토큰을 끝없이 반복하는 경우 등). 서버에 닿지 못한 것과 다르다:

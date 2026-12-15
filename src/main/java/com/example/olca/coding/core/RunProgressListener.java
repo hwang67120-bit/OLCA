@@ -12,7 +12,7 @@ public interface RunProgressListener {
     void onProgress(String runId, String taskId, Phase phase, int attempt, String message);
 
     enum Phase {
-        RUN_STARTED, SEARCHING_EVIDENCE,
+        RUN_STARTED,
         ASKING_MODEL,
         ANSWER_RECEIVED,
         JUDGE_IMAGE,

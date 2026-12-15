@@ -67,7 +67,7 @@ def finished(folder, tasks):
 
 def command(args, model, tasks, folder):
     line = [sys.executable, "-m", "olca_ml.evaluation.run_matrix", "--out", str(folder), "--models", model,
-            "--tasks", ",".join(tasks), "--evidence", "off", "--seeds", "101", "--ollama-url", args.replay_url,
+            "--tasks", ",".join(tasks), "--seeds", "101", "--ollama-url", args.replay_url,
             "--tasks-dir", args.tasks_dir, "--policy-version", args.policy_version]
     return line + (["--classpath", args.classpath] if args.classpath else [])
 

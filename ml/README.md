@@ -17,9 +17,21 @@ ml/
 │   ├── inference/         답안 생성, 모델 서버(HF·재생)
 │   ├── evaluation/        OLCA 실행기를 돌려 판정 기록을 만듦
 │   └── analysis/          기록을 읽어 비교·집계 (새로 실행하지 않음)
-├── tests/                 GPU 없이 도는 시험 82개
+├── tests/                 GPU 없이 도는 시험 61개
 └── runpod/                빌린 GPU로 파일을 보내고 받는 도구 (커밋 639522a의 코드를 꺼내 씀)
 ```
+
+## 무엇이 남아 있나
+
+2026-12-15에 실험에만 쓰던 도구를 걷어냈습니다. 남은 것은 세 묶음입니다.
+
+| 묶음 | 모듈 |
+|---|---|
+| 측정과 집계 | `evaluation.run_matrix`, `analysis.select_flow_report`, `analysis.unsolved_tasks`, `analysis.blocked_reasons`, `analysis.time_breakdown`, `analysis.temperature_compare`, `analysis.compare_repeats` |
+| LoRA 학습 | `data.*`(학습 자료 만들기, 누출 검사), `training.*`(학습, 조합 실행), `inference.generate_batch`, `inference.serve_hf` |
+| LoRA 평가 | `inference.serve_replay`(만들어 둔 답을 모델 서버처럼 돌려줌), `evaluation.judge_sweep`(그 답을 실행기로 판정), `analysis.compare_lora`, `analysis.compare_pair`, `analysis.collect_report` |
+
+지운 것: 응답 추적(`trace_outputs`, `trace_variance`), 저장된 답 다시 채점(`rejudge`, `answer_scan`, `survey_answers`), 수정 단계만 비교(`run_fix_pairs`), 일회성 집계(`cut_requests`, `select_by_public`). 이 도구들이 만든 보고서는 `docs/experiments/`에, 코드는 커밋 `02c9e16`에 있습니다. `analysis.compare_pair`는 `run_fix_pairs`가 남긴 기록을 읽는 도구라 남겼고, 그 기록을 새로 만들 수는 없습니다.
 
 ## 실행
 
@@ -48,25 +60,25 @@ python3 -m unittest discover -s ml/tests -p "test_*.py"
 
 | 옛 경로 | 새 경로 | 실행 |
 |---|---|---|
-| `scripts/experiments/answer_scan.py` | `ml/src/olca_ml/analysis/answer_scan.py` | `python3 ml/run.py analysis.answer_scan` |
+| `scripts/experiments/answer_scan.py` | 지움 (커밋 `02c9e16`에 있음) | - |
 | `scripts/finetune/collect-report.py` | `ml/src/olca_ml/analysis/collect_report.py` | `python3 ml/run.py analysis.collect_report` |
 | `scripts/finetune/compare.py` | `ml/src/olca_ml/analysis/compare_lora.py` | `python3 ml/run.py analysis.compare_lora` |
 | `scripts/finetune/compare-pair.py` | `ml/src/olca_ml/analysis/compare_pair.py` | `python3 ml/run.py analysis.compare_pair` |
 | `scripts/experiments/compare-repeats.py` | `ml/src/olca_ml/analysis/compare_repeats.py` | `python3 ml/run.py analysis.compare_repeats` |
-| `scripts/experiments/cut-requests.py` | `ml/src/olca_ml/analysis/cut_requests.py` | `python3 ml/run.py analysis.cut_requests` |
-| `scripts/experiments/select-by-public.py` | `ml/src/olca_ml/analysis/select_by_public.py` | `python3 ml/run.py analysis.select_by_public` |
+| `scripts/experiments/cut-requests.py` | 지움 (커밋 `02c9e16`에 있음) | - |
+| `scripts/experiments/select-by-public.py` | 지움 (커밋 `02c9e16`에 있음) | - |
 | `scripts/experiments/select-flow-report.py` | `ml/src/olca_ml/analysis/select_flow_report.py` | `python3 ml/run.py analysis.select_flow_report` |
-| `scripts/experiments/survey-answers.py` | `ml/src/olca_ml/analysis/survey_answers.py` | `python3 ml/run.py analysis.survey_answers` |
+| `scripts/experiments/survey-answers.py` | 지움 (커밋 `02c9e16`에 있음) | - |
 | `scripts/experiments/temperature-compare.py` | `ml/src/olca_ml/analysis/temperature_compare.py` | `python3 ml/run.py analysis.temperature_compare` |
 | `scripts/finetune/build-dataset.py` | `ml/src/olca_ml/data/build_dataset.py` | `python3 ml/run.py data.build_dataset` |
 | `scripts/finetune/build-repair-dataset.py` | `ml/src/olca_ml/data/build_repair_dataset.py` | `python3 ml/run.py data.build_repair_dataset` |
 | `scripts/finetune/leak-check.py` | `ml/src/olca_ml/data/leak_check.py` | `python3 ml/run.py data.leak_check` |
 | `scripts/finetune/judge-sweep.py` | `ml/src/olca_ml/evaluation/judge_sweep.py` | `python3 ml/run.py evaluation.judge_sweep` |
-| `scripts/experiments/rejudge.py` | `ml/src/olca_ml/evaluation/rejudge.py` | `python3 ml/run.py evaluation.rejudge` |
-| `scripts/experiments/run-fix-pairs.py` | `ml/src/olca_ml/evaluation/run_fix_pairs.py` | `python3 ml/run.py evaluation.run_fix_pairs` |
+| `scripts/experiments/rejudge.py` | 지움 (커밋 `02c9e16`에 있음) | - |
+| `scripts/experiments/run-fix-pairs.py` | 지움 (커밋 `02c9e16`에 있음) | - |
 | `scripts/experiments/run-matrix.py` | `ml/src/olca_ml/evaluation/run_matrix.py` | `python3 ml/run.py evaluation.run_matrix` |
-| `scripts/experiments/trace-outputs.py` | `ml/src/olca_ml/evaluation/trace_outputs.py` | `python3 ml/run.py evaluation.trace_outputs` |
-| `scripts/experiments/trace-variance.py` | `ml/src/olca_ml/evaluation/trace_variance.py` | `python3 ml/run.py evaluation.trace_variance` |
+| `scripts/experiments/trace-outputs.py` | 지움 (커밋 `02c9e16`에 있음) | - |
+| `scripts/experiments/trace-variance.py` | 지움 (커밋 `02c9e16`에 있음) | - |
 | `scripts/finetune/generate-batch.py` | `ml/src/olca_ml/inference/generate_batch.py` | `python3 ml/run.py inference.generate_batch` |
 | `scripts/finetune/serve-hf.py` | `ml/src/olca_ml/inference/serve_hf.py` | `python3 ml/run.py inference.serve_hf` |
 | `scripts/finetune/serve-replay.py` | `ml/src/olca_ml/inference/serve_replay.py` | `python3 ml/run.py inference.serve_replay` |
