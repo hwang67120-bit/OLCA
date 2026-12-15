@@ -72,9 +72,10 @@ python3 -m unittest discover -s ml/tests -p "test_*.py"
 시범 화면 (브라우저에서 `http://127.0.0.1:8090/`):
 
 ```bash
-CP=$(./gradlew -q codingClasspath | sed -n 's/^CODING_CLASSPATH=//p')
-java -cp "$CP" com.example.olca.coding.demo.DemoServer
+./demo.sh
 ```
+
+Ollama가 다른 기계에 있으면 `OLLAMA_URL=http://<주소>:11434 ./demo.sh`로 띄웁니다.
 
 조건 조합을 돌려 통과율 표를 만드는 방법은 [docs/coding-task-run.md](docs/coding-task-run.md)의 "실험: 통과율 표 만들기"에 있습니다.
 

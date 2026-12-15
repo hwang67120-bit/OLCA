@@ -19,11 +19,12 @@ JDK에 들어 있는 HTTP 서버를 써서 따로 설치할 것이 없습니다.
 cd /home/mycom/work/olca-rerun-h3WWDymx/code
 export JAVA_HOME="$HOME/.sdkman/candidates/java/current"; export PATH="$JAVA_HOME/bin:$PATH"
 export VERIFY_IMAGE_NAME=olca-rerun-verifier:local
-CP=$(./gradlew --offline -q codingClasspath | sed -n 's/^CODING_CLASSPATH=//p')
-java -cp "$CP" com.example.olca.coding.demo.DemoServer --ollama-url http://192.168.0.6:11434 --host 0.0.0.0 --port 8090
+OLLAMA_URL=http://192.168.0.6:11434 ./demo.sh
 ```
 
-브라우저에서 `http://<노트북 주소>:8090/`을 엽니다. 노트북에서 직접 볼 때는 `--host`를 빼고 `http://127.0.0.1:8090/`을 엽니다.
+`demo.sh`는 빌드를 확인하고 서버를 띄우는 시작 스크립트입니다. `JAVA_HOME`이 비어 있고 sdkman의 Java가 있으면 그것을 씁니다. 뒤에 붙인 옵션은 서버에 그대로 넘어갑니다(예: `./demo.sh --host 0.0.0.0`).
+
+노트북 브라우저에서 `http://127.0.0.1:8090/`을 엽니다. 다른 기계에서 보려면 `--host 0.0.0.0`을 붙이고 `http://<노트북 주소>:8090/`을 엽니다.
 
 - `--host 0.0.0.0`은 같은 공유기 안의 다른 기계에서 볼 수 있게 엽니다. 로그인이 없으므로 집 안 공유기에서만 쓰고, 끝나면 `Ctrl+C`로 끕니다.
 - 측정이 도는 중에는 띄우지 않습니다. 같은 Ollama와 Docker를 쓰므로 측정 결과에 영향을 줍니다.
