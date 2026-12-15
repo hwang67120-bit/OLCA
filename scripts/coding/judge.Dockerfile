@@ -18,4 +18,4 @@ RUN apt-get update -o Acquire::Retries=5 \
 
 WORKDIR /workspace
 
-CMD ["bash", "scripts/dev/verify-all.sh"]
+CMD ["bash"]

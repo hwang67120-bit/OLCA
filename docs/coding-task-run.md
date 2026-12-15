@@ -84,17 +84,7 @@ run 단계의 호스트 마운트는 모두 읽기 전용입니다. 답안을 �
 
 ## 실행
 
-서버가 떠 있고 Docker와 Ollama를 쓸 수 있어야 합니다. 저장소 루트에서 서버를 실행해야 `coding-tasks/`와 `scripts/coding/`을 찾습니다.
-
-```bash
-curl -sS -X POST http://localhost:8080/api/coding/runs \
-  -H 'Content-Type: application/json' \
-  -d '{"taskId":"java-dedupe-first-occurrence"}'
-```
-
-## 서버 없이 명령줄로 실행
-
-실험을 반복해서 돌릴 때는 서버를 띄우지 않고 과제 하나를 바로 실행합니다. 판정, 실패 전달, 재시도, 근거, 증적은 서버로 실행할 때와 같은 코드이고, 스프링·데이터베이스·서비스 계층은 거치지 않습니다. 필요한 것은 Ollama와 Docker뿐입니다.
+명령줄에서 과제 하나를 실행합니다. 필요한 것은 Ollama와 Docker뿐입니다. 화면으로 실행하려면 `docs/demo.md`를 봅니다.
 
 ```bash
 ./gradlew -q codingRun --args="--task java-dedupe-first-occurrence --model qwen2.5"
@@ -107,8 +97,6 @@ curl -sS -X POST http://localhost:8080/api/coding/runs \
 - `--runtime docker|local`: 판정 환경. `local`은 격리되지 않는 개발용입니다.
 - `--inject-1 <파일>`, `--inject-2 <파일>`: 해당 시도의 답안을 파일 내용으로 대체합니다(검증용, 결과에 표시됨).
 - `--tasks-dir`, `--runs-dir`, `--evidence-dir`, `--root`, `--quiet`
-
-펫과 앱 창은 서버의 진행 기록을 읽으므로 명령줄 실행은 표시하지 않습니다.
 
 ## 실험: 통과율 표 만들기
 
@@ -191,45 +179,12 @@ bash scripts/evidence/build-evidence.sh
 - 뺀 예제와 이유는 `evidence.json`의 `skipped`에 남습니다. 맞는 근거가 모두 빠지면 근거 없이 진행하고 그 사유를 적습니다.
 - 이 컨테이너의 근거 자료(문법만 확인한 것)로 재 보면 Java 139개 중 76개, Python 588개 중 211개가 남습니다. 근거의 폭이 꽤 줄어드는 조건이므로, 이전 실측의 "근거 있음"과는 다른 조건입니다.
 
-## 진행 상황 펫
-
-바탕화면 위에 작은 캐릭터를 띄우고, 실행이 어느 단계에 있는지 말풍선으로 보여 줍니다. 누가 실행을 시작했는지와 무관해서, Codex가 `curl`로 시작한 실행도 그대로 나타납니다.
-
-서버를 띄운 뒤 실행합니다. Python 3만 있으면 되고 추가 설치는 없습니다.
-
-```bash
-python scripts/pet/olca_pet.py
-```
-
-Windows에서는 `scripts\pet\run-pet.bat`을 더블클릭해도 됩니다. 서버 주소가 다르면 `--url http://주소:포트`를 붙입니다.
-
-- 말풍선: 지금 하는 일, 과제 이름, 몇 차 시도인지, 단계(답안 요청, 본문 확인, 입력 준비, 컴파일·실행, 기대값 비교, 판정, 실패 내용 전달)
-- 캐릭터 동작: 답안을 기다릴 때 생각, 판정 중 노트북, 실패 내용 전달 때 달리기, 통과하면 환호
-- 조작: 끌어서 이동, 두 번 눌러 앱 창 열기, 오른쪽 버튼 메뉴(창 열기, 말풍선 숨기기/보이기, 종료)
-- 서버가 꺼져 있으면 연결할 수 없다고 알려 주고, 다시 뜨면 자동으로 이어집니다.
-
-### 앱 창
-
-펫을 두 번 누르면 창이 열립니다. 브라우저 없이 이 창에서 과제를 실행하고 결과를 봅니다.
-
-- 위: 과제 선택, 실행 버튼, 현재 상태, 고른 과제의 메서드 선언과 요구사항
-- 왼쪽: 진행 기록(다른 곳에서 API로 시작한 실행도 함께 표시)
-- 오른쪽 탭: 결과(최종 결과와 시도별 판정), 근거(검색어와 참고한 공식 문서 예제), 1차 답안, 실패 내용(모델에 전달한 그대로), 2차 답안, 수정 차이
-
-창은 서버 API만 부릅니다. 답안 생성과 판정은 전과 같이 서버가 하고, 창은 답안을 넣거나 고치지 못합니다. 창이 쓰는 API는 `GET /api/coding/tasks`, `POST /api/coding/runs`, `GET /api/coding/runs/<실행 번호>`입니다.
-
-진행 기록은 서버 메모리에 최근 300건만 남고 서버를 다시 띄우면 비워집니다. 판정 근거는 `coding-runs/`의 증적입니다. 펫이 읽는 API는 `GET /api/coding/progress?since=<번호>`입니다.
-
-캐릭터 그림을 바꾸려면 `scripts/pet/sprites-source.webp`를 같은 배치(가로 8칸)로 교체하고 `python scripts/pet/build-sprites.py`를 실행합니다(Pillow 필요).
-
 ## 실패 경로만 따로 시험하기
 
-`injectedAnswers`에 시도 번호별 응답을 넣으면 그 시도는 모델 대신 이 텍스트를 씁니다. 아래는 1차에 순서가 틀린 답안을 넣고, 2차는 실제 OLCA가 고치게 하는 예입니다.
+`--inject-1 <파일>`, `--inject-2 <파일>`로 해당 시도의 응답을 파일 내용으로 바꾸면 그 시도는 모델을 부르지 않습니다. 1차에 틀린 답안을 넣고 2차는 모델이 고치게 하는 식으로 씁니다.
 
 ```bash
-curl -sS -X POST http://localhost:8080/api/coding/runs \
-  -H 'Content-Type: application/json' \
-  -d '{"taskId":"java-dedupe-first-occurrence","injectedAnswers":{"1":"```java\nreturn new ArrayList<>(new TreeSet<>(input));\n```"}}'
+./gradlew -q codingRun --args="--task java-dedupe-first-occurrence --model qwen2.5 --inject-1 <1차 응답 파일>"
 ```
 
 주입이 섞인 실행은 `containsInjectedAnswer: true`로, 시도마다 `answerSource: olca | injected`로 기록됩니다.
@@ -289,7 +244,6 @@ Java 답안에는 `List.subList`, `Collections.reverseOrder()`, `IllegalArgument
 실측 결과: 네 모델 × 과제 50개(일곱·여덟 번째 실측)에서 `guided`와 `diagnose`는 `basic`보다 낫지 않았습니다. `basic`만 통과 3개 대 `guided`만 통과 1개, `guided`만 통과 7개 대 `diagnose`만 통과 7개였고, 나빠진 수정을 57번 버린 뒤 통과한 실행은 2건이었습니다. 그래서 이후 실험의 기본 비교에서는 두 방식을 빼고 `basic`만 씁니다. 코드와 옵션은 남아 있습니다.
 
 한계: 이 장치들은 틀린 방향으로 가는 수정을 줄일 뿐, 모델이 요구사항을 잘못 읽은 경우에 맞는 풀이를 만들어 주지는 못합니다.
-- 앱(펫 창)과 서버 API는 아직 기본 흐름만 씁니다.
 
 ### 같은 실패 답안에서 고치는 단계만 비교하기 (`--fix-from`)
 
@@ -352,7 +306,7 @@ coding-runs/<runId>/
 ## 테스트
 
 ```bash
-./gradlew test --tests '*CodingRunnerTest'
+./gradlew test
 ```
 
 흐름 테스트는 테스트 전용 과제(`src/test/resources/coding-tasks/java-sum`, `python-sum`)를 쓰고, 실제 과제에는 틀린 답안만 넣습니다.

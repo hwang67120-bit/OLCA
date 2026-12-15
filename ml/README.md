@@ -1,6 +1,6 @@
 # ml — 학습·추론·평가·분석 (Python)
 
-자바 서비스(`src/`)와 분리한 파이썬 코드입니다. 2026-12-13에 `scripts/finetune`, `scripts/experiments`, `tools/runpod-sweep`에서 옮겼습니다. 옮기면서 동작은 바꾸지 않았습니다.
+자바 실행기(`src/`)와 분리한 파이썬 코드입니다. 2026-12-13에 `scripts/finetune`, `scripts/experiments`, `tools/runpod-sweep`에서 옮겼습니다. 옮기면서 동작은 바꾸지 않았습니다.
 
 ## 구조
 
@@ -17,7 +17,7 @@ ml/
 │   ├── inference/         답안 생성, 모델 서버(HF·재생)
 │   ├── evaluation/        OLCA 실행기를 돌려 판정 기록을 만듦
 │   └── analysis/          기록을 읽어 비교·집계 (새로 실행하지 않음)
-├── tests/                 GPU 없이 도는 시험 76개
+├── tests/                 GPU 없이 도는 시험 82개
 └── runpod/                빌린 GPU로 파일을 보내고 받는 도구 (커밋 639522a의 코드를 꺼내 씀)
 ```
 

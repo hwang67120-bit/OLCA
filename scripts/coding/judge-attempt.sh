@@ -32,7 +32,7 @@ mkdir -p "$STAGE_DIR" "$RUN_DIR" || exit 90
 
 RUNTIME="${JUDGE_RUNTIME:-docker}"
 IMAGE_NAME="${VERIFY_IMAGE_NAME:-olca-verifier:local}"
-DOCKERFILE="${VERIFY_DOCKERFILE:-scripts/dev/ai-verification-sandbox.Dockerfile}"
+DOCKERFILE="${VERIFY_DOCKERFILE:-scripts/coding/judge.Dockerfile}"
 JUDGE_TOOL="$ROOT_DIR/scripts/coding/judge-tool.py"
 
 prop() {

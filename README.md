@@ -1,280 +1,101 @@
-# Open-LLM-Coding-Assistant (OLCA)
+# OLCA — 작은 로컬 모델의 코드 생성을 재는 평가 도구
 
-> AI 응답을 개발 흐름 안에서 검증 가능하게 다루기 위한 Java/Spring 기반 개인 개발 조수
+작은 로컬 모델(2~3B)이 쓴 코드를 격리된 환경에서 실행해, 숨겨 둔 사례까지 맞아야 통과로 보는 평가 도구입니다. 이 도구로 "무엇을 더해 주면 통과가 느는가"를 쟀습니다.
 
-OLCA는 단순히 LLM을 호출하는 챗봇이 아니라, 공식 문서를 지식 베이스에 적재하고 RAG 검색, 리랭킹, 평가셋, 배포용 Docker, 검증용 Docker 샌드박스를 통해 답변 근거와 실행 가능성을 확인하는 백엔드 프로젝트입니다.
+전체 내용은 [docs/summary.md](docs/summary.md) 한 문서에 정리돼 있습니다.
+
+## 결과 요약
+
+과제 50개(문제 25개 × Java·Python) 기준 통과 수입니다. 온도 0.8, 시드 3개 평균이고, 출처는 [docs/experiments/2026-12-13-select-flow-run.md](docs/experiments/2026-12-13-select-flow-run.md)입니다.
+
+| 모델 | 실패 내용을 주고 고치게 하기 | 답을 3개까지 받아 고르기 |
+|---|---:|---:|
+| qwen2.5:3b | 27.3 | 39.7 |
+| gemma2:2b | 22.7 | 32.0 |
+| llama3.2:3b | 22.0 | 29.0 |
+
+- 효과가 있었던 것은 답을 여러 개 받아 고르는 것 하나였습니다.
+- 근거 문서 넣기, 스스로 검증하게 하기, 풀이를 말로 먼저 쓰게 하기, 예시를 처음부터 보여 주기, LoRA 학습은 통과 수를 믿을 만하게 올리지 못했습니다.
+- 내세울 수 있는 것은 모델 성능이 아니라 측정을 믿을 수 있게 만든 과정입니다. 같은 요청에 응답이 달라지는 원인을 찾아 없앴고, 학습 뒤 오른 점수가 외운 것임을 따로 재서 뺐습니다.
+
+## 동작 흐름
+
+```text
+과제(메서드 선언, 설명) -> 모델에 요청 -> 응답에서 메서드 본문만 추출
+-> 허용 범위 검사(선언·테스트 변경, 금지 연산이면 중단)
+-> 컨테이너에서 컴파일·실행 -> 공개 사례와 숨겨 둔 사례로 판정
+-> 실패하면 다음 후보를 받거나 실패 내용을 주고 다시 요청
+```
+
+모델은 지정된 메서드 본문만 쓸 수 있습니다. 실제 과제의 정답 코드는 저장소에 없고, 테스트는 시험 전용 과제만 씁니다.
 
 ## 저장소 구조
 
 | 폴더 | 언어 | 내용 |
 |---|---|---|
-| `src/` | Java | Spring 서비스. 용어 사전 챗봇(RAG)과 코드 에이전트 실행기(`coding` 패키지) |
-| `scripts/coding/` | 셸·Python | 실행기가 쓰는 판정 도구와 과제 생성 |
-| `scripts/knowledge/`, `scripts/evidence/` | 셸·Python | RAG 평가셋과 근거 자료 만들기 |
-| `scripts/dev/` | 셸 | 검증 샌드박스 |
-| `ml/` | Python | 학습·추론·평가·분석 패키지 `olca_ml` ([ml/README.md](ml/README.md)) |
-| `coding-tasks*/`, `coding-evidence/` | 자료 | 과제와 근거 |
-| `experiments/` | 기록 | 실험 결과 (읽기 전용) |
-| `docs/` | 문서 | 절차와 실험 보고서 (`docs/experiments/README.md`가 색인) |
+| `src/main/java/.../coding/core` | Java | 실행기: 요청, 답 추출, 범위 검사, 재시도와 후보 선택, 기록 |
+| `src/main/java/.../coding/cli` | Java | 명령줄 진입점과 Ollama 호출 |
+| `src/main/java/.../coding/demo` | Java | 시범 화면 서버 ([docs/demo.md](docs/demo.md)) |
+| `scripts/coding/` | 셸·Python·Java | 격리 실행과 판정, 허용 연산 검사, 과제 생성기 |
+| `scripts/evidence/` | 셸·Python | 근거 자료 만들기 (근거 유무 실험용) |
+| `coding-tasks-v2/` | 자료 | 최종 기준 과제 50개 |
+| `coding-tasks/` | 자료 | 이전 판 과제 (초기 측정에 사용) |
+| `ml/` | Python | 측정·집계·분석과 LoRA 학습 패키지 `olca_ml` ([ml/README.md](ml/README.md)) |
+| `experiments/` | 기록 | 측정 결과 원본 (읽기 전용) |
+| `docs/` | 문서 | 절차와 보고서. 색인은 [docs/experiments/README.md](docs/experiments/README.md) |
 
-## 핵심 결과
+## 필요한 것
 
-```text
-RAG Evaluation
-- total=47
-- top1_pass=47/47 (100.0%)
-- top3_pass=47/47 (100.0%)
-- verification: scripts/dev/verify-rag.sh pass
-```
+- JDK 21
+- Python 3.10 이상 (측정·집계 도구. 추가 설치 없이 돕니다)
+- Docker (판정을 격리해 실행)
+- Ollama와 모델 (`qwen2.5:3b`, `gemma2:2b`, `llama3.2:3b`)
 
-```text
-AI Verification Sandbox
-- Run ID: 20260704T165438Z-all
-- Result: pass
-- Exit code: 0
-- Mode: all
-- Script: scripts/dev/verify-all.sh
-- Image: olca-verifier:local
-- Dockerfile: scripts/dev/ai-verification-sandbox.Dockerfile
-- Network: host
-```
+LoRA 학습을 다시 돌릴 때만 GPU와 `ml/requirements.txt`의 패키지가 필요합니다.
 
-## 왜 만들었나
+## 실행
 
-처음 목표는 반복 질문과 토큰 비용을 줄이는 것이었습니다. 매번 같은 내용을 다시 물어보고, 이미 찾아본 자료를 다시 설명시키는 과정이 비효율적으로 느껴졌습니다.
-
-사용할수록 단순한 비용 절감보다 더 큰 문제가 보였습니다. 외워야 할 내용과 다시 찾아야 할 자료가 늘어나면서, 개인 지식 베이스와 연결된 개발 보조 도구가 필요해졌습니다.
-
-그래서 OLCA는 질문을 먼저 분류하고, 학습형 질문만 RAG 검색으로 연결하며, 검색 결과는 리랭킹과 평가셋으로 검증하는 방향으로 발전했습니다. 목표는 AI 답변을 많이 생성하는 것이 아니라, 개발자가 확인하고 다시 실행해볼 수 있는 답변 흐름을 만드는 것입니다.
-
-## 시스템 흐름
-
-```text
-사용자 질문
--> 질문 라우팅
--> 학습형 질문이면 RAG 검색
--> KnowledgeBase vector search
--> reranking
--> 평가셋으로 검색 품질 검증
--> 검증 가능한 답변 흐름 구성
-```
-
-## 기술 스택
-
-- Java 21
-- Spring Boot
-- Spring Web / WebFlux
-- MongoDB
-- MySQL / JPA
-- Ollama Embedding
-- Python 평가 스크립트
-- Docker 검증 샌드박스
-
-## 주요 구현
-
-### RAG 검색
-
-공식 문서를 MongoDB `KnowledgeBase`에 저장하고, 문서 내용을 embedding vector로 변환해 질문 vector와 의미 유사도를 비교합니다.
-
-초기에는 벡터 유사도만으로 검색 결과를 정렬했지만, 문서가 늘어나면서 같은 키워드가 다른 문맥에서 사용되는 문제가 발생했습니다. 이를 해결하기 위해 리랭킹 레이어를 추가했습니다.
-
-### Reranking
-
-최종 검색 점수는 단순 vector score가 아니라 여러 보정 점수를 함께 사용합니다.
-
-```text
-finalScore
-= vectorScore
-+ keywordScore
-+ topicScore
-+ sourceTrustScore
-- domainPenalty
-```
-
-사용한 보정 기준은 다음과 같습니다.
-
-- 핵심 intent keyword 기반 boost
-- 공식 문서 source trust boost
-- unknown pattern guard
-- Java Collection 전용 scorer
-- Java language feature 전용 scorer
-- metadata context scorer
-- domain mismatch penalty
-
-### KnowledgeBase metadata
-
-공식 문서가 늘어나면서 `List`, `Map`, `Stream`, `Generics`처럼 같은 단어가 다른 의미로 쓰이는 문제가 생겼습니다. 문자열 기반 scorer만으로는 문맥을 계속 하드코딩하게 될 위험이 있어, `KnowledgeBase`에 metadata를 추가했습니다.
-
-```json
-{
-  "sourceType": "OFFICIAL_DOCS",
-  "sourceName": "Oracle Java Tutorials - Generics",
-  "sourceUrl": "https://docs.oracle.com/javase/tutorial/java/generics/index.html",
-  "domain": "java",
-  "category": "language-feature",
-  "topicKey": "java-generics"
-}
-```
-
-metadata는 문서의 출처와 문맥을 구조화하고, 리랭킹에서 질문 의도와 후보 문서의 주제가 맞는지 판단하는 보조 기준으로 사용합니다.
-
-## RAG 품질 회복 기록
-
-### Collections 추가 후 품질 하락
-
-Java Collections 공식 문서를 추가한 뒤 검색 공간이 넓어지면서 top1 정확도가 하락했습니다.
-
-```text
-Collections 추가 직후
-- total=32
-- top1_pass=27/32 (84.4%)
-- top3_pass=28/32 (87.5%)
-```
-
-주요 원인은 `List`, `Set`, `Map` 질문이 디자인패턴 문서로 밀리거나, 알 수 없는 패턴 질문이 Collection 문서와 잘못 연결되는 것이었습니다.
-
-보정 후 결과는 다음과 같습니다.
-
-```text
-RAG Evaluation
-- total=32
-- top1_pass=32/32 (100.0%)
-- top3_pass=32/32 (100.0%)
-```
-
-### 공식 문서 5개 추가 후 문맥 충돌
-
-다음 공식 문서를 추가로 적재했습니다.
-
-- Java Official - Generics
-- Java Official - Enum Types
-- Java Official - Annotations
-- Java Official - Lambda Expressions
-- Java Official - Stream Aggregate Operations
-
-확장 직후에는 `List<String>` 질문이 `List Interface`로 밀리고, `filter map collect` 질문이 `Map Interface`로 밀리는 문제가 발생했습니다. 이는 문서 내용의 문제가 아니라 같은 키워드가 제네릭, 컬렉션, 스트림 문맥에서 다르게 쓰이는 문제였습니다.
-
-`JavaLanguageFeatureScorer`, `MetadataContextScorer`, token 단위 판정을 추가해 최종적으로 47개 평가셋을 모두 통과했습니다.
-
-```text
-Official Java docs 확장 후 RAG Evaluation
-- total=47
-- top1_pass=47/47 (100.0%)
-- top3_pass=47/47 (100.0%)
-```
-
-## 배포용 Docker
-
-OLCA에는 다른 컴퓨터에서 실행 가능성을 높이기 위한 배포/실행용 Docker 구성이 있습니다.
+테스트 (Docker와 Ollama 없이 돕니다):
 
 ```bash
-docker compose up --build
+./gradlew test
 ```
-
-Compose는 다음 서비스를 함께 실행합니다.
-
-```text
-olca       -> Spring Boot application
-mongo      -> KnowledgeBase 저장소
-ollama     -> local LLM / embedding server
-ollama-init -> 첫 실행 시 필요한 Ollama 모델 pull
-```
-
-첫 실행 시 `ollama-init` 서비스가 `nomic-embed-text`와 기본 채팅 모델을 자동으로 받습니다.
-
-이 구성은 포트폴리오 리뷰와 로컬 재현을 위한 실행 환경입니다. 운영 배포를 위한 secret 관리, HTTPS, MongoDB 인증, CI/CD 배포는 후속 개선 과제로 분리합니다.
-
-자세한 내용은 [Deployment Docker](docs/deployment-docker.md)를 참고합니다.
-
-## 검증용 Docker 샌드박스
-
-배포용 Docker와 별도로, OLCA에는 이미 실행 중인 서버를 대상으로 검증 스크립트를 컨테이너 내부에서 다시 실행하는 검증 재현용 Docker 샌드박스가 있습니다.
 
 ```bash
-bash scripts/dev/verify-in-docker.sh all
-bash scripts/dev/verify-in-docker.sh backend
-bash scripts/dev/verify-in-docker.sh rag
+python3 -m unittest discover -s ml/tests -p "test_*.py"
 ```
 
-검증 결과는 `verification-runs/` 아래에 저장됩니다.
+과제 하나 실행:
 
-```text
-verification-runs/<runId>/
-  docker-build.log
-  stdout.log
-  stderr.log
-  summary.txt
-  result.json
-verification-runs/latest-run.txt
+```bash
+./gradlew -q codingRun --args="--task java-count-distinct --model qwen2.5:3b --tasks-dir coding-tasks-v2 --policy-version 2 --candidates 3 --temperature 0.8 --seed 201"
 ```
 
-자세한 내용은 [AI Verification Sandbox](docs/ai-verification-sandbox.md)를 참고합니다.
+시범 화면 (브라우저에서 `http://127.0.0.1:8090/`):
+
+```bash
+CP=$(./gradlew -q codingClasspath | sed -n 's/^CODING_CLASSPATH=//p')
+java -cp "$CP" com.example.olca.coding.demo.DemoServer
+```
+
+조건 조합을 돌려 통과율 표를 만드는 방법은 [docs/coding-task-run.md](docs/coding-task-run.md)의 "실험: 통과율 표 만들기"에 있습니다.
 
 ## 문서
 
-- [Deployment Docker](docs/deployment-docker.md)
-- [AI Verification Sandbox](docs/ai-verification-sandbox.md)
-- [RAG reranking troubleshooting](docs/troubleshooting/rag-reranking-summary.md)
-- [RAG metadata context troubleshooting](docs/troubleshooting/rag-metadata-context.md)
-- [RAG Java basic evaluation](docs/evaluation/rag-java-basic-eval.md)
-- [전체 정리](docs/summary.md)
-- [코딩 과제 실행 흐름](docs/coding-task-run.md)
-- [시범 화면](docs/demo.md)
-- [코딩 과제 실험 정리 (1~9차)](docs/experiments/README.md)
-- [LoRA 학습 전후 측정](docs/finetune-lora.md)
-- [11차: 정답 코드 학습과 수정 과정 학습 비교](docs/finetune-eleventh.md)
-- [12차: 모델이 코드를 따라갈 수 있는가](docs/trace-outputs-twelfth.md)
+| 알고 싶은 것 | 문서 |
+|---|---|
+| 한 일과 결과 전체, 한계, 면접에서 설명할 것 | [docs/summary.md](docs/summary.md) |
+| 차수별 측정 보고서와 틀렸던 해석 | [docs/experiments/README.md](docs/experiments/README.md) |
+| 실행기 구조와 옵션 | [docs/coding-task-run.md](docs/coding-task-run.md) |
+| 표의 숫자를 원본 기록까지 따라가는 방법 | [docs/code-walkthrough.md](docs/code-walkthrough.md) |
+| 시간이 드는 곳과 줄인 것 | [docs/run-time.md](docs/run-time.md) |
+| 시범 화면 | [docs/demo.md](docs/demo.md) |
 
-## 개발 로드맵
+## 이전 버전
 
-### Phase 0: 프로젝트 기반 정리 완료
+이 저장소는 Java/Spring 기반 공식 문서 검색(RAG) 챗봇에서 시작했습니다. 평가 도구로 방향을 바꾸면서 챗봇·검색 코드와 그 평가셋(47개), 배포용 Docker 설정은 걷어냈습니다. 지우기 직전의 전체 코드는 커밋 `6ca8988`에 있습니다.
 
-- Java/Spring 기반 OLCA 백엔드 구성
-- MongoDB 기반 KnowledgeBase 저장 구조 구성
-- Ollama 기반 로컬 LLM/Embedding 흐름 연결
-
-### Phase 1: 질문 라우팅과 RAG 파이프라인 완료
-
-- 학습형 질문만 RAG 검색으로 연결
-- 자료가 부족한 경우 억지 답변 생성을 막는 guard 구성
-- KnowledgeBase vector search API 구성
-
-### Phase 2: 리랭킹과 검색 품질 보정 완료
-
-- vector similarity 기반 후보 검색
-- keyword/topic/sourceTrust/domainPenalty 기반 reranking
-- unknown pattern guard 확장
-- Java Collection / Java language feature scorer 추가
-- 공통 노이즈 키워드와 핵심 intent 키워드 분리
-
-### Phase 3: 평가셋과 회귀 검증 완료
-
-- `scripts/knowledge/rag_eval_cases.json` 평가셋 구성
-- `scripts/knowledge/evaluate-rag.py` 평가 스크립트 구성
-- 최종 RAG 평가 `top1_pass=47/47`, `top3_pass=47/47` 확인
-
-### Phase 4: 자동 검증과 컨테이너 증적 완료
-
-- `scripts/dev/verify-rag.sh` 구성
-- `scripts/dev/verify-all.sh` 구성
-- Docker 기반 검증 샌드박스 구성
-- 검증 Run ID 기록: `20260704T165438Z-all`
-
-### Phase 5: 공식 문서 확장과 metadata context 완료
-
-- Java 공식 문서 5개 추가 적재
-- 평가셋을 32개에서 47개로 확장
-- KnowledgeBase metadata 도입
-- metadata context scorer 추가
-- metadata 도입 후 `collection`/`collect` 부분 문자열 오인 문제 수정
-
-## 후속 개선 과제
-
-- 공식 문서, 개인 노트, 실험용 데이터 분리 정책 강화
-- 문자열 기반 scorer를 metadata 기반 reranking으로 점진적 전환
-- Query expansion ON/OFF 결과를 검증 리포트에 함께 기록
-- 평가셋 확장 시 top1/top3 변화 추적 자동화
-- 운영 배포용 secret, HTTPS, MongoDB 인증, CI/CD 배포 보강
+2026-12-15 이전의 보고서에 나오는 `scripts/dev/`, `scripts/knowledge/`, `/api/coding/...` 경로는 그 커밋 기준입니다. 판정용 이미지 정의는 `scripts/dev/ai-verification-sandbox.Dockerfile`에서 `scripts/coding/judge.Dockerfile`로 옮겼습니다.
 
 ## 라이선스
 

@@ -22,7 +22,7 @@ mkdir -p "$OUT_DIR"
 
 case "$RUNTIME" in
   docker)
-    docker build -q -f "$ROOT_DIR/scripts/dev/ai-verification-sandbox.Dockerfile" -t "$IMAGE_NAME" "$ROOT_DIR" > /dev/null
+    docker build -q -f "$ROOT_DIR/scripts/coding/judge.Dockerfile" -t "$IMAGE_NAME" "$ROOT_DIR" > /dev/null
     docker run --rm --network none --read-only --tmpfs /tmp:exec --memory 1g --cpus 1 --pids-limit 256 \
       --user "$(id -u):$(id -g)" \
       -v "$TOOL:/tool/evidence-tool.py:ro" \

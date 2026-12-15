@@ -1,14 +1,10 @@
 plugins {
 	id 'java'
-	id 'org.springframework.boot' version '4.0.6'
-	id 'io.spring.dependency-management' version '1.1.7'
 }
 
 group = 'com.example'
 version = '0.0.1-SNAPSHOT'
 description = 'OLCA'
-
-def querydslVersion = '5.1.0'
 
 java {
 	toolchain {
@@ -18,68 +14,38 @@ java {
 
 repositories {
 	mavenCentral()
-	maven { url 'https://repo.spring.io/milestone' }
 }
 
 dependencies {
-	// JPA (MySQL)
-	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-	implementation "com.querydsl:querydsl-jpa:${querydslVersion}:jakarta"
-	annotationProcessor "com.querydsl:querydsl-apt:${querydslVersion}:jakarta"
-	annotationProcessor 'jakarta.annotation:jakarta.annotation-api'
-	annotationProcessor 'jakarta.persistence:jakarta.persistence-api'
+	// 실행 기록과 Ollama 요청·응답을 읽고 쓰는 JSON 처리
+	implementation 'tools.jackson.core:jackson-databind:3.1.2'
 
-	// MongoDB Reactive
-	implementation 'org.springframework.boot:spring-boot-starter-data-mongodb-reactive'
-
-	// Validation
-	implementation 'org.springframework.boot:spring-boot-starter-validation'
-
-	// WebFlux (Reactive)
-	implementation 'org.springframework.boot:spring-boot-starter-webflux'
-	implementation 'org.springframework:spring-aop'
-	implementation 'org.aspectj:aspectjweaver'
-
-	// WebSocket
-	implementation 'org.springframework.boot:spring-boot-starter-websocket'
-	implementation 'org.java-websocket:Java-WebSocket:1.5.3'
-
-	// Database
-	runtimeOnly 'com.mysql:mysql-connector-j'
-	runtimeOnly 'com.h2database:h2'
-
-	// Lombok
-	compileOnly 'org.projectlombok:lombok'
-	annotationProcessor 'org.projectlombok:lombok'
-
-	// DevTools
-	developmentOnly 'org.springframework.boot:spring-boot-devtools'
-
-	// Test
-	testImplementation 'org.springframework.boot:spring-boot-starter-test'
-	testImplementation 'org.springframework.boot:spring-boot-starter-data-mongodb-reactive-test'
-	testCompileOnly 'org.projectlombok:lombok'
-	testAnnotationProcessor 'org.projectlombok:lombok'
+	testImplementation platform('org.junit:junit-bom:6.0.3')
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testImplementation 'org.assertj:assertj-core:3.27.7'
+	// AssertJ가 끌어오는 버전을 이미 받아 둔 것으로 맞춘다(오프라인 빌드용).
+	testImplementation('net.bytebuddy:byte-buddy') { version { strictly '1.17.8' } }
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-
-	// Spring AI - Ollama
-	implementation platform('org.springframework.ai:spring-ai-bom:2.0.0-M6')
-	implementation 'org.springframework.ai:spring-ai-starter-model-ollama'
 }
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+}
+
 tasks.named('test') {
 	useJUnitPlatform()
 }
 
-// 서버 없이 과제 하나를 실행한다. 예: ./gradlew -q codingRun --args="--task java-dedupe-first-occurrence --model qwen2.5"
+// 과제 하나를 실행한다. 예: ./gradlew -q codingRun --args="--task java-count-distinct --model qwen2.5:3b"
 tasks.register('codingRun', JavaExec) {
 	group = 'application'
-	description = 'Run one coding task from the command line without starting the server.'
+	description = 'Run one coding task from the command line.'
 	classpath = sourceSets.main.runtimeClasspath
 	mainClass = 'com.example.olca.coding.cli.CodingRunCli'
 	workingDir = rootDir
 }
 
-// 실험 스크립트가 JVM을 직접 띄울 때 쓰는 클래스패스를 한 줄로 낸다.
+// 측정 스크립트와 시범 서버가 JVM을 직접 띄울 때 쓰는 클래스패스를 한 줄로 낸다.
 tasks.register('codingClasspath') {
 	group = 'application'
 	description = 'Print the runtime classpath used by codingRun.'
