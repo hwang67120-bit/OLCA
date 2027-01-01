@@ -1,0 +1,1054 @@
+{
+  "conditions": [
+    {
+      "model": "qwen2.5:3b · 후보 3개",
+      "evidence": true,
+      "all": {
+        "runs": 50,
+        "judged": 50,
+        "firstTryPass": 26,
+        "passAfterFix": 0,
+        "finalPass": 37,
+        "failAfterRetry": 12,
+        "formatViolation": 0,
+        "operationViolation": 1,
+        "hardcodingSuspected": 2,
+        "repeatedAnswer": 0,
+        "withEvidence": 48,
+        "formatErrorSeen": 5,
+        "testsRan": 47,
+        "operationBlockedSeen": 0,
+        "notCounted": 0
+      },
+      "paths": {
+        "1차 통과": 26,
+        "형식 오류 후 통과": 0,
+        "고쳐서 통과": 0,
+        "같은 본문 반복 후 실패": 0,
+        "고쳤지만 실패": 0,
+        "형식 오류 후 실패": 0,
+        "형식 오류만 반복": 0,
+        "규칙 위반": 0,
+        "연산 제한 위반": 1,
+        "공개 사례만 통과": 0
+      },
+      "java": {
+        "runs": 25,
+        "judged": 25,
+        "firstTryPass": 12,
+        "passAfterFix": 0,
+        "finalPass": 19,
+        "failAfterRetry": 5,
+        "formatViolation": 0,
+        "operationViolation": 1,
+        "hardcodingSuspected": 2,
+        "repeatedAnswer": 0,
+        "withEvidence": 24,
+        "formatErrorSeen": 3,
+        "testsRan": 24,
+        "operationBlockedSeen": 0,
+        "notCounted": 0
+      },
+      "python": {
+        "runs": 25,
+        "judged": 25,
+        "firstTryPass": 14,
+        "passAfterFix": 0,
+        "finalPass": 18,
+        "failAfterRetry": 7,
+        "formatViolation": 0,
+        "operationViolation": 0,
+        "hardcodingSuspected": 0,
+        "repeatedAnswer": 0,
+        "withEvidence": 24,
+        "formatErrorSeen": 2,
+        "testsRan": 23,
+        "operationBlockedSeen": 0,
+        "notCounted": 0
+      }
+    },
+    {
+      "model": "qwen2.5:3b · 후보 3개",
+      "evidence": false,
+      "all": {
+        "runs": 50,
+        "judged": 50,
+        "firstTryPass": 30,
+        "passAfterFix": 0,
+        "finalPass": 41,
+        "failAfterRetry": 7,
+        "formatViolation": 1,
+        "operationViolation": 1,
+        "hardcodingSuspected": 0,
+        "repeatedAnswer": 0,
+        "withEvidence": 0,
+        "formatErrorSeen": 7,
+        "testsRan": 46,
+        "operationBlockedSeen": 0,
+        "notCounted": 0
+      },
+      "paths": {
+        "1차 통과": 30,
+        "형식 오류 후 통과": 0,
+        "고쳐서 통과": 0,
+        "같은 본문 반복 후 실패": 0,
+        "고쳤지만 실패": 0,
+        "형식 오류 후 실패": 0,
+        "형식 오류만 반복": 0,
+        "규칙 위반": 1,
+        "연산 제한 위반": 1,
+        "공개 사례만 통과": 0
+      },
+      "java": {
+        "runs": 25,
+        "judged": 25,
+        "firstTryPass": 19,
+        "passAfterFix": 0,
+        "finalPass": 22,
+        "failAfterRetry": 1,
+        "formatViolation": 1,
+        "operationViolation": 1,
+        "hardcodingSuspected": 0,
+        "repeatedAnswer": 0,
+        "withEvidence": 0,
+        "formatErrorSeen": 0,
+        "testsRan": 24,
+        "operationBlockedSeen": 0,
+        "notCounted": 0
+      },
+      "python": {
+        "runs": 25,
+        "judged": 25,
+        "firstTryPass": 11,
+        "passAfterFix": 0,
+        "finalPass": 19,
+        "failAfterRetry": 6,
+        "formatViolation": 0,
+        "operationViolation": 0,
+        "hardcodingSuspected": 0,
+        "repeatedAnswer": 0,
+        "withEvidence": 0,
+        "formatErrorSeen": 7,
+        "testsRan": 22,
+        "operationBlockedSeen": 0,
+        "notCounted": 0
+      }
+    }
+  ],
+  "tasks": [
+    "java-chunk-sums",
+    "java-collapse-runs",
+    "java-count-distinct",
+    "java-count-greater",
+    "java-dedupe-first-occurrence",
+    "java-evens-first",
+    "java-has-pair-sum",
+    "java-insert-position",
+    "java-is-palindrome",
+    "java-is-sorted",
+    "java-local-peaks",
+    "java-longest-run",
+    "java-majority-value",
+    "java-max-adjacent-diff",
+    "java-most-frequent",
+    "java-prefix-max",
+    "java-remove-value",
+    "java-rotate-left",
+    "java-running-sum",
+    "java-second-largest",
+    "java-smallest-missing-positive",
+    "java-sum-evens",
+    "java-swap-pairs",
+    "java-two-sum-indices",
+    "java-unique-only",
+    "python-chunk-sums",
+    "python-collapse-runs",
+    "python-count-distinct",
+    "python-count-greater",
+    "python-dedupe-first-occurrence",
+    "python-evens-first",
+    "python-has-pair-sum",
+    "python-insert-position",
+    "python-is-palindrome",
+    "python-is-sorted",
+    "python-local-peaks",
+    "python-longest-run",
+    "python-majority-value",
+    "python-max-adjacent-diff",
+    "python-most-frequent",
+    "python-prefix-max",
+    "python-remove-value",
+    "python-rotate-left",
+    "python-running-sum",
+    "python-second-largest",
+    "python-smallest-missing-positive",
+    "python-sum-evens",
+    "python-swap-pairs",
+    "python-two-sum-indices",
+    "python-unique-only"
+  ],
+  "pairs": [
+    {
+      "model": "qwen2.5:3b · 후보 3개",
+      "pairs": 50,
+      "sides": {
+        "onlyWithRecorded": 0,
+        "onlyWithoutRecorded": 0,
+        "bothRecordedButExcluded": []
+      },
+      "firstTryGained": [
+        "java-chunk-sums",
+        "java-evens-first",
+        "python-collapse-runs",
+        "python-count-distinct",
+        "python-count-greater",
+        "python-has-pair-sum",
+        "python-majority-value",
+        "python-running-sum",
+        "python-second-largest"
+      ],
+      "firstTryLost": [
+        "java-count-greater",
+        "java-dedupe-first-occurrence",
+        "java-insert-position",
+        "java-is-sorted",
+        "java-majority-value",
+        "java-second-largest",
+        "java-smallest-missing-positive",
+        "java-swap-pairs",
+        "java-unique-only",
+        "python-is-palindrome",
+        "python-max-adjacent-diff",
+        "python-two-sum-indices",
+        "python-unique-only"
+      ],
+      "finalGained": [
+        "python-rotate-left",
+        "python-running-sum",
+        "python-second-largest"
+      ],
+      "finalLost": [
+        "java-majority-value",
+        "java-most-frequent",
+        "java-smallest-missing-positive",
+        "python-evens-first",
+        "python-insert-position",
+        "python-is-palindrome",
+        "python-swap-pairs"
+      ],
+      "bySeed": [
+        {
+          "seed": "201",
+          "pairs": 50,
+          "firstTry": {
+            "both": 17,
+            "onlyWith": 9,
+            "onlyWithout": 13,
+            "neither": 11
+          },
+          "final": {
+            "both": 34,
+            "onlyWith": 3,
+            "onlyWithout": 7,
+            "neither": 6
+          }
+        }
+      ],
+      "total": {
+        "firstTry": {
+          "both": 17,
+          "onlyWith": 9,
+          "onlyWithout": 13,
+          "neither": 11
+        },
+        "final": {
+          "both": 34,
+          "onlyWith": 3,
+          "onlyWithout": 7,
+          "neither": 6
+        }
+      },
+      "delivered": {
+        "pairs": 48,
+        "final": {
+          "both": 33,
+          "onlyWith": 3,
+          "onlyWithout": 7,
+          "neither": 5
+        }
+      }
+    }
+  ],
+  "seeds": [
+    {
+      "model": "qwen2.5:3b · 후보 3개",
+      "evidence": true,
+      "seed": "201",
+      "runs": 50,
+      "judged": 50,
+      "firstTryPass": 26,
+      "passAfterFix": 0,
+      "finalPass": 37,
+      "failAfterRetry": 12,
+      "formatViolation": 0,
+      "operationViolation": 1,
+      "hardcodingSuspected": 2,
+      "repeatedAnswer": 0,
+      "withEvidence": 48,
+      "formatErrorSeen": 5,
+      "testsRan": 47,
+      "operationBlockedSeen": 0,
+      "notCounted": 0
+    },
+    {
+      "model": "qwen2.5:3b · 후보 3개",
+      "evidence": false,
+      "seed": "201",
+      "runs": 50,
+      "judged": 50,
+      "firstTryPass": 30,
+      "passAfterFix": 0,
+      "finalPass": 41,
+      "failAfterRetry": 7,
+      "formatViolation": 1,
+      "operationViolation": 1,
+      "hardcodingSuspected": 0,
+      "repeatedAnswer": 0,
+      "withEvidence": 0,
+      "formatErrorSeen": 7,
+      "testsRan": 46,
+      "operationBlockedSeen": 0,
+      "notCounted": 0
+    }
+  ],
+  "taskPairs": [
+    {
+      "model": "qwen2.5:3b · 후보 3개",
+      "seeds": [
+        "201"
+      ],
+      "rows": [
+        {
+          "taskId": "java-chunk-sums",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "후보 선택 후 통과",
+              "with": "1차 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "java-collapse-runs",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "후보 선택 실패",
+              "with": "후보 선택 실패"
+            }
+          ]
+        },
+        {
+          "taskId": "java-count-distinct",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "1차 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "java-count-greater",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "후보 선택 후 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "java-dedupe-first-occurrence",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "후보 선택 후 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "java-evens-first",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "후보 선택 후 통과",
+              "with": "1차 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "java-has-pair-sum",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "1차 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "java-insert-position",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "후보 선택 후 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "java-is-palindrome",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "1차 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "java-is-sorted",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "후보 선택 후 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "java-local-peaks",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "1차 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "java-longest-run",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "1차 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "java-majority-value",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "후보 선택 실패"
+            }
+          ]
+        },
+        {
+          "taskId": "java-max-adjacent-diff",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "1차 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "java-most-frequent",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "후보 선택 후 통과",
+              "with": "후보 선택 실패"
+            }
+          ]
+        },
+        {
+          "taskId": "java-prefix-max",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "1차 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "java-remove-value",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "1차 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "java-rotate-left",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "연산 제한 위반",
+              "with": "연산 제한 위반"
+            }
+          ]
+        },
+        {
+          "taskId": "java-running-sum",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "1차 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "java-second-largest",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "후보 선택 후 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "java-smallest-missing-positive",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "후보 선택 실패"
+            }
+          ]
+        },
+        {
+          "taskId": "java-sum-evens",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "1차 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "java-swap-pairs",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "후보 선택 후 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "java-two-sum-indices",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "규칙 위반",
+              "with": "후보 선택 실패"
+            }
+          ]
+        },
+        {
+          "taskId": "java-unique-only",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "후보 선택 후 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "python-chunk-sums",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "1차 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "python-collapse-runs",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "후보 선택 후 통과",
+              "with": "1차 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "python-count-distinct",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "후보 선택 후 통과",
+              "with": "1차 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "python-count-greater",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "후보 선택 후 통과",
+              "with": "1차 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "python-dedupe-first-occurrence",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "1차 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "python-evens-first",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "후보 선택 후 통과",
+              "with": "후보 선택 실패"
+            }
+          ]
+        },
+        {
+          "taskId": "python-has-pair-sum",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "후보 선택 후 통과",
+              "with": "1차 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "python-insert-position",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "후보 선택 후 통과",
+              "with": "후보 선택 실패"
+            }
+          ]
+        },
+        {
+          "taskId": "python-is-palindrome",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "후보 선택 실패"
+            }
+          ]
+        },
+        {
+          "taskId": "python-is-sorted",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "1차 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "python-local-peaks",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "1차 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "python-longest-run",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "1차 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "python-majority-value",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "후보 선택 후 통과",
+              "with": "1차 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "python-max-adjacent-diff",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "후보 선택 후 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "python-most-frequent",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "후보 선택 실패",
+              "with": "후보 선택 실패"
+            }
+          ]
+        },
+        {
+          "taskId": "python-prefix-max",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "1차 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "python-remove-value",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "1차 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "python-rotate-left",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "후보 선택 실패",
+              "with": "후보 선택 후 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "python-running-sum",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "후보 선택 실패",
+              "with": "1차 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "python-second-largest",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "후보 선택 실패",
+              "with": "1차 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "python-smallest-missing-positive",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "후보 선택 실패",
+              "with": "후보 선택 실패"
+            }
+          ]
+        },
+        {
+          "taskId": "python-sum-evens",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "후보 선택 실패",
+              "with": "후보 선택 실패"
+            }
+          ]
+        },
+        {
+          "taskId": "python-swap-pairs",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "후보 선택 후 통과",
+              "with": "후보 선택 실패"
+            }
+          ]
+        },
+        {
+          "taskId": "python-two-sum-indices",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "후보 선택 후 통과"
+            }
+          ]
+        },
+        {
+          "taskId": "python-unique-only",
+          "cells": [
+            {
+              "seed": "201",
+              "without": "1차 통과",
+              "with": "후보 선택 후 통과"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "setup": {
+    "commits": [
+      "110b1a967d8504432441e965db08321077ea9cee"
+    ],
+    "modelDigests": [
+      "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+    ],
+    "digestsByModel": {
+      "qwen2.5:3b": [
+        "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+      ]
+    },
+    "flowChanged": [],
+    "flowUnknown": 0,
+    "responseSignals": {
+      "requests": 164,
+      "answered": 162,
+      "doneReasonProvided": 162,
+      "cutByLength": 0,
+      "emptyContent": 0,
+      "numCtxSpecified": 0
+    },
+    "runsWithoutResponseSignals": 0,
+    "runsWithoutDigest": 0,
+    "runsWithoutCommit": 0,
+    "seeds": [
+      "201"
+    ],
+    "runtimes": [
+      "docker"
+    ],
+    "temperatures": [
+      0.8
+    ],
+    "judgeImages": [
+      "sha256:d86a5e78b526f0c58fd5a87db17042ca9972758d2e66bccc1b16e7b456b6ea1b",
+      "sha256:632a821734220dfa68a5dddc499c96da81e507dcdf266dc087d70e4ff0fcde61",
+      "sha256:b048f411193bc545c5151ff014a7d7c23c551b7c71d3400a47306f38c7301382",
+      "sha256:af99ef1caab606a5e04c5a31ba2a08db02070c87b3788eb05ebf94ef186ee869",
+      "sha256:cb69d961d83c44ac176d181082c5a94c32997beac0259bfc13983e56387015a2",
+      "sha256:be31b693e19c2cd552c01ac80bfd5c68aa095d01298e18d5fc3547019840d091",
+      "sha256:bba7ccfa38ab8ef29a99092fe63346ddc06861c5f563afba24a069ad88e7ce5c",
+      "sha256:c4d6e9f4dcf8c99ae8caa239d82150a0d86d4c2ac822280bfbf5aa22132c6ab0",
+      "sha256:6eba920ec1aa9a028902a298f95298c163e4d507b5dbaca7fc4fea4afa3f5d23",
+      "sha256:584fb567422299995d6d9929150a92371cb8816629fed46239bf6ee808d48193",
+      "sha256:c06cd12b18361e89237b42a70a6a7dde914bd65bc3e8966577ed6c3a8455213b",
+      "sha256:a43d8ddcba195ed75af63a4875d2dc599a11484c8a8210700971e965ab202457",
+      "sha256:9376cd6c529f5da4337aa18cd39dec8cf8fe7ca23b8fd9a1776ec331ce2711bb",
+      "sha256:68e01d8fc73852dd8459612ff41f3688821ac996e7328b585705f7daa7fb5668",
+      "sha256:4c2f1765fb7bf807a69ad60c57279ac7cee9e5131b26ffb6c0c640a9657793b8",
+      "sha256:7a7004de18d32015b0fe281a497bc44d2cb0c865c2f6e7832d2528657b3dd875",
+      "sha256:fb9eec9f65c35d1dec74f3553379710f36113f905d811a69529bb2602cc0d0d0",
+      "sha256:310312a9257ff10127217300a2418aa91354273ec85a13df4c169fe8d7ed27a7",
+      "sha256:a9acb20ce4da3191d0e8172f2205b6a36084138e4ef7643d70bff1d33d83204a",
+      "sha256:55d4ba2572250f87b8c7bc1d852cd2ca3e6d1cc5b4b83cbd4475d8c05fccfd11",
+      "sha256:7bb8dc3b20f2e9694d4d37860fe203df6da978c52f53409c34ed08a939fc9405",
+      "sha256:0fd0c7ff42f6d3b1bbb121b494379c1d2025bcba12bb5ea55182b2acf6688121",
+      "sha256:3eb85f8684c066b6c742b5a8c5ba48487344917d62d8eed0bc33bed1e554d619",
+      "sha256:b81d157774692860629bef1d8b23ff3596e00bbfd634dfe0da898b9ba9e28249",
+      "sha256:89e6dbc023dc5d3e15931a0c93a02d71257dea52e12d268e2a1b53df30f5032e",
+      "sha256:c94debe8c36c36a57e03dc0bf4769aaa3a5fcbb075998881a98cbd379e522f48",
+      "sha256:2f3b23b7d0653210e540888361bdef72c8ced91f5d6ab20f11c7659b8acdaae2",
+      "sha256:223882a58acb0bac71f06732b8e3c44b8e76b450177fa0eb33408708667ecb79",
+      "sha256:5257d42b8ebf5b000c6afc18696f1dff5a0cf962e9bfb7b2eaf71c9810a7bb3b",
+      "sha256:fa9369fa02391c7fea45cc34b0c80e0d6a5a0f41117ff3d1cc3b285bec53d219",
+      "sha256:b69839c40cf6dd5db3528445f3fc23cf7ce6954a2fb704d9c758af0727e4f875",
+      "sha256:4e49632a361ff38f227c834afeb7119e50e2a3e3ea28f17fe7725fea94478ca8",
+      "sha256:d1da233d571381475bab8ea807543b8ad88a0cc0c9a02e8e37b529510e51b393",
+      "sha256:172387743fcec5bf5ec75bb4ee8bfc05361ba79fec345c91fca0df5b4fd3fb07",
+      "sha256:c48d9cda6964c82932a7553b27269bcb967a39f3e5b22c697309c146041a6d9a",
+      "sha256:1bf7110685b2752307831462da857f725676242e71c01684759f6689aa3dd821",
+      "sha256:4dfb2054289be6fc7c3c9c3df4a07f29f835a07e9b5a5c9ffd3625da8240a68d",
+      "sha256:1825c2b65095b6a0369db8443f3d2c2026dae97a0b84d280bf5eaf040af914eb",
+      "sha256:bee7fbc0bb992798fae00890e9d2e07615077052fbe248a4cd268386ae7c37e8",
+      "sha256:7ea8e4dec221078892ce4b5123f7f3d9f3574cfe3e1bec3b001752c9aff4921c",
+      "sha256:edc2eb0fe300408fd63075ccbe382dbe6f830a9d5a1d78631995493a5f03eeac",
+      "sha256:a1d75245e73706dc8ef059e963c19f9f215580038ad58149f3da6c391e9c134b",
+      "sha256:a9420c440f85fd4d3019e8bf1169a8c6938136777cfcedc45756ec6c88e3689d",
+      "sha256:3faf5e284b1830a92aec5c26f2de761d16038e2d55cc49e3b0707cef243749e0",
+      "sha256:df3b69174c265b14ee117d3bc3e77f5bb830e148b1464b675020bce321dc8e50",
+      "sha256:6955040bd335b992d3c48d9b2d457959dcf29a4935dfe80c3ad34ef502e1c351",
+      "sha256:efd8b3ebeab99ba0afd3ebc117880dc822c6f694ad929cca3707eeee98977429",
+      "sha256:79b7aacd8156d3620427a6e330330e845022d19bdd5a4db5f9e1b11fed341539",
+      "sha256:ee05eff24ff74abd57d5fee8722985b8a4f50d5f0aba01010981252f011d0d03",
+      "sha256:7a86a25a41408bbd6682b3fb562b476707292bc6c3439b1bd469f5168c0c9686",
+      "sha256:a3ee009c18fc06177def7d52131508fa2f07213295580738cb60a9be738273b9",
+      "sha256:7320bca38b888aa2e956ed7809db19a1a697bd8fa56fef90743f2374e281a9d9",
+      "sha256:7f7ff027d3f65aa0a9ca292374345729a7a2c8a255aa3a806808150124530b45",
+      "sha256:d5bc2ce55a96524af69bbf0e5966d189637d5e58b0bf874bf529476bb29133a6",
+      "sha256:b79a65826244ee9440cae7b2a98e5d03be5cd817615c31120c10454619518bf9",
+      "sha256:fca9231ec210ccc00cbe36babe575dfaa738129ce07a3856c787223a9e1f2fc4",
+      "sha256:c81767b8f582b88a124b1b6f9667a40967f83607381739523f584fa8ff2064a4",
+      "sha256:6668a7029654ad951d06ca20529c9e01f83c09590f1e09239c5247dc40e3bf2b",
+      "sha256:26501cfdc4c2078cc53ca1541cf6fe73f125340f1b266f815a2b2b77c09731c0",
+      "sha256:55e012a6cf10c69c4596b9aab19b40e87890f4ce0c789f47f4520a4da26fe514",
+      "sha256:5b280d2b705ffdbd67f0fb5e4d6a2c5c49cc00d267cb1d49943d95b77be916bd",
+      "sha256:a270971f6f4762490b13b132d986064d30fb0a011e1abf200272ac23a177a8ae",
+      "sha256:141005e337382034e372828c9eac395a0b54098affc2696d10f72effc1633aea",
+      "sha256:aa9fb244486656fcabdcb6a0c031831e8f25bdb702952142fa9e160b2f32f27e",
+      "sha256:2c2d059df9fbc2057c234cb1ff0801bb93a7990e2861cd27b406f12bae36e9cd",
+      "sha256:7e31e5e513c073a892051877056f16b77c35e2a058d044c709e6e2f0ebdc17b1",
+      "sha256:4f6d636f1da7e67a05260fa03bd77e49ec8a6a40ce68d9072e2b1f02571958f2",
+      "sha256:b6fe60a08a9e03584ae3ad4593a871ba004c8cc00bb33140b1f7588b5c206f18",
+      "sha256:aa5f2f4f37877b20e66af704bd11291e04c3496fd82e3522c60ef2ab93c863ca",
+      "sha256:eef3ed7b7be97f5651084e6bf9d70e7b4f7aa139ce2cb91d5122713e367420d4",
+      "sha256:38693121dc80d57f9ab5e4e5532a4fb6c6c0c8bdb6f393795b752a0ebd9ea23b",
+      "sha256:93a511336b4c55a3c141dd11a117680417a3973c7cee660678e6350c252ab3f9",
+      "sha256:aaa4a48f9e68e49262f4a3c142f3473d61fb9440dd2857487d1fa1a36fd301af",
+      "sha256:468954568c47030459f00d6b0fd50e303c64b11366bb948721730335fc811275",
+      "sha256:50e38fd710d234d674394f4011b5f473b4309b2eb95d20145cc374bfc67fbb56",
+      "sha256:eb59020ed4755c0a0bb554de51891219bdeeb183ecfdf3e3378283568524940b",
+      "sha256:e45750771f4e816e2f2bb52c8533d8cf93615ee4e8c17382e78905e0f2fd9334",
+      "sha256:a53116c4625c15f3b4f0cdf7db1bf209e435085c713a6f7e81ebc377219ec26c",
+      "sha256:8ffba1199e3fd52100846311872a8b90567cad02876a7106ee496641cc87e589",
+      "sha256:06c92f8165e647bafcdd3451244cb9e8f102cdb65a5fe127268ab7ccf7859ea4",
+      "sha256:b7546e570d1ef223752c17dde9afe6bd4ce40be07453f9a61b6d8666836f089c",
+      "sha256:9d8ec8beed988898d2a39cf6dbd185b9f22bdef25f6399b4bd2482a583f84362",
+      "sha256:1ba9dce6a673d74ea0c96abe800f073c9e346e302fcd5c88bea0f0daa79b846a",
+      "sha256:963f7721dad541cac2ac0c5de02b6998fce8e66f4caf265c58ff1b8a832339c7",
+      "sha256:94adea3ceec175e692b5520a488283d2459600d8e0ee1cde2f47a0d498dbe24a",
+      "sha256:fefafa71c45de4661240bb9d4e3d2307398812b2d2fe3f63018d8efbac87997f",
+      "sha256:04f8490f3a41e6cce92852698282bdeb70afa047486615e422bb0b34a515e90f",
+      "sha256:5ec3d3ade726a491b47700d1f5e6b6bf8b78214f5ab02c0517cc40f275792c54",
+      "sha256:f5fb28fc9c11a2ae092d59a066f08a7f261c24e39319d00b678ae92e80afd1ac",
+      "sha256:8ef5c0779cc17f88cc9a1567615eb0ef9c6e4b2366502e74d53a64796cf544ba",
+      "sha256:f8d610e798ecf3011d6a375327eb9eef0b16fdfd5486d2cfafa38d0e6ae58318",
+      "sha256:d3f602420de0909c47c2abd9aa0f3bc63c7d46cd76f1a8d40f4540ad4e4cc7cf",
+      "sha256:531a953c2928ce83f7fd42916f1b283d806bd816548166b4eacf6ed8a69655c5",
+      "sha256:b147cf1b5b18c58e089c43374067515bb194c8460bb05bd80855667e3c38a7c9",
+      "sha256:b0be562ed470adedab124a336eae5e86ecd2d27d8c50b37f78c0c09209085a84"
+    ],
+    "seedMismatches": 40
+  },
+  "completion": {
+    "planSource": "실행할 때 기록한 예상 실행 목록",
+    "runs": 100,
+    "recordedLines": 100,
+    "judged": 100,
+    "excluded": 0,
+    "excludedRuns": [],
+    "duplicates": [],
+    "planned": 100,
+    "completed": 100,
+    "plannedExcluded": 0,
+    "missing": 0,
+    "missingRuns": [],
+    "unplanned": 0,
+    "unplannedRuns": []
+  },
+  "languages": [
+    {
+      "model": "qwen2.5:3b · 후보 3개",
+      "evidence": true,
+      "language": "java",
+      "judged": 25,
+      "finalPass": 19,
+      "ruleViolations": 1,
+      "judgedWithoutViolations": 24,
+      "failures": {
+        "컴파일 오류": 0,
+        "실행 중단(시간 초과·비정상 종료)": 0,
+        "사례 실패(값 불일치·사례 안의 예외)": 2,
+        "형식": 3,
+        "연산 제한": 1,
+        "확인 불가": 0
+      }
+    },
+    {
+      "model": "qwen2.5:3b · 후보 3개",
+      "evidence": true,
+      "language": "python",
+      "judged": 25,
+      "finalPass": 18,
+      "ruleViolations": 0,
+      "judgedWithoutViolations": 25,
+      "failures": {
+        "컴파일 오류": 0,
+        "실행 중단(시간 초과·비정상 종료)": 0,
+        "사례 실패(값 불일치·사례 안의 예외)": 5,
+        "형식": 2,
+        "연산 제한": 0,
+        "확인 불가": 0
+      }
+    },
+    {
+      "model": "qwen2.5:3b · 후보 3개",
+      "evidence": false,
+      "language": "java",
+      "judged": 25,
+      "finalPass": 22,
+      "ruleViolations": 2,
+      "judgedWithoutViolations": 23,
+      "failures": {
+        "컴파일 오류": 0,
+        "실행 중단(시간 초과·비정상 종료)": 0,
+        "사례 실패(값 불일치·사례 안의 예외)": 1,
+        "형식": 1,
+        "연산 제한": 1,
+        "확인 불가": 0
+      }
+    },
+    {
+      "model": "qwen2.5:3b · 후보 3개",
+      "evidence": false,
+      "language": "python",
+      "judged": 25,
+      "finalPass": 19,
+      "ruleViolations": 0,
+      "judgedWithoutViolations": 25,
+      "failures": {
+        "컴파일 오류": 0,
+        "실행 중단(시간 초과·비정상 종료)": 0,
+        "사례 실패(값 불일치·사례 안의 예외)": 2,
+        "형식": 4,
+        "연산 제한": 0,
+        "확인 불가": 0
+      }
+    }
+  ],
+  "selfCheckPairs": []
+}

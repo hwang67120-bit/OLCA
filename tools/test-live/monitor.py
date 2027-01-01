@@ -96,7 +96,7 @@ def command(args):
     if use_gradle:
         remote += ("&& cp=$(cat ../classpath.txt | sed -n 's/^CODING_CLASSPATH=//p') "
                    '&& test -n "$cp" ')
-    remote += "&& test ! -e experiments/coding-memory-2027-01-01/smoke-qwen && exec " + shlex.join(["/usr/bin/python3.12", *cli])
+    remote += "&& test ! -e " + shlex.quote(args.output) + " && exec " + shlex.join(["/usr/bin/python3.12", *cli])
     if use_gradle:
         remote += ' --classpath "$cp"'
     return ["ssh", "-T", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "-o", "ConnectTimeout=10",
@@ -147,7 +147,7 @@ def sample(feed, stop, read, output):
 def gate(args, feed, output):
     read = nvml_reader()
     base = read()
-    feed.push(dict(type="ready", name="OLCA · Qwen 2.5 3B · RAG 대조", total=12))
+    feed.push(dict(type="ready", name="OLCA · Qwen 2.5 3B · RAG 대조", total=100 if args.full else 12))
     feed.push(dict(type="gpu", mib=base))
     with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
         server.feed = feed
@@ -216,11 +216,14 @@ if __name__=="__main__":
     parser.add_argument("--identity",required=True)
     parser.add_argument("--repo",required=True)
     parser.add_argument("--telemetry",required=True,type=Path)
+    parser.add_argument("--full", action="store_true", help="관문 6개 대신 과제 50개 전체를 검색 끔·켬으로 실행")
     args=parser.parse_args()
+    args.output = "experiments/coding-memory-2027-01-01/" + ("full-qwen" if args.full else "smoke-qwen")
+    tasks = [] if args.full else ["--tasks",
+        "python-smallest-missing-positive,java-rotate-left,python-rotate-left,java-is-palindrome,python-chunk-sums,java-count-distinct"]
     args.matrix=["--models","qwen2.5:3b","--memory","both","--flow","select3","--fresh-model",
-                 "--temperature","0.8","--seeds","201","--tasks",
-                 "python-smallest-missing-positive,java-rotate-left,python-rotate-left,java-is-palindrome,python-chunk-sums,java-count-distinct",
+                 "--temperature","0.8","--seeds","201",*tasks,
                  "--tasks-dir","coding-tasks-v2","--policy-version","2","--runtime","docker",
-                 "--ollama-url","http://192.168.0.6:11434","--out","experiments/coding-memory-2027-01-01/smoke-qwen"]
+                 "--ollama-url","http://192.168.0.6:11434","--out",args.output]
     args.telemetry.mkdir(parents=True,exist_ok=False)
     sys.exit(gate(args, Feed(), args.telemetry))

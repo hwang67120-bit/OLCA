@@ -1,0 +1,1624 @@
+{
+  "exit": 0,
+  "baselineMiB": 1665,
+  "runs": [
+    {
+      "number": 1,
+      "task": "java-chunk-sums",
+      "memory": false,
+      "start_ms": 1798796403086,
+      "chunks": 394,
+      "phases": 24,
+      "attempts": [
+        1,
+        2,
+        3
+      ],
+      "end_ms": 1798796439071,
+      "status": "PASS_SELECTED",
+      "seconds": 36.0
+    },
+    {
+      "number": 2,
+      "task": "java-chunk-sums",
+      "memory": true,
+      "start_ms": 1798796439071,
+      "chunks": 123,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798796456645,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 17.6
+    },
+    {
+      "number": 3,
+      "task": "java-collapse-runs",
+      "memory": false,
+      "start_ms": 1798796456645,
+      "chunks": 489,
+      "phases": 25,
+      "attempts": [
+        1,
+        2,
+        3
+      ],
+      "end_ms": 1798796495601,
+      "status": "FAIL_AFTER_RETRY",
+      "seconds": 39.0
+    },
+    {
+      "number": 4,
+      "task": "java-collapse-runs",
+      "memory": true,
+      "start_ms": 1798796495602,
+      "chunks": 480,
+      "phases": 21,
+      "attempts": [
+        1,
+        2,
+        3
+      ],
+      "end_ms": 1798796528481,
+      "status": "FAIL_AFTER_RETRY",
+      "seconds": 32.9
+    },
+    {
+      "number": 5,
+      "task": "java-count-distinct",
+      "memory": false,
+      "start_ms": 1798796528481,
+      "chunks": 67,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798796545352,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 16.9
+    },
+    {
+      "number": 6,
+      "task": "java-count-distinct",
+      "memory": true,
+      "start_ms": 1798796545353,
+      "chunks": 65,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798796564185,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 18.8
+    },
+    {
+      "number": 7,
+      "task": "java-count-greater",
+      "memory": false,
+      "start_ms": 1798796564185,
+      "chunks": 71,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798796580260,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 16.1
+    },
+    {
+      "number": 8,
+      "task": "java-count-greater",
+      "memory": true,
+      "start_ms": 1798796580260,
+      "chunks": 217,
+      "phases": 17,
+      "attempts": [
+        1,
+        2
+      ],
+      "end_ms": 1798796606709,
+      "status": "PASS_SELECTED",
+      "seconds": 26.5
+    },
+    {
+      "number": 9,
+      "task": "java-dedupe-first-occurrence",
+      "memory": false,
+      "start_ms": 1798796606709,
+      "chunks": 64,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798796625841,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 19.1
+    },
+    {
+      "number": 10,
+      "task": "java-dedupe-first-occurrence",
+      "memory": true,
+      "start_ms": 1798796625841,
+      "chunks": 153,
+      "phases": 16,
+      "attempts": [
+        1,
+        2
+      ],
+      "end_ms": 1798796650438,
+      "status": "PASS_SELECTED",
+      "seconds": 24.6
+    },
+    {
+      "number": 11,
+      "task": "java-evens-first",
+      "memory": false,
+      "start_ms": 1798796650438,
+      "chunks": 280,
+      "phases": 17,
+      "attempts": [
+        1,
+        2
+      ],
+      "end_ms": 1798796677588,
+      "status": "PASS_SELECTED",
+      "seconds": 27.2
+    },
+    {
+      "number": 12,
+      "task": "java-evens-first",
+      "memory": true,
+      "start_ms": 1798796677588,
+      "chunks": 102,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798796697277,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 19.7
+    },
+    {
+      "number": 13,
+      "task": "java-has-pair-sum",
+      "memory": false,
+      "start_ms": 1798796697277,
+      "chunks": 73,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798796713848,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 16.6
+    },
+    {
+      "number": 14,
+      "task": "java-has-pair-sum",
+      "memory": true,
+      "start_ms": 1798796713849,
+      "chunks": 98,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798796730531,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 16.7
+    },
+    {
+      "number": 15,
+      "task": "java-insert-position",
+      "memory": false,
+      "start_ms": 1798796730532,
+      "chunks": 134,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798796747254,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 16.7
+    },
+    {
+      "number": 16,
+      "task": "java-insert-position",
+      "memory": true,
+      "start_ms": 1798796747255,
+      "chunks": 208,
+      "phases": 17,
+      "attempts": [
+        1,
+        2
+      ],
+      "end_ms": 1798796776466,
+      "status": "PASS_SELECTED",
+      "seconds": 29.2
+    },
+    {
+      "number": 17,
+      "task": "java-is-palindrome",
+      "memory": false,
+      "start_ms": 1798796776466,
+      "chunks": 58,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798796792340,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 15.9
+    },
+    {
+      "number": 18,
+      "task": "java-is-palindrome",
+      "memory": true,
+      "start_ms": 1798796792340,
+      "chunks": 59,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798796809215,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 16.9
+    },
+    {
+      "number": 19,
+      "task": "java-is-sorted",
+      "memory": false,
+      "start_ms": 1798796809215,
+      "chunks": 86,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798796825837,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 16.6
+    },
+    {
+      "number": 20,
+      "task": "java-is-sorted",
+      "memory": true,
+      "start_ms": 1798796825837,
+      "chunks": 148,
+      "phases": 17,
+      "attempts": [
+        1,
+        2
+      ],
+      "end_ms": 1798796852085,
+      "status": "PASS_SELECTED",
+      "seconds": 26.2
+    },
+    {
+      "number": 21,
+      "task": "java-local-peaks",
+      "memory": false,
+      "start_ms": 1798796852085,
+      "chunks": 118,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798796869059,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 17.0
+    },
+    {
+      "number": 22,
+      "task": "java-local-peaks",
+      "memory": true,
+      "start_ms": 1798796869059,
+      "chunks": 115,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798796885584,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 16.5
+    },
+    {
+      "number": 23,
+      "task": "java-longest-run",
+      "memory": false,
+      "start_ms": 1798796885584,
+      "chunks": 107,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798796902420,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 16.8
+    },
+    {
+      "number": 24,
+      "task": "java-longest-run",
+      "memory": true,
+      "start_ms": 1798796902420,
+      "chunks": 121,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798796919290,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 16.9
+    },
+    {
+      "number": 25,
+      "task": "java-majority-value",
+      "memory": false,
+      "start_ms": 1798796919290,
+      "chunks": 130,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798796936565,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 17.3
+    },
+    {
+      "number": 26,
+      "task": "java-majority-value",
+      "memory": true,
+      "start_ms": 1798796936565,
+      "chunks": 118,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798796953588,
+      "status": "FAIL_AFTER_RETRY",
+      "seconds": 17.0
+    },
+    {
+      "number": 27,
+      "task": "java-max-adjacent-diff",
+      "memory": false,
+      "start_ms": 1798796953589,
+      "chunks": 115,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798796970964,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 17.4
+    },
+    {
+      "number": 28,
+      "task": "java-max-adjacent-diff",
+      "memory": true,
+      "start_ms": 1798796970964,
+      "chunks": 110,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798796987535,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 16.6
+    },
+    {
+      "number": 29,
+      "task": "java-most-frequent",
+      "memory": false,
+      "start_ms": 1798796987535,
+      "chunks": 302,
+      "phases": 17,
+      "attempts": [
+        1,
+        2
+      ],
+      "end_ms": 1798797014795,
+      "status": "PASS_SELECTED",
+      "seconds": 27.3
+    },
+    {
+      "number": 30,
+      "task": "java-most-frequent",
+      "memory": true,
+      "start_ms": 1798797014795,
+      "chunks": 461,
+      "phases": 21,
+      "attempts": [
+        1,
+        2,
+        3
+      ],
+      "end_ms": 1798797049840,
+      "status": "FAIL_AFTER_RETRY",
+      "seconds": 35.0
+    },
+    {
+      "number": 31,
+      "task": "java-prefix-max",
+      "memory": false,
+      "start_ms": 1798797049840,
+      "chunks": 107,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797066762,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 16.9
+    },
+    {
+      "number": 32,
+      "task": "java-prefix-max",
+      "memory": true,
+      "start_ms": 1798797066762,
+      "chunks": 98,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797083588,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 16.8
+    },
+    {
+      "number": 33,
+      "task": "java-remove-value",
+      "memory": false,
+      "start_ms": 1798797083588,
+      "chunks": 58,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797099761,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 16.2
+    },
+    {
+      "number": 34,
+      "task": "java-remove-value",
+      "memory": true,
+      "start_ms": 1798797099761,
+      "chunks": 106,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797116540,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 16.8
+    },
+    {
+      "number": 35,
+      "task": "java-rotate-left",
+      "memory": false,
+      "start_ms": 1798797116540,
+      "chunks": 80,
+      "phases": 8,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797132109,
+      "status": "RULE_VIOLATION",
+      "seconds": 15.6
+    },
+    {
+      "number": 36,
+      "task": "java-rotate-left",
+      "memory": true,
+      "start_ms": 1798797132110,
+      "chunks": 63,
+      "phases": 8,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797150644,
+      "status": "RULE_VIOLATION",
+      "seconds": 18.5
+    },
+    {
+      "number": 37,
+      "task": "java-running-sum",
+      "memory": false,
+      "start_ms": 1798797150644,
+      "chunks": 78,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797166817,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 16.2
+    },
+    {
+      "number": 38,
+      "task": "java-running-sum",
+      "memory": true,
+      "start_ms": 1798797166817,
+      "chunks": 76,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797182937,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 16.1
+    },
+    {
+      "number": 39,
+      "task": "java-second-largest",
+      "memory": false,
+      "start_ms": 1798797182937,
+      "chunks": 111,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797199615,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 16.7
+    },
+    {
+      "number": 40,
+      "task": "java-second-largest",
+      "memory": true,
+      "start_ms": 1798797199615,
+      "chunks": 265,
+      "phases": 17,
+      "attempts": [
+        1,
+        2
+      ],
+      "end_ms": 1798797229588,
+      "status": "PASS_SELECTED",
+      "seconds": 30.0
+    },
+    {
+      "number": 41,
+      "task": "java-smallest-missing-positive",
+      "memory": false,
+      "start_ms": 1798797229589,
+      "chunks": 78,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797246311,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 16.7
+    },
+    {
+      "number": 42,
+      "task": "java-smallest-missing-positive",
+      "memory": true,
+      "start_ms": 1798797246311,
+      "chunks": 200,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797263838,
+      "status": "FAIL_AFTER_RETRY",
+      "seconds": 17.5
+    },
+    {
+      "number": 43,
+      "task": "java-sum-evens",
+      "memory": false,
+      "start_ms": 1798797263839,
+      "chunks": 63,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797280102,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 16.3
+    },
+    {
+      "number": 44,
+      "task": "java-sum-evens",
+      "memory": true,
+      "start_ms": 1798797280102,
+      "chunks": 63,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797296069,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 16.0
+    },
+    {
+      "number": 45,
+      "task": "java-swap-pairs",
+      "memory": false,
+      "start_ms": 1798797296070,
+      "chunks": 112,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797312641,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 16.6
+    },
+    {
+      "number": 46,
+      "task": "java-swap-pairs",
+      "memory": true,
+      "start_ms": 1798797312641,
+      "chunks": 229,
+      "phases": 17,
+      "attempts": [
+        1,
+        2
+      ],
+      "end_ms": 1798797339449,
+      "status": "PASS_SELECTED",
+      "seconds": 26.8
+    },
+    {
+      "number": 47,
+      "task": "java-two-sum-indices",
+      "memory": false,
+      "start_ms": 1798797339449,
+      "chunks": 334,
+      "phases": 21,
+      "attempts": [
+        1,
+        2,
+        3
+      ],
+      "end_ms": 1798797370124,
+      "status": "RULE_VIOLATION",
+      "seconds": 30.7
+    },
+    {
+      "number": 48,
+      "task": "java-two-sum-indices",
+      "memory": true,
+      "start_ms": 1798797370124,
+      "chunks": 350,
+      "phases": 21,
+      "attempts": [
+        1,
+        2,
+        3
+      ],
+      "end_ms": 1798797401797,
+      "status": "FAIL_AFTER_RETRY",
+      "seconds": 31.7
+    },
+    {
+      "number": 49,
+      "task": "java-unique-only",
+      "memory": false,
+      "start_ms": 1798797401798,
+      "chunks": 133,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797419371,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 17.6
+    },
+    {
+      "number": 50,
+      "task": "java-unique-only",
+      "memory": true,
+      "start_ms": 1798797419371,
+      "chunks": 186,
+      "phases": 17,
+      "attempts": [
+        1,
+        2
+      ],
+      "end_ms": 1798797445626,
+      "status": "PASS_SELECTED",
+      "seconds": 26.3
+    },
+    {
+      "number": 51,
+      "task": "python-chunk-sums",
+      "memory": false,
+      "start_ms": 1798797445626,
+      "chunks": 59,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797454626,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 9.0
+    },
+    {
+      "number": 52,
+      "task": "python-chunk-sums",
+      "memory": true,
+      "start_ms": 1798797454626,
+      "chunks": 70,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797463873,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 9.2
+    },
+    {
+      "number": 53,
+      "task": "python-collapse-runs",
+      "memory": false,
+      "start_ms": 1798797463874,
+      "chunks": 257,
+      "phases": 25,
+      "attempts": [
+        1,
+        2,
+        3
+      ],
+      "end_ms": 1798797487320,
+      "status": "PASS_SELECTED",
+      "seconds": 23.4
+    },
+    {
+      "number": 54,
+      "task": "python-collapse-runs",
+      "memory": true,
+      "start_ms": 1798797487320,
+      "chunks": 69,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797496364,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 9.0
+    },
+    {
+      "number": 55,
+      "task": "python-count-distinct",
+      "memory": false,
+      "start_ms": 1798797496364,
+      "chunks": 73,
+      "phases": 13,
+      "attempts": [
+        1,
+        2
+      ],
+      "end_ms": 1798797509223,
+      "status": "PASS_SELECTED",
+      "seconds": 12.9
+    },
+    {
+      "number": 56,
+      "task": "python-count-distinct",
+      "memory": true,
+      "start_ms": 1798797509223,
+      "chunks": 61,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797518273,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 9.1
+    },
+    {
+      "number": 57,
+      "task": "python-count-greater",
+      "memory": false,
+      "start_ms": 1798797518274,
+      "chunks": 142,
+      "phases": 17,
+      "attempts": [
+        1,
+        2
+      ],
+      "end_ms": 1798797533298,
+      "status": "PASS_SELECTED",
+      "seconds": 15.0
+    },
+    {
+      "number": 58,
+      "task": "python-count-greater",
+      "memory": true,
+      "start_ms": 1798797533298,
+      "chunks": 103,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797542795,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 9.5
+    },
+    {
+      "number": 59,
+      "task": "python-dedupe-first-occurrence",
+      "memory": false,
+      "start_ms": 1798797542795,
+      "chunks": 55,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797554904,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 12.1
+    },
+    {
+      "number": 60,
+      "task": "python-dedupe-first-occurrence",
+      "memory": true,
+      "start_ms": 1798797554905,
+      "chunks": 70,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797564104,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 9.2
+    },
+    {
+      "number": 61,
+      "task": "python-evens-first",
+      "memory": false,
+      "start_ms": 1798797564105,
+      "chunks": 454,
+      "phases": 24,
+      "attempts": [
+        1,
+        2,
+        3
+      ],
+      "end_ms": 1798797597276,
+      "status": "PASS_SELECTED",
+      "seconds": 33.2
+    },
+    {
+      "number": 62,
+      "task": "python-evens-first",
+      "memory": true,
+      "start_ms": 1798797597276,
+      "chunks": 440,
+      "phases": 25,
+      "attempts": [
+        1,
+        2,
+        3
+      ],
+      "end_ms": 1798797621231,
+      "status": "FAIL_AFTER_RETRY",
+      "seconds": 24.0
+    },
+    {
+      "number": 63,
+      "task": "python-has-pair-sum",
+      "memory": false,
+      "start_ms": 1798797621231,
+      "chunks": 169,
+      "phases": 25,
+      "attempts": [
+        1,
+        2,
+        3
+      ],
+      "end_ms": 1798797642072,
+      "status": "PASS_SELECTED",
+      "seconds": 20.8
+    },
+    {
+      "number": 64,
+      "task": "python-has-pair-sum",
+      "memory": true,
+      "start_ms": 1798797642072,
+      "chunks": 71,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797651175,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 9.1
+    },
+    {
+      "number": 65,
+      "task": "python-insert-position",
+      "memory": false,
+      "start_ms": 1798797651176,
+      "chunks": 115,
+      "phases": 17,
+      "attempts": [
+        1,
+        2
+      ],
+      "end_ms": 1798797666299,
+      "status": "PASS_SELECTED",
+      "seconds": 15.1
+    },
+    {
+      "number": 66,
+      "task": "python-insert-position",
+      "memory": true,
+      "start_ms": 1798797666299,
+      "chunks": 310,
+      "phases": 25,
+      "attempts": [
+        1,
+        2,
+        3
+      ],
+      "end_ms": 1798797689009,
+      "status": "FAIL_AFTER_RETRY",
+      "seconds": 22.7
+    },
+    {
+      "number": 67,
+      "task": "python-is-palindrome",
+      "memory": false,
+      "start_ms": 1798797689009,
+      "chunks": 70,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797698256,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 9.2
+    },
+    {
+      "number": 68,
+      "task": "python-is-palindrome",
+      "memory": true,
+      "start_ms": 1798797698256,
+      "chunks": 200,
+      "phases": 25,
+      "attempts": [
+        1,
+        2,
+        3
+      ],
+      "end_ms": 1798797719455,
+      "status": "FAIL_AFTER_RETRY",
+      "seconds": 21.2
+    },
+    {
+      "number": 69,
+      "task": "python-is-sorted",
+      "memory": false,
+      "start_ms": 1798797719455,
+      "chunks": 43,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797730560,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 11.1
+    },
+    {
+      "number": 70,
+      "task": "python-is-sorted",
+      "memory": true,
+      "start_ms": 1798797730560,
+      "chunks": 55,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797740062,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 9.5
+    },
+    {
+      "number": 71,
+      "task": "python-local-peaks",
+      "memory": false,
+      "start_ms": 1798797740062,
+      "chunks": 61,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797749265,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 9.2
+    },
+    {
+      "number": 72,
+      "task": "python-local-peaks",
+      "memory": true,
+      "start_ms": 1798797749266,
+      "chunks": 69,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797758716,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 9.5
+    },
+    {
+      "number": 73,
+      "task": "python-longest-run",
+      "memory": false,
+      "start_ms": 1798797758716,
+      "chunks": 90,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797768069,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 9.4
+    },
+    {
+      "number": 74,
+      "task": "python-longest-run",
+      "memory": true,
+      "start_ms": 1798797768069,
+      "chunks": 90,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797777569,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 9.5
+    },
+    {
+      "number": 75,
+      "task": "python-majority-value",
+      "memory": false,
+      "start_ms": 1798797777569,
+      "chunks": 177,
+      "phases": 13,
+      "attempts": [
+        1,
+        2
+      ],
+      "end_ms": 1798797791735,
+      "status": "PASS_SELECTED",
+      "seconds": 14.2
+    },
+    {
+      "number": 76,
+      "task": "python-majority-value",
+      "memory": true,
+      "start_ms": 1798797791736,
+      "chunks": 101,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797804248,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 12.5
+    },
+    {
+      "number": 77,
+      "task": "python-max-adjacent-diff",
+      "memory": false,
+      "start_ms": 1798797804249,
+      "chunks": 71,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797813399,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 9.2
+    },
+    {
+      "number": 78,
+      "task": "python-max-adjacent-diff",
+      "memory": true,
+      "start_ms": 1798797813400,
+      "chunks": 181,
+      "phases": 17,
+      "attempts": [
+        1,
+        2
+      ],
+      "end_ms": 1798797829126,
+      "status": "PASS_SELECTED",
+      "seconds": 15.7
+    },
+    {
+      "number": 79,
+      "task": "python-most-frequent",
+      "memory": false,
+      "start_ms": 1798797829127,
+      "chunks": 264,
+      "phases": 21,
+      "attempts": [
+        1,
+        2,
+        3
+      ],
+      "end_ms": 1798797852327,
+      "status": "FAIL_AFTER_RETRY",
+      "seconds": 23.2
+    },
+    {
+      "number": 80,
+      "task": "python-most-frequent",
+      "memory": true,
+      "start_ms": 1798797852327,
+      "chunks": 324,
+      "phases": 25,
+      "attempts": [
+        1,
+        2,
+        3
+      ],
+      "end_ms": 1798797874827,
+      "status": "FAIL_AFTER_RETRY",
+      "seconds": 22.5
+    },
+    {
+      "number": 81,
+      "task": "python-prefix-max",
+      "memory": false,
+      "start_ms": 1798797874827,
+      "chunks": 53,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797884201,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 9.4
+    },
+    {
+      "number": 82,
+      "task": "python-prefix-max",
+      "memory": true,
+      "start_ms": 1798797884202,
+      "chunks": 58,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797893653,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 9.5
+    },
+    {
+      "number": 83,
+      "task": "python-remove-value",
+      "memory": false,
+      "start_ms": 1798797893653,
+      "chunks": 52,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797902755,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 9.1
+    },
+    {
+      "number": 84,
+      "task": "python-remove-value",
+      "memory": true,
+      "start_ms": 1798797902755,
+      "chunks": 60,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797912259,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 9.5
+    },
+    {
+      "number": 85,
+      "task": "python-rotate-left",
+      "memory": false,
+      "start_ms": 1798797912260,
+      "chunks": 133,
+      "phases": 25,
+      "attempts": [
+        1,
+        2,
+        3
+      ],
+      "end_ms": 1798797932642,
+      "status": "FAIL_AFTER_RETRY",
+      "seconds": 20.4
+    },
+    {
+      "number": 86,
+      "task": "python-rotate-left",
+      "memory": true,
+      "start_ms": 1798797932642,
+      "chunks": 74,
+      "phases": 17,
+      "attempts": [
+        1,
+        2
+      ],
+      "end_ms": 1798797947264,
+      "status": "PASS_SELECTED",
+      "seconds": 14.6
+    },
+    {
+      "number": 87,
+      "task": "python-running-sum",
+      "memory": false,
+      "start_ms": 1798797947264,
+      "chunks": 104,
+      "phases": 13,
+      "attempts": [
+        1,
+        2,
+        3
+      ],
+      "end_ms": 1798797960178,
+      "status": "FAIL_AFTER_RETRY",
+      "seconds": 12.9
+    },
+    {
+      "number": 88,
+      "task": "python-running-sum",
+      "memory": true,
+      "start_ms": 1798797960178,
+      "chunks": 67,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797969575,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 9.4
+    },
+    {
+      "number": 89,
+      "task": "python-second-largest",
+      "memory": false,
+      "start_ms": 1798797969575,
+      "chunks": 143,
+      "phases": 21,
+      "attempts": [
+        1,
+        2,
+        3
+      ],
+      "end_ms": 1798797988512,
+      "status": "FAIL_AFTER_RETRY",
+      "seconds": 18.9
+    },
+    {
+      "number": 90,
+      "task": "python-second-largest",
+      "memory": true,
+      "start_ms": 1798797988512,
+      "chunks": 56,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798797997761,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 9.3
+    },
+    {
+      "number": 91,
+      "task": "python-smallest-missing-positive",
+      "memory": false,
+      "start_ms": 1798797997761,
+      "chunks": 142,
+      "phases": 13,
+      "attempts": [
+        1,
+        2,
+        3
+      ],
+      "end_ms": 1798798010626,
+      "status": "FAIL_AFTER_RETRY",
+      "seconds": 12.9
+    },
+    {
+      "number": 92,
+      "task": "python-smallest-missing-positive",
+      "memory": true,
+      "start_ms": 1798798010626,
+      "chunks": 225,
+      "phases": 13,
+      "attempts": [
+        1,
+        2,
+        3
+      ],
+      "end_ms": 1798798024800,
+      "status": "FAIL_AFTER_RETRY",
+      "seconds": 14.2
+    },
+    {
+      "number": 93,
+      "task": "python-sum-evens",
+      "memory": false,
+      "start_ms": 1798798024801,
+      "chunks": 265,
+      "phases": 11,
+      "attempts": [
+        1,
+        2,
+        3
+      ],
+      "end_ms": 1798798039171,
+      "status": "FAIL_AFTER_RETRY",
+      "seconds": 14.4
+    },
+    {
+      "number": 94,
+      "task": "python-sum-evens",
+      "memory": true,
+      "start_ms": 1798798039171,
+      "chunks": 265,
+      "phases": 11,
+      "attempts": [
+        1,
+        2,
+        3
+      ],
+      "end_ms": 1798798053338,
+      "status": "FAIL_AFTER_RETRY",
+      "seconds": 14.2
+    },
+    {
+      "number": 95,
+      "task": "python-swap-pairs",
+      "memory": false,
+      "start_ms": 1798798053338,
+      "chunks": 159,
+      "phases": 17,
+      "attempts": [
+        1,
+        2
+      ],
+      "end_ms": 1798798069865,
+      "status": "PASS_SELECTED",
+      "seconds": 16.5
+    },
+    {
+      "number": 96,
+      "task": "python-swap-pairs",
+      "memory": true,
+      "start_ms": 1798798069866,
+      "chunks": 247,
+      "phases": 25,
+      "attempts": [
+        1,
+        2,
+        3
+      ],
+      "end_ms": 1798798091313,
+      "status": "FAIL_AFTER_RETRY",
+      "seconds": 21.4
+    },
+    {
+      "number": 97,
+      "task": "python-two-sum-indices",
+      "memory": false,
+      "start_ms": 1798798091313,
+      "chunks": 71,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798798102468,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 11.2
+    },
+    {
+      "number": 98,
+      "task": "python-two-sum-indices",
+      "memory": true,
+      "start_ms": 1798798102469,
+      "chunks": 234,
+      "phases": 25,
+      "attempts": [
+        1,
+        2,
+        3
+      ],
+      "end_ms": 1798798124220,
+      "status": "PASS_SELECTED",
+      "seconds": 21.8
+    },
+    {
+      "number": 99,
+      "task": "python-unique-only",
+      "memory": false,
+      "start_ms": 1798798124220,
+      "chunks": 83,
+      "phases": 9,
+      "attempts": [
+        1
+      ],
+      "end_ms": 1798798133518,
+      "status": "PASS_FIRST_TRY",
+      "seconds": 9.3
+    },
+    {
+      "number": 100,
+      "task": "python-unique-only",
+      "memory": true,
+      "start_ms": 1798798133518,
+      "chunks": 174,
+      "phases": 25,
+      "attempts": [
+        1,
+        2,
+        3
+      ],
+      "end_ms": 1798798154461,
+      "status": "PASS_SELECTED",
+      "seconds": 20.9
+    }
+  ],
+  "painted": [
+    "1.1",
+    "1.2",
+    "1.3",
+    "10.1",
+    "10.2",
+    "100.1",
+    "100.2",
+    "100.3",
+    "11.1",
+    "11.2",
+    "12.1",
+    "13.1",
+    "14.1",
+    "15.1",
+    "16.1",
+    "16.2",
+    "17.1",
+    "18.1",
+    "19.1",
+    "2.1",
+    "20.1",
+    "20.2",
+    "21.1",
+    "22.1",
+    "23.1",
+    "24.1",
+    "25.1",
+    "26.1",
+    "27.1",
+    "28.1",
+    "29.1",
+    "29.2",
+    "3.1",
+    "3.2",
+    "3.3",
+    "30.1",
+    "30.2",
+    "30.3",
+    "31.1",
+    "32.1",
+    "33.1",
+    "34.1",
+    "35.1",
+    "36.1",
+    "37.1",
+    "38.1",
+    "39.1",
+    "4.1",
+    "4.2",
+    "4.3",
+    "40.1",
+    "40.2",
+    "41.1",
+    "42.1",
+    "43.1",
+    "44.1",
+    "45.1",
+    "46.1",
+    "46.2",
+    "47.1",
+    "47.2",
+    "47.3",
+    "48.1",
+    "48.2",
+    "48.3",
+    "49.1",
+    "5.1",
+    "50.1",
+    "50.2",
+    "51.1",
+    "52.1",
+    "53.1",
+    "53.2",
+    "53.3",
+    "54.1",
+    "55.1",
+    "55.2",
+    "56.1",
+    "57.1",
+    "57.2",
+    "58.1",
+    "59.1",
+    "6.1",
+    "60.1",
+    "61.1",
+    "61.2",
+    "61.3",
+    "62.1",
+    "62.2",
+    "62.3",
+    "63.1",
+    "63.3",
+    "64.1",
+    "7.1",
+    "70.1",
+    "75.1",
+    "75.2",
+    "76.1",
+    "77.1",
+    "78.1",
+    "78.2",
+    "79.1",
+    "79.2",
+    "79.3",
+    "8.1",
+    "8.2",
+    "80.1",
+    "80.2",
+    "80.3",
+    "81.1",
+    "82.1",
+    "83.1",
+    "84.1",
+    "85.1",
+    "85.2",
+    "85.3",
+    "86.1",
+    "86.2",
+    "87.1",
+    "87.2",
+    "87.3",
+    "88.1",
+    "89.1",
+    "89.2",
+    "89.3",
+    "9.1",
+    "90.1",
+    "91.1",
+    "91.2",
+    "91.3",
+    "92.1",
+    "92.2",
+    "92.3",
+    "93.1",
+    "93.2",
+    "93.3",
+    "94.1",
+    "94.2",
+    "94.3",
+    "95.1",
+    "95.2",
+    "96.1",
+    "96.2",
+    "96.3",
+    "97.1",
+    "98.1",
+    "98.2",
+    "98.3",
+    "99.1"
+  ],
+  "disconnects": 0,
+  "lastAck": 19797,
+  "samples": 16427
+}
