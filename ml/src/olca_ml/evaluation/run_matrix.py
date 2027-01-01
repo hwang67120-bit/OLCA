@@ -46,6 +46,8 @@ def parse_arguments():
     parser = argparse.ArgumentParser(description="코딩 과제 실험 실행과 집계")
     parser.add_argument("--out", required=True, help="결과 폴더 (예: experiments/first)")
     parser.add_argument("--models", default="", help="쉼표로 구분한 Ollama 모델 이름")
+    parser.add_argument("--memory", choices=("off", "on", "both"), default="off",
+                        help="코딩 기억 검색. both는 같은 과제와 시드에서 끈 뒤 켜서 비교한다")
     parser.add_argument("--tasks", default="", help="쉼표로 구분한 과제 id. 비우면 전체")
     parser.add_argument("--flow", "--self-check", dest="self_check", default="off",
                         help="흐름을 쉼표로 구분해 적는다: off(실패 내용을 주고 1번 다시 받음), retry3(다시 받는 횟수를 3으로. 숫자는 바꿀 수 있다), "
@@ -236,7 +238,7 @@ def sent_seeds(run_directory):
         return None
 
 
-def response_signals(run_directory):
+def response_signals(run_directory, *, include_input=False):
     """실행 폴더의 model-requests.json에 남은 응답 쪽 기록을 센다. 기록 자체가 없으면(예전 실행) None."""
     try:
         requests = json.loads((Path(run_directory) / "model-requests.json").read_text(encoding="utf-8")).get("requests", [])
@@ -245,16 +247,27 @@ def response_signals(run_directory):
     answered = [request["response"] for request in requests if isinstance(request, dict) and isinstance(request.get("response"), dict)]
     if requests and not answered and not any(isinstance(request, dict) and request.get("error") for request in requests):
         return None                                          # 응답 기록을 남기기 전의 실행기
-    return {"requests": len(requests), "answered": len(answered),
+    signals = {"requests": len(requests), "answered": len(answered),
             "doneReasonProvided": sum(1 for response in answered if response.get("doneReasonProvided")),
             "cutByLength": sum(1 for response in answered if response.get("doneReason") == "length"),
             "emptyContent": sum(1 for response in answered if response.get("emptyContent")),
             # 모델이 낸 토큰 수의 합(Ollama의 eval_count). 말로 먼저 쓰게 한 흐름에서 실제로 더 길게 썼는지 본다
             "outputTokens": sum(response["evalCount"] for response in answered if isinstance(response.get("evalCount"), int)),
             "numCtxSpecified": sum(1 for request in requests if isinstance(request, dict) and request.get("numCtxSpecified"))}
+    if include_input:
+        tokens = [r.get("promptEvalCount") for r in answered]
+        signals["inputTokens"] = sum(tokens) if tokens and all(type(n) is int for n in tokens) else None
+    return signals
 
 
-def run_one(args, class_path, model, task, seed, runs_dir, fixed, self_check):
+def check_memory_folder(before, fixed):
+    if before.get("memorySha256") != fixed.get("memorySha256"):
+        sys.exit("기억 파일이나 사용 여부가 달라졌습니다. 별도 --out 폴더를 쓰세요.")
+    if fixed.get("memorySha256") and before.get("evidence") != fixed["evidence"]:
+        sys.exit("기억 대조 조건이 바뀌었습니다. 별도 --out 폴더를 쓰세요.")
+
+
+def run_one(args, class_path, model, task, seed, runs_dir, fixed, self_check, evidence=False):
     command = ["java", "-cp", class_path, "com.example.olca.coding.cli.CodingRunCli", "--task", task,
                "--model", model, "--seed", str(seed), "--ollama-url", args.ollama_url,
                "--runtime", args.runtime, "--quiet",
@@ -268,8 +281,9 @@ def run_one(args, class_path, model, task, seed, runs_dir, fixed, self_check):
         command.append("--fresh-model")
     if args.temperature:
         command += ["--temperature", repr(args.temperature)]
-    # "evidence"는 근거 유무다. 근거를 넣는 흐름은 없앴지만, 저장된 기록과 같은 모양으로 읽히도록 항목은 남긴다.
-    record = {"model": model, "evidence": False, "taskId": task, "seed": seed, "runtime": args.runtime,
+    if evidence:
+        command += ["--memory", "--memory-sha256", fixed["memorySha256"]]
+    record = {"model": model, "evidence": evidence, "taskId": task, "seed": seed, "runtime": args.runtime,
               "temperature": args.temperature or 0, "commit": fixed["commit"], "modelDigest": fixed["models"][model],
               "selfCheck": self_check or False, "freshModel": bool(args.fresh_model)}
     started = time.time()
@@ -280,7 +294,14 @@ def run_one(args, class_path, model, task, seed, runs_dir, fixed, self_check):
         if done.returncode != 0 or not lines:
             raise RuntimeError(done.stderr.decode("utf-8", errors="replace").strip()[-500:] or "결과가 없습니다.")
         result = json.loads(lines[-1])
-    except (subprocess.TimeoutExpired, RuntimeError, ValueError, OSError) as error:
+        if evidence:
+            trace = json.loads((Path(result["runDirectory"]) / "memory.json").read_text(encoding="utf-8"))
+            if trace["sha256"] != fixed["memorySha256"]:
+                raise RuntimeError("실행 기록의 기억 해시가 다릅니다.")
+            record.update(memorySha256=trace["sha256"], memoryIds=[hit["id"] for hit in trace["hits"]],
+                          evidenceCount=len(trace["hits"]), memoryCharacters=trace["characters"],
+                          memoryLookupNanos=trace["lookupNanos"])
+    except (subprocess.TimeoutExpired, RuntimeError, ValueError, OSError, KeyError, TypeError) as error:
         record.update(status="RUN_ERROR", detail=str(error))
     else:
         attempts = result.get("attempts") or []
@@ -297,7 +318,7 @@ def run_one(args, class_path, model, task, seed, runs_dir, fixed, self_check):
             lastHoldoutFailed=attempts[-1].get("holdoutFailed", 0) if attempts else 0,
             judgeImages=sorted({attempt["imageId"] for attempt in attempts if attempt.get("imageId")}),
             sentSeeds=sent_seeds(result.get("runDirectory", "")),
-            responseSignals=response_signals(result.get("runDirectory", "")))
+            responseSignals=response_signals(result.get("runDirectory", ""), include_input="memorySha256" in fixed))
     record["seconds"] = round(time.time() - started, 1)
     return record
 
@@ -602,6 +623,9 @@ def markdown(summary, runs, conditions):
              "\"실행된 답안 중 통과\"는 형식 위반으로 즉시 중단된 실행만 분모에서 뺀 최종 통과율입니다. 형식 오류나 연산 차단만 반복해 테스트가 한 번도 돌지 않은 실행은 분모에 남습니다.",
              "테스트가 한 번이라도 돈 실행만 분모로 한 값은 \"답안이 어디까지 갔는지\" 표의 \"테스트가 돈 실행 중 통과\"입니다.",
              "\"재시도에서 같은 답\"은 실패 내용을 받고도 이전과 같은 본문을 다시 낸 실행 수입니다.", ""]
+    if any(run.get("memorySha256") for run in runs):
+        lines += ["이 실험의 ‘근거 있음’은 기억 검색을 켠 조건입니다. 실제로 검색 결과를 넣은 건수는 "
+                  "evidenceCount가 1 이상인 실행으로 구분합니다. 검색 결과가 없으면 요청은 기본 조건과 같습니다.", ""]
     if any(run["runtime"] != "docker" for run in runs):
         lines += ["**주의: 격리되지 않은 판정 환경(local)에서 돌린 실행이 들어 있습니다. 근거 자료로 쓰면 안 됩니다.**", ""]
     setup, completion = summary["setup"], summary["completion"]
@@ -808,7 +832,13 @@ def main():
         if not 0 <= args.temperature <= 2:
             sys.exit("--temperature는 0 이상 2 이하여야 합니다.")
         tasks = task_ids(args.tasks_dir, args.tasks)
-        evidence_options, self_check_options = [False], runnable_flows(args.self_check)
+        evidence_options = {"off": [False], "on": [True], "both": [False, True]}[args.memory]
+        self_check_options = runnable_flows(args.self_check)
+        memory = {}
+        if args.memory != "off":
+            memory["memorySha256"] = hashlib.sha256((ROOT / "memory/coding.tsv").read_bytes()).hexdigest()
+            if runs_file.exists() and not (out / "conditions.json").is_file():
+                sys.exit("기억 조건을 확인할 수 없는 기존 실행입니다. 별도 --out 폴더를 쓰세요.")
         if self_check_options is None:
             sys.exit("--flow에는 off, retry3(다시 받는 횟수 3), select3(후보 3개 중 공개 사례를 통과한 첫 답)을 쉼표로 구분해 적습니다.")
         check_bash()
@@ -818,7 +848,7 @@ def main():
             print("주의: 커밋되지 않은 변경이 있습니다. 기록되는 커밋과 실제 코드가 다를 수 있습니다.", file=sys.stderr)
         fixed = {"commit": commit, "uncommittedChanges": dirty, "models": digests, "ollamaVersion": ollama_version,
                  "seeds": seeds, "temperature": args.temperature or 0, "runtime": args.runtime, "tasks": tasks,
-                 "evidence": "off", "selfCheck": args.self_check,
+                 "evidence": args.memory, "selfCheck": args.self_check, **memory,
                  "freshModel": args.fresh_model, "ollamaUrl": args.ollama_url,
                  "policyVersion": args.policy_version,
                  "tasksDir": Path(args.tasks_dir).name, "taskDigests": task_digests(args.tasks_dir, tasks)}
@@ -829,6 +859,7 @@ def main():
         earlier_plan, history = [], []
         if conditions_file.is_file():
             before = json.loads(conditions_file.read_text(encoding="utf-8"))
+            check_memory_folder(before, fixed)
             earlier_plan = planned_from(before)[0] or []
             history = before.get("invocations") or [{name: before.get(name) for name in invocation}]
             # 응답을 바꿀 수 있는 조건: 다르면 멈춘다. 오래된 기록에 값이 없으면 확인할 수 없다고 알리고 이어 간다.
@@ -872,7 +903,7 @@ def main():
         print("실행할 조건 %d개 (이미 끝난 %d개는 건너뜀)" % (len(todo), len(work) - len(todo)), file=sys.stderr)
         with runs_file.open("a", encoding="utf-8") as handle:
             for number, (model, evidence, task, seed, self_check) in enumerate(todo, 1):
-                record = run_one(args, class_path, model, task, seed, out / "coding-runs", fixed, self_check)
+                record = run_one(args, class_path, model, task, seed, out / "coding-runs", fixed, self_check, evidence)
                 handle.write(json.dumps(record, ensure_ascii=False) + "\n")
                 handle.flush()
                 print("[%d/%d] %s · %s · 시드 %d → %s (%.0f초)" % (

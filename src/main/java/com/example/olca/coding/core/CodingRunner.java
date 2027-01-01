@@ -95,6 +95,11 @@ public final class CodingRunner {
 
     public CodingRunResult run(String taskId, AnswerProvider provider, RunProgressListener listener)
             throws IOException {
+        return run(taskId, provider, listener, null);
+    }
+
+    public CodingRunResult run(String taskId, AnswerProvider provider, RunProgressListener listener,
+                               CodingMemory memory) throws IOException {
         CodingTask task = CodingTask.load(tasksRoot, taskId);
         Instant startedAt = Instant.now();
         String runId = RUN_ID_TIME.format(startedAt) + "-" + taskId + "-" + randomSuffix();
@@ -102,14 +107,20 @@ public final class CodingRunner {
         Files.createDirectories(runDir);
         Path imagePin = runDir.resolve("image-id.txt");
         try {
-            return runAttempts(task, provider, listener, startedAt, runId, runDir, imagePin);
+            String prefix = "";
+            if (memory != null) {
+                CodingMemory.Selection selection = memory.select(task.language(), task.requirement());
+                prefix = selection.prefix();
+                write(runDir.resolve("memory.json"), OBJECT_MAPPER.writeValueAsString(selection.trace()) + "\n");
+            }
+            return runAttempts(task, provider, listener, startedAt, runId, runDir, imagePin, prefix);
         } finally {
             judgeRunner.releaseRunImage(imagePin);
         }
     }
 
     private CodingRunResult runAttempts(CodingTask task, AnswerProvider provider, RunProgressListener listener,
-                                        Instant startedAt, String runId, Path runDir, Path imagePin) throws IOException {
+                                        Instant startedAt, String runId, Path runDir, Path imagePin, String prefix) throws IOException {
         String taskId = task.id();
         RunProgressListener progress = (id, tid, phase, attempt, message) -> {
             try {
@@ -137,8 +148,8 @@ public final class CodingRunner {
             String source = provider.source(number);
             injected |= !AnswerProvider.SOURCE_OLCA.equals(source);
 
-            String userPrompt = feedback == null ? PromptFactory.firstPrompt(task)
-                    : PromptFactory.retryPrompt(task, previousAnswer, feedback);
+            String userPrompt = prefix + (feedback == null ? PromptFactory.firstPrompt(task)
+                    : PromptFactory.retryPrompt(task, previousAnswer, feedback));
             String systemPrompt = PromptFactory.systemPrompt(task);
             write(attemptDir.resolve("prompt.txt"), "[system]\n" + systemPrompt + "\n[user]\n" + userPrompt);
 

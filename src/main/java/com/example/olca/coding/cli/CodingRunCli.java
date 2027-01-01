@@ -1,5 +1,6 @@
 package com.example.olca.coding.cli;
 
+import com.example.olca.coding.core.CodingMemory;
 import com.example.olca.coding.core.CodingRunResult;
 import com.example.olca.coding.core.CodingRunner;
 import com.example.olca.coding.core.JudgeRunner;
@@ -41,6 +42,8 @@ public final class CodingRunCli {
               --root <폴더>           저장소 루트 (기본: 현재 폴더)
               --tasks-dir, --runs-dir <폴더>
                                       기본: <루트>/coding-tasks-v2, coding-runs
+              --memory                memory/coding.tsv에서 제약과 주의 사항 검색 (기본 꺼짐)
+              --memory-sha256 <해시>  사용할 기억 파일 검증 (--memory와 함께)
               --quiet                 진행 상황을 내지 않음
             """;
 
@@ -60,9 +63,9 @@ public final class CodingRunCli {
             for (int index = 0; index < args.length; index++) {
                 String name = args[index];
                 switch (name) {
-                    case "--quiet", "--fresh-model" -> options.put(name, "true");
+                    case "--quiet", "--fresh-model", "--memory" -> options.put(name, "true");
                     case "--task", "--model", "--seed", "--temperature", "--retries", "--candidates", "--ollama-url",
-                         "--runtime", "--policy-version", "--root", "--tasks-dir", "--runs-dir" -> {
+                         "--runtime", "--policy-version", "--root", "--tasks-dir", "--runs-dir", "--memory-sha256" -> {
                         if (++index >= args.length) {
                             throw new IllegalArgumentException(name + " 뒤에 값이 필요합니다.");
                         }
@@ -136,7 +139,12 @@ public final class CodingRunCli {
             RunProgressListener listener = options.containsKey("--quiet") ? RunProgressListener.NONE
                     : (runId, taskId, phase, attempt, message) ->
                     err.println("[" + phase + (attempt > 0 ? " " + attempt + "차" : "") + "] " + message);
-            CodingRunResult result = runner.run(options.get("--task"), ollama, listener);
+            if (!options.containsKey("--memory") && options.containsKey("--memory-sha256")) {
+                throw new IllegalArgumentException("--memory-sha256에는 --memory가 필요합니다.");
+            }
+            CodingMemory memory = options.containsKey("--memory")
+                    ? new CodingMemory(root, options.get("--memory-sha256")) : null;
+            CodingRunResult result = runner.run(options.get("--task"), ollama, listener, memory);
             ObjectMapper mapper = new ObjectMapper();
             // 설정이 아니라 실제로 나간 요청의 옵션을 남긴다.
             Files.writeString(Path.of(result.runDirectory(), "model-requests.json"),

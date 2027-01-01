@@ -148,6 +148,7 @@ python3 -m unittest discover -s ml/tests -p "test_*.py"
 | 표의 숫자를 원본 기록까지 따라가는 방법 | [docs/code-walkthrough.md](docs/code-walkthrough.md) |
 | 시간이 드는 곳과 줄인 것 | [docs/run-time.md](docs/run-time.md) |
 | 시범 화면 | [docs/demo.md](docs/demo.md) |
+| 코드 생성용 RAG 기억, 실험 설계와 트러블슈팅 (모델 측정 전) | [docs/coding-memory.md](docs/coding-memory.md) |
 | 저장소에서 걷어낸 코드와 그 커밋 | [docs/removed.md](docs/removed.md) |
 
 ## 작업 방식
