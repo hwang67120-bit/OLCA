@@ -15,15 +15,15 @@ final class MemoryRelevance {
         Signal(int priority) { this.priority = priority; }
     }
 
-    private static final Pattern FREQUENCY = Pattern.compile(
+    static final Pattern FREQUENCY = Pattern.compile(
             "빈도(?!와 관계없이)|최빈값|과반|값별.{0,10}(?:개수|횟수)|(?:출현|등장|나온|나오는)\\s*횟수(?!만큼)|(?:가장|절반보다)\\s*많이"
             + "|한 번만\\s*(?:나오|나온|등장|출현)|(?:몇|두|세|[0-9]+) 번(?: 이상)? (?:나오|나온|등장|출현)");
-    private static final Pattern DISTINCT_VALUES = Pattern.compile(
+    static final Pattern DISTINCT_VALUES = Pattern.compile(
             "서로 다른 값|고유한 값|유일한 값|(?:처음 등장|첫 등장).{0,12}(?:남|유지)|중복.{0,6}(?:제거|없애)|하나로 센다|한 번만 센다");
-    private static final Pattern COMPARISON = Pattern.compile(
+    static final Pattern COMPARISON = Pattern.compile(
             "보다\\s*(?:모두\\s*)?(?:큰|작은|높은|낮은|많이|적게|크|작)|크지 않|작지 않|같거나"
             + "|과반|절반을 넘|정렬.{0,32}(?:넣|삽입)|(?:이상|이하|초과|미만)(?:인|의|만|을|를|\\s+(?:값|원소|항목|정수))");
-    private static final Pattern INPUT_GUARANTEE = Pattern.compile(
+    static final Pattern INPUT_GUARANTEE = Pattern.compile(
             "(?:주어진다|보장된다|들어 있다|입력된다|항상 .{0,12}이다)\\s*$");
     private static final Pattern INDEX_PAIR = Pattern.compile(
             "(?:서로 다른|다른|같은|두)\\s*(?:위치|인덱스)|(?:위치|인덱스).{0,12}(?:다르|다른|서로 달)");
@@ -39,7 +39,7 @@ final class MemoryRelevance {
             "길이로 나|길이를 (?:제수|나누)|회전|칸 돌|(?:첫|마지막) (?:값|원소)(?:을|를|에)?\\s*(?:읽|꺼내|사용|접근)");
 
     // 예시 문장 안의 비교는 반환 조건이나 입력 제약을 정의하지 않는다.
-    private static final Pattern EXAMPLE = Pattern.compile("예를 들어[^.!?\\n]*");
+    static final Pattern EXAMPLE = Pattern.compile("예를 들어[^.!?\\n]*");
     private final String text;
     private final boolean needsComparison;
 

@@ -1,0 +1,11 @@
+# id	language	state	topic	cues	source	note
+java-order	java	active	order	순서|인덱스|위치|리스트|list	6ca8988:scripts/knowledge/seed-java-collections.sh#List	같은 값이 여러 위치에 있을 수 있으므로 List의 순서와 중복 보존 성질을 확인하세요.
+java-distinct	java	active	distinct	중복|유일|서로 다른 값|처음 등장|처음 등장한|첫 등장|고유한 값|유일한 값|한 번만 센다|중복을 제거|집합|set	6ca8988:scripts/knowledge/seed-java-collections.sh#Set	Set은 중복을 허용하지 않으며 HashSet 순회 순서가 입력 순서와 다를 수 있음에 유의하세요.
+java-count	java	active	count	빈도|많이|한 번만|여러 번|개수|횟수|빈도수|최빈값|과반|값별|map|출현|등장 횟수|나온 횟수	6ca8988:scripts/knowledge/seed-java-collections.sh#Map	Map에서 같은 키에 다시 저장하면 이전 값이 대체됨에 유의하고 키가 없는 경우와 값이 0인 경우를 구분하세요.
+java-rotate	java	active	rotation	돌린|돌리는|돌려|회전|회전한|회전시킨|rotate	scripts/coding/AnswerPolicy.java	Collections.rotate를 사용하지 마세요. 원본을 바꾸는 라이브러리 호출을 피하세요.
+python-pairs	python	active	pairs	이웃한|이웃|인접한|연달아|연속|이어진|두 개씩|pairwise	scripts/coding/answer-policy.py	외부 모듈을 가져오지 마세요. 이웃한 위치를 읽을 때 양 끝의 범위를 확인하세요.
+python-count	python	active	count	빈도|많이|한 번만|여러 번|개수|횟수|빈도수|최빈값|과반|값별|출현|등장 횟수|나온 횟수	scripts/coding/answer-policy.py	외부 모듈의 Counter를 가져오지 마세요. 내장 dict와 get은 사용할 수 있습니다.
+python-order	python	active	order	순서|위치|중복|집합|set	scripts/coding/answer-policy.py	순서나 중복이 중요하면 집합 변환으로 잃는 정보를 먼저 확인하세요.
+empty-range	any	active	empty	빈 목록|빈 배열|빈 문자열|빈 입력|길이가 0|길이로 나눈|길이로 나눈다	scripts/coding/task-specs-v2.json	길이가 0이면 첫 원소와 마지막 원소에 접근하지 말고 길이를 나눗셈의 제수로 쓰지 마세요.
+bounds	any	active	bounds	정렬된|이웃한|구간|연달아|이상|이하|초과|미만|이상인|이하인|초과인|미만인|보다|크지|작지|같거나|과반|절반을 넘는	scripts/coding/task-specs-v2.json	비교 경계의 같은 값과 구간 끝을 포함하는지 요구사항에서 확인하세요.
+positions	any	active	positions	다른 위치|두 위치|위치의|인덱스|같은 위치|두 인덱스|다른 인덱스	scripts/coding/task-specs-v2.json	값이 같아도 위치가 같다는 뜻은 아닙니다. 값과 인덱스 중 무엇을 반환하는지 확인하세요.

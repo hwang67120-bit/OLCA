@@ -1,0 +1,26 @@
+problem,secondInput,returns,expectedSignals
+chunk-sums,k,list,
+collapse-runs,,list,ADJACENT STABLE_FILTER KEEP_REPEATS
+count-distinct,,int,DISTINCT
+count-greater,limit,int,BOUNDARY KEEP_REPEATS
+dedupe-first-occurrence,,list,DISTINCT STABLE_FILTER
+evens-first,,list,GROUP_ORDER
+has-pair-sum,target,bool,POSITION_PAIR KEEP_REPEATS
+insert-position,target,int,BOUNDARY INDEX_RESULT
+is-palindrome,,bool,
+is-sorted,,bool,ADJACENT BOUNDARY
+local-peaks,,list,ADJACENT BOUNDARY STABLE_FILTER
+longest-run,,int,ADJACENT
+majority-value,,int,FREQUENCY BOUNDARY
+max-adjacent-diff,,int,ADJACENT
+most-frequent,,int,FREQUENCY NONEMPTY
+prefix-max,,list,
+remove-value,target,list,STABLE_FILTER
+rotate-left,k,list,ROTATION LENGTH_DIVISOR
+running-sum,,list,
+second-largest,,int,DISTINCT
+smallest-missing-positive,,int,
+sum-evens,,int,
+swap-pairs,,list,ADJACENT
+two-sum-indices,target,list,POSITION_PAIR INDEX_RESULT
+unique-only,,list,FREQUENCY STABLE_FILTER

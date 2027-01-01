@@ -1,0 +1,51 @@
+﻿과제,실행 ID,고정 선언에서 추출,공개 요구사항에서 추출,첫 요청 추가 글자 수,첫 검색 경과 ms,첫 요청 구성 경과 ms,요청 대조
+java-chunk-sums,20270101T123950Z-java-chunk-sums-70f015,"입력 List<Integer> input, int k · 반환형 List<Integer>",입력 변경 금지,146,39.1137,4.5951,True
+java-collapse-runs,20270101T124008Z-java-collapse-runs-75b00c,입력 List<Integer> input · 반환형 List<Integer>,입력 변경 금지,139,48.125,3.0778,True
+java-count-distinct,20270101T124025Z-java-count-distinct-d5d9fc,입력 List<Integer> input · 반환형 int,입력 변경 금지,135,45.6463,3.0689,True
+java-count-greater,20270101T124041Z-java-count-greater-c65e87,"입력 List<Integer> input, int limit · 반환형 int",입력 변경 금지,129,47.1211,3.2941,True
+java-dedupe-first-occurrence,20270101T124107Z-java-dedupe-first-occurrence-bf89a4,입력 List<Integer> input · 반환형 List<Integer>,입력 변경 금지,197,44.7866,4.7604,True
+java-evens-first,20270101T124123Z-java-evens-first-f67260,입력 List<Integer> input · 반환형 List<Integer>,입력 변경 금지,139,46.4076,3.0502,True
+java-has-pair-sum,20270101T124140Z-java-has-pair-sum-1aec9e,"입력 List<Integer> input, int target · 반환형 boolean",입력 변경 금지,197,45.9389,4.2936,True
+java-insert-position,20270101T124156Z-java-insert-position-7dae58,"입력 List<Integer> input, int target · 반환형 int",입력 변경 금지,182,35.4343,4.1142,True
+java-is-palindrome,20270101T124213Z-java-is-palindrome-13c231,입력 List<Integer> input · 반환형 boolean,입력 변경 금지,133,44.9268,2.968,True
+java-is-sorted,20270101T124229Z-java-is-sorted-12e02f,입력 List<Integer> input · 반환형 boolean,입력 변경 금지,174,33.4075,2.9537,True
+java-local-peaks,20270101T124306Z-java-local-peaks-b5d938,입력 List<Integer> input · 반환형 List<Integer>,입력 변경 금지,180,46.3051,4.1789,True
+java-longest-run,20270101T124324Z-java-longest-run-d5958a,입력 List<Integer> input · 반환형 int,입력 변경 금지,55,45.1614,4.3925,True
+java-majority-value,20270101T124341Z-java-majority-value-c97e7c,입력 List<Integer> input · 반환형 int,입력 변경 금지,183,44.2817,4.9357,True
+java-max-adjacent-diff,20270101T124358Z-java-max-adjacent-diff-8bfb47,입력 List<Integer> input · 반환형 int,입력 변경 금지,55,44.2438,4.4053,True
+java-most-frequent,20270101T124415Z-java-most-frequent-ffc44e,입력 List<Integer> input · 반환형 int,입력 변경 금지 · 빈 입력 없음,152,46.5273,4.7102,True
+java-prefix-max,20270101T124455Z-java-prefix-max-30ac12,입력 List<Integer> input · 반환형 List<Integer>,입력 변경 금지,65,43.2527,4.3023,True
+java-remove-value,20270101T124513Z-java-remove-value-5c9e15,"입력 List<Integer> input, int target · 반환형 List<Integer>",입력 변경 금지,151,45.2986,3.2626,True
+java-rotate-left,20270101T124529Z-java-rotate-left-6fdce0,"입력 List<Integer> input, int k · 반환형 List<Integer>",입력 변경 금지,203,56.9027,4.3665,True
+java-running-sum,20270101T124546Z-java-running-sum-56132a,입력 List<Integer> input · 반환형 List<Integer>,입력 변경 금지,65,32.2898,3.5572,True
+java-second-largest,20270101T124602Z-java-second-largest-feba47,입력 List<Integer> input · 반환형 int,입력 변경 금지,135,47.0893,3.848,True
+java-smallest-missing-positive,20270101T124627Z-java-smallest-missing-positive-fe45d5,입력 List<Integer> input · 반환형 int,입력 변경 금지,55,31.8761,4.1835,True
+java-sum-evens,20270101T124644Z-java-sum-evens-857f48,입력 List<Integer> input · 반환형 int,입력 변경 금지,55,22.1578,4.2792,True
+java-swap-pairs,20270101T124701Z-java-swap-pairs-6f2788,입력 List<Integer> input · 반환형 List<Integer>,입력 변경 금지,65,45.2105,4.2448,True
+java-two-sum-indices,20270101T124737Z-java-two-sum-indices-6305ab,"입력 List<Integer> input, int target · 반환형 List<Integer>",입력 변경 금지,203,47.8361,4.6942,True
+java-unique-only,20270101T124755Z-java-unique-only-bb70df,입력 List<Integer> input · 반환형 List<Integer>,입력 변경 금지,204,44.8907,4.0708,True
+python-chunk-sums,20270101T124812Z-python-chunk-sums-3c5838,"입력 values: list[int], k: int · 반환형 list[int]",입력 변경 금지,129,49.662,3.18,True
+python-collapse-runs,20270101T124821Z-python-collapse-runs-4a438a,입력 values: list[int] · 반환형 list[int],입력 변경 금지,169,31.9981,2.9407,True
+python-count-distinct,20270101T124837Z-python-count-distinct-0f1f9e,입력 values: list[int] · 반환형 int,입력 변경 금지,53,44.9308,3.0002,True
+python-count-greater,20270101T124846Z-python-count-greater-10b40a,"입력 values: list[int], limit: int · 반환형 int",입력 변경 금지,128,51.2252,4.2165,True
+python-dedupe-first-occurrence,20270101T124858Z-python-dedupe-first-occurrence-28fac8,입력 values: list[int] · 반환형 list[int],입력 변경 금지,121,47.3352,2.9241,True
+python-evens-first,20270101T124908Z-python-evens-first-ee2b91,입력 values: list[int] · 반환형 list[int],입력 변경 금지,121,46.0203,3.2256,True
+python-has-pair-sum,20270101T124931Z-python-has-pair-sum-cf3a0a,"입력 values: list[int], target: int · 반환형 bool",입력 변경 금지,181,33.9114,4.219,True
+python-insert-position,20270101T124953Z-python-insert-position-09a3d0,"입력 values: list[int], target: int · 반환형 int",입력 변경 금지,169,48.332,3.1058,True
+python-is-palindrome,20270101T125002Z-python-is-palindrome-3f3a43,입력 values: list[int] · 반환형 bool,입력 변경 금지,116,40.3105,4.4989,True
+python-is-sorted,20270101T125011Z-python-is-sorted-66a0ec,입력 values: list[int] · 반환형 bool,입력 변경 금지,165,45.7605,3.0657,True
+python-local-peaks,20270101T125020Z-python-local-peaks-7ea0b6,입력 values: list[int] · 반환형 list[int],입력 변경 금지,170,45.8477,4.3918,True
+python-longest-run,20270101T125030Z-python-longest-run-d608b0,입력 values: list[int] · 반환형 int,입력 변경 금지,123,48.1467,4.3644,True
+python-majority-value,20270101T125039Z-python-majority-value-805a7a,입력 values: list[int] · 반환형 int,입력 변경 금지,170,49.0428,4.3747,True
+python-max-adjacent-diff,20270101T125049Z-python-max-adjacent-diff-99d433,입력 values: list[int] · 반환형 int,입력 변경 금지,123,48.1798,4.3482,True
+python-most-frequent,20270101T125058Z-python-most-frequent-e50573,입력 values: list[int] · 반환형 int,입력 변경 금지 · 빈 입력 없음,139,32.7974,2.9747,True
+python-prefix-max,20270101T125121Z-python-prefix-max-7d87b5,입력 values: list[int] · 반환형 list[int],입력 변경 금지,59,46.952,6.1052,True
+python-remove-value,20270101T125131Z-python-remove-value-a9c134,"입력 values: list[int], target: int · 반환형 list[int]",입력 변경 금지,134,48.1358,5.0955,True
+python-rotate-left,20270101T125140Z-python-rotate-left-f0b2e0,"입력 values: list[int], k: int · 반환형 list[int]",입력 변경 금지,183,46.1281,2.9677,True
+python-running-sum,20270101T125155Z-python-running-sum-517644,입력 values: list[int] · 반환형 list[int],입력 변경 금지,59,44.7451,4.4595,True
+python-second-largest,20270101T125219Z-python-second-largest-773503,입력 values: list[int] · 반환형 int,입력 변경 금지,53,50.2521,3.6243,True
+python-smallest-missing-positive,20270101T125235Z-python-smallest-missing-positive-a1b69a,입력 values: list[int] · 반환형 int,입력 변경 금지,53,54.338,4.6367,True
+python-sum-evens,20270101T125246Z-python-sum-evens-7e5400,입력 values: list[int] · 반환형 int,입력 변경 금지,53,24.0211,3.7326,True
+python-swap-pairs,20270101T125255Z-python-swap-pairs-11ad4d,입력 values: list[int] · 반환형 list[int],입력 변경 금지,129,51.4081,4.6446,True
+python-two-sum-indices,20270101T125312Z-python-two-sum-indices-a64f1b,"입력 values: list[int], target: int · 반환형 list[int]",입력 변경 금지,186,43.3162,4.6155,True
+python-unique-only,20270101T125331Z-python-unique-only-cbd357,입력 values: list[int] · 반환형 list[int],입력 변경 금지,175,49.2948,3.9632,True

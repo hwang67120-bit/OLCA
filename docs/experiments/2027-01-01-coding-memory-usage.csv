@@ -1,0 +1,326 @@
+﻿과제,조건,실행 ID,후보 순번,시드,기억 ID,기억 문구 대조,판정,정책 로그,차단된 연산,사례 도달,입력 변경,공개 실패 수,비공개 실패 수,관측 범위,최종 상태
+java-chunk-sums,이전 끔,20270101T094005Z-java-chunk-sums-b599fe,1,201,,True,TESTS_FAILED,True,,True,False,1,1,기억 없음,PASS_SELECTED
+java-chunk-sums,이전 끔,20270101T094005Z-java-chunk-sums-b599fe,2,202,,True,COMPILE_ERROR,False,,False,미확인,,,기억 없음,PASS_SELECTED
+java-chunk-sums,이전 끔,20270101T094005Z-java-chunk-sums-b599fe,3,203,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_SELECTED
+java-chunk-sums,기존 RAG,20270101T094041Z-java-chunk-sums-58b5e9,1,201,empty-range,True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+java-chunk-sums,이번 끔,20270101T105518Z-java-chunk-sums-511298,1,201,,True,TESTS_FAILED,True,,True,False,1,1,기억 없음,PASS_SELECTED
+java-chunk-sums,이번 끔,20270101T105518Z-java-chunk-sums-511298,2,202,,True,COMPILE_ERROR,False,,False,미확인,,,기억 없음,PASS_SELECTED
+java-chunk-sums,이번 끔,20270101T105518Z-java-chunk-sums-511298,3,203,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_SELECTED
+java-chunk-sums,2단계,20270101T105558Z-java-chunk-sums-e638d8,1,201,java-order,True,COMPILE_ERROR,False,,False,미확인,,,미확인,FAIL_AFTER_RETRY
+java-chunk-sums,2단계,20270101T105558Z-java-chunk-sums-e638d8,2,202,java-order,True,COMPILE_ERROR,False,,False,미확인,,,미확인,FAIL_AFTER_RETRY
+java-chunk-sums,2단계,20270101T105558Z-java-chunk-sums-e638d8,3,203,java-order,True,FORMAT_ERROR,False,,False,미확인,,,미확인,FAIL_AFTER_RETRY
+java-collapse-runs,이전 끔,20270101T094058Z-java-collapse-runs-1dff1a,1,201,,True,TESTS_FAILED,True,,True,False,3,3,기억 없음,FAIL_AFTER_RETRY
+java-collapse-runs,이전 끔,20270101T094058Z-java-collapse-runs-1dff1a,2,202,,True,TESTS_FAILED,True,,True,False,3,3,기억 없음,FAIL_AFTER_RETRY
+java-collapse-runs,이전 끔,20270101T094058Z-java-collapse-runs-1dff1a,3,203,,True,TESTS_FAILED,True,,True,False,3,3,기억 없음,FAIL_AFTER_RETRY
+java-collapse-runs,기존 RAG,20270101T094137Z-java-collapse-runs-ddd5ee,1,201,"java-order,bounds",True,TESTS_FAILED,True,,True,False,3,3,사례 검사 도달,FAIL_AFTER_RETRY
+java-collapse-runs,기존 RAG,20270101T094137Z-java-collapse-runs-ddd5ee,2,202,"java-order,bounds",True,TESTS_FAILED,True,,True,False,3,3,사례 검사 도달,FAIL_AFTER_RETRY
+java-collapse-runs,기존 RAG,20270101T094137Z-java-collapse-runs-ddd5ee,3,203,"java-order,bounds",True,FORMAT_ERROR,False,,False,미확인,,,미확인,FAIL_AFTER_RETRY
+java-collapse-runs,이번 끔,20270101T105628Z-java-collapse-runs-f54ff7,1,201,,True,TESTS_FAILED,True,,True,False,3,3,기억 없음,FAIL_AFTER_RETRY
+java-collapse-runs,이번 끔,20270101T105628Z-java-collapse-runs-f54ff7,2,202,,True,TESTS_FAILED,True,,True,False,3,3,기억 없음,FAIL_AFTER_RETRY
+java-collapse-runs,이번 끔,20270101T105628Z-java-collapse-runs-f54ff7,3,203,,True,TESTS_FAILED,True,,True,False,3,3,기억 없음,FAIL_AFTER_RETRY
+java-collapse-runs,2단계,20270101T105706Z-java-collapse-runs-60bd12,1,201,java-order,True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+java-count-distinct,이전 끔,20270101T094210Z-java-count-distinct-d19507,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-count-distinct,기존 RAG,20270101T094227Z-java-count-distinct-eb09a1,1,201,"java-count,empty-range",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+java-count-distinct,이번 끔,20270101T105723Z-java-count-distinct-3afb3d,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-count-distinct,2단계,20270101T105742Z-java-count-distinct-ac3248,1,201,java-distinct,True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+java-count-greater,이전 끔,20270101T094246Z-java-count-greater-6ab58e,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-count-greater,기존 RAG,20270101T094302Z-java-count-greater-2c5d8c,1,201,"java-count,empty-range",True,TESTS_FAILED,True,,True,False,1,2,사례 검사 도달,PASS_SELECTED
+java-count-greater,기존 RAG,20270101T094302Z-java-count-greater-2c5d8c,2,202,"java-count,empty-range",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_SELECTED
+java-count-greater,이번 끔,20270101T105758Z-java-count-greater-979413,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-count-greater,2단계,20270101T105814Z-java-count-greater-b2378e,1,201,bounds,True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+java-dedupe-first-occurrence,이전 끔,20270101T094328Z-java-dedupe-first-occurrence-67bd7a,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-dedupe-first-occurrence,기존 RAG,20270101T094348Z-java-dedupe-first-occurrence-fea0d4,1,201,"java-count,java-order",True,COMPILE_ERROR,False,,False,미확인,,,미확인,PASS_SELECTED
+java-dedupe-first-occurrence,기존 RAG,20270101T094348Z-java-dedupe-first-occurrence-fea0d4,2,202,"java-count,java-order",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_SELECTED
+java-dedupe-first-occurrence,이번 끔,20270101T105831Z-java-dedupe-first-occurrence-cf0982,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-dedupe-first-occurrence,2단계,20270101T105847Z-java-dedupe-first-occurrence-7a5afe,1,201,"java-distinct,java-order",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+java-evens-first,이전 끔,20270101T094412Z-java-evens-first-4bb04e,1,201,,True,TESTS_FAILED,True,,True,False,1,1,기억 없음,PASS_SELECTED
+java-evens-first,이전 끔,20270101T094412Z-java-evens-first-4bb04e,2,202,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_SELECTED
+java-evens-first,기존 RAG,20270101T094439Z-java-evens-first-9b412c,1,201,java-order,True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+java-evens-first,이번 끔,20270101T105903Z-java-evens-first-84689c,1,201,,True,TESTS_FAILED,True,,True,False,1,1,기억 없음,PASS_SELECTED
+java-evens-first,이번 끔,20270101T105903Z-java-evens-first-84689c,2,202,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_SELECTED
+java-evens-first,2단계,20270101T105930Z-java-evens-first-74ccfd,1,201,java-order,True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+java-has-pair-sum,이전 끔,20270101T094459Z-java-has-pair-sum-aaf1a8,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-has-pair-sum,기존 RAG,20270101T094515Z-java-has-pair-sum-55ac2f,1,201,"java-order,positions",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+java-has-pair-sum,이번 끔,20270101T105947Z-java-has-pair-sum-7f7851,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-has-pair-sum,2단계,20270101T110003Z-java-has-pair-sum-398bac,1,201,"positions,java-order",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+java-insert-position,이전 끔,20270101T094532Z-java-insert-position-8256db,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-insert-position,기존 RAG,20270101T094549Z-java-insert-position-b7f542,1,201,"java-count,java-order",True,TESTS_FAILED,True,,True,False,4,3,사례 검사 도달,PASS_SELECTED
+java-insert-position,기존 RAG,20270101T094549Z-java-insert-position-b7f542,2,202,"java-count,java-order",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_SELECTED
+java-insert-position,이번 끔,20270101T110021Z-java-insert-position-3a7add,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-insert-position,2단계,20270101T110038Z-java-insert-position-bd1c36,1,201,"bounds,java-order",True,TESTS_FAILED,True,,True,False,5,2,사례 검사 도달,FAIL_AFTER_RETRY
+java-insert-position,2단계,20270101T110038Z-java-insert-position-bd1c36,2,202,"bounds,java-order",True,TESTS_FAILED,True,,True,False,1,0,사례 검사 도달,FAIL_AFTER_RETRY
+java-insert-position,2단계,20270101T110038Z-java-insert-position-bd1c36,3,203,"bounds,java-order",True,FORMAT_ERROR,False,,False,미확인,,,미확인,FAIL_AFTER_RETRY
+java-is-palindrome,이전 끔,20270101T094618Z-java-is-palindrome-9dcee8,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-is-palindrome,기존 RAG,20270101T094634Z-java-is-palindrome-253700,1,201,"java-order,empty-range",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+java-is-palindrome,이번 끔,20270101T110109Z-java-is-palindrome-14d1da,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-is-palindrome,2단계,20270101T110126Z-java-is-palindrome-07a39e,1,201,java-order,True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+java-is-sorted,이전 끔,20270101T094651Z-java-is-sorted-bcd20c,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-is-sorted,기존 RAG,20270101T094708Z-java-is-sorted-84bdaf,1,201,"java-order,empty-range",True,TESTS_FAILED,True,,True,False,1,2,사례 검사 도달,PASS_SELECTED
+java-is-sorted,기존 RAG,20270101T094708Z-java-is-sorted-84bdaf,2,202,"java-order,empty-range",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_SELECTED
+java-is-sorted,이번 끔,20270101T110142Z-java-is-sorted-6f1186,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-is-sorted,2단계,20270101T110158Z-java-is-sorted-b97ad9,1,201,"bounds,java-order",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+java-local-peaks,이전 끔,20270101T094734Z-java-local-peaks-53320a,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-local-peaks,기존 RAG,20270101T094751Z-java-local-peaks-70965a,1,201,empty-range,True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+java-local-peaks,이번 끔,20270101T110215Z-java-local-peaks-96ceee,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-local-peaks,2단계,20270101T110232Z-java-local-peaks-667577,1,201,"bounds,java-order",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+java-longest-run,이전 끔,20270101T094807Z-java-longest-run-9a2eac,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-longest-run,기존 RAG,20270101T094824Z-java-longest-run-2e228c,1,201,empty-range,True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+java-longest-run,이번 끔,20270101T110248Z-java-longest-run-eac821,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-longest-run,2단계,20270101T110305Z-java-longest-run-603581,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-majority-value,이전 끔,20270101T094841Z-java-majority-value-53987c,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-majority-value,기존 RAG,20270101T094858Z-java-majority-value-b7ce05,1,201,"java-count,empty-range",True,TESTS_FAILED,True,,True,False,0,1,사례 검사 도달,FAIL_AFTER_RETRY
+java-majority-value,이번 끔,20270101T110321Z-java-majority-value-752ed9,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-majority-value,2단계,20270101T110338Z-java-majority-value-b89f15,1,201,"java-count,bounds",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+java-max-adjacent-diff,이전 끔,20270101T094915Z-java-max-adjacent-diff-4d588a,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-max-adjacent-diff,기존 RAG,20270101T094933Z-java-max-adjacent-diff-ffff3a,1,201,"empty-range,bounds",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+java-max-adjacent-diff,이번 끔,20270101T110355Z-java-max-adjacent-diff-f8686f,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-max-adjacent-diff,2단계,20270101T110411Z-java-max-adjacent-diff-da0ba3,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-most-frequent,이전 끔,20270101T094949Z-java-most-frequent-697781,1,201,,True,TESTS_FAILED,True,,True,False,3,1,기억 없음,PASS_SELECTED
+java-most-frequent,이전 끔,20270101T094949Z-java-most-frequent-697781,2,202,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_SELECTED
+java-most-frequent,기존 RAG,20270101T095017Z-java-most-frequent-74a87b,1,201,java-count,True,TESTS_FAILED,True,,True,False,2,2,사례 검사 도달,FAIL_AFTER_RETRY
+java-most-frequent,기존 RAG,20270101T095017Z-java-most-frequent-74a87b,2,202,java-count,True,TESTS_FAILED,True,,True,False,3,2,사례 검사 도달,FAIL_AFTER_RETRY
+java-most-frequent,기존 RAG,20270101T095017Z-java-most-frequent-74a87b,3,203,java-count,True,FORMAT_ERROR,False,,False,미확인,,,미확인,FAIL_AFTER_RETRY
+java-most-frequent,이번 끔,20270101T110428Z-java-most-frequent-229a4e,1,201,,True,TESTS_FAILED,True,,True,False,3,1,기억 없음,PASS_SELECTED
+java-most-frequent,이번 끔,20270101T110428Z-java-most-frequent-229a4e,2,202,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_SELECTED
+java-most-frequent,2단계,20270101T110455Z-java-most-frequent-2f7ff1,1,201,java-count,True,TESTS_FAILED,True,,True,False,2,2,사례 검사 도달,FAIL_AFTER_RETRY
+java-most-frequent,2단계,20270101T110455Z-java-most-frequent-2f7ff1,2,202,java-count,True,TESTS_FAILED,True,,True,False,3,2,사례 검사 도달,FAIL_AFTER_RETRY
+java-most-frequent,2단계,20270101T110455Z-java-most-frequent-2f7ff1,3,203,java-count,True,FORMAT_ERROR,False,,False,미확인,,,미확인,FAIL_AFTER_RETRY
+java-prefix-max,이전 끔,20270101T095051Z-java-prefix-max-67d03b,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-prefix-max,기존 RAG,20270101T095108Z-java-prefix-max-449d4e,1,201,empty-range,True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+java-prefix-max,이번 끔,20270101T110527Z-java-prefix-max-cdafeb,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-prefix-max,2단계,20270101T110544Z-java-prefix-max-b6832b,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-remove-value,이전 끔,20270101T095125Z-java-remove-value-918da1,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-remove-value,기존 RAG,20270101T095141Z-java-remove-value-647df7,1,201,"java-order,empty-range",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+java-remove-value,이번 끔,20270101T110600Z-java-remove-value-bcae4a,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-remove-value,2단계,20270101T110617Z-java-remove-value-5348e1,1,201,java-order,True,RULE_VIOLATION,True,java/util/List.removeIf,False,미확인,,,다른 연산 차단,RULE_VIOLATION
+java-rotate-left,이전 끔,20270101T095158Z-java-rotate-left-f2484f,1,201,,True,RULE_VIOLATION,True,java/util/Collections.rotate,False,미확인,,,기억 없음,RULE_VIOLATION
+java-rotate-left,기존 RAG,20270101T095214Z-java-rotate-left-be52a6,1,201,"java-order,java-rotate",True,RULE_VIOLATION,True,java/util/Collections.rotate,False,미확인,,,회전 호출 위반,RULE_VIOLATION
+java-rotate-left,이번 끔,20270101T110633Z-java-rotate-left-4095f7,1,201,,True,RULE_VIOLATION,True,java/util/Collections.rotate,False,미확인,,,기억 없음,RULE_VIOLATION
+java-rotate-left,2단계,20270101T110648Z-java-rotate-left-fa2086,1,201,"java-rotate,empty-range",True,RULE_VIOLATION,True,java/util/Collections.rotate,False,미확인,,,회전 호출 위반,RULE_VIOLATION
+java-running-sum,이전 끔,20270101T095232Z-java-running-sum-f96225,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-running-sum,기존 RAG,20270101T095248Z-java-running-sum-a96925,1,201,empty-range,True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+java-running-sum,이번 끔,20270101T110704Z-java-running-sum-a1fc58,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-running-sum,2단계,20270101T110721Z-java-running-sum-d62686,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-second-largest,이전 끔,20270101T095305Z-java-second-largest-8497bf,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-second-largest,기존 RAG,20270101T095321Z-java-second-largest-f05808,1,201,"java-count,java-distinct",True,TESTS_FAILED,True,,True,False,6,4,사례 검사 도달,PASS_SELECTED
+java-second-largest,기존 RAG,20270101T095321Z-java-second-largest-f05808,2,202,"java-count,java-distinct",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_SELECTED
+java-second-largest,이번 끔,20270101T110737Z-java-second-largest-d9a110,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-second-largest,2단계,20270101T110753Z-java-second-largest-ea600a,1,201,java-distinct,True,COMPILE_ERROR,False,,False,미확인,,,미확인,RULE_VIOLATION
+java-second-largest,2단계,20270101T110753Z-java-second-largest-ea600a,2,202,java-distinct,True,RULE_VIOLATION,True,java/util/stream/Stream.mapToInt,False,미확인,,,다른 연산 차단,RULE_VIOLATION
+java-smallest-missing-positive,이전 끔,20270101T095351Z-java-smallest-missing-positive-c480b1,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-smallest-missing-positive,기존 RAG,20270101T095408Z-java-smallest-missing-positive-acdfcd,1,201,"java-count,empty-range",True,TESTS_FAILED,True,,True,False,0,1,사례 검사 도달,FAIL_AFTER_RETRY
+java-smallest-missing-positive,이번 끔,20270101T110818Z-java-smallest-missing-positive-3e5e3a,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-smallest-missing-positive,2단계,20270101T110835Z-java-smallest-missing-positive-b31b68,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-sum-evens,이전 끔,20270101T095426Z-java-sum-evens-dd046d,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-sum-evens,기존 RAG,20270101T095442Z-java-sum-evens-c3d76a,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-sum-evens,이번 끔,20270101T110851Z-java-sum-evens-22d994,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-sum-evens,2단계,20270101T110907Z-java-sum-evens-3d7af1,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-swap-pairs,이전 끔,20270101T095458Z-java-swap-pairs-02aa65,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-swap-pairs,기존 RAG,20270101T095514Z-java-swap-pairs-3281ba,1,201,"java-count,empty-range",True,TESTS_FAILED,True,,True,False,3,2,사례 검사 도달,PASS_SELECTED
+java-swap-pairs,기존 RAG,20270101T095514Z-java-swap-pairs-3281ba,2,202,"java-count,empty-range",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_SELECTED
+java-swap-pairs,이번 끔,20270101T110923Z-java-swap-pairs-d2e750,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-swap-pairs,2단계,20270101T110940Z-java-swap-pairs-d1e476,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-two-sum-indices,이전 끔,20270101T095541Z-java-two-sum-indices-f0ac0b,1,201,,True,TESTS_FAILED,True,,True,False,3,0,기억 없음,RULE_VIOLATION
+java-two-sum-indices,이전 끔,20270101T095541Z-java-two-sum-indices-f0ac0b,2,202,,True,TESTS_FAILED,True,,True,False,3,0,기억 없음,RULE_VIOLATION
+java-two-sum-indices,이전 끔,20270101T095541Z-java-two-sum-indices-f0ac0b,3,203,,True,RULE_VIOLATION,False,,False,미확인,,,기억 없음,RULE_VIOLATION
+java-two-sum-indices,기존 RAG,20270101T095612Z-java-two-sum-indices-6b8762,1,201,"java-order,empty-range",True,TESTS_FAILED,True,,True,False,3,0,사례 검사 도달,FAIL_AFTER_RETRY
+java-two-sum-indices,기존 RAG,20270101T095612Z-java-two-sum-indices-6b8762,2,202,"java-order,empty-range",True,TESTS_FAILED,True,,True,False,3,0,사례 검사 도달,FAIL_AFTER_RETRY
+java-two-sum-indices,기존 RAG,20270101T095612Z-java-two-sum-indices-6b8762,3,203,"java-order,empty-range",True,FORMAT_ERROR,False,,False,미확인,,,미확인,FAIL_AFTER_RETRY
+java-two-sum-indices,이번 끔,20270101T110957Z-java-two-sum-indices-77521a,1,201,,True,TESTS_FAILED,True,,True,False,3,0,기억 없음,RULE_VIOLATION
+java-two-sum-indices,이번 끔,20270101T110957Z-java-two-sum-indices-77521a,2,202,,True,TESTS_FAILED,True,,True,False,3,0,기억 없음,RULE_VIOLATION
+java-two-sum-indices,이번 끔,20270101T110957Z-java-two-sum-indices-77521a,3,203,,True,RULE_VIOLATION,False,,False,미확인,,,기억 없음,RULE_VIOLATION
+java-two-sum-indices,2단계,20270101T111028Z-java-two-sum-indices-be9fc3,1,201,"positions,java-order",True,TESTS_FAILED,True,,True,False,3,0,사례 검사 도달,FAIL_AFTER_RETRY
+java-two-sum-indices,2단계,20270101T111028Z-java-two-sum-indices-be9fc3,2,202,"positions,java-order",True,TESTS_FAILED,True,,True,False,3,0,사례 검사 도달,FAIL_AFTER_RETRY
+java-two-sum-indices,2단계,20270101T111028Z-java-two-sum-indices-be9fc3,3,203,"positions,java-order",True,TESTS_FAILED,True,,True,False,6,4,사례 검사 도달,FAIL_AFTER_RETRY
+java-unique-only,이전 끔,20270101T095643Z-java-unique-only-727f49,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-unique-only,기존 RAG,20270101T095701Z-java-unique-only-b5b3c8,1,201,"java-count,java-order",True,TESTS_FAILED,True,,True,False,3,4,사례 검사 도달,PASS_SELECTED
+java-unique-only,기존 RAG,20270101T095701Z-java-unique-only-b5b3c8,2,202,"java-count,java-order",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_SELECTED
+java-unique-only,이번 끔,20270101T111106Z-java-unique-only-079a2d,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+java-unique-only,2단계,20270101T111126Z-java-unique-only-8e69b1,1,201,"java-count,java-order",True,TESTS_FAILED,True,,True,False,3,4,사례 검사 도달,PASS_SELECTED
+java-unique-only,2단계,20270101T111126Z-java-unique-only-8e69b1,2,202,"java-count,java-order",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_SELECTED
+python-chunk-sums,이전 끔,20270101T095727Z-python-chunk-sums-84bb79,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+python-chunk-sums,기존 RAG,20270101T095736Z-python-chunk-sums-ce4bd9,1,201,empty-range,True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+python-chunk-sums,이번 끔,20270101T111152Z-python-chunk-sums-e3b0eb,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+python-chunk-sums,2단계,20270101T111201Z-python-chunk-sums-5122ff,1,201,python-order,True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+python-collapse-runs,이전 끔,20270101T095746Z-python-collapse-runs-167c9d,1,201,,True,TESTS_FAILED,True,,True,False,3,4,기억 없음,PASS_SELECTED
+python-collapse-runs,이전 끔,20270101T095746Z-python-collapse-runs-167c9d,2,202,,True,TESTS_FAILED,True,,True,False,3,3,기억 없음,PASS_SELECTED
+python-collapse-runs,이전 끔,20270101T095746Z-python-collapse-runs-167c9d,3,203,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_SELECTED
+python-collapse-runs,기존 RAG,20270101T095809Z-python-collapse-runs-e50b10,1,201,"python-order,python-pairs",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+python-collapse-runs,이번 끔,20270101T111211Z-python-collapse-runs-3b8150,1,201,,True,TESTS_FAILED,True,,True,False,3,4,기억 없음,PASS_SELECTED
+python-collapse-runs,이번 끔,20270101T111211Z-python-collapse-runs-3b8150,2,202,,True,TESTS_FAILED,True,,True,False,3,3,기억 없음,PASS_SELECTED
+python-collapse-runs,이번 끔,20270101T111211Z-python-collapse-runs-3b8150,3,203,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_SELECTED
+python-collapse-runs,2단계,20270101T111233Z-python-collapse-runs-90ad97,1,201,"python-pairs,python-order",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+python-count-distinct,이전 끔,20270101T095818Z-python-count-distinct-6c76c1,1,201,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,PASS_SELECTED
+python-count-distinct,이전 끔,20270101T095818Z-python-count-distinct-6c76c1,2,202,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_SELECTED
+python-count-distinct,기존 RAG,20270101T095831Z-python-count-distinct-63a3d5,1,201,"python-count,empty-range",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+python-count-distinct,이번 끔,20270101T111242Z-python-count-distinct-9c106f,1,201,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,PASS_SELECTED
+python-count-distinct,이번 끔,20270101T111242Z-python-count-distinct-9c106f,2,202,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_SELECTED
+python-count-distinct,2단계,20270101T111255Z-python-count-distinct-a104ac,1,201,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,PASS_SELECTED
+python-count-distinct,2단계,20270101T111255Z-python-count-distinct-a104ac,2,202,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_SELECTED
+python-count-greater,이전 끔,20270101T095840Z-python-count-greater-c85c0c,1,201,,True,TESTS_FAILED,True,,True,False,2,3,기억 없음,PASS_SELECTED
+python-count-greater,이전 끔,20270101T095840Z-python-count-greater-c85c0c,2,202,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_SELECTED
+python-count-greater,기존 RAG,20270101T095855Z-python-count-greater-e5a09e,1,201,"python-count,empty-range",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+python-count-greater,이번 끔,20270101T111306Z-python-count-greater-497398,1,201,,True,TESTS_FAILED,True,,True,False,2,3,기억 없음,PASS_SELECTED
+python-count-greater,이번 끔,20270101T111306Z-python-count-greater-497398,2,202,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_SELECTED
+python-count-greater,2단계,20270101T111321Z-python-count-greater-a7d657,1,201,bounds,True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+python-dedupe-first-occurrence,이전 끔,20270101T095905Z-python-dedupe-first-occurrence-ca3139,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+python-dedupe-first-occurrence,기존 RAG,20270101T095917Z-python-dedupe-first-occurrence-89ce0f,1,201,"python-count,python-order",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+python-dedupe-first-occurrence,이번 끔,20270101T111331Z-python-dedupe-first-occurrence-161849,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+python-dedupe-first-occurrence,2단계,20270101T111340Z-python-dedupe-first-occurrence-d4998c,1,201,python-order,True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+python-evens-first,이전 끔,20270101T095926Z-python-evens-first-d7438a,1,201,,True,TIMEOUT,True,,False,미확인,,,기억 없음,PASS_SELECTED
+python-evens-first,이전 끔,20270101T095926Z-python-evens-first-d7438a,2,202,,True,TESTS_FAILED,True,,True,False,1,1,기억 없음,PASS_SELECTED
+python-evens-first,이전 끔,20270101T095926Z-python-evens-first-d7438a,3,203,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_SELECTED
+python-evens-first,기존 RAG,20270101T095959Z-python-evens-first-5c5e4f,1,201,python-order,True,TESTS_FAILED,True,,True,False,4,3,사례 검사 도달,FAIL_AFTER_RETRY
+python-evens-first,기존 RAG,20270101T095959Z-python-evens-first-5c5e4f,2,202,python-order,True,TESTS_FAILED,True,,True,False,2,1,사례 검사 도달,FAIL_AFTER_RETRY
+python-evens-first,기존 RAG,20270101T095959Z-python-evens-first-5c5e4f,3,203,python-order,True,TESTS_FAILED,True,,True,False,1,0,사례 검사 도달,FAIL_AFTER_RETRY
+python-evens-first,이번 끔,20270101T111349Z-python-evens-first-af3eba,1,201,,True,TIMEOUT,True,,False,미확인,,,기억 없음,PASS_SELECTED
+python-evens-first,이번 끔,20270101T111349Z-python-evens-first-af3eba,2,202,,True,TESTS_FAILED,True,,True,False,1,1,기억 없음,PASS_SELECTED
+python-evens-first,이번 끔,20270101T111349Z-python-evens-first-af3eba,3,203,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_SELECTED
+python-evens-first,2단계,20270101T111422Z-python-evens-first-ccd041,1,201,python-order,True,TESTS_FAILED,True,,True,False,4,3,사례 검사 도달,FAIL_AFTER_RETRY
+python-evens-first,2단계,20270101T111422Z-python-evens-first-ccd041,2,202,python-order,True,TESTS_FAILED,True,,True,False,2,1,사례 검사 도달,FAIL_AFTER_RETRY
+python-evens-first,2단계,20270101T111422Z-python-evens-first-ccd041,3,203,python-order,True,TESTS_FAILED,True,,True,False,1,0,사례 검사 도달,FAIL_AFTER_RETRY
+python-has-pair-sum,이전 끔,20270101T100023Z-python-has-pair-sum-1f03be,1,201,,True,TESTS_FAILED,True,,True,True,1,0,기억 없음,PASS_SELECTED
+python-has-pair-sum,이전 끔,20270101T100023Z-python-has-pair-sum-1f03be,2,202,,True,TESTS_FAILED,True,,True,False,6,4,기억 없음,PASS_SELECTED
+python-has-pair-sum,이전 끔,20270101T100023Z-python-has-pair-sum-1f03be,3,203,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_SELECTED
+python-has-pair-sum,기존 RAG,20270101T100044Z-python-has-pair-sum-b68267,1,201,"python-order,positions",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+python-has-pair-sum,이번 끔,20270101T111446Z-python-has-pair-sum-ae63f4,1,201,,True,TESTS_FAILED,True,,True,True,1,0,기억 없음,PASS_SELECTED
+python-has-pair-sum,이번 끔,20270101T111446Z-python-has-pair-sum-ae63f4,2,202,,True,TESTS_FAILED,True,,True,False,6,4,기억 없음,PASS_SELECTED
+python-has-pair-sum,이번 끔,20270101T111446Z-python-has-pair-sum-ae63f4,3,203,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_SELECTED
+python-has-pair-sum,2단계,20270101T111507Z-python-has-pair-sum-f3c2b7,1,201,"positions,python-order",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+python-insert-position,이전 끔,20270101T100053Z-python-insert-position-9d4c62,1,201,,True,TESTS_FAILED,True,,True,False,4,3,기억 없음,PASS_SELECTED
+python-insert-position,이전 끔,20270101T100053Z-python-insert-position-9d4c62,2,202,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_SELECTED
+python-insert-position,기존 RAG,20270101T100108Z-python-insert-position-cc96a5,1,201,"python-count,python-order",True,TESTS_FAILED,True,,True,False,4,3,사례 검사 도달,FAIL_AFTER_RETRY
+python-insert-position,기존 RAG,20270101T100108Z-python-insert-position-cc96a5,2,202,"python-count,python-order",True,TESTS_FAILED,True,,True,True,6,4,사례 검사 도달,FAIL_AFTER_RETRY
+python-insert-position,기존 RAG,20270101T100108Z-python-insert-position-cc96a5,3,203,"python-count,python-order",True,TESTS_FAILED,True,,True,False,4,3,사례 검사 도달,FAIL_AFTER_RETRY
+python-insert-position,이번 끔,20270101T111519Z-python-insert-position-5f4a38,1,201,,True,TESTS_FAILED,True,,True,False,4,3,기억 없음,PASS_SELECTED
+python-insert-position,이번 끔,20270101T111519Z-python-insert-position-5f4a38,2,202,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_SELECTED
+python-insert-position,2단계,20270101T111534Z-python-insert-position-a24a60,1,201,"bounds,python-order",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+python-is-palindrome,이전 끔,20270101T100131Z-python-is-palindrome-fd8d65,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+python-is-palindrome,기존 RAG,20270101T100140Z-python-is-palindrome-366b4e,1,201,"python-order,empty-range",True,TESTS_FAILED,True,,True,False,1,5,사례 검사 도달,FAIL_AFTER_RETRY
+python-is-palindrome,기존 RAG,20270101T100140Z-python-is-palindrome-366b4e,2,202,"python-order,empty-range",True,TESTS_FAILED,True,,True,False,2,6,사례 검사 도달,FAIL_AFTER_RETRY
+python-is-palindrome,기존 RAG,20270101T100140Z-python-is-palindrome-366b4e,3,203,"python-order,empty-range",True,TESTS_FAILED,True,,True,True,4,9,사례 검사 도달,FAIL_AFTER_RETRY
+python-is-palindrome,이번 끔,20270101T111543Z-python-is-palindrome-a3ce0c,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+python-is-palindrome,2단계,20270101T111553Z-python-is-palindrome-634e9d,1,201,python-order,True,TESTS_FAILED,True,,True,False,1,4,사례 검사 도달,PASS_SELECTED
+python-is-palindrome,2단계,20270101T111553Z-python-is-palindrome-634e9d,2,202,python-order,True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_SELECTED
+python-is-sorted,이전 끔,20270101T100201Z-python-is-sorted-5b9e9d,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+python-is-sorted,기존 RAG,20270101T100212Z-python-is-sorted-4b20ea,1,201,"python-order,python-pairs",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+python-is-sorted,이번 끔,20270101T111608Z-python-is-sorted-f83ea4,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+python-is-sorted,2단계,20270101T111617Z-python-is-sorted-369677,1,201,"python-pairs,bounds",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+python-local-peaks,이전 끔,20270101T100222Z-python-local-peaks-9bcaa6,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+python-local-peaks,기존 RAG,20270101T100231Z-python-local-peaks-8311e0,1,201,empty-range,True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+python-local-peaks,이번 끔,20270101T111626Z-python-local-peaks-90efed,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+python-local-peaks,2단계,20270101T111636Z-python-local-peaks-48036c,1,201,"python-pairs,bounds",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+python-longest-run,이전 끔,20270101T100240Z-python-longest-run-51813a,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+python-longest-run,기존 RAG,20270101T100250Z-python-longest-run-9a21ab,1,201,empty-range,True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+python-longest-run,이번 끔,20270101T111645Z-python-longest-run-b70339,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+python-longest-run,2단계,20270101T111654Z-python-longest-run-2d10c6,1,201,python-pairs,True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+python-majority-value,이전 끔,20270101T100259Z-python-majority-value-a3707f,1,201,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,PASS_SELECTED
+python-majority-value,이전 끔,20270101T100259Z-python-majority-value-a3707f,2,202,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_SELECTED
+python-majority-value,기존 RAG,20270101T100313Z-python-majority-value-b614e1,1,201,"python-count,empty-range",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+python-majority-value,이번 끔,20270101T111704Z-python-majority-value-40442a,1,201,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,PASS_SELECTED
+python-majority-value,이번 끔,20270101T111704Z-python-majority-value-40442a,2,202,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_SELECTED
+python-majority-value,2단계,20270101T111717Z-python-majority-value-b5e22f,1,201,"python-count,bounds",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+python-max-adjacent-diff,이전 끔,20270101T100326Z-python-max-adjacent-diff-6f987d,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+python-max-adjacent-diff,기존 RAG,20270101T100335Z-python-max-adjacent-diff-9dcbae,1,201,"python-pairs,empty-range",True,TESTS_FAILED,True,,True,False,2,2,사례 검사 도달,PASS_SELECTED
+python-max-adjacent-diff,기존 RAG,20270101T100335Z-python-max-adjacent-diff-9dcbae,2,202,"python-pairs,empty-range",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_SELECTED
+python-max-adjacent-diff,이번 끔,20270101T111727Z-python-max-adjacent-diff-224e5e,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+python-max-adjacent-diff,2단계,20270101T111736Z-python-max-adjacent-diff-8d0622,1,201,python-pairs,True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+python-most-frequent,이전 끔,20270101T100351Z-python-most-frequent-3f475f,1,201,,True,TESTS_FAILED,True,,True,False,3,2,기억 없음,FAIL_AFTER_RETRY
+python-most-frequent,이전 끔,20270101T100351Z-python-most-frequent-3f475f,2,202,,True,TESTS_FAILED,True,,True,False,3,2,기억 없음,FAIL_AFTER_RETRY
+python-most-frequent,이전 끔,20270101T100351Z-python-most-frequent-3f475f,3,203,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-most-frequent,기존 RAG,20270101T100414Z-python-most-frequent-5b83cf,1,201,python-count,True,TESTS_FAILED,True,,True,False,3,2,사례 검사 도달,FAIL_AFTER_RETRY
+python-most-frequent,기존 RAG,20270101T100414Z-python-most-frequent-5b83cf,2,202,python-count,True,TESTS_FAILED,True,,True,False,3,2,사례 검사 도달,FAIL_AFTER_RETRY
+python-most-frequent,기존 RAG,20270101T100414Z-python-most-frequent-5b83cf,3,203,python-count,True,TESTS_FAILED,True,,True,False,3,2,사례 검사 도달,FAIL_AFTER_RETRY
+python-most-frequent,이번 끔,20270101T111746Z-python-most-frequent-f3a3ce,1,201,,True,TESTS_FAILED,True,,True,False,3,2,기억 없음,FAIL_AFTER_RETRY
+python-most-frequent,이번 끔,20270101T111746Z-python-most-frequent-f3a3ce,2,202,,True,TESTS_FAILED,True,,True,False,3,2,기억 없음,FAIL_AFTER_RETRY
+python-most-frequent,이번 끔,20270101T111746Z-python-most-frequent-f3a3ce,3,203,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-most-frequent,2단계,20270101T111806Z-python-most-frequent-7958e5,1,201,python-count,True,TESTS_FAILED,True,,True,False,3,2,사례 검사 도달,FAIL_AFTER_RETRY
+python-most-frequent,2단계,20270101T111806Z-python-most-frequent-7958e5,2,202,python-count,True,TESTS_FAILED,True,,True,False,3,2,사례 검사 도달,FAIL_AFTER_RETRY
+python-most-frequent,2단계,20270101T111806Z-python-most-frequent-7958e5,3,203,python-count,True,TESTS_FAILED,True,,True,False,3,2,사례 검사 도달,FAIL_AFTER_RETRY
+python-prefix-max,이전 끔,20270101T100436Z-python-prefix-max-26571e,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+python-prefix-max,기존 RAG,20270101T100446Z-python-prefix-max-dc8e14,1,201,empty-range,True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+python-prefix-max,이번 끔,20270101T111828Z-python-prefix-max-ce9ecb,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+python-prefix-max,2단계,20270101T111837Z-python-prefix-max-0e7da9,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+python-remove-value,이전 끔,20270101T100455Z-python-remove-value-ee4280,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+python-remove-value,기존 RAG,20270101T100504Z-python-remove-value-e97a2f,1,201,"python-order,empty-range",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+python-remove-value,이번 끔,20270101T111849Z-python-remove-value-1e508e,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+python-remove-value,2단계,20270101T111858Z-python-remove-value-d9c4b3,1,201,python-order,True,TESTS_FAILED,True,,True,False,6,4,사례 검사 도달,PASS_SELECTED
+python-remove-value,2단계,20270101T111858Z-python-remove-value-d9c4b3,2,202,python-order,True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_SELECTED
+python-rotate-left,이전 끔,20270101T100514Z-python-rotate-left-36e29e,1,201,,True,TESTS_FAILED,True,,True,False,1,0,기억 없음,FAIL_AFTER_RETRY
+python-rotate-left,이전 끔,20270101T100514Z-python-rotate-left-36e29e,2,202,,True,TESTS_FAILED,True,,True,False,1,0,기억 없음,FAIL_AFTER_RETRY
+python-rotate-left,이전 끔,20270101T100514Z-python-rotate-left-36e29e,3,203,,True,TESTS_FAILED,True,,True,False,1,0,기억 없음,FAIL_AFTER_RETRY
+python-rotate-left,기존 RAG,20270101T100534Z-python-rotate-left-d4169e,1,201,"python-order,empty-range",True,TESTS_FAILED,True,,True,False,6,4,사례 검사 도달,PASS_SELECTED
+python-rotate-left,기존 RAG,20270101T100534Z-python-rotate-left-d4169e,2,202,"python-order,empty-range",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_SELECTED
+python-rotate-left,이번 끔,20270101T111913Z-python-rotate-left-a05049,1,201,,True,TESTS_FAILED,True,,True,False,1,0,기억 없음,FAIL_AFTER_RETRY
+python-rotate-left,이번 끔,20270101T111913Z-python-rotate-left-a05049,2,202,,True,TESTS_FAILED,True,,True,False,1,0,기억 없음,FAIL_AFTER_RETRY
+python-rotate-left,이번 끔,20270101T111913Z-python-rotate-left-a05049,3,203,,True,TESTS_FAILED,True,,True,False,1,0,기억 없음,FAIL_AFTER_RETRY
+python-rotate-left,2단계,20270101T111933Z-python-rotate-left-cbdf6c,1,201,"empty-range,bounds",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+python-running-sum,이전 끔,20270101T100549Z-python-running-sum-765674,1,201,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-running-sum,이전 끔,20270101T100549Z-python-running-sum-765674,2,202,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-running-sum,이전 끔,20270101T100549Z-python-running-sum-765674,3,203,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-running-sum,기존 RAG,20270101T100602Z-python-running-sum-b825f4,1,201,empty-range,True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+python-running-sum,이번 끔,20270101T111942Z-python-running-sum-f41f09,1,201,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-running-sum,이번 끔,20270101T111942Z-python-running-sum-f41f09,2,202,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-running-sum,이번 끔,20270101T111942Z-python-running-sum-f41f09,3,203,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-running-sum,2단계,20270101T111954Z-python-running-sum-c0da4b,1,201,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-running-sum,2단계,20270101T111954Z-python-running-sum-c0da4b,2,202,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-running-sum,2단계,20270101T111954Z-python-running-sum-c0da4b,3,203,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-second-largest,이전 끔,20270101T100611Z-python-second-largest-51b3fc,1,201,,True,TESTS_FAILED,True,,True,True,6,4,기억 없음,FAIL_AFTER_RETRY
+python-second-largest,이전 끔,20270101T100611Z-python-second-largest-51b3fc,2,202,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-second-largest,이전 끔,20270101T100611Z-python-second-largest-51b3fc,3,203,,True,TESTS_FAILED,True,,True,True,5,4,기억 없음,FAIL_AFTER_RETRY
+python-second-largest,기존 RAG,20270101T100630Z-python-second-largest-ef7ddc,1,201,"python-count,bounds",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_FIRST_TRY
+python-second-largest,이번 끔,20270101T112007Z-python-second-largest-54aadc,1,201,,True,TESTS_FAILED,True,,True,True,6,4,기억 없음,FAIL_AFTER_RETRY
+python-second-largest,이번 끔,20270101T112007Z-python-second-largest-54aadc,2,202,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-second-largest,이번 끔,20270101T112007Z-python-second-largest-54aadc,3,203,,True,TESTS_FAILED,True,,True,True,5,4,기억 없음,FAIL_AFTER_RETRY
+python-second-largest,2단계,20270101T112026Z-python-second-largest-114a37,1,201,,True,TESTS_FAILED,True,,True,True,6,4,기억 없음,FAIL_AFTER_RETRY
+python-second-largest,2단계,20270101T112026Z-python-second-largest-114a37,2,202,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-second-largest,2단계,20270101T112026Z-python-second-largest-114a37,3,203,,True,TESTS_FAILED,True,,True,True,5,4,기억 없음,FAIL_AFTER_RETRY
+python-smallest-missing-positive,이전 끔,20270101T100639Z-python-smallest-missing-positive-72be01,1,201,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-smallest-missing-positive,이전 끔,20270101T100639Z-python-smallest-missing-positive-72be01,2,202,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-smallest-missing-positive,이전 끔,20270101T100639Z-python-smallest-missing-positive-72be01,3,203,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-smallest-missing-positive,기존 RAG,20270101T100652Z-python-smallest-missing-positive-81f446,1,201,"python-count,empty-range",True,FORMAT_ERROR,False,,False,미확인,,,미확인,FAIL_AFTER_RETRY
+python-smallest-missing-positive,기존 RAG,20270101T100652Z-python-smallest-missing-positive-81f446,2,202,"python-count,empty-range",True,FORMAT_ERROR,False,,False,미확인,,,미확인,FAIL_AFTER_RETRY
+python-smallest-missing-positive,기존 RAG,20270101T100652Z-python-smallest-missing-positive-81f446,3,203,"python-count,empty-range",True,FORMAT_ERROR,False,,False,미확인,,,미확인,FAIL_AFTER_RETRY
+python-smallest-missing-positive,이번 끔,20270101T112045Z-python-smallest-missing-positive-16bec2,1,201,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-smallest-missing-positive,이번 끔,20270101T112045Z-python-smallest-missing-positive-16bec2,2,202,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-smallest-missing-positive,이번 끔,20270101T112045Z-python-smallest-missing-positive-16bec2,3,203,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-smallest-missing-positive,2단계,20270101T112058Z-python-smallest-missing-positive-2574d2,1,201,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-smallest-missing-positive,2단계,20270101T112058Z-python-smallest-missing-positive-2574d2,2,202,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-smallest-missing-positive,2단계,20270101T112058Z-python-smallest-missing-positive-2574d2,3,203,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-sum-evens,이전 끔,20270101T100707Z-python-sum-evens-daa951,1,201,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-sum-evens,이전 끔,20270101T100707Z-python-sum-evens-daa951,2,202,,True,ANSWER_ABORTED,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-sum-evens,이전 끔,20270101T100707Z-python-sum-evens-daa951,3,203,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-sum-evens,기존 RAG,20270101T100721Z-python-sum-evens-50944a,1,201,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-sum-evens,기존 RAG,20270101T100721Z-python-sum-evens-50944a,2,202,,True,ANSWER_ABORTED,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-sum-evens,기존 RAG,20270101T100721Z-python-sum-evens-50944a,3,203,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-sum-evens,이번 끔,20270101T112111Z-python-sum-evens-5b0c09,1,201,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-sum-evens,이번 끔,20270101T112111Z-python-sum-evens-5b0c09,2,202,,True,ANSWER_ABORTED,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-sum-evens,이번 끔,20270101T112111Z-python-sum-evens-5b0c09,3,203,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-sum-evens,2단계,20270101T112126Z-python-sum-evens-b7ad82,1,201,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-sum-evens,2단계,20270101T112126Z-python-sum-evens-b7ad82,2,202,,True,ANSWER_ABORTED,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-sum-evens,2단계,20270101T112126Z-python-sum-evens-b7ad82,3,203,,True,FORMAT_ERROR,False,,False,미확인,,,기억 없음,FAIL_AFTER_RETRY
+python-swap-pairs,이전 끔,20270101T100735Z-python-swap-pairs-3de15d,1,201,,True,TESTS_FAILED,True,,True,False,1,0,기억 없음,PASS_SELECTED
+python-swap-pairs,이전 끔,20270101T100735Z-python-swap-pairs-3de15d,2,202,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_SELECTED
+python-swap-pairs,기존 RAG,20270101T100752Z-python-swap-pairs-2eac34,1,201,"python-pairs,python-count",True,TESTS_FAILED,True,,True,False,1,0,사례 검사 도달,FAIL_AFTER_RETRY
+python-swap-pairs,기존 RAG,20270101T100752Z-python-swap-pairs-2eac34,2,202,"python-pairs,python-count",True,TESTS_FAILED,True,,True,False,1,0,사례 검사 도달,FAIL_AFTER_RETRY
+python-swap-pairs,기존 RAG,20270101T100752Z-python-swap-pairs-2eac34,3,203,"python-pairs,python-count",True,TESTS_FAILED,True,,True,False,5,4,사례 검사 도달,FAIL_AFTER_RETRY
+python-swap-pairs,이번 끔,20270101T112140Z-python-swap-pairs-e714ec,1,201,,True,TESTS_FAILED,True,,True,False,1,0,기억 없음,PASS_SELECTED
+python-swap-pairs,이번 끔,20270101T112140Z-python-swap-pairs-e714ec,2,202,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_SELECTED
+python-swap-pairs,2단계,20270101T112156Z-python-swap-pairs-aadf1f,1,201,python-pairs,True,TESTS_FAILED,True,,True,False,1,0,사례 검사 도달,PASS_SELECTED
+python-swap-pairs,2단계,20270101T112156Z-python-swap-pairs-aadf1f,2,202,python-pairs,True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_SELECTED
+python-two-sum-indices,이전 끔,20270101T100813Z-python-two-sum-indices-c269f6,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+python-two-sum-indices,기존 RAG,20270101T100824Z-python-two-sum-indices-a0561e,1,201,"python-order,empty-range",True,TESTS_FAILED,True,,True,False,3,4,사례 검사 도달,PASS_SELECTED
+python-two-sum-indices,기존 RAG,20270101T100824Z-python-two-sum-indices-a0561e,2,202,"python-order,empty-range",True,TESTS_FAILED,True,,True,False,6,4,사례 검사 도달,PASS_SELECTED
+python-two-sum-indices,기존 RAG,20270101T100824Z-python-two-sum-indices-a0561e,3,203,"python-order,empty-range",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_SELECTED
+python-two-sum-indices,이번 끔,20270101T112212Z-python-two-sum-indices-f957f5,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+python-two-sum-indices,2단계,20270101T112222Z-python-two-sum-indices-448426,1,201,"positions,python-order",True,TESTS_FAILED,True,,True,False,6,4,사례 검사 도달,FAIL_AFTER_RETRY
+python-two-sum-indices,2단계,20270101T112222Z-python-two-sum-indices-448426,2,202,"positions,python-order",True,TESTS_FAILED,True,,True,False,3,4,사례 검사 도달,FAIL_AFTER_RETRY
+python-two-sum-indices,2단계,20270101T112222Z-python-two-sum-indices-448426,3,203,"positions,python-order",True,TESTS_FAILED,True,,True,False,6,4,사례 검사 도달,FAIL_AFTER_RETRY
+python-unique-only,이전 끔,20270101T100846Z-python-unique-only-68de52,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+python-unique-only,기존 RAG,20270101T100855Z-python-unique-only-73763b,1,201,"python-count,python-order",True,TESTS_FAILED,True,,True,False,3,4,사례 검사 도달,PASS_SELECTED
+python-unique-only,기존 RAG,20270101T100855Z-python-unique-only-73763b,2,202,"python-count,python-order",True,TESTS_FAILED,True,,True,False,3,4,사례 검사 도달,PASS_SELECTED
+python-unique-only,기존 RAG,20270101T100855Z-python-unique-only-73763b,3,203,"python-count,python-order",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_SELECTED
+python-unique-only,이번 끔,20270101T112243Z-python-unique-only-cfd812,1,201,,True,PASSED,True,,True,False,0,0,기억 없음,PASS_FIRST_TRY
+python-unique-only,2단계,20270101T112256Z-python-unique-only-a1e992,1,201,"python-count,python-order",True,TESTS_FAILED,True,,True,False,3,4,사례 검사 도달,PASS_SELECTED
+python-unique-only,2단계,20270101T112256Z-python-unique-only-a1e992,2,202,"python-count,python-order",True,TESTS_FAILED,True,,True,False,3,4,사례 검사 도달,PASS_SELECTED
+python-unique-only,2단계,20270101T112256Z-python-unique-only-a1e992,3,203,"python-count,python-order",True,PASSED,True,,True,False,0,0,사례 검사 도달,PASS_SELECTED

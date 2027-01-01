@@ -1,0 +1,121 @@
+﻿과제,기억,1단계 등급,6단계 선택,10단계 판단,근거
+java-chunk-sums,java-order,미분류,선택,보류,직접 근거 부족 STABLE_FILTER
+java-chunk-sums,bounds,미분류,미선택,제외,문맥 불일치 NOT_COMPARISON
+java-chunk-sums,empty-range,불필요,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+java-collapse-runs,java-order,보조,선택,사용,확인된 요구사항 KEEP_REPEATS
+java-collapse-runs,bounds,보조,미선택,제외,문맥 불일치 NOT_COMPARISON
+java-collapse-runs,empty-range,미분류,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+java-count-distinct,java-distinct,누락 후보,선택,사용,확인된 요구사항 DISTINCT
+java-count-distinct,empty-range,불필요,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+java-count-distinct,java-count,불필요,미선택,제외,문맥 불일치 NOT_FREQUENCY
+java-count-greater,bounds,누락 후보,선택,사용,확인된 요구사항 BOUNDARY
+java-count-greater,empty-range,불필요,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+java-count-greater,java-count,불필요,미선택,제외,문맥 불일치 NOT_FREQUENCY
+java-dedupe-first-occurrence,java-distinct,누락 후보,선택,사용,확인된 요구사항 DISTINCT
+java-dedupe-first-occurrence,java-order,보조,선택,보류,List의 일반 성질만 설명
+java-dedupe-first-occurrence,java-count,불필요,미선택,제외,문맥 불일치 NOT_FREQUENCY
+java-evens-first,java-order,보조,선택,보류,직접 근거 부족 STABLE_FILTER
+java-has-pair-sum,positions,적합,선택,사용,확인된 요구사항 POSITION_PAIR
+java-has-pair-sum,java-order,보조,선택,제외,redundant
+java-has-pair-sum,bounds,미분류,미선택,제외,문맥 불일치 NOT_COMPARISON
+java-insert-position,bounds,누락 후보,선택,사용,확인된 요구사항 BOUNDARY
+java-insert-position,java-order,보조,선택,보류,직접 근거 부족 STABLE_FILTER
+java-insert-position,java-count,불필요,미선택,제외,문맥 불일치 NOT_FREQUENCY
+java-is-palindrome,java-order,보조,선택,보류,직접 근거 부족 STABLE_FILTER
+java-is-palindrome,empty-range,보조,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+java-is-sorted,bounds,누락 후보,선택,사용,확인된 요구사항 BOUNDARY
+java-is-sorted,java-order,보조,선택,보류,직접 근거 부족 STABLE_FILTER
+java-is-sorted,empty-range,보조,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+java-local-peaks,bounds,누락 후보,선택,사용,확인된 요구사항 BOUNDARY
+java-local-peaks,java-order,미분류,선택,보류,List의 일반 성질만 설명
+java-local-peaks,empty-range,불필요,미선택,제외,문맥 불일치 EMPTY_OUTPUT
+java-longest-run,bounds,미분류,미선택,제외,문맥 불일치 NOT_COMPARISON
+java-longest-run,empty-range,보조,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+java-majority-value,java-count,적합,선택,사용,확인된 요구사항 FREQUENCY
+java-majority-value,bounds,누락 후보,선택,사용,확인된 요구사항 BOUNDARY
+java-majority-value,empty-range,불필요,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+java-max-adjacent-diff,bounds,보조,미선택,제외,문맥 불일치 NOT_COMPARISON
+java-max-adjacent-diff,empty-range,보조,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+java-most-frequent,java-count,적합,선택,사용,확인된 요구사항 FREQUENCY
+java-prefix-max,empty-range,보조,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+java-remove-value,java-order,보조,선택,보류,List의 일반 성질만 설명
+java-remove-value,empty-range,불필요,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+java-rotate-left,java-rotate,적합,선택,사용,확인된 요구사항 ROTATION
+java-rotate-left,empty-range,누락 후보,선택,사용,확인된 요구사항 LENGTH_DIVISOR
+java-rotate-left,bounds,미분류,미선택,보류,직접 근거 부족 BOUNDARY
+java-rotate-left,java-order,보조,미선택,보류,직접 근거 부족 STABLE_FILTER
+java-running-sum,empty-range,불필요,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+java-second-largest,java-distinct,적합,선택,사용,확인된 요구사항 DISTINCT
+java-second-largest,bounds,미분류,미선택,제외,문맥 불일치 NOT_COMPARISON
+java-second-largest,java-count,불필요,미선택,제외,문맥 불일치 NOT_FREQUENCY
+java-smallest-missing-positive,empty-range,불필요,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+java-smallest-missing-positive,java-count,불필요,미선택,제외,문맥 불일치 NOT_FREQUENCY
+java-swap-pairs,empty-range,불필요,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+java-swap-pairs,java-count,불필요,미선택,제외,문맥 불일치 NOT_FREQUENCY
+java-two-sum-indices,positions,누락 후보,선택,사용,확인된 요구사항 POSITION_PAIR
+java-two-sum-indices,java-order,보조,선택,보류,직접 근거 부족 STABLE_FILTER
+java-two-sum-indices,empty-range,불필요,미선택,제외,문맥 불일치 EMPTY_OUTPUT
+java-unique-only,java-count,적합,선택,사용,확인된 요구사항 FREQUENCY
+java-unique-only,java-order,보조,선택,보류,List의 일반 성질만 설명
+java-unique-only,bounds,미분류,미선택,제외,문맥 불일치 NOT_COMPARISON
+python-chunk-sums,python-order,미분류,선택,보류,직접 근거 부족 STABLE_FILTER
+python-chunk-sums,bounds,미분류,미선택,제외,문맥 불일치 NOT_COMPARISON
+python-chunk-sums,empty-range,불필요,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+python-collapse-runs,python-pairs,적합,선택,사용,확인된 요구사항 ADJACENT
+python-collapse-runs,python-order,적합,선택,사용,확인된 요구사항 KEEP_REPEATS
+python-collapse-runs,bounds,미분류,미선택,제외,문맥 불일치 NOT_COMPARISON
+python-collapse-runs,empty-range,미분류,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+python-count-distinct,empty-range,불필요,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+python-count-distinct,python-count,불필요,미선택,제외,문맥 불일치 NOT_FREQUENCY
+python-count-greater,bounds,누락 후보,선택,사용,확인된 요구사항 BOUNDARY
+python-count-greater,empty-range,불필요,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+python-count-greater,python-count,불필요,미선택,제외,문맥 불일치 NOT_FREQUENCY
+python-dedupe-first-occurrence,python-order,적합,선택,사용,확인된 요구사항 STABLE_FILTER
+python-dedupe-first-occurrence,python-count,불필요,미선택,제외,문맥 불일치 NOT_FREQUENCY
+python-evens-first,python-order,보조,선택,보류,직접 근거 부족 STABLE_FILTER
+python-has-pair-sum,positions,적합,선택,사용,확인된 요구사항 POSITION_PAIR
+python-has-pair-sum,python-order,적합,선택,사용,확인된 요구사항 KEEP_REPEATS
+python-has-pair-sum,bounds,미분류,미선택,제외,문맥 불일치 NOT_COMPARISON
+python-insert-position,bounds,누락 후보,선택,사용,확인된 요구사항 BOUNDARY
+python-insert-position,python-order,보조,선택,보류,직접 근거 부족 STABLE_FILTER
+python-insert-position,python-count,불필요,미선택,제외,문맥 불일치 NOT_FREQUENCY
+python-is-palindrome,python-order,보조,선택,보류,직접 근거 부족 STABLE_FILTER
+python-is-palindrome,empty-range,보조,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+python-is-sorted,python-pairs,적합,선택,사용,확인된 요구사항 ADJACENT
+python-is-sorted,bounds,누락 후보,선택,사용,확인된 요구사항 BOUNDARY
+python-is-sorted,python-order,보조,미선택,보류,직접 근거 부족 STABLE_FILTER
+python-is-sorted,empty-range,미분류,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+python-local-peaks,python-pairs,미분류,선택,사용,확인된 요구사항 ADJACENT
+python-local-peaks,bounds,누락 후보,선택,사용,확인된 요구사항 BOUNDARY
+python-local-peaks,python-order,미분류,미선택,보류,limit
+python-local-peaks,empty-range,불필요,미선택,제외,문맥 불일치 EMPTY_OUTPUT
+python-longest-run,python-pairs,미분류,선택,사용,확인된 요구사항 ADJACENT
+python-longest-run,bounds,미분류,미선택,제외,문맥 불일치 NOT_COMPARISON
+python-longest-run,empty-range,보조,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+python-majority-value,python-count,적합,선택,사용,확인된 요구사항 FREQUENCY
+python-majority-value,bounds,누락 후보,선택,사용,확인된 요구사항 BOUNDARY
+python-majority-value,empty-range,불필요,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+python-max-adjacent-diff,python-pairs,적합,선택,사용,확인된 요구사항 ADJACENT
+python-max-adjacent-diff,bounds,미분류,미선택,제외,문맥 불일치 NOT_COMPARISON
+python-max-adjacent-diff,empty-range,보조,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+python-most-frequent,python-count,적합,선택,사용,확인된 요구사항 FREQUENCY
+python-prefix-max,empty-range,보조,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+python-remove-value,python-order,적합,선택,사용,확인된 요구사항 STABLE_FILTER
+python-remove-value,empty-range,불필요,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+python-rotate-left,empty-range,적합,선택,사용,확인된 요구사항 LENGTH_DIVISOR
+python-rotate-left,bounds,미분류,선택,보류,직접 근거 부족 BOUNDARY
+python-rotate-left,python-order,보조,미선택,보류,직접 근거 부족 STABLE_FILTER
+python-running-sum,empty-range,불필요,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+python-second-largest,bounds,불필요,미선택,제외,문맥 불일치 NOT_COMPARISON
+python-second-largest,python-count,불필요,미선택,제외,문맥 불일치 NOT_FREQUENCY
+python-smallest-missing-positive,empty-range,불필요,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+python-smallest-missing-positive,python-count,불필요,미선택,제외,문맥 불일치 NOT_FREQUENCY
+python-swap-pairs,python-pairs,적합,선택,사용,확인된 요구사항 ADJACENT
+python-swap-pairs,empty-range,미분류,미선택,제외,문맥 불일치 NO_EMPTY_ACCESS
+python-swap-pairs,python-count,불필요,미선택,제외,문맥 불일치 NOT_FREQUENCY
+python-two-sum-indices,positions,누락 후보,선택,사용,확인된 요구사항 POSITION_PAIR
+python-two-sum-indices,python-order,보조,선택,보류,직접 근거 부족 STABLE_FILTER
+python-two-sum-indices,empty-range,불필요,미선택,제외,문맥 불일치 EMPTY_OUTPUT
+python-unique-only,python-count,적합,선택,사용,확인된 요구사항 FREQUENCY
+python-unique-only,python-order,적합,선택,사용,확인된 요구사항 STABLE_FILTER
+python-unique-only,bounds,미분류,미선택,제외,문맥 불일치 NOT_COMPARISON

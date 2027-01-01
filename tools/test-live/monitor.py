@@ -51,8 +51,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get("Host") != f"127.0.0.1:{self.server.server_port}":
             return self.send_error(403)
         feed = self.server.feed
-        if self.path in ("/", "/app.js", "/style.css"):
-            name, mime = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
+        if self.path in ("/", "/app.js", "/style.css", "/audit.html", "/audit.js", "/audit.css"):
+            name, mime = {"/audit.html": ("audit.html", "text/html"), "/audit.js": ("audit.js", "text/javascript"),
+                          "/audit.css": ("audit.css", "text/css"), "/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
                           "/style.css": ("style.css", "text/css")}[self.path]
             data = (HERE / name).read_bytes()
         elif self.path.startswith("/events/") and self.path[8:].isdigit() and len(self.path) < 24:
@@ -68,7 +69,11 @@ class Handler(BaseHTTPRequestHandler):
                 for key in values[3].split(","):
                     if key and key not in feed.paint:
                         feed.paint.add(key)
-                        print("DISPLAYED STREAM", key, flush=True)
+                        if key.startswith("audit-"):
+                            if key == "audit-1":
+                                print("LIVE audit first event displayed", flush=True)
+                        else:
+                            print("DISPLAYED STREAM", key, flush=True)
             data = json.dumps(feed.after(int(self.path[8:]))).encode()
             mime = "application/json"
         else:
@@ -144,20 +149,25 @@ def sample(feed, stop, read, output):
         w.writerows(feed.samples)
 
 
+def open_view(server, path="/"):
+    url = f"http://127.0.0.1:{server.server_port}{path}#{server.feed.key}"
+    chrome = Path("C:/Program Files/Google/Chrome/Application/chrome.exe")
+    if chrome.is_file():
+        subprocess.Popen([str(chrome), "--new-window", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    else:
+        webbrowser.open(url, new=1)
+
+
 def gate(args, feed, output):
     read = nvml_reader()
     base = read()
-    feed.push(dict(type="ready", name="OLCA · Qwen 2.5 3B · RAG 대조", total=100 if args.full else 12))
+    feed.push(dict(type="ready", name=getattr(args, "title", "OLCA · Qwen 2.5 3B · RAG 대조"),
+                   total=getattr(args, "total", 100 if args.full else 12)))
     feed.push(dict(type="gpu", mib=base))
     with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
         server.feed = feed
         threading.Thread(target=server.serve_forever, daemon=True).start()
-        url = f"http://127.0.0.1:{server.server_port}/#{feed.key}"
-        chrome = Path("C:/Program Files/Google/Chrome/Application/chrome.exe")
-        if chrome.is_file():
-            subprocess.Popen([str(chrome), "--new-window", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        else:
-            webbrowser.open(url,new=1)
+        open_view(server)
         if not feed.ready.wait(60):
             sys.exit("LIVE window did not acknowledge. Matrix not started.")
         print("LIVE browser ready and visible; VRAM baseline MiB",base,flush=True)
@@ -216,14 +226,34 @@ if __name__=="__main__":
     parser.add_argument("--identity",required=True)
     parser.add_argument("--repo",required=True)
     parser.add_argument("--telemetry",required=True,type=Path)
-    parser.add_argument("--full", action="store_true", help="관문 6개 대신 과제 50개 전체를 검색 끔·켬으로 실행")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--full", action="store_true", help="관문 6개 대신 과제 50개 전체를 검색 끔·켬으로 실행")
+    mode.add_argument("--stage", type=int, choices=range(4,9), help="별도 실험 사본의 RAG 켬 조건만 실행")
+    mode.add_argument("--pilot", action="store_true", help="별도 검증 과제 8개에 두 모델과 기억 끔·켬을 적용")
+    parser.add_argument("--tasks", help="단계별 부분 대조에 쓸 과제 ID 목록")
     args=parser.parse_args()
+    if args.tasks and not args.stage:
+        parser.error("--tasks는 --stage에서만 사용합니다.")
     args.output = "experiments/coding-memory-2027-01-01/" + ("full-qwen" if args.full else "smoke-qwen")
     tasks = [] if args.full else ["--tasks",
         "python-smallest-missing-positive,java-rotate-left,python-rotate-left,java-is-palindrome,python-chunk-sums,java-count-distinct"]
-    args.matrix=["--models","qwen2.5:3b","--memory","both","--flow","select3","--fresh-model",
-                 "--temperature","0.8","--seeds","201",*tasks,
-                 "--tasks-dir","coding-tasks-v2","--policy-version","2","--runtime","docker",
+    if args.stage:
+        chosen = [t.strip() for t in args.tasks.split(",")] if args.tasks else []
+        if any(not t for t in chosen) or len(chosen)!=len(set(chosen)):
+            parser.error("빈 ID와 중복 ID는 사용할 수 없습니다.")
+        tasks = ["--tasks", ",".join(chosen)] if chosen else []
+        args.output = f"experiments/coding-memory-stage{args.stage}-2027-01-01/full-qwen"
+        args.title = f"OLCA · RAG {args.stage}단계 · Qwen 2.5 3B"
+        args.total = len(chosen) or 50
+    if args.pilot:
+        args.output = "experiments/coding-memory-stage9-2027-01-01/pilot"
+        args.title = "OLCA · 새 과제 별도 검증 · Qwen과 Gemma"
+        args.total = 32
+        tasks = []
+    models = "qwen2.5:3b,gemma2:2b" if args.pilot else "qwen2.5:3b"
+    args.matrix=["--models",models,"--memory","on" if args.stage else "both","--flow","select3","--fresh-model",
+                 "--temperature","0.8","--seeds","301" if args.pilot else "201",*tasks,
+                 "--tasks-dir","coding-tasks-holdout" if args.pilot else "coding-tasks-v2","--policy-version","2","--runtime","docker",
                  "--ollama-url","http://192.168.0.6:11434","--out",args.output]
     args.telemetry.mkdir(parents=True,exist_ok=False)
     sys.exit(gate(args, Feed(), args.telemetry))

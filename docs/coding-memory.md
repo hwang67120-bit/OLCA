@@ -1,6 +1,22 @@
 # OLCA 코드 생성용 기억과 검증 계획
 
+[연구 계획표와 단계별 완료 기준](coding-memory-research-plan.md) · [RAG 2단계 실제 측정](experiments/2027-01-01-coding-memory-v2-qwen.md)
+
 2027-01-01 · 첫 구현 기준 8dd5cf1 · [Qwen 3B LIVE 관문 12회](experiments/2027-01-01-coding-memory-gate.md) · [Qwen 3B 본 측정 100회](experiments/2027-01-01-coding-memory-qwen.md)
+
+## 2027-01-01 · 요청 전 판단
+
+[9단계 요구사항 분석](experiments/2027-01-01-coding-memory-stage9.md)과 [10단계 기억 사용 판단](experiments/2027-01-01-coding-memory-stage10.md)은 선택 모드 `DECIDE`를 사용한다. [50개 과제 비교표](experiments/2027-01-01-coding-memory-stage10.csv)와 [후보별 판단표](experiments/2027-01-01-coding-memory-stage10-decisions.csv)에서 전달 여부와 근거를 볼 수 있다.
+
+[11단계 Qwen 실제 실행과 트러블슈팅](experiments/2027-01-01-coding-memory-stage11.md)에서 첫 요청 50건 모두 사전 판단과 일치했다. 6단계 대비 최종 통과는 42개에서 41개로 줄었다. [과제별 비교표](experiments/2027-01-01-coding-memory-stage11.csv)에 후보별 기억, 판정과 자원 사용량을 함께 기록했다.
+
+## 2027-01-01 · 기억 활용 실험 결과
+
+[연구 계획과 단계별 결과](coding-memory-research-plan.md)에서 개발 문제와 별도 문제의 기록을 구분했다. 기존 50개 과제에서 검색 끔 41개, 기존 RAG 37개, 2단계 36개, 제약문 36개, 구조화 40개, 실패 후 재검색 42개가 통과했다. 7·8단계는 형식 오류 후 재시도한 3개 과제로만 측정했다.
+
+- [실패 후 재검색](experiments/2027-01-01-coding-memory-stage6.md)에서는 구조화 조건과 첫 요청·첫 판정이 모두 같았고 후속 후보에서 2개가 추가로 통과했다. 경과 시간 합계는 늘었다.
+- [새 문제 검증](experiments/2027-01-01-coding-memory-pilot.md)에서 RAG를 켜면 Qwen은 1개 늘고 Gemma는 1개 줄었다. 경험 규칙은 한 번도 선택되지 않았다. 기본 검색 목록은 교체하지 않았다.
+- 검증 화면은 [기존 기록 대조](experiments/2027-01-01-coding-memory-usage.md)와 Java 단위 시험의 실제 진행 이벤트를 표시한다. 생성 화면은 별도 실험 사본에서 모델 응답과 후보 판정을 표시한다. 초기 내장 Python 모듈 경로 문제, [5단계 단위 시험 문제](experiments/2027-01-01-coding-memory-stage5.md), [개발 과제 정의 누락 확인](experiments/2027-01-01-coding-memory-pilot.md)은 각 보고서에 최초 현상과 재검증 내역을 남겼다.
 
 ## 사용자 목표와 판단할 질문
 
@@ -15,7 +31,7 @@
 
 [1단계 대조 보고서](experiments/2027-01-01-coding-memory-relevance.md)와 [과제별 검토표 CSV](experiments/2027-01-01-coding-memory-relevance.csv)에 50개 과제의 요구사항, 실제 전달 순서와 점수, 항목별 판단 근거를 기록했다. 전달한 82건 중 직접 적합 20건, 보조 28건, 불필요 34건으로 분류했다. 기존 기억 중 우선 검토할 항목이 전달되지 않은 과제는 15개였다.
 
-검토 기준은 그 문장이 현재 과제에서 어떤 구체적인 실수를 막을 수 있는지다. 예를 들어 ‘빈 목록’이 반환값인지 입력인지, ‘개수’가 전체 길이인지 값별 빈도인지 구분한다. 이 판단은 한 차례의 사후 검토이며 현재 검색 로직에는 적용하지 않았다.
+검토 기준은 그 문장이 현재 과제에서 어떤 구체적인 실수를 막을 수 있는지다. 예를 들어 ‘빈 목록’이 반환값인지 입력인지, ‘개수’가 전체 길이인지 값별 빈도인지 구분한다. 이 판단은 1단계의 사후 검토 결과다. 2단계에서는 판단 근거를 검색 규칙에 반영했으며, 과제별 등급은 검색 입력에 넣지 않는다.
 
 ## 출발점
 

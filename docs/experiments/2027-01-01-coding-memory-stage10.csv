@@ -1,0 +1,51 @@
+﻿과제,6단계 기억,10단계 기억,전달에서 빠진 기억,후보 수,보류 ID,제외 ID,6단계 추가 글자,10단계 추가 글자,차이,첫 요청 추가 문구
+java-chunk-sums,java-order,없음,java-order,3,java-order,"bounds, empty-range",146,72,-74,다름
+java-collapse-runs,java-order,java-order,없음,3,없음,"bounds, empty-range",139,139,0,같음
+java-count-distinct,java-distinct,java-distinct,없음,3,없음,"empty-range, java-count",135,135,0,같음
+java-count-greater,bounds,bounds,없음,3,없음,"empty-range, java-count",129,129,0,같음
+java-dedupe-first-occurrence,"java-distinct, java-order",java-distinct,java-order,3,java-order,java-count,197,145,-52,다름
+java-evens-first,java-order,없음,java-order,1,java-order,없음,139,65,-74,다름
+java-has-pair-sum,"positions, java-order",positions,java-order,3,없음,"java-order, bounds",197,145,-52,다름
+java-insert-position,"bounds, java-order",bounds,java-order,3,java-order,java-count,182,130,-52,다름
+java-is-palindrome,java-order,없음,java-order,2,java-order,empty-range,133,59,-74,다름
+java-is-sorted,"bounds, java-order",bounds,java-order,3,java-order,empty-range,174,122,-52,다름
+java-local-peaks,"bounds, java-order",bounds,java-order,3,java-order,empty-range,180,128,-52,다름
+java-longest-run,없음,없음,없음,2,없음,"bounds, empty-range",55,55,0,같음
+java-majority-value,"java-count, bounds","java-count, bounds",없음,3,없음,empty-range,183,183,0,같음
+java-max-adjacent-diff,없음,없음,없음,2,없음,"bounds, empty-range",55,55,0,같음
+java-most-frequent,java-count,java-count,없음,1,없음,없음,152,152,0,같음
+java-prefix-max,없음,없음,없음,1,없음,empty-range,65,65,0,같음
+java-remove-value,java-order,없음,java-order,2,java-order,empty-range,151,77,-74,다름
+java-rotate-left,"java-rotate, empty-range","java-rotate, empty-range",없음,4,"bounds, java-order",없음,203,203,0,같음
+java-running-sum,없음,없음,없음,1,없음,empty-range,65,65,0,같음
+java-second-largest,java-distinct,java-distinct,없음,3,없음,"bounds, java-count",135,135,0,같음
+java-smallest-missing-positive,없음,없음,없음,2,없음,"empty-range, java-count",55,55,0,같음
+java-sum-evens,없음,없음,없음,0,없음,없음,55,55,0,같음
+java-swap-pairs,없음,없음,없음,2,없음,"empty-range, java-count",65,65,0,같음
+java-two-sum-indices,"positions, java-order",positions,java-order,3,java-order,empty-range,203,151,-52,다름
+java-unique-only,"java-count, java-order",java-count,java-order,3,java-order,bounds,204,152,-52,다름
+python-chunk-sums,python-order,없음,python-order,3,python-order,"bounds, empty-range",129,67,-62,다름
+python-collapse-runs,"python-pairs, python-order","python-pairs, python-order",없음,4,없음,"bounds, empty-range",169,169,0,같음
+python-count-distinct,없음,없음,없음,2,없음,"empty-range, python-count",53,53,0,같음
+python-count-greater,bounds,bounds,없음,3,없음,"empty-range, python-count",128,128,0,같음
+python-dedupe-first-occurrence,python-order,python-order,없음,2,없음,python-count,121,121,0,같음
+python-evens-first,python-order,없음,python-order,1,python-order,없음,121,59,-62,다름
+python-has-pair-sum,"positions, python-order","positions, python-order",없음,3,없음,bounds,181,181,0,같음
+python-insert-position,"bounds, python-order",bounds,python-order,3,python-order,python-count,169,129,-40,다름
+python-is-palindrome,python-order,없음,python-order,2,python-order,empty-range,116,54,-62,다름
+python-is-sorted,"python-pairs, bounds","python-pairs, bounds",없음,4,python-order,empty-range,165,165,0,같음
+python-local-peaks,"python-pairs, bounds","python-pairs, bounds",없음,4,python-order,empty-range,170,170,0,같음
+python-longest-run,python-pairs,python-pairs,없음,3,없음,"bounds, empty-range",123,123,0,같음
+python-majority-value,"python-count, bounds","python-count, bounds",없음,3,없음,empty-range,170,170,0,같음
+python-max-adjacent-diff,python-pairs,python-pairs,없음,3,없음,"bounds, empty-range",123,123,0,같음
+python-most-frequent,python-count,python-count,없음,1,없음,없음,139,139,0,같음
+python-prefix-max,없음,없음,없음,1,없음,empty-range,59,59,0,같음
+python-remove-value,python-order,python-order,없음,2,없음,empty-range,134,134,0,같음
+python-rotate-left,"empty-range, bounds",empty-range,bounds,3,"bounds, python-order",없음,183,142,-41,다름
+python-running-sum,없음,없음,없음,1,없음,empty-range,59,59,0,같음
+python-second-largest,없음,없음,없음,2,없음,"bounds, python-count",53,53,0,같음
+python-smallest-missing-positive,없음,없음,없음,2,없음,"empty-range, python-count",53,53,0,같음
+python-sum-evens,없음,없음,없음,0,없음,없음,53,53,0,같음
+python-swap-pairs,python-pairs,python-pairs,없음,3,없음,"empty-range, python-count",129,129,0,같음
+python-two-sum-indices,"positions, python-order",positions,python-order,3,python-order,empty-range,186,146,-40,다름
+python-unique-only,"python-count, python-order","python-count, python-order",없음,3,없음,bounds,175,175,0,같음

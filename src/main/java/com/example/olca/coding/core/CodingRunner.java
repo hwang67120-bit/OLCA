@@ -109,11 +109,11 @@ public final class CodingRunner {
         Files.createDirectories(runDir);
         Path imagePin = runDir.resolve("image-id.txt");
         try {
-            CodingMemory.Selection selection = memory == null ? null : memory.select(task.language(), task.requirement());
+            CodingMemory.Selection selection = memory == null ? null : memory.select(task);
             if (selection != null) {
                 write(runDir.resolve("memory.json"), OBJECT_MAPPER.writeValueAsString(selection.trace()) + "\n");
             }
-            return runAttempts(task, provider, listener, startedAt, runId, runDir, imagePin, selection);
+            return runAttempts(task, provider, listener, startedAt, runId, runDir, imagePin, selection, memory);
         } finally {
             judgeRunner.releaseRunImage(imagePin);
         }
@@ -121,7 +121,7 @@ public final class CodingRunner {
 
     private CodingRunResult runAttempts(CodingTask task, AnswerProvider provider, RunProgressListener listener,
                                         Instant startedAt, String runId, Path runDir, Path imagePin,
-                                        CodingMemory.Selection selection) throws IOException {
+                                        CodingMemory.Selection selection, CodingMemory memory) throws IOException {
         String prefix = selection == null ? "" : selection.prefix();
         String taskId = task.id();
         RunProgressListener progress = (id, tid, phase, attempt, message) -> {
@@ -144,19 +144,51 @@ public final class CodingRunner {
 
         boolean selecting = candidateLimit > 0;
         int maxAttempts = selecting ? candidateLimit : 1 + retryLimit;
+        var mode = memory == null ? RequestContext.Mode.STANDARD : memory.mode();
+        if (mode != RequestContext.Mode.STANDARD && candidateLimit != 3) {
+            throw new IllegalArgumentException("요청 구성 실험은 select3에서만 지원합니다.");
+        }
         for (int number = 1; number <= maxAttempts && status == null; number++) {
             Path attemptDir = runDir.resolve("attempt-" + number);
             Files.createDirectories(attemptDir);
             String source = provider.source(number);
             injected |= !AnswerProvider.SOURCE_OLCA.equals(source);
 
+            String contextMessage = "";
+            if (mode != RequestContext.Mode.STANDARD) {
+                var trigger = RequestContext.Trigger.FIRST;
+                if (!attempts.isEmpty()) {
+                    trigger = switch (attempts.getLast().outcome()) {
+                        case "FORMAT_ERROR" -> RequestContext.Trigger.FORMAT;
+                        case "COMPILE_ERROR" -> RequestContext.Trigger.COMPILE;
+                        // Selection stops immediately when all public cases pass.
+                        case "TESTS_FAILED" -> RequestContext.Trigger.PUBLIC_FAILURE;
+                        default -> RequestContext.Trigger.UNCHANGED;
+                    };
+                }
+                var active = number > 1 && mode.reselects()
+                        ? memory.select(task, trigger) : selection;
+                var prepared = RequestContext.prepare(mode, task, active, trigger);
+                prefix = prepared.prefix();
+                write(attemptDir.resolve("request-context.json"),
+                        OBJECT_MAPPER.writeValueAsString(prepared.trace()) + "\n");
+                contextMessage = " · " + trigger + " · 기억 " + prepared.trace().ids()
+                        + " · " + prepared.trace().characters() + "자";
+                if (active.review() != null) {
+                    write(attemptDir.resolve("memory-decision.json"),
+                            OBJECT_MAPPER.writeValueAsString(active.review()) + "\n");
+                    for (var decision : active.review().rulings()) {
+                        contextMessage += " · " + decision.id() + " " + decision.action() + " " + decision.reason();
+                    }
+                }
+            }
             String userPrompt = prefix + (feedback == null ? PromptFactory.firstPrompt(task)
                     : PromptFactory.retryPrompt(task, previousAnswer, feedback));
             String systemPrompt = PromptFactory.systemPrompt(task);
             write(attemptDir.resolve("prompt.txt"), "[system]\n" + systemPrompt + "\n[user]\n" + userPrompt);
 
             progress.onProgress(runId, taskId, Phase.ASKING_MODEL, number,
-                    number + "차 답안을 요청하고 있습니다. (출처: " + source + ")");
+                    number + "차 답안을 요청하고 있습니다. (출처: " + source + ")" + contextMessage);
             String response;
             try {
                 response = provider.answer(new AnswerRequest(number, systemPrompt, userPrompt));
@@ -250,9 +282,11 @@ public final class CodingRunner {
                     detail = "후보 " + maxAttempts + "개 중 공개 사례를 모두 통과한 답이 없습니다. 마지막 후보: " + detail;
                 }
             } else if (selecting) {
-                // 실패 내용을 전달하지 않는다. 다음 후보도 첫 요청과 같은 글로 받는다.
+                // 후보의 실패 본문은 전달하지 않는다.
                 progress.onProgress(runId, taskId, Phase.FEEDBACK_SENT, number,
-                        "이 후보는 버리고 같은 요청으로 다음 후보를 받습니다. 실패 내용은 전달하지 않습니다.");
+                        mode.reselects()
+                                ? "다음 후보의 기억을 다시 선택합니다. 실패 내용은 전달하지 않습니다."
+                                : "이 후보는 버리고 같은 요청으로 다음 후보를 받습니다. 실패 내용은 전달하지 않습니다.");
             } else {
                 feedback = failureFeedback;
                 Path feedbackPath = runDir.resolve("feedback-" + number + ".txt");

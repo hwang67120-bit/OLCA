@@ -1,0 +1,51 @@
+﻿과제,언어,입력 선언,반환형,검토 기준,추출 신호,근거 표현,대조
+java-chunk-sums,java,"List<Integer> input, int k",List<Integer>,IMMUTABLE,IMMUTABLE,IMMUTABLE → - 입력 목록은 변경하지 않는다.,일치
+java-collapse-runs,java,List<Integer> input,List<Integer>,"IMMUTABLE, ADJACENT, STABLE_FILTER, KEEP_REPEATS","IMMUTABLE, STABLE_FILTER, KEEP_REPEATS, ADJACENT",IMMUTABLE → - 입력 목록은 변경하지 않는다. / STABLE_FILTER → 남은 값의 순서 / KEEP_REPEATS → 떨어져 있는 같은 값은 줄이지 / ADJACENT → 연달아,일치
+java-count-distinct,java,List<Integer> input,int,"IMMUTABLE, DISTINCT","IMMUTABLE, DISTINCT",IMMUTABLE → - 입력 목록은 변경하지 않는다. / DISTINCT → 서로 다른 값,일치
+java-count-greater,java,"List<Integer> input, int limit",int,"IMMUTABLE, BOUNDARY, KEEP_REPEATS","IMMUTABLE, KEEP_REPEATS, BOUNDARY",IMMUTABLE → - 입력 목록은 변경하지 않는다. / KEEP_REPEATS → 나온 횟수만큼 / BOUNDARY → 보다 큰,일치
+java-dedupe-first-occurrence,java,List<Integer> input,List<Integer>,"IMMUTABLE, DISTINCT, STABLE_FILTER","IMMUTABLE, DISTINCT, STABLE_FILTER",IMMUTABLE → - 입력 목록은 변경하지 않는다. / DISTINCT → 처음 등장한 값만 남 / STABLE_FILTER → 처음 등장한 순서,일치
+java-evens-first,java,List<Integer> input,List<Integer>,"IMMUTABLE, GROUP_ORDER","IMMUTABLE, GROUP_ORDER","IMMUTABLE → - 입력 목록은 변경하지 않는다. / GROUP_ORDER → 끼리, 홀수끼리는 입력에서의 순서",일치
+java-has-pair-sum,java,"List<Integer> input, int target",boolean,"IMMUTABLE, POSITION_PAIR, KEEP_REPEATS","IMMUTABLE, POSITION_PAIR, KEEP_REPEATS",IMMUTABLE → - 입력 목록은 변경하지 않는다. / POSITION_PAIR → 서로 다른 위치 / KEEP_REPEATS → 값이 같더라도 위치가 다르면,일치
+java-insert-position,java,"List<Integer> input, int target",int,"IMMUTABLE, BOUNDARY, INDEX_RESULT","IMMUTABLE, INDEX_RESULT, BOUNDARY",IMMUTABLE → - 입력 목록은 변경하지 않는다. / INDEX_RESULT → 위치를 반환 / BOUNDARY → 정렬된 정수 목록에 target을 넣,일치
+java-is-palindrome,java,List<Integer> input,boolean,IMMUTABLE,IMMUTABLE,IMMUTABLE → - 입력 목록은 변경하지 않는다.,일치
+java-is-sorted,java,List<Integer> input,boolean,"IMMUTABLE, ADJACENT, BOUNDARY","IMMUTABLE, ADJACENT, BOUNDARY",IMMUTABLE → - 입력 목록은 변경하지 않는다. / ADJACENT → 이웃한 / BOUNDARY → 보다 크,일치
+java-local-peaks,java,List<Integer> input,List<Integer>,"IMMUTABLE, ADJACENT, BOUNDARY, STABLE_FILTER","IMMUTABLE, STABLE_FILTER, ADJACENT, BOUNDARY",IMMUTABLE → - 입력 목록은 변경하지 않는다. / STABLE_FILTER → 입력 순서대로 담 / ADJACENT → 이웃이 / BOUNDARY → 보다 모두 큰,일치
+java-longest-run,java,List<Integer> input,int,"IMMUTABLE, ADJACENT","IMMUTABLE, ADJACENT",IMMUTABLE → - 입력 목록은 변경하지 않는다. / ADJACENT → 이어진,일치
+java-majority-value,java,List<Integer> input,int,"IMMUTABLE, FREQUENCY, BOUNDARY","IMMUTABLE, FREQUENCY, BOUNDARY",IMMUTABLE → - 입력 목록은 변경하지 않는다. / FREQUENCY → 절반보다 많이 / BOUNDARY → 보다 많이,일치
+java-max-adjacent-diff,java,List<Integer> input,int,"IMMUTABLE, ADJACENT","IMMUTABLE, ADJACENT",IMMUTABLE → - 입력 목록은 변경하지 않는다. / ADJACENT → 이웃한,일치
+java-most-frequent,java,List<Integer> input,int,"IMMUTABLE, FREQUENCY, NONEMPTY","IMMUTABLE, NONEMPTY, FREQUENCY",IMMUTABLE → - 입력 목록은 변경하지 않는다. / NONEMPTY → - 목록은 비어 있지 않다. / FREQUENCY → 가장 많이,일치
+java-prefix-max,java,List<Integer> input,List<Integer>,IMMUTABLE,IMMUTABLE,IMMUTABLE → - 입력 목록은 변경하지 않는다.,일치
+java-remove-value,java,"List<Integer> input, int target",List<Integer>,"IMMUTABLE, STABLE_FILTER","IMMUTABLE, STABLE_FILTER",IMMUTABLE → - 입력 목록은 변경하지 않는다. / STABLE_FILTER → 남은 값의 순서,일치
+java-rotate-left,java,"List<Integer> input, int k",List<Integer>,"IMMUTABLE, ROTATION, LENGTH_DIVISOR","IMMUTABLE, ROTATION, LENGTH_DIVISOR",IMMUTABLE → - 입력 목록은 변경하지 않는다. / ROTATION → 칸 돌린 / LENGTH_DIVISOR → 길이로 나,일치
+java-running-sum,java,List<Integer> input,List<Integer>,IMMUTABLE,IMMUTABLE,IMMUTABLE → - 입력 목록은 변경하지 않는다.,일치
+java-second-largest,java,List<Integer> input,int,"IMMUTABLE, DISTINCT","IMMUTABLE, DISTINCT",IMMUTABLE → - 입력 목록은 변경하지 않는다. / DISTINCT → 서로 다른 값,일치
+java-smallest-missing-positive,java,List<Integer> input,int,IMMUTABLE,IMMUTABLE,IMMUTABLE → - 입력 목록은 변경하지 않는다.,일치
+java-sum-evens,java,List<Integer> input,int,IMMUTABLE,IMMUTABLE,IMMUTABLE → - 입력 목록은 변경하지 않는다.,일치
+java-swap-pairs,java,List<Integer> input,List<Integer>,"IMMUTABLE, ADJACENT","IMMUTABLE, ADJACENT",IMMUTABLE → - 입력 목록은 변경하지 않는다. / ADJACENT → 두 개씩,일치
+java-two-sum-indices,java,"List<Integer> input, int target",List<Integer>,"IMMUTABLE, POSITION_PAIR, INDEX_RESULT","IMMUTABLE, POSITION_PAIR, INDEX_RESULT",IMMUTABLE → - 입력 목록은 변경하지 않는다. / POSITION_PAIR → 서로 다른 두 위치 / INDEX_RESULT → 위치를 작은 것부터 담은 목록을 반환,일치
+java-unique-only,java,List<Integer> input,List<Integer>,"IMMUTABLE, FREQUENCY, STABLE_FILTER","IMMUTABLE, FREQUENCY, STABLE_FILTER",IMMUTABLE → - 입력 목록은 변경하지 않는다. / FREQUENCY → 한 번만 나오 / STABLE_FILTER → 남은 값의 순서,일치
+python-chunk-sums,python,"values: list[int], k: int",list[int],IMMUTABLE,IMMUTABLE,IMMUTABLE → - 입력 목록은 변경하지 않는다.,일치
+python-collapse-runs,python,values: list[int],list[int],"IMMUTABLE, ADJACENT, STABLE_FILTER, KEEP_REPEATS","IMMUTABLE, STABLE_FILTER, KEEP_REPEATS, ADJACENT",IMMUTABLE → - 입력 목록은 변경하지 않는다. / STABLE_FILTER → 남은 값의 순서 / KEEP_REPEATS → 떨어져 있는 같은 값은 줄이지 / ADJACENT → 연달아,일치
+python-count-distinct,python,values: list[int],int,"IMMUTABLE, DISTINCT","IMMUTABLE, DISTINCT",IMMUTABLE → - 입력 목록은 변경하지 않는다. / DISTINCT → 서로 다른 값,일치
+python-count-greater,python,"values: list[int], limit: int",int,"IMMUTABLE, BOUNDARY, KEEP_REPEATS","IMMUTABLE, KEEP_REPEATS, BOUNDARY",IMMUTABLE → - 입력 목록은 변경하지 않는다. / KEEP_REPEATS → 나온 횟수만큼 / BOUNDARY → 보다 큰,일치
+python-dedupe-first-occurrence,python,values: list[int],list[int],"IMMUTABLE, DISTINCT, STABLE_FILTER","IMMUTABLE, DISTINCT, STABLE_FILTER",IMMUTABLE → - 입력 목록은 변경하지 않는다. / DISTINCT → 처음 등장한 값만 남 / STABLE_FILTER → 처음 등장한 순서,일치
+python-evens-first,python,values: list[int],list[int],"IMMUTABLE, GROUP_ORDER","IMMUTABLE, GROUP_ORDER","IMMUTABLE → - 입력 목록은 변경하지 않는다. / GROUP_ORDER → 끼리, 홀수끼리는 입력에서의 순서",일치
+python-has-pair-sum,python,"values: list[int], target: int",bool,"IMMUTABLE, POSITION_PAIR, KEEP_REPEATS","IMMUTABLE, POSITION_PAIR, KEEP_REPEATS",IMMUTABLE → - 입력 목록은 변경하지 않는다. / POSITION_PAIR → 서로 다른 위치 / KEEP_REPEATS → 값이 같더라도 위치가 다르면,일치
+python-insert-position,python,"values: list[int], target: int",int,"IMMUTABLE, BOUNDARY, INDEX_RESULT","IMMUTABLE, INDEX_RESULT, BOUNDARY",IMMUTABLE → - 입력 목록은 변경하지 않는다. / INDEX_RESULT → 위치를 반환 / BOUNDARY → 정렬된 정수 목록에 target을 넣,일치
+python-is-palindrome,python,values: list[int],bool,IMMUTABLE,IMMUTABLE,IMMUTABLE → - 입력 목록은 변경하지 않는다.,일치
+python-is-sorted,python,values: list[int],bool,"IMMUTABLE, ADJACENT, BOUNDARY","IMMUTABLE, ADJACENT, BOUNDARY",IMMUTABLE → - 입력 목록은 변경하지 않는다. / ADJACENT → 이웃한 / BOUNDARY → 보다 크,일치
+python-local-peaks,python,values: list[int],list[int],"IMMUTABLE, ADJACENT, BOUNDARY, STABLE_FILTER","IMMUTABLE, STABLE_FILTER, ADJACENT, BOUNDARY",IMMUTABLE → - 입력 목록은 변경하지 않는다. / STABLE_FILTER → 입력 순서대로 담 / ADJACENT → 이웃이 / BOUNDARY → 보다 모두 큰,일치
+python-longest-run,python,values: list[int],int,"IMMUTABLE, ADJACENT","IMMUTABLE, ADJACENT",IMMUTABLE → - 입력 목록은 변경하지 않는다. / ADJACENT → 이어진,일치
+python-majority-value,python,values: list[int],int,"IMMUTABLE, FREQUENCY, BOUNDARY","IMMUTABLE, FREQUENCY, BOUNDARY",IMMUTABLE → - 입력 목록은 변경하지 않는다. / FREQUENCY → 절반보다 많이 / BOUNDARY → 보다 많이,일치
+python-max-adjacent-diff,python,values: list[int],int,"IMMUTABLE, ADJACENT","IMMUTABLE, ADJACENT",IMMUTABLE → - 입력 목록은 변경하지 않는다. / ADJACENT → 이웃한,일치
+python-most-frequent,python,values: list[int],int,"IMMUTABLE, FREQUENCY, NONEMPTY","IMMUTABLE, NONEMPTY, FREQUENCY",IMMUTABLE → - 입력 목록은 변경하지 않는다. / NONEMPTY → - 목록은 비어 있지 않다. / FREQUENCY → 가장 많이,일치
+python-prefix-max,python,values: list[int],list[int],IMMUTABLE,IMMUTABLE,IMMUTABLE → - 입력 목록은 변경하지 않는다.,일치
+python-remove-value,python,"values: list[int], target: int",list[int],"IMMUTABLE, STABLE_FILTER","IMMUTABLE, STABLE_FILTER",IMMUTABLE → - 입력 목록은 변경하지 않는다. / STABLE_FILTER → 남은 값의 순서,일치
+python-rotate-left,python,"values: list[int], k: int",list[int],"IMMUTABLE, ROTATION, LENGTH_DIVISOR","IMMUTABLE, ROTATION, LENGTH_DIVISOR",IMMUTABLE → - 입력 목록은 변경하지 않는다. / ROTATION → 칸 돌린 / LENGTH_DIVISOR → 길이로 나,일치
+python-running-sum,python,values: list[int],list[int],IMMUTABLE,IMMUTABLE,IMMUTABLE → - 입력 목록은 변경하지 않는다.,일치
+python-second-largest,python,values: list[int],int,"IMMUTABLE, DISTINCT","IMMUTABLE, DISTINCT",IMMUTABLE → - 입력 목록은 변경하지 않는다. / DISTINCT → 서로 다른 값,일치
+python-smallest-missing-positive,python,values: list[int],int,IMMUTABLE,IMMUTABLE,IMMUTABLE → - 입력 목록은 변경하지 않는다.,일치
+python-sum-evens,python,values: list[int],int,IMMUTABLE,IMMUTABLE,IMMUTABLE → - 입력 목록은 변경하지 않는다.,일치
+python-swap-pairs,python,values: list[int],list[int],"IMMUTABLE, ADJACENT","IMMUTABLE, ADJACENT",IMMUTABLE → - 입력 목록은 변경하지 않는다. / ADJACENT → 두 개씩,일치
+python-two-sum-indices,python,"values: list[int], target: int",list[int],"IMMUTABLE, POSITION_PAIR, INDEX_RESULT","IMMUTABLE, POSITION_PAIR, INDEX_RESULT",IMMUTABLE → - 입력 목록은 변경하지 않는다. / POSITION_PAIR → 서로 다른 두 위치 / INDEX_RESULT → 위치를 작은 것부터 담은 목록을 반환,일치
+python-unique-only,python,values: list[int],list[int],"IMMUTABLE, FREQUENCY, STABLE_FILTER","IMMUTABLE, FREQUENCY, STABLE_FILTER",IMMUTABLE → - 입력 목록은 변경하지 않는다. / FREQUENCY → 한 번만 나오 / STABLE_FILTER → 남은 값의 순서,일치

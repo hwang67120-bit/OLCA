@@ -1,0 +1,4 @@
+# id	language	state	topic	cues	source	note
+body-only	any	active	answer-format	format	src/main/java/com/example/olca/coding/core/PromptFactory.java#firstPrompt	파일 전체와 두 표시 줄을 빼고, 사이에 들어갈 본문만 코드 블록 하나에 담으세요.
+java-body	java	active	language-format	body-only	src/main/java/com/example/olca/coding/core/PromptFactory.java#systemPrompt	메서드와 클래스 선언, import, package는 쓰지 마세요.
+python-body	python	active	language-format	body-only	src/main/java/com/example/olca/coding/core/PromptFactory.java#systemPrompt	함수 선언과 함수 밖 코드는 빼고 본문 첫 줄을 기준으로 들여쓰기를 맞추세요.
