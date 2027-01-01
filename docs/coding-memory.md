@@ -28,16 +28,20 @@
 
 연구제안 7~8절의 별도 합성 실험에서 변경 없는 균등 그래프의 중간 경로 재사용은 평균 8.2% 빨랐고 매회 변경 시 13.4% 느렸다. 이 결과는 이 PC의 `experiments/memory-links-2027-01-01/결과.md`에 있다. 코드 생성에 같은 절감률을 적용할 수 없다. 첫 버전은 안정된 근거만 선택하고 갱신을 사람이 검토한다. 양방향 그래프 추론과 자동 규칙 발견은 연결하지 않았다.
 
+## 2단계 · 요구사항에서 검색어의 역할 확인
+
+기존 기억 10개의 본문과 출처를 유지하고 검색어와 선택 규칙을 바꿨다. [단위 시험 11개와 50개 과제 대조 결과](experiments/2027-01-01-coding-memory-retrieval-v2.md)에서 선택한 기억은 82건에서 55건으로 줄었다. 기존 적합 20건을 유지하고 불필요 34건을 제외했으며 누락 후보 15건을 모두 선택했다. 보조 28건 중 14건은 빠졌고 신규 6건은 미분류다. [과제별 대조표](experiments/2027-01-01-coding-memory-retrieval-v2.csv)에 선택 근거를 기록했다. 이번 대조에서는 모델을 호출하지 않았다.
+
 ## 현재 구현
 
 과제 요구사항과 언어 → CPU에서 검색어 조회 → 관련 주제와 출처 선택 → 같은 실행의 모든 후보에 같은 주의 사항 전달 → 기존 실행기와 판정기가 결과 확인
 
 1. [기억 목록](../memory/coding.tsv)은 사람이 관리하는 로컬 텍스트다. 최초 10개 항목은 Java 자료구조, 언어별 허용 연산, 빈 입력·경계·위치 주의 사항이다. 출처 열은 검토 근거의 위치다. 검색기는 출처 파일을 실행 시 읽지 않는다. 기존 문서 원문, Spring 서버, MongoDB, 임베딩 모델을 띄우지 않는다.
-2. [검색기](../src/main/java/com/example/olca/coding/core/CodingMemory.java)는 일치하는 언어와 공통 항목 중 활성 상태만 색인한다. 한 단어 일치 1점, 두세 단어 일치 2점, 언어 전용 항목에 2점을 더한다. 동점이면 ID 순으로 고르고 같은 주제는 한 번만 넣는다. 첫 버전의 점수와 길이 제한은 구현자가 정한 실험 설정이다.
+2. [검색기](../src/main/java/com/example/olca/coding/core/CodingMemory.java)는 일치하는 언어와 공통 항목 중 활성 상태만 색인한다. [주제별 규칙](../src/main/java/com/example/olca/coding/core/MemoryRelevance.java)으로 검색어가 요구사항에서 어떤 역할을 하는지 확인한다. 관계가 확인되지 않으면 제외한다. 직접 관련된 후보를 일반 주의 사항보다 우선하고, 같은 등급에서는 가장 구체적인 검색어의 단어 수와 언어 일치를 반영한다. 동점이면 ID 순으로 고르고 같은 주제는 한 번만 넣는다.
 3. 한 질의에 서로 다른 주제 최대 2개, 머리글 포함 최대 240자(자바 문자열 길이)를 허용한다. 토큰 수나 VRAM 상한을 보장하지 않는다. 일치 항목이 없으면 추가 문구 없이 기존 요청을 보낸다. 검색은 실행당 한 번이며 다른 실행의 응답을 읽지 않는다.
-4. [실행기](../src/main/java/com/example/olca/coding/core/CodingRunner.java)의 답안 추출, 정책, 실제 판정과 재시도 규칙은 유지한다. 단일 CLI는 `--memory`, [실험 도구](../ml/src/olca_ml/evaluation/run_matrix.py)는 `--memory off|on|both`를 지원한다. 기본은 꺼짐이다. 시범 서버에는 연결하지 않았다.
-5. `both`는 같은 과제·모델·시드에서 끈 뒤 켠다. `conditions.json`의 memorySha256으로 파일 변경과 조건 혼합을 막는다. 검색 시 `memory.json`에 항목 ID·주제·출처·점수·검색 시간·문자 수를 남긴다. lookupNanos에는 파일 로딩과 색인 생성이 포함되지 않는다.
-6. `runs.jsonl`의 evidence는 검색 설정이고, evidenceCount는 선택한 항목 수다. memoryIds, memoryCharacters, memoryLookupNanos를 함께 기록한다. responseSignals.inputTokens는 응답에 기록된 promptEvalCount 합계이며 값이 누락되면 null이다. 실제 전송 여부는 요청 기록과 대조한다. 양쪽 비교에는 run_matrix의 summary를 사용한다. 예전 select_flow_report는 근거 없는 기록만 읽는다.
+4. [실행기](../src/main/java/com/example/olca/coding/core/CodingRunner.java)의 답안 추출, 정책, 실제 판정과 재시도 규칙은 유지한다. 단일 CLI는 `--memory`, [실험 도구](../ml/src/olca_ml/evaluation/run_matrix.py)는 `--memory off|on|both`를 지원한다. 기본은 꺼짐이다. [시범 화면](demo.md)에서도 같은 검색기를 켜고 끌 수 있다.
+5. `both`는 같은 과제·모델·시드에서 끈 뒤 켠다. `conditions.json`의 memorySha256으로 파일 변경과 조건 혼합을 막는다. 검색 시 `memory.json`에 검색 방식, 항목 ID·주제·출처·점수·검색 시간·문자 수와 후보별 검색어·판단 사유·선택 여부를 남긴다. lookupNanos에는 파일 로딩과 색인 생성이 포함되지 않는다.
+6. `runs.jsonl`의 evidence는 검색 설정이고, evidenceCount는 선택한 항목 수다. memoryIds, memoryCharacters, memoryLookupNanos를 함께 기록한다. responseSignals.inputTokens는 응답에 기록된 promptEvalCount 합계이며 값이 누락되면 null이다. 실제 전송 여부는 요청 기록과 대조한다. 양쪽 비교에는 run_matrix의 summary를 사용한다. 현재 `analysis.select_flow_report`는 검색 끔과 켬을 구분해 집계한다.
 
 ### 기억을 추가하거나 철회할 때
 

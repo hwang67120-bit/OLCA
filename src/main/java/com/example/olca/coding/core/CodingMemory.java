@@ -15,7 +15,10 @@ public final class CodingMemory {
     private static final int MAX_CHARS = 240;
     private record Note(String id, String language, String topic, String source, String text) {}
     public record Hit(String id, String topic, String source, int score) {}
-    public record Trace(String sha256, List<Hit> hits, int characters, long lookupNanos) {}
+    public record Decision(String id, List<String> cues, String signal, int score, String outcome) {}
+    public record Trace(String sha256, List<Hit> hits, int characters, long lookupNanos,
+                        String retrievalVersion, List<Decision> decisions) {}
+    private record Candidate(Note note, List<String> cues, MemoryRelevance.Signal signal, int score) {}
     public record Selection(String prefix, Trace trace) {}
 
     private final String digest;
@@ -54,18 +57,19 @@ public final class CodingMemory {
 
     // 6ca8988 KnowledgeSearchText.keywordVariants: retain the original and the
     // particle-free Korean word. Whole tokens keep "collect" out of "collection".
-    private static final List<String> PARTICLES = List.of("이면", "이랑", "하고", "에서", "으로", "에게", "한테",
-            "랑", "로", "은", "는", "이", "가", "을", "를", "와", "과", "도");
+    private static final List<String> PARTICLES = List.of("이면", "대로", "이랑", "하고", "에서", "으로", "에게", "한테",
+            "랑", "로", "의", "은", "는", "이", "가", "을", "를", "와", "과", "도");
 
     private static Set<String> keys(String text) {
         Set<String> result = new HashSet<>();
         String prev = "", prev2 = "";
         for (String word : text.toLowerCase(Locale.ROOT).split("[^a-z0-9가-힣]+")) {
             if (word.isEmpty()) continue;
+            if (word.endsWith("보다")) result.add("보다");
             String stem = word;
             for (String particle : PARTICLES) {
                 int length = word.length() - particle.length();
-                if (length >= 2 && word.endsWith(particle)) {
+                if (word.endsWith(particle) && (length >= 2 || (length == 1 && word.startsWith("값")))) {
                     stem = word.substring(0, length);
                     break;
                 }
@@ -88,30 +92,55 @@ public final class CodingMemory {
 
     public Selection select(String language, String requirement) {
         long start = System.nanoTime();
-        Map<Note, Integer> scores = new HashMap<>();
-        for (String key : keys(requirement)) {
-            for (Note note : byCue.getOrDefault(key, List.of())) {
-                if (note.language.equals(language) || note.language.equals("any")) {
-                    scores.merge(note, key.contains(" ") ? 2 : 1, Integer::sum);
+        MemoryRelevance relevance = new MemoryRelevance(requirement);
+        Map<Note, Set<String>> matches = new HashMap<>();
+        // 문장 경계를 넘어선 조합은 검색어로 만들지 않는다.
+        for (String sentence : requirement.split("[.!?\n]+")) {
+            for (String key : keys(sentence)) {
+                for (Note note : byCue.getOrDefault(key, List.of())) {
+                    if (note.language.equals(language) || note.language.equals("any")) {
+                        matches.computeIfAbsent(note, ignored -> new TreeSet<>()).add(key);
+                    }
                 }
             }
         }
-        List<Note> ranked = scores.keySet().stream().sorted(Comparator
-                .comparingInt((Note n) -> scores.get(n) + (n.language.equals(language) ? 2 : 0))
-                .reversed().thenComparing(Note::id)).toList();
+
+        List<Candidate> ranked = new ArrayList<>();
+        matches.forEach((note, cues) -> {
+            var signal = relevance.classify(note.topic);
+            // 여러 약한 단어의 합이 강한 단서 하나를 넘지 않게 한다.
+            int specificity = cues.stream().mapToInt(c -> c.split(" ").length).max().orElseThrow();
+            int score = signal.priority == 0 ? 0
+                    : 10 * signal.priority + specificity + (note.language.equals(language) ? 2 : 0);
+            ranked.add(new Candidate(note, List.copyOf(cues), signal, score));
+        });
+        ranked.sort(Comparator.comparingInt(Candidate::score).reversed().thenComparing(c -> c.note.id));
+
         StringBuilder prefix = new StringBuilder();
         List<Hit> hits = new ArrayList<>();
+        List<Decision> decisions = new ArrayList<>();
         Set<String> topics = new HashSet<>();
-        for (Note n : ranked) {
-            if (!topics.add(n.topic)) continue;
-            if (hits.isEmpty()) prefix.append("[참고 사항 · 과제 요구사항 우선]\n");
-            prefix.append("- ").append(n.text).append('\n');
-            hits.add(new Hit(n.id, n.topic, n.source, scores.get(n) + (n.language.equals(language) ? 2 : 0)));
-            if (hits.size() == MAX_NOTES) break;
+        for (Candidate candidate : ranked) {
+            Note note = candidate.note;
+            String outcome;
+            if (candidate.score == 0) {
+                outcome = "filtered";
+            } else if (topics.contains(note.topic)) {
+                outcome = "same-topic";
+            } else if (hits.size() >= MAX_NOTES) {
+                outcome = "limit";
+            } else {
+                topics.add(note.topic);
+                outcome = "selected";
+                if (hits.isEmpty()) prefix.append("[참고 사항 · 과제 요구사항 우선]\n");
+                prefix.append("- ").append(note.text).append('\n');
+                hits.add(new Hit(note.id, note.topic, note.source, candidate.score));
+            }
+            decisions.add(new Decision(note.id, candidate.cues, candidate.signal.name(), candidate.score, outcome));
         }
         if (!hits.isEmpty()) prefix.append('\n');
         if (prefix.length() > MAX_CHARS) throw new IllegalStateException("기억 문맥 길이 초과");
         return new Selection(prefix.toString(), new Trace(digest, List.copyOf(hits),
-                prefix.length(), System.nanoTime() - start));
+                prefix.length(), System.nanoTime() - start, "context-v2", List.copyOf(decisions)));
     }
 }

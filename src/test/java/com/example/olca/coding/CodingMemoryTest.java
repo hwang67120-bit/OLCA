@@ -8,6 +8,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Properties;
+import java.util.TreeMap;
+import tools.jackson.databind.ObjectMapper;
 
 import static org.assertj.core.api.Assertions.*;
 
@@ -46,6 +49,88 @@ class CodingMemoryTest {
         assertThat(selected.trace().hits()).extracting(CodingMemory.Hit::id).containsExactly("d", "a");
         assertThat(selected.prefix()).doesNotContain("같은주제", "철회", "셋째");
         assertThat(selected.trace().characters()).isLessThanOrEqualTo(240);
+    }
+
+    private static List<String> ids(CodingMemory memory, String language, String requirement) {
+        return memory.select(language, requirement).trace().hits().stream().map(CodingMemory.Hit::id).toList();
+    }
+
+    @Test void frequencyIsDifferentFromCardinalityOrCountingMatches() throws Exception {
+        var memory = new CodingMemory(Path.of("."), null);
+        assertThat(ids(memory, "java", "서로 다른 값의 개수. 여러 번 나와도 한 번만 센다."))
+                .containsExactly("java-distinct");
+        assertThat(ids(memory, "java", "처음 등장한 원소만 남겨 순서를 유지한다."))
+                .contains("java-distinct").doesNotContain("java-count");
+        for (String language : List.of("java", "python")) {
+            assertThat(ids(memory, language, "기준보다 큰 원소의 개수. 나온 횟수만큼 센다."))
+                    .containsExactly("bounds");
+            assertThat(ids(memory, language, "각 값의 등장 횟수를 기록한다."))
+                    .containsExactly(language + "-count");
+            assertThat(ids(memory, language, "전체 길이의 절반보다 많이 나온 값을 찾는다."))
+                    .containsExactlyInAnyOrder("bounds", language + "-count");
+            assertThat(ids(memory, language, "원소 개수가 홀수이면 마지막 항목을 남긴다.")).isEmpty();
+        }
+    }
+
+    @Test void inputGuaranteesAndEmptyReturnValuesAreNotInstructionsToReadAnElement() throws Exception {
+        var memory = new CodingMemory(Path.of("."), null);
+        assertThat(ids(memory, "java", "각 원소는 0 이상이다. 결과가 없으면 빈 배열을 반환한다.")).isEmpty();
+        assertThat(ids(memory, "python", "두 위치를 반환한다. 쌍이 없으면 빈 목록을 반환한다."))
+                .contains("positions").doesNotContain("empty-range");
+        assertThat(ids(memory, "java", "빈 목록이면 0을 반환한다. 누적 합을 구한다.")).isEmpty();
+        assertThat(ids(memory, "python", "빈 배열이면 중단한다. 아니면 길이로 나눈 나머지를 쓴다."))
+                .contains("empty-range");
+        assertThat(ids(memory, "java", "입력은 0 이상인 정수만 주어진다.")).isEmpty();
+        assertThat(ids(memory, "java", "0 이상인 정수만 선택한다.")).containsExactly("bounds");
+        assertThat(ids(memory, "java", "서로 다른 값이 3개 이상 들어 있다."))
+                .doesNotContain("bounds");
+    }
+
+    @Test void weakMatchesCannotDisplaceDirectConstraints() throws Exception {
+        var memory = new CodingMemory(Path.of("."), null);
+        var selection = memory.select("python", "이웃한 원소가 앞의 값보다 작은지 순서대로 본다. 없으면 빈 목록을 반환한다.");
+        assertThat(selection.trace().hits()).extracting(CodingMemory.Hit::id)
+                .containsExactlyInAnyOrder("python-pairs", "bounds");
+        assertThat(selection.trace().decisions()).extracting(CodingMemory.Decision::outcome)
+                .contains("selected", "filtered", "limit");
+        assertThat(selection.trace().decisions()).extracting(CodingMemory.Decision::signal)
+                .contains("EMPTY_OUTPUT", "COMPARE");
+        assertThat(selection.trace().characters()).isLessThanOrEqualTo(240);
+    }
+
+    @Test void cuesDoNotJoinAcrossSentences() throws Exception {
+        var memory = catalog("t\tany\tactive\tgeneral\talpha beta\tref\t문구\n");
+        assertThat(ids(memory, "python", "alpha. beta")).isEmpty();
+        assertThat(ids(memory, "python", "Alpha beta")).containsExactly("t");
+    }
+
+    @Test void reviewPublicRequirementsWithoutRunningAnswers() throws Exception {
+        var memory = new CodingMemory(Path.of("."), null);
+        var report = new TreeMap<String, CodingMemory.Trace>();
+        try (var directories = Files.list(Path.of("coding-tasks-v2"))) {
+            for (Path task : directories.filter(Files::isDirectory).sorted().toList()) {
+                var properties = new Properties();
+                try (var reader = Files.newBufferedReader(task.resolve("task.properties"))) {
+                    properties.load(reader);
+                }
+                String language = properties.getProperty("language");
+                assertThat(language).isIn("java", "python");
+                String requirement = Files.readString(task.resolve("task.md")).strip();
+                var selected = memory.select(language, requirement);
+                var trace = selected.trace();
+                assertThat(trace.hits()).hasSizeLessThanOrEqualTo(2);
+                assertThat(trace.hits()).extracting(CodingMemory.Hit::topic).doesNotHaveDuplicates();
+                assertThat(trace.characters()).isEqualTo(selected.prefix().length()).isLessThanOrEqualTo(240);
+                assertThat(trace.decisions().stream().filter(d -> d.outcome().equals("selected"))
+                        .map(CodingMemory.Decision::id).toList())
+                        .isEqualTo(trace.hits().stream().map(CodingMemory.Hit::id).toList());
+                report.put(task.getFileName().toString(), trace);
+            }
+        }
+        assertThat(report).isNotEmpty();
+        Path output = Path.of("build/reports/coding-memory/retrieval.json");
+        Files.createDirectories(output.getParent());
+        Files.writeString(output, new ObjectMapper().writerWithDefaultPrettyPrinter().writeValueAsString(report));
     }
 
     @Test void rejectedBeforeUse() throws Exception {
