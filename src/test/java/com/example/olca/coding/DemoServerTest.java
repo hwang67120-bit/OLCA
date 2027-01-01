@@ -58,15 +58,19 @@ class DemoServerTest {
         ollama.createContext("/api/ps", exchange -> respond(exchange, Map.of("models", List.of())));
         ollama.start();
 
+        demo = startDemo(TEST_TASKS);
+    }
+
+    private HttpServer startDemo(Path tasks) throws Exception {
         Map<String, String> options = new LinkedHashMap<>();
         options.put("--root", PROJECT_ROOT.toString());
-        options.put("--tasks-dir", TEST_TASKS.toString());
+        options.put("--tasks-dir", tasks.toString());
         options.put("--runs-dir", runsRoot.toString());
         options.put("--runtime", "local");
         options.put("--models", "test-model");
         options.put("--ollama-url", "http://127.0.0.1:" + ollama.getAddress().getPort());
         options.put("--port", "0");
-        demo = DemoServer.start(options);
+        return DemoServer.start(options);
     }
 
     @AfterEach
@@ -121,6 +125,9 @@ class DemoServerTest {
         JsonNode detail = OBJECT_MAPPER.readTree(body);
         assertThat(detail.path("finished").asBoolean()).isTrue();
         assertThat(detail.path("status").asString()).isEqualTo("PASS_SELECTED");
+        assertThat(detail.path("memoryEnabled").asBoolean(true)).isFalse();
+        assertThat(detail.path("evidenceCount").asInt(-1)).isZero();
+        assertThat(runsRoot.resolve(runId).resolve("memory.json")).doesNotExist();
         assertThat(detail.path("attempts").size()).isEqualTo(2);
         JsonNode first = detail.path("attempts").get(0);
         assertThat(first.path("outcome").asString()).isEqualTo("TESTS_FAILED");
@@ -156,7 +163,54 @@ class DemoServerTest {
     }
 
     @Test
+    void memoryOptionUsesTheSameTraceAsTheCli() throws Exception {
+        checkMemoryRequest("빈 목록을 처리한다.", 1);
+    }
+
+    @Test
+    void enabledMemoryMayReturnNoHits() throws Exception {
+        checkMemoryRequest("정수를 합산한다.", 0);
+    }
+
+    private void checkMemoryRequest(String requirement, int expectedHits) throws Exception {
+        // 검색어가 분명한 임시 과제만 사용한다. 실제 과제와 시험 원본은 그대로 둔다.
+        Path tasks = Files.createDirectory(runsRoot.resolve("tasks"));
+        Path task = Files.createDirectory(tasks.resolve("java-sum"));
+        for (String file : List.of("task.properties", "Solution.java", "Runner.java", "cases.tsv")) {
+            Files.copy(TEST_TASKS.resolve("java-sum").resolve(file), task.resolve(file));
+        }
+        Files.writeString(task.resolve("task.md"), requirement);
+        demo.stop(0);
+        demo = startDemo(tasks);
+        assertThat(OBJECT_MAPPER.readTree(get("/api/config").body()).path("memoryAvailable").asBoolean()).isTrue();
+        assertThat(post("/api/runs", Map.of("taskId", "java-sum", "model", "test-model",
+                "flow", "select3", "memory", true)).statusCode()).isEqualTo(202);
+        JsonNode progress = waitUntilIdle();
+        assertThat(progress.path("lastError").isNull()).isTrue();
+        String runId = progress.path("current").path("runId").asString();
+        Path dir = runsRoot.resolve(runId);
+        JsonNode trace = OBJECT_MAPPER.readTree(Files.readString(dir.resolve("memory.json")));
+        JsonNode result = OBJECT_MAPPER.readTree(Files.readString(dir.resolve("result.json")));
+        int hits = trace.path("hits").size();
+        assertThat(hits).isEqualTo(expectedHits);
+        assertThat(result.path("selfCheckMode").asString()).isEqualTo("select3");
+        assertThat(result.path("memoryEnabled").asBoolean()).isTrue();
+        assertThat(result.path("evidenceCount").asInt()).isEqualTo(hits);
+        assertThat(progress.path("current").path("evidenceCount").asInt()).isEqualTo(hits);
+        JsonNode detail = OBJECT_MAPPER.readTree(get("/api/runs/" + runId).body());
+        assertThat(detail.path("evidenceCount").asInt()).isEqualTo(hits);
+        assertThat(detail.path("memoryEnabled").asBoolean()).isTrue();
+        synchronized (requests) {
+            assertThat(requests.stream().filter(r -> !r.path("messages").isEmpty()).toList())
+                    .singleElement().satisfies(r -> assertThat(r.path("messages").toString().contains("[참고 사항"))
+                            .isEqualTo(expectedHits > 0));
+        }
+    }
+
+    @Test
     void refusesWhatThePageDidNotOffer() throws Exception {
+        assertThat(post("/api/runs", Map.of("taskId", "java-sum", "model", "test-model",
+                "flow", "select3", "memory", "true")).statusCode()).isEqualTo(400);
         assertThat(post("/api/runs", Map.of("taskId", "../etc", "model", "test-model", "flow", "select3")).statusCode()).isEqualTo(400);
         assertThat(post("/api/runs", Map.of("taskId", "java-sum", "model", "test-model", "flow", "ex-select3")).statusCode()).isEqualTo(400);
         assertThat(post("/api/runs", Map.of("taskId", "java-sum", "model", "other-model", "flow", "select3")).statusCode()).isEqualTo(400);
@@ -185,7 +239,7 @@ class DemoServerTest {
         return client.send(HttpRequest.newBuilder(uri(path)).build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
     }
 
-    private HttpResponse<String> post(String path, Map<String, String> body) throws Exception {
+    private HttpResponse<String> post(String path, Map<String, ?> body) throws Exception {
         return client.send(HttpRequest.newBuilder(uri(path)).header("Content-Type", "application/json")
                         .POST(HttpRequest.BodyPublishers.ofString(OBJECT_MAPPER.writeValueAsString(body), StandardCharsets.UTF_8)).build(),
                 HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));

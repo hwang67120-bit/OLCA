@@ -7,7 +7,7 @@
 import support  # noqa: F401  (olca_ml을 찾을 경로를 잡는다)
 import json
 import subprocess
-import sys
+from olca_ml.paths import module_command
 import tempfile
 import threading
 import unittest
@@ -91,7 +91,7 @@ class DatasetTest(unittest.TestCase):
         for index, task in enumerate(["java-sum", "python-sum", "java-max"]):
             write_run(self.root, "r%d" % index, task, "PASS_FIRST_TRY", ["PASSED"])
         out = Path(self.temp.name) / "data"
-        done = subprocess.run([sys.executable, "-m", "olca_ml.data.build_dataset", "--sources", str(self.root), "--out", str(out),
+        done = subprocess.run([*module_command("data.build_dataset"), "--sources", str(self.root), "--out", str(out),
                                "--folds", "2", "--tasks-dir", str(Path(self.temp.name) / "none")],
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         self.assertEqual(done.returncode, 0, done.stderr.decode("utf-8", "replace"))
@@ -136,7 +136,7 @@ class TrainTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             (Path(root) / "folds.json").write_text(json.dumps(dict(folds=2, problems={"sum": 0})), encoding="utf-8")
             (Path(root) / "examples.jsonl").write_text("", encoding="utf-8")
-            base = [sys.executable, "-m", "olca_ml.training.train_lora", "--data", root, "--base-model", "x", "--out", root + "/out"]
+            base = [*module_command("training.train_lora"), "--data", root, "--base-model", "x", "--out", root + "/out"]
             for extra in ([], ["--fold", "0", "--leak-control"]):
                 done = subprocess.run(base + extra, capture_output=True, text=True, encoding="utf-8")
                 self.assertNotEqual(0, done.returncode)

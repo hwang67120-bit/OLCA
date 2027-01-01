@@ -18,7 +18,7 @@
   fold-<k>-tasks.txt  묶음 k에 속한 과제 id(쉼표 구분). run-matrix.py --tasks에 그대로 넣는다
   summary.md          문제별 예시 수
 """
-from olca_ml.paths import REPO_ROOT
+from olca_ml.paths import DEFAULT_TASKS_DIR
 import argparse
 import hashlib
 import json
@@ -68,6 +68,42 @@ def read_text(path):
         return None
 
 
+def run_metadata(source):
+    """이전 Java 결과에서 빠진 흐름·검색 조건만 실행 ID로 보완한다."""
+    index = Path(source) / "runs.jsonl"
+    rows = {}
+    if index.is_file():
+        with index.open(encoding="utf-8") as lines:
+            for line in lines:
+                if line.strip():
+                    row = json.loads(line)
+                    if row.get("runId"):
+                        rows[row["runId"]] = {k: row[k] for k in
+                                              ("selfCheck", "evidence", "evidenceCount", "memoryIds") if k in row}
+    return rows
+
+
+def plain_prompt(run_dir, result, row):
+    """기억이 붙지 않은 첫 요청만 사용한다. 손상된 검색 기록을 0건으로 간주하지 않는다."""
+    if (run_dir / "fixed-start.json").exists() or row.get("memoryIds"):
+        return None
+    trace = run_dir / "memory.json"
+    counts = [data["evidenceCount"] for data in (result, row) if "evidenceCount" in data]
+    if trace.exists():
+        data = read_json(trace)
+        if not isinstance(data, dict) or not isinstance(data.get("hits"), list):
+            return None
+        counts.append(len(data["hits"]))
+    if any(count != 0 for count in counts):
+        return None
+    if not counts and (result.get("memoryEnabled") or row.get("evidence")):
+        return None
+    prompt = read_text(run_dir / "attempt-1" / "prompt.txt") or ""
+    if "[참고 사항 · 과제 요구사항 우선]" in prompt:
+        return None
+    return split_prompt(prompt)
+
+
 def collect(sources):
     """실험 폴더들을 훑어 (과제별 1차 프롬프트 후보, 통과 본문 목록, 건너뛴 이유별 수)를 돌려준다."""
     prompts = defaultdict(list)      # taskId → [(startedAt, system, user)]
@@ -77,16 +113,17 @@ def collect(sources):
         runs_dir = Path(source) / "coding-runs"
         if not runs_dir.is_dir():
             sys.exit("실행 기록 폴더가 없습니다: %s" % runs_dir)
+        metadata = run_metadata(source)
         for run_dir in sorted(path for path in runs_dir.iterdir() if path.is_dir()):
             result = read_json(run_dir / "result.json")
             if not result or not result.get("taskId"):
                 skipped["result.json 없음"] += 1
                 continue
             task_id = result["taskId"]
-            if result.get("evidenceCount", 0) == 0:
-                parts = split_prompt(read_text(run_dir / "attempt-1" / "prompt.txt") or "")
-                if parts and not (run_dir / "fixed-start.json").exists():
-                    prompts[task_id].append((result.get("startedAt") or "", parts[0], parts[1]))
+            row = metadata.get(result.get("runId") or run_dir.name, {})
+            parts = plain_prompt(run_dir, result, row)
+            if parts:
+                prompts[task_id].append((result.get("startedAt") or "", parts[0], parts[1]))
             if result.get("status") not in PASS_STATUSES:
                 continue
             if result.get("containsInjectedAnswer"):
@@ -176,7 +213,7 @@ def main():
     parser = argparse.ArgumentParser(description="실험 기록에서 LoRA 학습 예시 만들기")
     parser.add_argument("--sources", nargs="+", required=True, help="실험 폴더들 (각각 coding-runs/가 있어야 한다)")
     parser.add_argument("--out", required=True)
-    parser.add_argument("--tasks-dir", default=str(REPO_ROOT / "coding-tasks"),
+    parser.add_argument("--tasks-dir", default=str(DEFAULT_TASKS_DIR),
                         help="전체 과제 목록을 읽을 폴더. 예시가 없는 과제도 묶음에 넣기 위해서다")
     parser.add_argument("--folds", type=int, default=5)
     parser.add_argument("--split-seed", type=int, default=1)

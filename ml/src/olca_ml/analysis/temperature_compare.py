@@ -10,7 +10,7 @@
       --flow off --out experiments/temperature/compare
 
 - 이름=폴더. 이름은 표의 열 제목으로만 쓰고, 실제 온도는 각 폴더의 conditions.json과 실행 기록에서 읽어 함께 적는다.
-- --flow 로 고른 흐름(기본 off), 근거 없는 실행만 센다.
+- --flow 로 고른 흐름(기본 off)을 기억 검색 여부별로 나누어 센다.
 결과(<out>): temperature-compare.md, temperature-compare.json
 """
 import argparse
@@ -18,6 +18,7 @@ import json
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
+from olca_ml.memory_reports import add_memory_option, write_reports
 from olca_ml.domain.status import PASS_STATUSES as PASSED
 
 
@@ -26,14 +27,14 @@ def flow_of(run):
     return str(run.get("selfCheck") or "off")
 
 
-def read(folder, flow):
+def read(folder, flow, memory=False):
     folder = Path(folder)
     runs = []
     with open(folder / "runs.jsonl", encoding="utf-8") as lines:
         for line in lines:
             if line.strip():
                 run = json.loads(line)
-                if not run.get("evidence") and flow_of(run) == flow:
+                if bool(run.get("evidence")) == memory and flow_of(run) == flow:
                     runs.append(run)
     path = folder / "conditions.json"
     conditions = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
@@ -67,10 +68,10 @@ def summarize(runs):
         passedAtLeastOnce=len(always) + len(mixed), alwaysPassTasks=always, neverPassTasks=never)
 
 
-def build(named, flow):
+def build(named, flow, memory=False):
     columns, models = [], []
     for name, folder in named:
-        runs, conditions = read(folder, flow)
+        runs, conditions = read(folder, flow, memory)
         by_model = defaultdict(list)
         for run in runs:
             by_model[run["model"]].append(run)
@@ -96,7 +97,7 @@ def build(named, flow):
             moved[model][column["name"]] = dict(
                 baseNeverNowSometimes=sorted(set(base["neverPassTasks"]) & ever),
                 baseAlwaysNowNotAlways=sorted(set(base["alwaysPassTasks"]) - set(other["alwaysPassTasks"])))
-    return dict(flow=flow, columns=columns, models=models, comparedWithFirstColumn=moved)
+    return dict(flow=flow, runs=sum(c["runs"] for c in columns), columns=columns, models=models, comparedWithFirstColumn=moved)
 
 
 def spread(values):
@@ -105,7 +106,7 @@ def spread(values):
 
 
 def text(report):
-    out = ["# 온도별 대조", "", "흐름 `%s`, 근거 없는 실행만 셉니다. 폴더는 읽기만 했습니다." % report["flow"], "",
+    out = ["# 온도별 대조", "", "흐름 `%s`의 실행을 셉니다. 폴더는 읽기만 했습니다." % report["flow"], "",
            "## 폴더와 조건", "", "| 이름 | 폴더 | 실행 | 온도 | 시드 | 서버 버전 | 과제 폴더 | 정책 판 | 커밋 |", "|---|---|---:|---|---|---|---|---|---|"]
     for column in report["columns"]:
         c = column["conditions"]
@@ -166,6 +167,7 @@ def main(argv=None):
     parser.add_argument("--runs", required=True, nargs="+", type=named_folder, help="이름=폴더. 첫 폴더가 견줄 기준이다")
     parser.add_argument("--flow", default="off", help="셀 흐름 (기본 off)")
     parser.add_argument("--out", required=True, help="결과를 쓸 폴더. 읽는 폴더 안이면 거부")
+    add_memory_option(parser)
     args = parser.parse_args(argv)
     out = Path(args.out).resolve()
     for _, folder in args.runs:
@@ -173,12 +175,8 @@ def main(argv=None):
         if out == source or source in out.parents:
             print("--out은 읽는 폴더 밖이어야 합니다: %s" % out, file=sys.stderr)
             return 2
-    report = build(args.runs, args.flow)
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "temperature-compare.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    (out / "temperature-compare.md").write_text(text(report), encoding="utf-8")
-    print(text(report))
-    return 0
+    return write_reports(out, "temperature-compare", args.memory,
+                         lambda memory: build(args.runs, args.flow, memory=memory), text)
 
 
 if __name__ == "__main__":

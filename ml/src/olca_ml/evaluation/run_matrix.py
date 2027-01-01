@@ -23,7 +23,7 @@
   목록에 더해진다. 집계는 이 목록과 기록을 대조해 완료·제외·누락·중복·계획 밖을 따로 센다.
 - 이미 끝난 실험 폴더를 다시 집계할 때는 --summarize-only --summary-out <다른 폴더>로 원본을 덮어쓰지 않는다.
 """
-from olca_ml.paths import REPO_ROOT
+from olca_ml.paths import DEFAULT_TASKS_DIR, REPO_ROOT
 import argparse
 import hashlib
 import json
@@ -64,7 +64,7 @@ def parse_arguments():
     parser.add_argument("--runtime", choices=("docker", "local"), default="docker",
                         help="판정 환경. local은 격리되지 않는 개발용이라 결과를 근거로 쓰면 안 된다")
     parser.add_argument("--ollama-url", default=os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434"))
-    parser.add_argument("--tasks-dir", default=str(ROOT / "coding-tasks-v2"))
+    parser.add_argument("--tasks-dir", default=str(DEFAULT_TASKS_DIR))
     parser.add_argument("--classpath", default="", help="비우면 gradle에서 얻는다")
     parser.add_argument("--run-timeout", type=int, default=1800, help="실행 하나의 제한 시간(초)")
     parser.add_argument("--policy-version", choices=("1", "2"), default="2",
@@ -192,14 +192,20 @@ def fetch_json(url):
         return json.loads(response.read().decode("utf-8"))
 
 
-def model_conditions(ollama_url, models):
+def model_conditions(ollama_url, models, *, live=False, temperature=0):
     """모델 이름을 Ollama가 가진 digest로 바꾼다. 못 찾으면 멈춘다(어떤 모델로 돌렸는지 남길 수 없으므로)."""
     base = ollama_url.rstrip("/")
     try:
         tags = fetch_json(base + "/api/tags").get("models", [])
-        version = fetch_json(base + "/api/version").get("version", "")
+        info = fetch_json(base + "/api/version")
+        version = info.get("version", "")
     except (OSError, ValueError) as error:
         sys.exit("Ollama에 연결하지 못했습니다(%s): %s" % (base, error))
+    limits = info.get("olcaLimits", {})
+    if live and limits.get("stream") is False:
+        sys.exit("연결한 서버는 LIVE 응답 스트리밍을 지원하지 않습니다. 실행을 시작하지 않았습니다.")
+    if "temperature" in limits and temperature != limits["temperature"]:
+        sys.exit("연결한 서버에서 허용하는 온도는 %s입니다. 실행을 시작하지 않았습니다." % limits["temperature"])
     digests = {}
     for model in models:
         names = (model, model + ":latest")
@@ -235,9 +241,24 @@ def sent_seeds(run_directory):
     """실행 폴더에 남은, 모델에 실제로 나간 요청의 시드들."""
     try:
         sent = json.loads((Path(run_directory) / "model-requests.json").read_text(encoding="utf-8"))
-        return sorted({request["options"]["seed"] for request in sent.get("requests", [])})
+        return [request["options"]["seed"] for request in sent.get("requests", [])]
     except (OSError, ValueError, KeyError, TypeError):
         return None
+
+
+def seed_mismatch(run):
+    """새 기록은 순서·반복까지 검사한다. 이전 sentSeeds는 정렬된 고유값만 남겼다."""
+    sent, seed = run.get("sentSeeds"), run.get("seed")
+    if sent is None or seed is None:
+        return False
+    ordered = run.get("orderedSeeds", False)
+    if not sent and not ordered:
+        return False
+    limit = candidates_of(run.get("selfCheck"))
+    if limit:
+        count = run.get("attempts", len(sent))
+        return count > limit or sent != list(range(int(seed), int(seed) + count))
+    return sent != [int(seed)] * (run.get("attempts", len(sent)) if ordered else 1)
 
 
 def response_signals(run_directory, *, include_input=False):
@@ -330,10 +351,18 @@ def run_one(args, class_path, model, task, seed, runs_dir, fixed, self_check, ev
         if done.returncode != 0 or not lines:
             raise RuntimeError(done.stderr.decode("utf-8", errors="replace").strip()[-500:] or "결과가 없습니다.")
         result = json.loads(lines[-1])
+        if result.get("memoryEnabled", evidence) != evidence:
+            raise RuntimeError("실행기의 기억 검색 설정이 계획과 다릅니다.")
+        if result.get("selfCheckMode", self_check or "off") != (self_check or "off"):
+            raise RuntimeError("실행기의 후보·재시도 흐름이 계획과 다릅니다.")
+        if not evidence and result.get("evidenceCount", 0) != 0:
+            raise RuntimeError("검색을 끈 실행에 기억이 기록됐습니다.")
         if evidence:
             trace = json.loads((Path(result["runDirectory"]) / "memory.json").read_text(encoding="utf-8"))
             if trace["sha256"] != fixed["memorySha256"]:
                 raise RuntimeError("실행 기록의 기억 해시가 다릅니다.")
+            if result.get("evidenceCount", len(trace["hits"])) != len(trace["hits"]):
+                raise RuntimeError("실행 결과와 기억 검색 기록의 건수가 다릅니다.")
             record.update(memorySha256=trace["sha256"], memoryIds=[hit["id"] for hit in trace["hits"]],
                           evidenceCount=len(trace["hits"]), memoryCharacters=trace["characters"],
                           memoryLookupNanos=trace["lookupNanos"])
@@ -362,7 +391,7 @@ def run_one(args, class_path, model, task, seed, runs_dir, fixed, self_check, ev
             lastPublicFailed=attempts[-1].get("publicFailed", 0) if attempts else 0,
             lastHoldoutFailed=attempts[-1].get("holdoutFailed", 0) if attempts else 0,
             judgeImages=sorted({attempt["imageId"] for attempt in attempts if attempt.get("imageId")}),
-            sentSeeds=sent_seeds(result.get("runDirectory", "")),
+            sentSeeds=sent_seeds(result.get("runDirectory", "")), orderedSeeds=True,
             responseSignals=response_signals(result.get("runDirectory", ""), include_input="memorySha256" in fixed))
     record["seconds"] = round(time.time() - started, 1)
     return record
@@ -454,7 +483,7 @@ def counted(run):
     return run["status"] not in ("ENV_UNVERIFIABLE", "RUN_ERROR")
 
 
-PATHS = ("1차 통과", "형식 오류 후 통과", "고쳐서 통과", "같은 본문 반복 후 실패", "고쳤지만 실패",
+PATHS = ("1차 통과", "후보 선택 후 통과", "후보 선택 실패", "형식 오류 후 통과", "고쳐서 통과", "같은 본문 반복 후 실패", "고쳤지만 실패",
          "형식 오류 후 실패", "형식 오류만 반복", "규칙 위반", "연산 제한 위반", "공개 사례만 통과")
 
 
@@ -464,14 +493,14 @@ def path(run):
     first = outcomes[0] if outcomes else run.get("firstOutcome")
     if status == "PASS_FIRST_TRY":
         return "1차 통과"
-    if candidates_of(run.get("selfCheck")) and status in ("PASS_SELECTED", "FAIL_AFTER_RETRY"):
+    if status == "FAIL_AFTER_RETRY" and run.get("lastPublicFailed") == 0 and run.get("lastHoldoutFailed", 0) > 0:
+        return "공개 사례만 통과"
+    if status == "PASS_SELECTED" or (status == "FAIL_AFTER_RETRY" and candidates_of(run.get("selfCheck"))):
         # 후보 선택 흐름은 고치지 않는다. 기존 경로 이름에 넣지 않는다.
         return "후보 선택 후 통과" if status == "PASS_SELECTED" else "후보 선택 실패"
     if status == "PASS_AFTER_FIX":
         return "형식 오류 후 통과" if first == "FORMAT_ERROR" else "고쳐서 통과"
     if status == "FAIL_AFTER_RETRY":
-        if run.get("lastPublicFailed") == 0 and run.get("lastHoldoutFailed", 0) > 0:
-            return "공개 사례만 통과"
         if first == "FORMAT_ERROR":
             return "형식 오류만 반복" if set(outcomes) == {"FORMAT_ERROR"} else "형식 오류 후 실패"
         return "같은 본문 반복 후 실패" if run.get("repeatedAnswer") else "고쳤지만 실패"
@@ -550,8 +579,7 @@ def summarize(runs, plan=None, plan_source="예상 실행 목록 확인 불가")
                          "seeds": sorted({str(seed_of(run)) for run in runs}), "runtimes": distinct("runtime"),
                          "temperatures": sorted({float(run.get("temperature") or 0) for run in runs}),
                          "judgeImages": distinct("judgeImages"),
-                         "seedMismatches": sum(1 for run in runs if run.get("sentSeeds") not in (None, [])
-                                               and run["sentSeeds"] != [run.get("seed")])},
+                         "seedMismatches": sum(seed_mismatch(run) for run in runs)},
                "completion": completion_of(plan, plan_source, all_runs), "languages": []}
     for model, evidence in conditions:
         selected = [run for run in runs if run["model"] == model and run["evidence"] == evidence]
@@ -661,7 +689,7 @@ def markdown(summary, runs, conditions):
     label = lambda evidence: "근거 있음" if evidence else "근거 없음"
     lines = ["# 코딩 과제 실험 결과", "",
              "\"1차 통과\"와 \"최종 통과\"의 분모는 환경 문제와 실행 오류(마지막 열)를 뺀 전체 실행입니다. 규칙 위반도 분모에 들어갑니다.",
-             "\"1차 통과\"는 재시도 없이 통과한 비율, \"최종 통과\"는 고친 뒤까지 포함한 비율입니다. 기존 흐름은 한 번, 자체 검증은 정해진 수정 횟수(기본 3번)까지 고칩니다.",
+             "\"1차 통과\"는 재시도 없이 통과한 비율, \"최종 통과\"는 수정 또는 후보 선택을 마친 뒤의 비율입니다. 후보 선택은 같은 요청으로 새 답을 받고, 재시도는 이전 실패를 알려 줍니다.",
              "\"형식 위반\"은 고정 선언을 바꾸거나 경계 표시를 없애 즉시 중단된 실행, \"연산 제한 위반\"은 허용되지 않은 연산을 써서 그대로 끝난 실행입니다.",
              "자체 검증에서는 연산이 차단돼도 고칠 기회가 있어 여기에 들어가지 않습니다. 차단된 시도가 있었던 실행은 \"답안이 어디까지 갔는지\" 표에서 셉니다.",
              "재시도로 넘어간 형식 오류는 \"형식 위반\"에 들어가지 않습니다. 아래 \"답안이 어디까지 갔는지\" 표에서 따로 셉니다.",
@@ -717,7 +745,7 @@ def markdown(summary, runs, conditions):
         lines.append("- 응답 종료 사유·빈 응답 기록이 없는 실행 %d회 — 잘린 응답이 있었는지 확인 불가(이 기록을 남기기 전의 실행)"
                      % setup["runsWithoutResponseSignals"])
     if setup["seedMismatches"]:
-        lines.append("- **주의: 설정한 시드와 모델에 실제로 나간 시드가 다른 실행이 %d회 있습니다.**" % setup["seedMismatches"])
+        lines.append("- **주의: 흐름별 예상 시드와 모델에 실제로 나간 시드가 다른 실행이 %d회 있습니다.**" % setup["seedMismatches"])
     elif any(run.get("sentSeeds") for run in runs):
         lines.append("- 모델에 실제로 나간 요청의 시드가 설정한 시드와 같음을 실행마다 확인했습니다(model-requests.json).")
     lines += ["", "## 조건별 요약", "",
@@ -746,6 +774,7 @@ def markdown(summary, runs, conditions):
                 rate(row["finalPass"], row["judgedWithoutViolations"]),
                 " | ".join(str(row["failures"][kind]) for kind in FAILURE_KINDS)))
     lines += ["", "## 실행이 끝난 길", "",
+              "후보 선택 중 공개 사례를 모두 통과하고 비공개 사례에서 실패한 실행은 ‘공개 사례만 통과’에만 셉니다.",
               "\"형식 오류 후 통과\"는 1차 응답이 형식 오류라 실행되지 않았고 재시도에서 통과한 실행입니다.",
               "\"고쳐서 통과\"는 1차가 판정에서 실패한 뒤 본문을 고쳐 비공개 사례까지 통과한 실행입니다.",
               "\"같은 본문 반복 후 실패\"는 실패 내용을 받고도 같은 본문을 다시 보내 실패한 실행입니다.", "",
@@ -797,7 +826,7 @@ def markdown(summary, runs, conditions):
                     lines.append("| %s | %d | %s | %d | %d | %d | %d |" % (
                         seed, count, title, t["both"], t["onlyWith"], t["onlyWithout"], t["neither"]))
             d = pair["delivered"]
-            lines += ["", "근거 예제가 실제로 들어간 짝 %d개만 보면(최종 통과): 둘 다 통과 %d, 근거 있을 때만 %d, 근거 없을 때만 %d, 둘 다 실패 %d" % (
+            lines += ["", "근거가 실제로 들어간 짝 %d개만 보면(최종 통과): 둘 다 통과 %d, 근거 있을 때만 %d, 근거 없을 때만 %d, 둘 다 실패 %d" % (
                 d["pairs"], d["final"]["both"], d["final"]["onlyWith"], d["final"]["onlyWithout"], d["final"]["neither"]), ""]
     if summary["selfCheckPairs"]:
         lines += ["", "## 자체 검증 있음과 없음 비교", "",
@@ -887,7 +916,8 @@ def main():
         if self_check_options is None:
             sys.exit("--flow에는 off, retry3(다시 받는 횟수 3), select3(후보 3개 중 공개 사례를 통과한 첫 답)을 쉼표로 구분해 적습니다.")
         check_bash()
-        digests, ollama_version = model_conditions(args.ollama_url, models)
+        digests, ollama_version = model_conditions(args.ollama_url, models, live=args.dev_events,
+                                                    temperature=args.temperature)
         commit, dirty = commit_conditions()
         if dirty:
             print("주의: 커밋되지 않은 변경이 있습니다. 기록되는 커밋과 실제 코드가 다를 수 있습니다.", file=sys.stderr)

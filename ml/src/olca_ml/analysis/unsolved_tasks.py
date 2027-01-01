@@ -6,7 +6,7 @@
       --flow select3 --out experiments/select-flow/unsolved
 결과(<out>): unsolved.md, unsolved.json. 답안 본문과 기록의 detail 글은 쓰지 않는다.
 
-- 근거 없는 실행 중 지정한 흐름만 본다. 환경 문제와 실행 오류는 뺀다.
+- 지정한 흐름을 기억 검색 여부별로 나누어 본다. 환경 문제와 실행 오류는 뺀다.
 - 모델·과제마다 시드 전체에서 통과가 0인 칸을 "못 푼 칸"으로 부른다.
 - 못 푼 칸의 실행 하나하나를 끝난 모양으로 나눈다(ENDINGS). 칸은 그 실행들이 모두 사례 실패나 공개만 통과로 끝났으면
   "값이 틀림", 어느 실행의 어느 답도 사례를 돌지 못했으면 "실행된 답 없음", 아니면 "섞임"이다.
@@ -17,6 +17,7 @@ import json
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
+from olca_ml.memory_reports import add_memory_option, write_reports
 
 from olca_ml.domain.status import JUDGED_STATUSES as JUDGED, PASS_STATUSES as PASSED, violation_kind
 
@@ -37,14 +38,14 @@ def problem(task):
     return task.split("-", 1)[1]
 
 
-def read(folders, flow):
+def read(folders, flow, memory=False):
     latest = {}
     for folder in folders:
         with open(Path(folder) / "runs.jsonl", encoding="utf-8") as lines:
             for line in lines:
                 if line.strip():
                     run = json.loads(line)
-                    if not run.get("evidence") and flow_of(run) == flow:   # 다시 기록됐으면 마지막 것
+                    if bool(run.get("evidence")) == memory and flow_of(run) == flow:   # 다시 기록됐으면 마지막 것
                         latest[(run["model"], run["taskId"], str(run.get("seed")))] = run
     return [run for run in latest.values() if run["status"] in JUDGED]
 
@@ -91,8 +92,8 @@ def cell(runs):
         repeatedAnswerRuns=sum(bool(run.get("repeatedAnswer")) for run in runs))
 
 
-def build(folders, flow):
-    runs = read(folders, flow)
+def build(folders, flow, memory=False):
+    runs = read(folders, flow, memory)
     groups = defaultdict(list)
     for run in runs:
         groups[(run["model"], run["taskId"])].append(run)
@@ -118,7 +119,7 @@ def build(folders, flow):
 def text(report):
     models = report["models"]
     out = ["# 못 푼 과제가 막힌 곳", "",
-           "흐름 %s, 근거 없는 판정된 실행 %d회, 시드 %s. 폴더는 읽기만 했습니다." % (
+           "흐름 %s, 판정된 실행 %d회, 시드 %s. 폴더는 읽기만 했습니다." % (
                report["flow"], report["runs"], ", ".join(report["seeds"])), "",
            "## 모델별 못 푼 칸", "",
            "| 모델 | 못 푼 칸 | 값이 틀림 | 실행된 답 없음 | 섞임 |", "|---|---:|---:|---:|---:|"]
@@ -162,6 +163,7 @@ def main(argv=None):
     parser.add_argument("--runs", required=True, nargs="+", help="run_matrix 결과 폴더들")
     parser.add_argument("--flow", default="select3", help="볼 흐름. 기록의 selfCheck 값 (기본 select3)")
     parser.add_argument("--out", required=True, help="결과를 쓸 폴더. 읽는 폴더 안이면 거부")
+    add_memory_option(parser)
     args = parser.parse_args(argv)
     out = Path(args.out).resolve()
     for folder in args.runs:
@@ -169,15 +171,8 @@ def main(argv=None):
         if out == source or source in out.parents:
             print("--out은 읽는 폴더 밖이어야 합니다: %s" % out, file=sys.stderr)
             return 2
-    report = build(args.runs, args.flow)
-    if not report["runs"]:
-        print("흐름 %s의 판정된 실행이 없습니다." % args.flow, file=sys.stderr)
-        return 2
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "unsolved.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    (out / "unsolved.md").write_text(text(report), encoding="utf-8")
-    print(text(report))
-    return 0
+    return write_reports(out, "unsolved", args.memory,
+                         lambda memory: build(args.runs, args.flow, memory=memory), text)
 
 
 if __name__ == "__main__":

@@ -54,6 +54,14 @@ python3 -m unittest discover -s ml/tests -p "test_*.py"
 
 2a에서 달라진 것: 통과로 세는 상태에 `PASS_SELECTED`(후보 선택 흐름)가 모든 집계에 들어갑니다. 전에는 9개 파일이 이 상태를 몰라, 후보 선택 흐름의 폴더를 넣으면 통과를 실패로 셌을 것입니다. 그 상태가 없는 기존 기록의 집계는 그대로입니다(출력 대조로 확인). 학습 자료를 고르는 `data` 계층은 일부러 넣지 않았습니다(`PASS_STATUSES_FOR_TRAINING_DATA`).
 
+## 기억 검색 기록을 분석할 때
+
+`analysis.select_flow_report`, `analysis.unsolved_tasks`, `analysis.blocked_reasons`, `analysis.time_breakdown`, `analysis.temperature_compare`의 CLI는 기본적으로 `--memory both`를 사용한다. `--memory off` 또는 `--memory on`으로 한 조건만 고를 수 있다. 이 구분은 검색을 요청했는지에 따른다. 검색 결과가 비어도 켠 조건에 남는다.
+
+- 한 조건만 있으면 JSON 최상위 `memory`가 `off` 또는 `on`이다. 두 조건이 있으면 기존 필드에는 끔 집계를 유지하고, 켬 집계는 `memoryOn` 아래 같은 형식으로 둔다. Markdown은 조건별로 표를 나눈다. 흐름과 검색 설정에 맞는 기록이 전혀 없으면 종료 코드 2다.
+- 학습용 첫 요청은 `result.json`, `memory.json`, `runs.jsonl`의 검색 정보를 대조한다. 실제로 기억이 붙은 요청과 손상된 검색 기록은 후보에서 뺀다. 이 규칙은 프롬프트 선별에 적용한다. 통과한 답안과 수정 쌍의 선별 기준은 별도다.
+- 기존 자료 재집계는 `evaluation.run_matrix --summarize-only --out <원본 폴더> --summary-out <별도 폴더>`를 사용한다. 새 실행은 시드를 요청 순서로 보존한다. 이전 기록에 정렬된 고유값만 남은 경우에는 원래 요청 순서나 중복을 복원하지 않는다.
+
 ## 옛 경로와 새 경로
 
 2026-12-13 이전의 보고서와 Codex 프롬프트에 적힌 경로는 아래와 같이 바뀌었습니다. 과거 보고서는 고치지 않았습니다.

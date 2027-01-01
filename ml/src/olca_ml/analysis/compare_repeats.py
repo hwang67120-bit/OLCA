@@ -12,7 +12,8 @@ from pathlib import Path
 from olca_ml.domain.status import PASS_STATUSES as PASSED
 
 SETUP_KEYS = ("commit", "uncommittedChanges", "models", "ollamaVersion", "temperature",
-              "runtime", "seeds", "freshModel", "selfCheckFixes", "tasksDir", "taskDigests", "policyVersion")
+              "runtime", "seeds", "freshModel", "selfCheckFixes", "tasksDir", "taskDigests", "policyVersion",
+              "evidence", "memorySha256", "liveStream")
 
 
 def flow_of(run):

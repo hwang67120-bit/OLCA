@@ -13,7 +13,7 @@
 - 조합 하나의 합계는 묶음 다섯 개가 모두 있을 때만 50개 기준으로 적는다. 빠진 묶음이 있으면 따로 표시한다.
 결과(<out>): runs/<모델>/runs.jsonl (커밋하지 않는다), sweep-judge.md, sweep-judge.json (답안 본문 없음)
 """
-from olca_ml.paths import REPO_ROOT
+from olca_ml.paths import REPO_ROOT, module_command
 import argparse
 import json
 import os
@@ -66,7 +66,7 @@ def finished(folder, tasks):
 
 
 def command(args, model, tasks, folder):
-    line = [sys.executable, "-m", "olca_ml.evaluation.run_matrix", "--out", str(folder), "--models", model,
+    line = [*module_command("evaluation.run_matrix"), "--out", str(folder), "--models", model,
             "--tasks", ",".join(tasks), "--seeds", "101", "--ollama-url", args.replay_url,
             "--tasks-dir", args.tasks_dir, "--policy-version", args.policy_version]
     return line + (["--classpath", args.classpath] if args.classpath else [])

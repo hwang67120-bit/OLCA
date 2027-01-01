@@ -5,7 +5,7 @@
 import support  # noqa: F401  (olca_ml을 찾을 경로를 잡는다)
 import json
 import subprocess
-import sys
+from olca_ml.paths import module_command
 import tempfile
 import unittest
 from pathlib import Path
@@ -156,7 +156,7 @@ class RunMatrixSummaryTest(unittest.TestCase):
             source, target = Path(temp) / "ninth", Path(temp) / "recount"
             source.mkdir()
             (source / "runs.jsonl").write_text(json.dumps(run("java-a")) + "\n", encoding="utf-8")
-            script = [sys.executable, "-m", "olca_ml.evaluation.run_matrix", "--summarize-only", "--out", str(source)]
+            script = [*module_command("evaluation.run_matrix"), "--summarize-only", "--out", str(source)]
             done = subprocess.run(script + ["--summary-out", str(target)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             self.assertEqual(done.returncode, 0, done.stderr.decode("utf-8", "replace"))
             self.assertEqual(sorted(path.name for path in source.iterdir()), ["runs.jsonl"])

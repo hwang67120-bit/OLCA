@@ -19,7 +19,7 @@
 사용:
   python ml/run.py data.build_repair_dataset --sources experiments/first … --out experiments/eleventh/data
 """
-from olca_ml.paths import REPO_ROOT
+from olca_ml.paths import DEFAULT_TASKS_DIR
 import argparse
 import hashlib
 import json
@@ -60,15 +60,17 @@ def collect(sources):
         runs_dir = Path(source) / "coding-runs"
         if not runs_dir.is_dir():
             sys.exit("실행 기록 폴더가 없습니다: %s" % runs_dir)
+        metadata = base.run_metadata(source)
         for run_dir in sorted(path for path in runs_dir.iterdir() if path.is_dir()):
             result = base.read_json(run_dir / "result.json")
             if not result or not result.get("taskId"):
                 continue
             task_id = result["taskId"]
-            if result.get("evidenceCount", 0) == 0 and not (run_dir / "fixed-start.json").exists():
-                parts = base.split_prompt(base.read_text(run_dir / "attempt-1" / "prompt.txt") or "")
-                if parts:
-                    prompts[task_id].append((result.get("startedAt") or "", parts[0], parts[1]))
+            row = metadata.get(result.get("runId") or run_dir.name, {})
+            flow = result.get("selfCheckMode") or row.get("selfCheck") or "base"
+            parts = base.plain_prompt(run_dir, result, row)
+            if parts:
+                prompts[task_id].append((result.get("startedAt") or "", parts[0], parts[1]))
             if result.get("status") != "PASS_AFTER_FIX":
                 continue
             attempts = {attempt.get("attempt"): attempt for attempt in result.get("attempts") or []}
@@ -86,7 +88,7 @@ def collect(sources):
             if before is None:
                 other["직전 시도 기록 없음"] += 1
                 continue
-            if result.get("selfCheckMode") in ("guided", "diagnose"):
+            if flow in ("guided", "diagnose"):
                 other["guided·diagnose 흐름(고친 기준 본문을 확정할 수 없음)"] += 1
                 continue
             outcome = before.get("outcome")
@@ -113,7 +115,7 @@ def collect(sources):
                 counterexamples=counterexamples[:MAX_COUNTEREXAMPLES], publicWrongValueCases=len(counterexamples),
                 source=Path(source).as_posix(), runId=result.get("runId", run_dir.name), wrongAttempt=fixed_number - 1,
                 passAttempt=fixed_number, judgeResultFile=judge_file.as_posix(),      # 운영체제와 무관하게 / 로 적는다
-                flow=result.get("selfCheckMode") or "base", sourceModel=requests[0].get("model") if requests else None))
+                flow=flow, sourceModel=requests[0].get("model") if requests else None))
     return prompts, found, other
 
 
@@ -205,7 +207,7 @@ def main():
     parser = argparse.ArgumentParser(description="틀린 값 → 통과 수정 사례 뽑기")
     parser.add_argument("--sources", nargs="+", required=True)
     parser.add_argument("--out", required=True)
-    parser.add_argument("--tasks-dir", default=str(REPO_ROOT / "coding-tasks"))
+    parser.add_argument("--tasks-dir", default=str(DEFAULT_TASKS_DIR))
     parser.add_argument("--folds", type=int, default=5)
     parser.add_argument("--split-seed", type=int, default=1)
     parser.add_argument("--max-per-task", type=int, default=3)

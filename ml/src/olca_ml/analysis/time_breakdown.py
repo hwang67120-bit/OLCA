@@ -22,6 +22,7 @@ import json
 import sys
 from collections import defaultdict
 from pathlib import Path
+from olca_ml.memory_reports import add_memory_option, write_reports
 
 JUDGE_STAGES = ("image", "prepare", "run", "compare")
 MODEL_PARTS = ("unloadMillis", "requestMillis", "loadMillis", "promptEvalMillis", "evalMillis")
@@ -81,11 +82,13 @@ def judge_times(run_dir):
     return dict(total, judged=judged)
 
 
-def build(folders):
+def build(folders, memory=False):
     groups = defaultdict(lambda: dict(runs=0, untimed=0, seconds=0.0, answers=0, requests=0, judged=0,
                                       **dict.fromkeys(MODEL_PARTS + JUDGE_STAGES, 0)))
     for folder in folders:
         for run in read_runs(folder):
+            if bool(run.get("evidence")) != memory:
+                continue
             if "seconds" not in run or not run.get("runId"):
                 continue
             row = groups[(run["model"], flow_of(run), language(run["taskId"]))]
@@ -116,7 +119,7 @@ def build(folders):
             perRequest={part: round(row[part] / 1000.0 / row["requests"], 2) if row["requests"] else None for part in MODEL_PARTS},
             perJudge={stage: round(row[stage] / 1000.0 / row["judged"], 2) if row["judged"] else None for stage in JUDGE_STAGES},
             secondsPerRun=round(row["seconds"] / row["runs"], 1) if row["runs"] else None))
-    return dict(folders=[str(folder) for folder in folders], rows=rows,
+    return dict(folders=[str(folder) for folder in folders], rows=rows, runs=sum(row["runs"] + row["runsWithoutTimes"] for row in rows),
                 totalSeconds=round(sum(row["totalSeconds"] for row in rows), 1),
                 modelSeconds=round(sum(row["modelSeconds"] for row in rows), 1),
                 judgeSeconds=round(sum(row["judgeSeconds"] for row in rows), 1),
@@ -168,6 +171,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="실행 시간이 드는 곳")
     parser.add_argument("--runs", required=True, nargs="+", help="run_matrix 결과 폴더들 (coding-runs가 들어 있어야 한다)")
     parser.add_argument("--out", required=True, help="결과를 쓸 폴더. 읽는 폴더 안이면 거부")
+    add_memory_option(parser)
     args = parser.parse_args(argv)
     out = Path(args.out).resolve()
     for folder in args.runs:
@@ -175,12 +179,8 @@ def main(argv=None):
         if out == source or source in out.parents:
             print("--out은 읽는 폴더 밖이어야 합니다: %s" % out, file=sys.stderr)
             return 2
-    report = build(args.runs)
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "time.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    (out / "time.md").write_text(text(report), encoding="utf-8")
-    print(text(report))
-    return 0
+    return write_reports(out, "time", args.memory,
+                         lambda memory: build(args.runs, memory=memory), text)
 
 
 if __name__ == "__main__":

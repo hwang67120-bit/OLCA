@@ -124,6 +124,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
         <label for="flow">답을 받는 방식</label>
         <select id="flow"></select>
       </div>
+      <label><input id="memory" type="checkbox" disabled> 과제에 맞는 기억 검색 (RAG)</label>
       <button class="primary" id="run" type="button" disabled>실행</button>
       <p class="note" id="run-note">과제 목록을 불러오는 중입니다.</p>
     </section>
@@ -227,6 +228,7 @@ function showTasksOfLanguage() {
 }
 
 function setBusy(busy, note) {
+  $("memory").disabled = busy || !config.memoryAvailable;
   $("run").disabled = busy || tasks.length === 0;
   $("run").textContent = busy ? "실행 중" : "실행";
   if (note !== undefined) $("run-note").textContent = note;
@@ -242,6 +244,7 @@ function showConditions(current) {
   if (!current || !current.taskId) { $("conditions").replaceChildren(); return; }
   const items = [
     "과제 " + current.taskId, "모델 " + current.model, current.flowLabel,
+    current.memoryEnabled ? "기억 검색 켬" + (current.evidenceCount == null ? "" : " · 적용 " + current.evidenceCount + "건") : "기억 검색 끔",
     "온도 " + current.temperature, "시드 " + current.seed,
     config.freshModel ? "요청마다 모델을 새로 올림" : "모델을 올린 채로 요청",
     "판정 " + config.runtime + " · 정책 " + config.policyVersion + "판"
@@ -361,7 +364,7 @@ async function run() {
     const started = await getJson("/api/runs", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ taskId: $("task").value, model: $("model").value, flow: $("flow").value })
+      body: JSON.stringify({ taskId: $("task").value, model: $("model").value, flow: $("flow").value, memory: $("memory").checked })
     });
     since = started.since;
     polling = setInterval(poll, 700);

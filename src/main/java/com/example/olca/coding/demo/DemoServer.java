@@ -1,6 +1,7 @@
 package com.example.olca.coding.demo;
 
 import com.example.olca.coding.cli.OllamaHttpModel;
+import com.example.olca.coding.core.CodingMemory;
 import com.example.olca.coding.core.CodingRunArchive;
 import com.example.olca.coding.core.CodingRunResult;
 import com.example.olca.coding.core.CodingRunner;
@@ -243,6 +244,7 @@ public final class DemoServer {
         Map<String, Object> config = new LinkedHashMap<>();
         config.put("models", settings.models());
         config.put("flows", flows);
+        config.put("memoryAvailable", memoryAvailable());
         config.put("seed", settings.seed());
         config.put("freshModel", settings.freshModel());
         config.put("runtime", settings.runtime());
@@ -294,6 +296,10 @@ public final class DemoServer {
         }
     }
 
+    private boolean memoryAvailable() {
+        return Files.isReadable(settings.root().resolve(CodingMemory.FILE));
+    }
+
     private void startRun(HttpExchange exchange) throws IOException {
         byte[] raw = exchange.getRequestBody().readNBytes(MAX_BODY_BYTES + 1);
         if (raw.length > MAX_BODY_BYTES) {
@@ -308,6 +314,13 @@ public final class DemoServer {
         String taskId = request.path("taskId").asString("");
         String model = request.path("model").asString("");
         Flow flow = Flow.of(request.path("flow").asString(""));
+        if (request.has("memory") && !request.path("memory").isBoolean()) {
+            throw new IllegalArgumentException("기억 검색 설정은 true 또는 false여야 합니다.");
+        }
+        boolean memory = request.path("memory").asBoolean(false);
+        if (memory && !memoryAvailable()) {
+            throw new IllegalArgumentException("기억 파일을 읽을 수 없습니다.");
+        }
         // 화면이 보낸 값을 그대로 믿지 않는다. 과제는 폴더에 있는 것, 모델과 흐름은 서버가 내준 목록 안의 것만 받는다.
         if (archive.tasks().stream().noneMatch(task -> task.id().equals(taskId))) {
             throw new IllegalArgumentException("없는 과제입니다.");
@@ -329,13 +342,14 @@ public final class DemoServer {
             started.put("taskId", taskId);
             started.put("model", model);
             started.put("flow", flow.id);
+            started.put("memoryEnabled", memory);
             started.put("flowLabel", flow.label);
             started.put("temperature", flow.temperature);
             started.put("seed", settings.seed());
             started.put("startedAt", Instant.now().toString());
             current = started;
         }
-        worker.submit(() -> execute(taskId, model, flow));
+        worker.submit(() -> execute(taskId, model, flow, memory));
         json(exchange, 202, Map.of("started", true, "since", latestSeq()));
     }
 
@@ -344,7 +358,7 @@ public final class DemoServer {
     }
 
     /** 측정(CodingRunCli)과 같은 순서로 실행기를 만든다: 정책 판, 흐름, 후보마다 시드 올리기. */
-    private void execute(String taskId, String model, Flow flow) {
+    private void execute(String taskId, String model, Flow flow, boolean memoryEnabled) {
         try {
             OllamaHttpModel ollama = new OllamaHttpModel(settings.ollamaUrl(), model, Duration.ofMinutes(10),
                     settings.seed(), settings.freshModel(), flow.temperature);
@@ -360,7 +374,12 @@ public final class DemoServer {
             }
             RunProgressListener listener = (runId, id, phase, attempt, message) ->
                     record(runId, id, phase.name(), attempt, message);
-            CodingRunResult result = runner.run(taskId, ollama, listener);
+            CodingMemory memory = memoryEnabled ? new CodingMemory(settings.root(), null) : null;
+            CodingRunResult result = runner.run(taskId, ollama, listener, memory);
+            synchronized (this) {
+                current = new LinkedHashMap<>(current);
+                current.put("evidenceCount", result.evidenceCount());
+            }
             Files.writeString(Path.of(result.runDirectory(), "model-requests.json"),
                     OBJECT_MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(Map.of(
                             "ollamaUrl", settings.ollamaUrl(), "requests", ollama.sentRequests())) + "\n",
@@ -397,6 +416,10 @@ public final class DemoServer {
         detail.put("finished", result != null);
         if (result != null) {
             detail.put("status", result.path("status").asString());
+            if (result.has("memoryEnabled")) {
+                detail.put("memoryEnabled", result.path("memoryEnabled").asBoolean());
+                detail.put("evidenceCount", result.path("evidenceCount").asInt());
+            }
             detail.put("detail", result.path("detail").asString(""));
             detail.put("startedAt", result.path("startedAt").asString(""));
             detail.put("finishedAt", result.path("finishedAt").asString(""));

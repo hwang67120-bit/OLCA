@@ -17,7 +17,7 @@
       --batches experiments/eleventh-collect/batch-1 --out experiments/eleventh-collect/report-1
 결과(<out>): report.md, report.json, next-tasks.txt(다음 배치의 --tasks 값. 멈출 때는 빈 파일)
 """
-from olca_ml.paths import REPO_ROOT
+from olca_ml.paths import DEFAULT_TASKS_DIR
 import argparse
 import json
 import sys
@@ -182,7 +182,7 @@ def main():
     parser.add_argument("--base-sources", nargs="+", required=True, help="기존 기록(1~9차 실험 폴더)")
     parser.add_argument("--batches", nargs="+", required=True, help="새 수집 폴더들, 돌린 순서대로")
     parser.add_argument("--out", required=True)
-    parser.add_argument("--tasks-dir", default=str(REPO_ROOT / "coding-tasks"))
+    parser.add_argument("--tasks-dir", default=str(DEFAULT_TASKS_DIR))
     parser.add_argument("--folds", type=int, default=5)
     parser.add_argument("--split-seed", type=int, default=1)
     parser.add_argument("--max-per-task", type=int, default=3)

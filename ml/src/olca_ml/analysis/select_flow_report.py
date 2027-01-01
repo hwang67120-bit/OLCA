@@ -6,7 +6,7 @@
       --out experiments/select-flow/report
 결과(<out>): select-flow.md, select-flow.json. 답안 본문은 읽지도 쓰지도 않는다.
 
-- 근거 없는 실행만 센다. 흐름은 기록의 selfCheck 값(false=off, "retry2", "select3" 등) 그대로 나눈다.
+- 기억 검색 여부별로 나누어 센다. 흐름은 기록의 selfCheck 값(false=off, "retry2", "select3" 등) 그대로 나눈다.
 - 같은 모델·과제·시드에서 두 흐름이 모두 판정된 실행만 짝지어 비교한다.
 """
 import argparse
@@ -14,6 +14,7 @@ import json
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
+from olca_ml.memory_reports import add_memory_option, write_reports
 from olca_ml.domain.status import JUDGED_STATUSES as JUDGED, PASS_STATUSES as PASSED
 
 
@@ -22,14 +23,14 @@ def flow_of(run):
     return str(run.get("selfCheck") or "off")
 
 
-def read(folders):
+def read(folders, memory=False):
     latest = {}
     for folder in folders:
         with open(Path(folder) / "runs.jsonl", encoding="utf-8") as lines:
             for line in lines:
                 if line.strip():
                     run = json.loads(line)
-                    if not run.get("evidence"):   # 같은 조건이 다시 기록됐으면 마지막 것(환경 문제 뒤 재실행)
+                    if bool(run.get("evidence")) == memory:   # 같은 조건이 다시 기록됐으면 마지막 것(환경 문제 뒤 재실행)
                         latest[(run["model"], flow_of(run), run["taskId"], str(run.get("seed")))] = run
     return list(latest.values())
 
@@ -95,8 +96,8 @@ def pair(left, right):
                 onlySecondTasks=dict(sorted(Counter(key[0] for key in only_right).items())))
 
 
-def build(folders):
-    runs = read(folders)
+def build(folders, memory=False):
+    runs = read(folders, memory)
     groups = defaultdict(list)
     for run in runs:
         groups[(run["model"], flow_of(run))].append(run)
@@ -125,7 +126,7 @@ def build(folders):
 
 
 def text(report):
-    out = ["# 후보 선택 흐름 대조", "", "근거 없는 실행 %d회. 온도 %s. 커밋 %s. 폴더는 읽기만 했습니다." % (
+    out = ["# 후보 선택 흐름 대조", "", "실행 %d회. 온도 %s. 커밋 %s. 폴더는 읽기만 했습니다." % (
         report["runs"], ", ".join(map(str, report["temperatures"])), ", ".join(c[:7] for c in report["commits"])), "",
            "## 흐름별", "",
            "| 모델 | 흐름 | 실행 | 시드 | 최종 통과 평균 (시드별) | 1차 통과 | 통과한 시도 번호별 수 | 냈지만 비공개 실패 | 생성 중단된 후보 | 실행당 받은 답 평균 | 상태별 수 |",
@@ -181,6 +182,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="후보 선택 흐름 대조")
     parser.add_argument("--runs", required=True, nargs="+", help="run-matrix.py 결과 폴더들")
     parser.add_argument("--out", required=True, help="결과를 쓸 폴더. 읽는 폴더 안이면 거부")
+    add_memory_option(parser)
     args = parser.parse_args(argv)
     out = Path(args.out).resolve()
     for folder in args.runs:
@@ -188,12 +190,8 @@ def main(argv=None):
         if out == source or source in out.parents:
             print("--out은 읽는 폴더 밖이어야 합니다: %s" % out, file=sys.stderr)
             return 2
-    report = build(args.runs)
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "select-flow.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    (out / "select-flow.md").write_text(text(report), encoding="utf-8")
-    print(text(report))
-    return 0
+    return write_reports(out, "select-flow", args.memory,
+                         lambda memory: build(args.runs, memory=memory), text)
 
 
 if __name__ == "__main__":

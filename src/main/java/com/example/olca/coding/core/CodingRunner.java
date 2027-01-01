@@ -45,20 +45,22 @@ public final class CodingRunner {
     private final JudgeRunner judgeRunner;
     private final String runtime;
     private final int retryLimit;
+    private final String selfCheckMode;
     /** 0이면 재시도 흐름, 2 이상이면 후보 선택 흐름이고 값은 받을 후보의 최대 개수다. */
     private final int candidateLimit;
 
     public CodingRunner(Path tasksRoot, Path runsRoot, JudgeRunner judgeRunner, String runtime) {
-        this(tasksRoot, runsRoot, judgeRunner, runtime, DEFAULT_RETRIES, 0);
+        this(tasksRoot, runsRoot, judgeRunner, runtime, null, 0);
     }
 
-    private CodingRunner(Path tasksRoot, Path runsRoot, JudgeRunner judgeRunner, String runtime, int retryLimit,
+    private CodingRunner(Path tasksRoot, Path runsRoot, JudgeRunner judgeRunner, String runtime, Integer retries,
                          int candidateLimit) {
         this.tasksRoot = tasksRoot.toAbsolutePath().normalize();
         this.runsRoot = runsRoot.toAbsolutePath().normalize();
         this.judgeRunner = judgeRunner;
         this.runtime = runtime;
-        this.retryLimit = retryLimit;
+        this.retryLimit = retries == null ? DEFAULT_RETRIES : retries;
+        this.selfCheckMode = candidateLimit > 0 ? "select" + candidateLimit : retries == null ? "off" : "retry" + retries;
         this.candidateLimit = candidateLimit;
     }
 
@@ -83,10 +85,10 @@ public final class CodingRunner {
         if (candidates < 2) {
             throw new IllegalArgumentException("후보 수는 2 이상이어야 합니다.");
         }
-        if (retryLimit != DEFAULT_RETRIES) {
+        if (selfCheckMode.startsWith("retry")) {
             throw new IllegalArgumentException("후보 선택은 재시도 횟수 변경과 함께 쓸 수 없습니다.");
         }
-        return new CodingRunner(tasksRoot, runsRoot, judgeRunner, runtime, DEFAULT_RETRIES, candidates);
+        return new CodingRunner(tasksRoot, runsRoot, judgeRunner, runtime, null, candidates);
     }
 
     public CodingRunResult run(String taskId, AnswerProvider provider) throws IOException {
@@ -107,20 +109,20 @@ public final class CodingRunner {
         Files.createDirectories(runDir);
         Path imagePin = runDir.resolve("image-id.txt");
         try {
-            String prefix = "";
-            if (memory != null) {
-                CodingMemory.Selection selection = memory.select(task.language(), task.requirement());
-                prefix = selection.prefix();
+            CodingMemory.Selection selection = memory == null ? null : memory.select(task.language(), task.requirement());
+            if (selection != null) {
                 write(runDir.resolve("memory.json"), OBJECT_MAPPER.writeValueAsString(selection.trace()) + "\n");
             }
-            return runAttempts(task, provider, listener, startedAt, runId, runDir, imagePin, prefix);
+            return runAttempts(task, provider, listener, startedAt, runId, runDir, imagePin, selection);
         } finally {
             judgeRunner.releaseRunImage(imagePin);
         }
     }
 
     private CodingRunResult runAttempts(CodingTask task, AnswerProvider provider, RunProgressListener listener,
-                                        Instant startedAt, String runId, Path runDir, Path imagePin, String prefix) throws IOException {
+                                        Instant startedAt, String runId, Path runDir, Path imagePin,
+                                        CodingMemory.Selection selection) throws IOException {
+        String prefix = selection == null ? "" : selection.prefix();
         String taskId = task.id();
         RunProgressListener progress = (id, tid, phase, attempt, message) -> {
             try {
@@ -272,6 +274,9 @@ public final class CodingRunner {
                 status == Status.PASS_AFTER_FIX,
                 injected,
                 runtime,
+                selfCheckMode,
+                selection != null,
+                selection == null ? 0 : selection.trace().hits().size(),
                 runDir.toString(),
                 startedAt.toString(),
                 Instant.now().toString(),

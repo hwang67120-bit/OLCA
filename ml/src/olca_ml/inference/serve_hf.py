@@ -68,7 +68,8 @@ def build_server(port, digests, generate, host="127.0.0.1", generation=None):
 
         def do_GET(self):
             if self.path == "/api/version":
-                self.reply(200, {"version": version_text(generation), "generation": generation})
+                self.reply(200, {"version": version_text(generation), "generation": generation,
+                                 "olcaLimits": {"stream": False, "temperature": 0}})
             elif self.path == "/api/tags":
                 self.reply(200, {"models": [{"name": name, "model": name, "digest": digest}
                                             for name, digest in sorted(digests.items())]})

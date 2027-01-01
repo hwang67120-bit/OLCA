@@ -8,7 +8,7 @@ import support  # noqa: F401  (olca_ml을 찾을 경로를 잡는다)
 import json
 import random
 import subprocess
-import sys
+from olca_ml.paths import module_command
 import tempfile
 import unittest
 from pathlib import Path
@@ -56,6 +56,13 @@ class RepairDatasetTest(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
+    def test_legacy_result_uses_the_recorded_matrix_flow(self):
+        write_run(self.root, "fixed", "java-sum", ["TESTS_FAILED", "PASSED"],
+                  {1: "wrong", 2: "right"}, {1: [PUBLIC_WRONG]})
+        (self.root / "runs.jsonl").write_text(json.dumps({"runId": "fixed", "selfCheck": "retry2"}))
+        _, rows, _ = repair.collect([self.root])
+        self.assertEqual([row["flow"] for row in rows], ["retry2"])
+
     def test_takes_only_wrong_value_fixes_and_counts_the_rest(self):
         failed = {1: [PUBLIC_OK, PUBLIC_WRONG, PUBLIC_ERROR, HIDDEN_WRONG]}
         write_run(self.root, "good", "java-sum", ["TESTS_FAILED", "PASSED"], {1: "wrong", 2: "right"}, failed)
@@ -90,7 +97,7 @@ class RepairDatasetTest(unittest.TestCase):
     def test_stops_with_code_3_when_data_is_short_but_still_writes_the_summary(self):
         write_run(self.root, "good", "java-sum", ["TESTS_FAILED", "PASSED"], {1: "wrong", 2: "right"}, {1: [PUBLIC_WRONG]})
         out = Path(self.temp.name) / "data"
-        command = [sys.executable, "-m", "olca_ml.data.build_repair_dataset", "--sources", str(self.root), "--out", str(out),
+        command = [*module_command("data.build_repair_dataset"), "--sources", str(self.root), "--out", str(out),
                    "--folds", "2", "--tasks-dir", str(Path(self.temp.name) / "none")]
         done = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         self.assertEqual(done.returncode, 3)
@@ -117,7 +124,7 @@ class CollectReportTest(unittest.TestCase):
 
     def report(self, batches, *extra):
         out = self.root / "report"
-        command = [sys.executable, "-m", "olca_ml.analysis.collect_report", "--base-sources", str(self.root / "old"),
+        command = [*module_command("analysis.collect_report"), "--base-sources", str(self.root / "old"),
                    "--batches"] + [str(self.root / batch) for batch in batches] + [
                    "--out", str(out), "--tasks-dir", str(self.tasks), "--folds", "2"] + list(extra)
         done = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -337,7 +344,7 @@ class ComparePairTest(unittest.TestCase):
         self.good_training()
         runs = [self.run_of("a-fold0", "java-sum", "PASS_FIRST_TRY", evidence=True), self.run_of("b-fold0", "java-sum", "PASS_FIRST_TRY"),
                 self.run_of("a-fold0", "python-sum", "PASS_FIRST_TRY"), self.run_of("b-fold0", "python-sum", "PASS_FIRST_TRY")]
-        command = [sys.executable, "-m", "olca_ml.analysis.compare_pair", "--data", str(self.root / "data"), "--train-root", str(self.root),
+        command = [*module_command("analysis.compare_pair"), "--data", str(self.root / "data"), "--train-root", str(self.root),
                    "--evals", str(self.evals(runs)), "--out", str(self.root / "compare.md")]
         done = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         self.assertEqual(done.returncode, 5)

@@ -28,6 +28,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from olca_ml.paths import module_command
 
 SET_NAME = re.compile(r"^r(\d+)-lr([0-9.e-]+)-pt(\d+)$")
 FOLDS = 5
@@ -45,7 +46,7 @@ def parse_set(name):
 
 
 def train_command(args, one, fold):
-    return [sys.executable, "-m", "olca_ml.training.train_lora", "--data", args.data, "--fold", str(fold), "--seed", str(args.seed),
+    return [*module_command("training.train_lora"), "--data", args.data, "--fold", str(fold), "--seed", str(args.seed),
             "--base-model", args.base_model, "--rank", str(one["rank"]), "--alpha", str(one["alpha"]),
             "--learning-rate", repr(one["learningRate"]), "--max-per-task", str(one["maxPerTask"]),
             "--epochs", str(EPOCHS), "--save-each-epoch", "--memory-cap-gib", str(args.memory_cap_gib),
@@ -53,7 +54,7 @@ def train_command(args, one, fold):
 
 
 def generate_command(args, jobs, out):
-    command = [sys.executable, "-m", "olca_ml.inference.generate_batch", "--data", args.data, "--base-model", args.base_model,
+    command = [*module_command("inference.generate_batch"), "--data", args.data, "--base-model", args.base_model,
                "--batch-size", str(args.batch_size), "--out", str(out)]
     for job in jobs:
         command += ["--job", job]

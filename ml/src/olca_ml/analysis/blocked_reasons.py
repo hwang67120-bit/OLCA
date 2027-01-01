@@ -6,7 +6,7 @@
       --flow select3 --out experiments/select-flow/blocked
 결과(<out>): blocked.md, blocked.json.
 
-- 근거 없는 실행 중 지정한 흐름의 판정된 실행만 본다.
+- 지정한 흐름의 판정된 실행을 기억 검색 여부별로 나누어 본다.
 - 답마다의 사유는 runs.jsonl에 없어서 <폴더>/coding-runs/<runId>/result.json 의 시도 기록(outcome, detail)을 읽는다.
 - detail 글은 결과에 옮기지 않는다. 실행기가 쓰는 정해진 문장과 맞춰 종류 이름으로 바꾼다(REASONS). 맞는 것이 없으면 "기타"다.
 - 연산 제한 위반은 막힌 연산의 이름만 적는다(예: 형 이름, 메서드 이름). 이름이 식별자 모양이 아니면 적지 않는다.
@@ -19,6 +19,7 @@ import re
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
+from olca_ml.memory_reports import add_memory_option, write_reports
 
 from olca_ml.analysis.unsolved_tasks import EXECUTED, read
 from olca_ml.domain.status import PASS_STATUSES as PASSED, RULE_VIOLATION
@@ -99,7 +100,7 @@ def limit_of(flow):
     return int(found.group(1)) if found else None
 
 
-def build(folders, flow):
+def build(folders, flow, memory=False):
     by_model_language = defaultdict(Counter)   # (모델, 언어) → 종류별 답 수
     operations = defaultdict(Counter)          # (모델, 언어) → 막힌 연산 이름별 답 수
     by_cell = defaultdict(Counter)             # (모델, 과제) → 종류별 답 수
@@ -110,7 +111,7 @@ def build(folders, flow):
     missing, hidden_names, total = [], 0, 0
     limit = limit_of(flow)
     for folder in folders:
-        for run in read([folder], flow):
+        for run in read([folder], flow, memory):
             total += 1
             model, task = run["model"], run["taskId"]
             key = (model, language(task))
@@ -156,7 +157,7 @@ def build(folders, flow):
 
 def text(report):
     out = ["# 사례를 돌지 못한 답의 사유", "",
-           "흐름 %s, 근거 없는 판정된 실행 %d회. 폴더는 읽기만 했습니다. 시도 기록을 찾지 못한 실행 %d회." % (
+           "흐름 %s, 판정된 실행 %d회. 폴더는 읽기만 했습니다. 시도 기록을 찾지 못한 실행 %d회." % (
                report["flow"], report["runs"], len(report["runsWithoutAttemptRecords"])), "",
            "## 모델·언어별", "", "| 모델 | 언어 | 받은 답 | 사례를 돌지 못한 답 | 사유별 수 |", "|---|---|---:|---:|---|"]
     for row in report["byModelLanguage"]:
@@ -194,6 +195,7 @@ def main(argv=None):
     parser.add_argument("--runs", required=True, nargs="+", help="run_matrix 결과 폴더들 (coding-runs가 들어 있어야 한다)")
     parser.add_argument("--flow", default="select3", help="볼 흐름. 기록의 selfCheck 값 (기본 select3)")
     parser.add_argument("--out", required=True, help="결과를 쓸 폴더. 읽는 폴더 안이면 거부")
+    add_memory_option(parser)
     args = parser.parse_args(argv)
     out = Path(args.out).resolve()
     for folder in args.runs:
@@ -201,15 +203,8 @@ def main(argv=None):
         if out == source or source in out.parents:
             print("--out은 읽는 폴더 밖이어야 합니다: %s" % out, file=sys.stderr)
             return 2
-    report = build(args.runs, args.flow)
-    if not report["runs"]:
-        print("흐름 %s의 판정된 실행이 없습니다." % args.flow, file=sys.stderr)
-        return 2
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "blocked.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    (out / "blocked.md").write_text(text(report), encoding="utf-8")
-    print(text(report))
-    return 0
+    return write_reports(out, "blocked", args.memory,
+                         lambda memory: build(args.runs, args.flow, memory=memory), text)
 
 
 if __name__ == "__main__":
