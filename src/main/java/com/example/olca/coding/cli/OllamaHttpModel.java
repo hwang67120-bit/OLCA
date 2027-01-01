@@ -31,6 +31,12 @@ public class OllamaHttpModel implements AnswerProvider {
     private final Duration timeout;
     private final int seed;
     private boolean seedPerAttempt;
+    private java.util.function.BiConsumer<Integer, String> liveAnswer;
+
+    void onAnswerChunk(java.util.function.BiConsumer<Integer, String> listener) {
+        liveAnswer = listener;
+    }
+
     private final boolean freshModel;
     private final double temperature;
     private final URI psUri;
@@ -148,36 +154,73 @@ public class OllamaHttpModel implements AnswerProvider {
         }
         sent.put("unloadMillis", (System.nanoTime() - started) / 1_000_000);
         long requested = System.nanoTime();
+        String purpose = (String) sent.get("purpose");
+        boolean streaming = liveAnswer != null && purpose.startsWith("answer-");
         String body = OBJECT_MAPPER.writeValueAsString(Map.of(
                 "model", model,
-                "stream", false,
+                "stream", streaming,
                 "options", options,
                 "messages", List.of(
                         Map.of("role", "system", "content", systemPrompt),
                         Map.of("role", "user", "content", userPrompt))));
-        HttpResponse<String> response = client.send(HttpRequest.newBuilder(chatUri)
+        HttpRequest request = HttpRequest.newBuilder(chatUri)
                 .timeout(timeout)
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
-                .build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+                .build();
+        if (streaming) {
+            int attempt = Integer.parseInt(purpose.substring("answer-".length()));
+            var response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
+            try (var input = response.body();
+                 var reader = new java.io.BufferedReader(new java.io.InputStreamReader(input, StandardCharsets.UTF_8))) {
+                if (response.statusCode() != 200) {
+                    checkStatus(response.statusCode(), new String(input.readAllBytes(), StandardCharsets.UTF_8));
+                }
+                StringBuilder answer = new StringBuilder();
+                for (String line; (line = reader.readLine()) != null;) {
+                    if (line.isBlank()) continue;
+                    JsonNode part = OBJECT_MAPPER.readTree(line);
+                    if (part.has("error")) checkStatus(500, part.path("error").asString());
+                    JsonNode delta = part.path("message").path("content");
+                    if (delta.isString() && !delta.asString().isEmpty()) {
+                        answer.append(delta.asString());
+                        liveAnswer.accept(attempt, delta.asString());
+                    }
+                    if (part.path("done").asBoolean(false)) {
+                        sent.put("requestMillis", (System.nanoTime() - requested) / 1_000_000);
+                        return recordResponse(sent, part, answer.toString());
+                    }
+                }
+                throw new java.io.IOException("Ollama 응답이 완료 신호 없이 끊겼습니다.");
+            }
+        }
+        var response = client.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         sent.put("requestMillis", (System.nanoTime() - requested) / 1_000_000);
-        if (response.statusCode() == 500 && response.body().contains("token repeat limit reached")) {
-            // 서버가 반복 생성을 감지해 스스로 끊은 것이다. 서버 장애와 구분해 알린다.
-            throw new AnswerProvider.AnswerAborted("Ollama 응답 500: " + response.body());
-        }
-        if (response.statusCode() != 200) {
-            throw new IllegalStateException("Ollama 응답 " + response.statusCode() + ": " + response.body());
-        }
+        checkStatus(response.statusCode(), response.body());
         JsonNode reply = OBJECT_MAPPER.readTree(response.body());
         JsonNode content = reply.path("message").path("content");
         if (!content.isString()) {
             throw new IllegalStateException("Ollama 응답에 message.content가 없습니다: " + response.body());
         }
+        return recordResponse(sent, reply, content.asString());
+    }
+
+    private static void checkStatus(int status, String text) throws AnswerProvider.AnswerAborted {
+        if (status == 500 && text.contains("token repeat limit reached")) {
+            // 서버가 반복 생성을 감지해 스스로 끊은 것이다. 서버 장애와 구분해 알린다.
+            throw new AnswerProvider.AnswerAborted("Ollama 응답 500: " + text);
+        }
+        if (status != 200) {
+            throw new IllegalStateException("Ollama 응답 " + status + ": " + text);
+        }
+    }
+
+    private static String recordResponse(Map<String, Object> sent, JsonNode reply, String content) {
         // 판정에는 쓰지 않고 기록만 한다. 서버가 주지 않은 값은 null이고, 줬는지 여부를 따로 적는다.
         Map<String, Object> received = new java.util.LinkedHashMap<>();
         received.put("doneReasonProvided", reply.path("done_reason").isString());
         received.put("doneReason", reply.path("done_reason").isString() ? reply.path("done_reason").asString() : null);
-        received.put("emptyContent", content.asString().isBlank());
+        received.put("emptyContent", content.isBlank());
         received.put("evalCount", reply.path("eval_count").isNumber() ? reply.path("eval_count").asInt() : null);
         received.put("promptEvalCount",
                 reply.path("prompt_eval_count").isNumber() ? reply.path("prompt_eval_count").asInt() : null);
@@ -188,6 +231,6 @@ public class OllamaHttpModel implements AnswerProvider {
             received.put(field[1], reply.path(field[0]).isNumber() ? reply.path(field[0]).asLong() / 1_000_000 : null);
         }
         sent.put("response", received);
-        return content.asString();
+        return content;
     }
 }

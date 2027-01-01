@@ -31,6 +31,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 from pathlib import Path
@@ -44,6 +45,7 @@ CELL = {"PASS_FIRST_TRY": "1차 통과", "PASS_AFTER_FIX": "수정 후 통과", 
 
 def parse_arguments():
     parser = argparse.ArgumentParser(description="코딩 과제 실험 실행과 집계")
+    parser.add_argument("--dev-events", action="store_true", help="LIVE 모니터 전용 응답 스트리밍")
     parser.add_argument("--out", required=True, help="결과 폴더 (예: experiments/first)")
     parser.add_argument("--models", default="", help="쉼표로 구분한 Ollama 모델 이름")
     parser.add_argument("--memory", choices=("off", "on", "both"), default="off",
@@ -260,6 +262,37 @@ def response_signals(run_directory, *, include_input=False):
     return signals
 
 
+def emit_live(kind, **fields):
+    print("@live " + json.dumps(dict(type=kind, **fields), ensure_ascii=False), flush=True)
+
+
+def run_live(command, timeout):
+    """CLI의 이벤트만 즉시 전달한다. 기존 결과 JSON과 오류는 별도로 수집한다."""
+    output, errors = [], []
+
+    def forward(pipe):
+        for line in pipe:
+            if line.startswith(b"@live "):
+                print(line.decode("utf-8"), end="", flush=True)
+            elif line.startswith(b"{"):
+                output.append(line)
+
+    with subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc:
+        readers = [threading.Thread(target=forward, args=(proc.stdout,)),
+                   threading.Thread(target=lambda: errors.append(proc.stderr.read()))]
+        for reader in readers:
+            reader.start()
+        try:
+            proc.wait(timeout=timeout)
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait()
+            for reader in readers:
+                reader.join()
+    return subprocess.CompletedProcess(command, proc.returncode, b"".join(output), b"".join(errors))
+
+
 def check_memory_folder(before, fixed):
     if before.get("memorySha256") != fixed.get("memorySha256"):
         sys.exit("기억 파일이나 사용 여부가 달라졌습니다. 별도 --out 폴더를 쓰세요.")
@@ -288,8 +321,11 @@ def run_one(args, class_path, model, task, seed, runs_dir, fixed, self_check, ev
               "selfCheck": self_check or False, "freshModel": bool(args.fresh_model)}
     started = time.time()
     try:
-        done = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                              timeout=args.run_timeout)
+        if getattr(args, "dev_events", False):
+            done = run_live(command + ["--dev-events"], args.run_timeout)
+        else:
+            done = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                  timeout=args.run_timeout)
         lines = [line for line in done.stdout.decode("utf-8", errors="replace").splitlines() if line.startswith("{")]
         if done.returncode != 0 or not lines:
             raise RuntimeError(done.stderr.decode("utf-8", errors="replace").strip()[-500:] or "결과가 없습니다.")
@@ -305,6 +341,15 @@ def run_one(args, class_path, model, task, seed, runs_dir, fixed, self_check, ev
         record.update(status="RUN_ERROR", detail=str(error))
     else:
         attempts = result.get("attempts") or []
+        if getattr(args, "dev_events", False):
+            for item in attempts:
+                folder = Path(result["runDirectory"]) / item["directory"]
+                try:
+                    files = sorted(p.name for p in folder.iterdir() if p.suffix in (".java", ".py") and p.is_file())
+                except OSError:
+                    files = None
+                emit_live("verdict", files=files, **{key: item.get(key) for key in (
+                    "attempt", "outcome", "detail", "publicFailed", "holdoutFailed", "repeatedPreviousAnswer")})
         first = attempts[0] if attempts else {}
         record.update(
             status=result["status"], runId=result["runId"], detail=result.get("detail"),
@@ -834,7 +879,7 @@ def main():
         tasks = task_ids(args.tasks_dir, args.tasks)
         evidence_options = {"off": [False], "on": [True], "both": [False, True]}[args.memory]
         self_check_options = runnable_flows(args.self_check)
-        memory = {}
+        memory = {"liveStream": True} if args.dev_events else {}
         if args.memory != "off":
             memory["memorySha256"] = hashlib.sha256((ROOT / "memory/coding.tsv").read_bytes()).hexdigest()
             if runs_file.exists() and not (out / "conditions.json").is_file():
@@ -859,6 +904,8 @@ def main():
         earlier_plan, history = [], []
         if conditions_file.is_file():
             before = json.loads(conditions_file.read_text(encoding="utf-8"))
+            if before.get("liveStream", False) != args.dev_events:
+                sys.exit("LIVE 스트림과 일반 실행 기록은 다른 폴더에 보관하세요.")
             check_memory_folder(before, fixed)
             earlier_plan = planned_from(before)[0] or []
             history = before.get("invocations") or [{name: before.get(name) for name in invocation}]
@@ -903,9 +950,15 @@ def main():
         print("실행할 조건 %d개 (이미 끝난 %d개는 건너뜀)" % (len(todo), len(work) - len(todo)), file=sys.stderr)
         with runs_file.open("a", encoding="utf-8") as handle:
             for number, (model, evidence, task, seed, self_check) in enumerate(todo, 1):
+                if args.dev_events:
+                    emit_live("start", number=number, total=len(todo), model=model, task=task, seed=seed,
+                              flow=self_check or "off", temperature=args.temperature or 0, evidence=evidence)
                 record = run_one(args, class_path, model, task, seed, out / "coding-runs", fixed, self_check, evidence)
                 handle.write(json.dumps(record, ensure_ascii=False) + "\n")
                 handle.flush()
+                if args.dev_events:
+                    emit_live("finish", status=record["status"], seconds=record["seconds"],
+                              error="실행 오류" if record["status"] == "RUN_ERROR" else None)
                 print("[%d/%d] %s · %s · 시드 %d → %s (%.0f초)" % (
                     number, len(todo), variant(model, self_check), task, seed, path(record), record["seconds"]),
                     file=sys.stderr)
