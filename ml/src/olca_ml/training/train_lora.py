@@ -121,7 +121,7 @@ def versions():
     return found
 
 
-def main():
+def main(on_update=None):
     parser = argparse.ArgumentParser(description="QLoRA 학습")
     parser.add_argument("--data", required=True, help="build-dataset.py의 결과 폴더")
     parser.add_argument("--fold", type=int, help="평가할 묶음 번호. 이 묶음의 문제는 학습에서 뺀다")
@@ -189,6 +189,8 @@ def main():
             encoded.append(pair)
     if not encoded:
         sys.exit("길이 상한 안에 드는 예시가 없습니다.")
+    if on_update is not None and too_long:
+        sys.exit("LIVE 비교 자료에서 길이 초과 예시가 발견됐습니다.")
 
     trainable = [parameter for parameter in model.parameters() if parameter.requires_grad]
     optimizer = torch.optim.AdamW(trainable, lr=args.learning_rate)
@@ -211,6 +213,9 @@ def main():
                 optimizer.step()
                 optimizer.zero_grad(set_to_none=True)
                 updates += 1
+                if on_update is not None:
+                    on_update(epoch + 1, updates, step, len(order), total / step,
+                              torch.cuda.max_memory_reserved() if cuda else 0)
         losses.append(round(total / len(order), 4))
         print(json.dumps(dict(epoch=epoch + 1, meanLoss=losses[-1]), ensure_ascii=False), flush=True)
         if args.save_each_epoch:

@@ -16,6 +16,13 @@ function apply(event) {
     $("count").textContent="0 / "+total;
   } else if (event.type==="phase") {
     $("phase").textContent=event.text;
+  } else if (event.type==="hf") {
+    $("hf").hidden=false;
+    $("hfLabel").textContent=event.label;
+    $("hfStats").textContent=event.stats;
+    $("hfOutput").textContent=event.text;
+    $("hfOutput").scrollTop=$("hfOutput").scrollHeight;
+    $("hfOutput").dataset.mark=event.mark;
   } else if (event.type==="checked") {
     const row=$("rows").insertRow(0);
     row.id="audit-"+event.n;
@@ -47,6 +54,8 @@ async function poll() {
     if(events.length || !rendered) requestAnimationFrame(()=>requestAnimationFrame(()=>{
       if(document.visibilityState!=="visible" || !$("title").offsetWidth) return;
       rendered=1;
+      const mark=$("hfOutput").dataset.mark;
+      if(mark && $("hfOutput").offsetWidth && $("hfOutput").textContent) paints.add(mark);
       for(const e of events) if(e.type==="checked" && $("audit-"+e.n)?.offsetWidth) paints.add("audit-"+e.n);
     }));
   } catch {

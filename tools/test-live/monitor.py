@@ -4,6 +4,7 @@ import ctypes
 import csv
 import collections
 import json
+import re
 from pathlib import Path
 import secrets
 import shlex
@@ -97,6 +98,11 @@ def command(args):
         raise ValueError("SSH 대상과 --repo 경로를 확인하세요.")
     remote = ("cd " + shlex.quote(args.repo) + " && export JAVA_HOME=$HOME/.sdkman/candidates/java/current "
               '&& export PATH="$JAVA_HOME/bin:$PATH" && export VERIFY_IMAGE_NAME=olca-rerun-verifier:local ')
+    image = getattr(args, "judge_image_id", None)
+    if image:
+        if not re.fullmatch(r"sha256:[0-9a-f]{64}", image):
+            raise ValueError("전체 Docker 이미지 ID가 필요합니다.")
+        remote += '&& export OLCA_JUDGE_IMAGE_ID=' + image + ' && docker image inspect "$OLCA_JUDGE_IMAGE_ID" >/dev/null '
     use_gradle = not any(x == "--classpath" or x.startswith("--classpath=") for x in args.matrix)
     if use_gradle:
         remote += ("&& cp=$(cat ../classpath.txt | sed -n 's/^CODING_CLASSPATH=//p') "

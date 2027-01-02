@@ -110,7 +110,14 @@ case "$RUNTIME" in
     fi
     # A run owns this pin. A standalone invocation owns its own output directory.
     pin="${4:-$OUT_DIR/image-id.txt}"
-    if [ "$#" -eq 3 ] || [ ! -s "$pin" ]; then
+    if [ -n "${OLCA_JUDGE_IMAGE_ID:-}" ]; then
+      [[ "$OLCA_JUDGE_IMAGE_ID" =~ ^sha256:[0-9a-f]{64}$ ]] || environment_error "Invalid requested image id."
+      if [ -s "$pin" ]; then
+        [ "$(cat "$pin")" = "$OLCA_JUDGE_IMAGE_ID" ] || environment_error "Pinned image id mismatch."
+      else
+        printf '%s\n' "$OLCA_JUDGE_IMAGE_ID" > "$pin" || exit 90
+      fi
+    elif [ "$#" -eq 3 ] || [ ! -s "$pin" ]; then
       iid=$(mktemp "$OUT_DIR/build-id.XXXXXX") || exit 90
       tags=(-t "$IMAGE_NAME")
       if [ -n "${JUDGE_RUN_IMAGE_TAG:-}" ]; then

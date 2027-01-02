@@ -13,6 +13,7 @@ const names = {
   ANSWER_ABORTED:"생성 중단", TIMEOUT:"시간 초과", ENV_UNVERIFIABLE:"판정 불가", RUN_ERROR:"실행 오류"
 };
 const label = s => names[s] || phases[s] || s;
+const outcomeLabel = (r, s) => r.flow === "first" && s === "FAIL_AFTER_RETRY" ? "첫 답 실패" : label(s);
 let runs = [], current, selected, attempt = 1, follow = true, hidden = false;
 let total = 0, done = 0, passed = 0, latest = 0, ended = false, dirty = false;
 const demo = false;
@@ -52,7 +53,7 @@ function receive(e) {
   if (e.type === "finish") {
     r.status=e.status; r.seconds=e.seconds; r.error=e.error;
     done++; if (r.status.startsWith("PASS")) passed++;
-    r.phase=label(e.status);
+    r.phase=outcomeLabel(r,e.status);
   } else if (e.type === "phase") r.phase=label(e.phase);
   else return;
   r.log.push(e);
@@ -76,7 +77,7 @@ function render() {
   text("elapsed",r.seconds==null?"진행 중":r.seconds.toFixed(1)+"초");
   $("follow").className=follow?"active":"";
   const list = runs.includes(r)?runs:[...runs,r];
-  const opts=list.map(x=>x.number+" · "+x.task+" / "+(x.evidence?"RAG 켬":"RAG 끔")+" / "+x.flow+" · "+(x.status?label(x.status):"진행 중"));
+  const opts=list.map(x=>x.number+" · "+x.task+" / "+(x.evidence?"RAG 켬":"RAG 끔")+" / "+x.flow+" · "+(x.status?outcomeLabel(x,x.status):"진행 중"));
   if ($("history").dataset.key!==opts.join("|")) {
     $("history").dataset.key=opts.join("|");
     $("history").replaceChildren(...opts.map((s,i)=>new Option(s,list[i].number)));
@@ -112,7 +113,7 @@ function render() {
       row.className="event";
       time.textContent=new Date(x.time).toTimeString().slice(0,8);
       msg.textContent=hidden?"":x.message || "";
-      row.append(time,label(x.phase||x.status),msg);
+      row.append(time,outcomeLabel(r,x.phase||x.status),msg);
       return row;
     }));
     $("timeline").scrollTop=$("timeline").scrollHeight;
@@ -125,7 +126,7 @@ function render() {
       lines.push("실패 건수   공개 "+result.publicFailed+"   /   비공개 "+result.holdoutFailed);
     if (result.repeatedPreviousAnswer) lines.push("직전 답안과 동일");
     if (!hidden && result.detail) lines.push(result.detail);
-  } else if (r.status) lines.push(label(r.status),hidden?"":r.error || "시도별 판정 기록 없음");
+  } else if (r.status) lines.push(outcomeLabel(r,r.status),hidden?"":r.error || "시도별 판정 기록 없음");
   else lines.push(ended?"판정 기록 없이 중단됨":"판정 대기 중");
   text("verdict",lines.join("\n"));
   $("verdict").className=result?(result.outcome==="PASSED"?"good":"warn"):"";

@@ -29,6 +29,16 @@ def prepared(records):
 
 
 class RunMatrixSummaryTest(unittest.TestCase):
+    def test_first_answer_only_is_not_a_retry(self):
+        self.assertEqual(matrix.runnable_flows("first,off"), ["first", None])
+        records = [run("java-a", "FAIL_AFTER_RETRY", self_check="first", outcomes=["TESTS_FAILED"])]
+        summary, rows, conditions = matrix.summarize(prepared(records))
+        entry = summary["conditions"][0]
+        self.assertEqual(entry["paths"]["첫 답 실패"], 1)
+        self.assertEqual(entry["all"]["failAfterRetry"], 0)
+        self.assertIn("첫 답 실패", matrix.markdown(summary, rows, conditions))
+        self.assertEqual(matrix.paths_for([run("java-a")]), matrix.PATHS)
+
     def test_plan_lists_completed_excluded_missing_duplicate_and_unplanned_runs(self):
         plan = [tuple(item) for item in matrix.plan_keys(["m"], ["java-a", "java-b", "java-c"], [42], [False], [None, "basic"])]
         self.assertEqual(len(plan), 6)

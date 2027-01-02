@@ -1,5 +1,9 @@
 # OLCA 기억 활용과 코드 생성 연구 계획표
 
+[초기 문서 검색부터 7B 대조까지의 가설, 설계 변경과 트러블슈팅](coding-memory-history.md)
+
+[12~18단계 · 8GB 모델 추론 검증 계획과 100점 채점표](model-reasoning-plan.md)에서는 처리 속도를 점수에서 제외하고, 외부 기억 없이 새 문제를 푸는 첫 답을 평가한다.
+
 2027-01-01 · 기준 구현 `f749830` · [현재 검색기와 실행 구조](coding-memory.md) · [1단계 검토표](experiments/2027-01-01-coding-memory-relevance.md) · [2단계 검색 대조](experiments/2027-01-01-coding-memory-retrieval-v2.md) · [Qwen 본 측정](experiments/2027-01-01-coding-memory-v2-qwen.md)
 
 **연구 질문 — 8GB GPU에서 모델을 고정하고, 기억 검색과 검증 가능한 판단을 외부에 맡기면 코드의 최종 통과율을 올릴 수 있는가?** 정확도가 같을 때는 성공 과제당 처리 시간과 입력·출력 토큰이 줄어드는지도 따로 본다.

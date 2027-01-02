@@ -556,6 +556,19 @@ class CodingRunnerTest {
 
 
     @Test
+    void firstOnlyStopsOnFirstFailureWithoutFeedback() throws Exception {
+        RecordingProvider provider = new RecordingProvider(WRONG, CORRECT);
+        CodingRunner first = runner(TEST_TASKS, "local").firstOnly();
+        CodingRunResult result = first.run("java-sum", provider);
+        assertThat(result.selfCheckMode()).isEqualTo("first");
+        assertThat(result.attempts()).hasSize(1);
+        assertThat(provider.userPrompts).hasSize(1);
+        assertThat(runDir(result).resolve("feedback-1.txt")).doesNotExist();
+        assertThatThrownBy(() -> first.withCandidates(3)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> first.withRetries(1)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
     void baseFlowCanRetryMoreThanOnceWhenAsked() throws Exception {
         // 기본은 재시도 한 번이다.
         CodingRunResult once = run(TEST_TASKS, "java-sum", "local", WRONG, java("return 0;"), CORRECT);

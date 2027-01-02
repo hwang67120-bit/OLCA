@@ -110,7 +110,7 @@ def build_server(port, digests, generate, host="127.0.0.1", generation=None):
     return HTTPServer((host, port), Handler)
 
 
-def load_generator(args):
+def load_generator(args, streamer_factory=None):
     """모델을 올리고 (digests, generate)를 돌려준다."""
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -155,8 +155,10 @@ def load_generator(args):
         prompt = tokenizer.apply_chat_template(messages, add_generation_prompt=True, tokenize=False)
         inputs = tokenizer(prompt, add_special_tokens=False, return_tensors="pt").to(device)
         prompt_tokens = inputs["input_ids"].shape[1]
+        # Optional local observer. HTTP clients still receive exactly one final reply.
+        observe = {} if streamer_factory is None else {"streamer": streamer_factory(tokenizer)}
         with torch.inference_mode():
-            output = model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False, num_beams=1,
+            output = model.generate(**inputs, **observe, max_new_tokens=max_new_tokens, do_sample=False, num_beams=1,
                                     repetition_penalty=args.repetition_penalty, temperature=None, top_p=None, top_k=None,
                                     pad_token_id=tokenizer.pad_token_id or tokenizer.eos_token_id)
         new_tokens = output[0][prompt_tokens:].tolist()

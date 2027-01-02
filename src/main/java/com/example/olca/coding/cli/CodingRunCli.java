@@ -30,6 +30,7 @@ public final class CodingRunCli {
               --model <이름>          Ollama 모델 (기본: 환경 변수 OLLAMA_MODEL)
               --ollama-url <주소>     기본: 환경 변수 OLLAMA_BASE_URL 또는 http://localhost:11434
               --runtime docker|local  판정 환경 (기본 docker. local은 격리되지 않는 개발용)
+              --first-only            첫 답 한 번만 평가 (재시도·후보 선택 없음)
               --retries <n>           판정 실패 뒤 실패 내용을 주고 다시 받을 횟수 (기본 1)
               --candidates <k>        같은 첫 요청으로 답안을 최대 k개 받아 공개 사례를 모두 통과한 첫 답을 낸다.
                                       실패 내용은 전달하지 않는다. 후보마다 시드를 1씩 올린다. 0보다 큰 --temperature가 필요하고
@@ -64,7 +65,7 @@ public final class CodingRunCli {
             for (int index = 0; index < args.length; index++) {
                 String name = args[index];
                 switch (name) {
-                    case "--quiet", "--fresh-model", "--memory", "--dev-events" -> options.put(name, "true");
+                    case "--quiet", "--fresh-model", "--memory", "--dev-events", "--first-only" -> options.put(name, "true");
                     case "--task", "--model", "--seed", "--temperature", "--retries", "--candidates", "--ollama-url",
                          "--runtime", "--policy-version", "--root", "--tasks-dir", "--runs-dir", "--memory-sha256" -> {
                         if (++index >= args.length) {
@@ -115,6 +116,12 @@ public final class CodingRunCli {
                     new JudgeRunner(root, runtime, 600).withPolicyVersion(options.getOrDefault("--policy-version", "2")),
                     runtime);
 
+            if (options.containsKey("--first-only")) {
+                if (options.containsKey("--retries") || options.containsKey("--candidates")) {
+                    throw new IllegalArgumentException("--first-only는 --retries 또는 --candidates와 함께 쓸 수 없습니다.");
+                }
+                runner = runner.firstOnly();
+            }
             if (options.containsKey("--retries")) {
                 int retries;
                 try {

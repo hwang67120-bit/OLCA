@@ -8,7 +8,7 @@
 실행 하나는 명령줄 실행기(CodingRunCli)를 한 번 부르는 것이다. 결과는 <out>/runs.jsonl에 한 줄씩 쌓이고,
 끝나면 <out>/summary.md와 summary.json을 쓴다.
 
-- 돌릴 수 있는 흐름은 둘이다. 재시도(off는 1번, retryN은 N번)와 후보 선택(selectK).
+- 첫 답만 평가(first), 재시도(off는 1번, retryN은 N번), 후보 선택(selectK).
 - 집계는 저장된 측정 기록도 읽는다. 그 기록에는 지금은 돌릴 수 없는 조건(근거 있음, 자체 검증, 풀이 먼저, 예시 먼저)이
   들어 있어서, 그 이름과 짝 비교를 읽는 코드는 남아 있다. 기록의 "selfCheck" 항목이 흐름 이름이고 "evidence"는 근거 유무다.
 - 중간에 멈춰도 같은 명령을 다시 돌리면 이미 끝난 조건은 건너뛴다.
@@ -52,7 +52,7 @@ def parse_arguments():
                         help="코딩 기억 검색. both는 같은 과제와 시드에서 끈 뒤 켜서 비교한다")
     parser.add_argument("--tasks", default="", help="쉼표로 구분한 과제 id. 비우면 전체")
     parser.add_argument("--flow", "--self-check", dest="self_check", default="off",
-                        help="흐름을 쉼표로 구분해 적는다: off(실패 내용을 주고 1번 다시 받음), retry3(다시 받는 횟수를 3으로. 숫자는 바꿀 수 있다), "
+                        help="흐름을 쉼표로 구분해 적는다: first(첫 답만), off(실패 내용을 주고 1번 다시 받음), retry3(다시 받는 횟수를 3으로. 숫자는 바꿀 수 있다), "
                              "select3(같은 첫 요청으로 후보 3개까지 받아 공개 사례를 통과한 첫 답을 냄. 고치지 않음. 0보다 큰 --temperature 필요). "
                              "예: retry2,select3 (기본 off)")
     parser.add_argument("--fresh-model", action="store_true",
@@ -156,6 +156,8 @@ def candidates_of(mode):
 
 def variant(model, mode):
     """기존 흐름과 다른 조건은 표에서 따로 보이도록 모델 이름 뒤에 방식을 붙인다."""
+    if mode == "first":
+        return model + " · 첫 답만"
     if plan_of(mode):
         return variant(model, base_of(mode)) + " · 말로 먼저"
     if examples_of(mode):
@@ -327,7 +329,9 @@ def run_one(args, class_path, model, task, seed, runs_dir, fixed, self_check, ev
                "--runtime", args.runtime, "--quiet",
                "--root", str(ROOT), "--tasks-dir", args.tasks_dir, "--runs-dir", str(runs_dir),
                "--policy-version", args.policy_version]
-    if retries_of(self_check):
+    if self_check == "first":
+        command.append("--first-only")
+    elif retries_of(self_check):
         command += ["--retries", str(retries_of(self_check))]
     elif candidates_of(self_check):
         command += ["--candidates", str(candidates_of(self_check))]
@@ -404,9 +408,9 @@ def plan_keys(models, tasks, seeds, evidence_options, self_check_options):
 
 
 def runnable_flows(text):
-    """명령줄의 흐름 설정을 조건 목록으로 바꾼다. 지금 돌릴 수 있는 흐름(off, retryN, selectK)이 아니면 None."""
+    """명령줄의 흐름 설정을 조건 목록으로 바꾼다. 지원하지 않는 흐름이면 None."""
     modes = [mode.strip() for mode in str(text or "off").split(",") if mode.strip()]
-    if not modes or any(mode != "off" and not (retries_of(mode) or candidates_of(mode)) or base_of(mode) != mode
+    if not modes or any(mode not in ("first", "off") and not (retries_of(mode) or candidates_of(mode)) or base_of(mode) != mode
                         for mode in modes):
         return None
     return [None if mode == "off" else mode for mode in dict.fromkeys(modes)]
@@ -418,7 +422,7 @@ def options_of(evidence, self_check):
     named = {"on": ["basic"], "both": ["off", "basic"]}.get(self_check)
     modes = named or [mode.strip() for mode in str(self_check or "off").split(",") if mode.strip()]
     if not modes or any(mode not in ("plan", "ex") and not retries_of(mode) and not candidates_of(mode)
-                        and (plan_of(mode) or examples_of(mode) or mode not in ("off",) + SELF_CHECK_MODES)
+                        and (plan_of(mode) or examples_of(mode) or mode not in ("off","first") + SELF_CHECK_MODES)
                         for mode in modes):
         return evidence_options, None
     return evidence_options, [None if mode == "off" else mode for mode in dict.fromkeys(modes)]
@@ -487,6 +491,10 @@ PATHS = ("1차 통과", "후보 선택 후 통과", "후보 선택 실패", "형
          "형식 오류 후 실패", "형식 오류만 반복", "규칙 위반", "연산 제한 위반", "공개 사례만 통과")
 
 
+def paths_for(runs):
+    return PATHS + (("첫 답 실패",) if any(r.get("selfCheck") == "first" for r in runs) else ())
+
+
 def path(run):
     """실행 하나가 어떤 길로 끝났는지. "고쳐서 통과"는 판정 실패 뒤 본문을 고쳐 비공개 사례까지 통과한 것이다."""
     status, outcomes = run["status"], run.get("outcomes") or []
@@ -495,6 +503,8 @@ def path(run):
         return "1차 통과"
     if status == "FAIL_AFTER_RETRY" and run.get("lastPublicFailed") == 0 and run.get("lastHoldoutFailed", 0) > 0:
         return "공개 사례만 통과"
+    if status == "FAIL_AFTER_RETRY" and run.get("selfCheck") == "first":
+        return "첫 답 실패"
     if status == "PASS_SELECTED" or (status == "FAIL_AFTER_RETRY" and candidates_of(run.get("selfCheck"))):
         # 후보 선택 흐름은 고치지 않는다. 기존 경로 이름에 넣지 않는다.
         return "후보 선택 후 통과" if status == "PASS_SELECTED" else "후보 선택 실패"
@@ -535,7 +545,7 @@ def summarize(runs, plan=None, plan_source="예상 실행 목록 확인 불가")
             "firstTryPass": count(lambda run: run["status"] == "PASS_FIRST_TRY"),
             "passAfterFix": count(lambda run: run["status"] == "PASS_AFTER_FIX"),
             "finalPass": count(lambda run: run["status"] in PASS_STATUSES),
-            "failAfterRetry": count(lambda run: run["status"] == "FAIL_AFTER_RETRY"),
+            "failAfterRetry": count(lambda run: run["status"] == "FAIL_AFTER_RETRY" and run.get("selfCheck") != "first"),
             "formatViolation": count(lambda run: violation_kind(run) == "format"),
             "operationViolation": count(lambda run: violation_kind(run) == "operation"),
             "hardcodingSuspected": count(lambda run: run.get("hardcodingSuspected")),
@@ -581,10 +591,11 @@ def summarize(runs, plan=None, plan_source="예상 실행 목록 확인 불가")
                          "judgeImages": distinct("judgeImages"),
                          "seedMismatches": sum(seed_mismatch(run) for run in runs)},
                "completion": completion_of(plan, plan_source, all_runs), "languages": []}
+    paths = paths_for(runs)
     for model, evidence in conditions:
         selected = [run for run in runs if run["model"] == model and run["evidence"] == evidence]
         entry = {"model": model, "evidence": evidence, "all": stats(selected)}
-        entry["paths"] = {name: sum(1 for run in selected if counted(run) and path(run) == name) for name in PATHS}
+        entry["paths"] = {name: sum(1 for run in selected if counted(run) and path(run) == name) for name in paths}
         for seed in sorted({str(seed_of(run)) for run in selected}):
             summary["seeds"].append({"model": model, "evidence": evidence, "seed": seed, **stats(
                 [run for run in selected if str(seed_of(run)) == seed])})
@@ -686,6 +697,7 @@ def summarize(runs, plan=None, plan_source="예상 실행 목록 확인 불가")
 
 
 def markdown(summary, runs, conditions):
+    paths = paths_for(runs)
     label = lambda evidence: "근거 있음" if evidence else "근거 없음"
     lines = ["# 코딩 과제 실험 결과", "",
              "\"1차 통과\"와 \"최종 통과\"의 분모는 환경 문제와 실행 오류(마지막 열)를 뺀 전체 실행입니다. 규칙 위반도 분모에 들어갑니다.",
@@ -778,10 +790,10 @@ def markdown(summary, runs, conditions):
               "\"형식 오류 후 통과\"는 1차 응답이 형식 오류라 실행되지 않았고 재시도에서 통과한 실행입니다.",
               "\"고쳐서 통과\"는 1차가 판정에서 실패한 뒤 본문을 고쳐 비공개 사례까지 통과한 실행입니다.",
               "\"같은 본문 반복 후 실패\"는 실패 내용을 받고도 같은 본문을 다시 보내 실패한 실행입니다.", "",
-              "| 모델 | 근거 | " + " | ".join(PATHS) + " |", "|---|---|" + "---|" * len(PATHS)]
+              "| 모델 | 근거 | " + " | ".join(paths) + " |", "|---|---|" + "---|" * len(paths)]
     for entry in summary["conditions"]:
         lines.append("| %s | %s | %s |" % (entry["model"], label(entry["evidence"]),
-                                         " | ".join(str(entry["paths"][name]) for name in PATHS)))
+                                         " | ".join(str(entry["paths"][name]) for name in paths)))
     lines += ["", "## 답안이 어디까지 갔는지", "",
               "\"형식 오류를 겪은 실행\"은 어느 시도에서든 응답이 형식 오류로 실행되지 않은 적이 있는 실행입니다(뒤에 통과한 것 포함).",
               "\"연산이 차단된 적 있는 실행\"은 자체 검증에서 허용되지 않은 연산 때문에 실행되지 않은 시도가 있었던 실행입니다(뒤에 통과한 것 포함).",
@@ -914,7 +926,7 @@ def main():
             if runs_file.exists() and not (out / "conditions.json").is_file():
                 sys.exit("기억 조건을 확인할 수 없는 기존 실행입니다. 별도 --out 폴더를 쓰세요.")
         if self_check_options is None:
-            sys.exit("--flow에는 off, retry3(다시 받는 횟수 3), select3(후보 3개 중 공개 사례를 통과한 첫 답)을 쉼표로 구분해 적습니다.")
+            sys.exit("--flow에는 first(첫 답만), off, retry3(다시 받는 횟수 3), select3(후보 3개 중 공개 사례를 통과한 첫 답)을 쉼표로 구분해 적습니다.")
         check_bash()
         digests, ollama_version = model_conditions(args.ollama_url, models, live=args.dev_events,
                                                     temperature=args.temperature)
@@ -927,6 +939,11 @@ def main():
                  "freshModel": args.fresh_model, "ollamaUrl": args.ollama_url,
                  "policyVersion": args.policy_version,
                  "tasksDir": Path(args.tasks_dir).name, "taskDigests": task_digests(args.tasks_dir, tasks)}
+        if os.getenv("OLCA_JUDGE_IMAGE_ID"):
+            image = os.environ["OLCA_JUDGE_IMAGE_ID"]
+            if args.runtime != "docker" or not re.fullmatch(r"sha256:[0-9a-f]{64}", image):
+                sys.exit("OLCA_JUDGE_IMAGE_ID에는 Docker의 전체 이미지 ID가 필요합니다.")
+            fixed["judgeImageId"] = image
         plan = [tuple(item) for item in plan_keys(models, tasks, seeds, evidence_options, self_check_options)]
         invocation = {name: fixed[name] for name in ("commit", "uncommittedChanges", "models", "ollamaVersion", "ollamaUrl",
                                                       "tasks", "evidence", "selfCheck", "seeds")}
@@ -934,6 +951,8 @@ def main():
         earlier_plan, history = [], []
         if conditions_file.is_file():
             before = json.loads(conditions_file.read_text(encoding="utf-8"))
+            if before.get("judgeImageId") != fixed.get("judgeImageId"):
+                sys.exit("고정 판정 이미지가 다릅니다. 별도 --out 폴더를 쓰세요.")
             if before.get("liveStream", False) != args.dev_events:
                 sys.exit("LIVE 스트림과 일반 실행 기록은 다른 폴더에 보관하세요.")
             check_memory_folder(before, fixed)

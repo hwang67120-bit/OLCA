@@ -60,8 +60,17 @@ public final class CodingRunner {
         this.judgeRunner = judgeRunner;
         this.runtime = runtime;
         this.retryLimit = retries == null ? DEFAULT_RETRIES : retries;
-        this.selfCheckMode = candidateLimit > 0 ? "select" + candidateLimit : retries == null ? "off" : "retry" + retries;
+        this.selfCheckMode = candidateLimit > 0 ? "select" + candidateLimit
+                : retries == null ? "off" : retries == 0 ? "first" : "retry" + retries;
         this.candidateLimit = candidateLimit;
+    }
+
+    /** 첫 답 하나만 판정하며 실패해도 피드백을 보내지 않는다. */
+    public CodingRunner firstOnly() {
+        if (candidateLimit > 0 || !selfCheckMode.equals("off")) {
+            throw new IllegalArgumentException("첫 답 측정은 다른 흐름과 함께 쓸 수 없습니다.");
+        }
+        return new CodingRunner(tasksRoot, runsRoot, judgeRunner, runtime, 0, 0);
     }
 
     /** 재시도 횟수를 바꾼 실행기를 돌려준다. 판정과 실패 전달 방식은 그대로다. */
@@ -69,7 +78,7 @@ public final class CodingRunner {
         if (retries < 1) {
             throw new IllegalArgumentException("재시도 횟수는 1 이상이어야 합니다.");
         }
-        if (candidateLimit > 0) {
+        if (candidateLimit > 0 || selfCheckMode.equals("first")) {
             throw new IllegalArgumentException("재시도 횟수는 후보 선택과 함께 쓸 수 없습니다.");
         }
         return new CodingRunner(tasksRoot, runsRoot, judgeRunner, runtime, retries, 0);
@@ -85,7 +94,7 @@ public final class CodingRunner {
         if (candidates < 2) {
             throw new IllegalArgumentException("후보 수는 2 이상이어야 합니다.");
         }
-        if (selfCheckMode.startsWith("retry")) {
+        if (selfCheckMode.startsWith("retry") || selfCheckMode.equals("first")) {
             throw new IllegalArgumentException("후보 선택은 재시도 횟수 변경과 함께 쓸 수 없습니다.");
         }
         return new CodingRunner(tasksRoot, runsRoot, judgeRunner, runtime, null, candidates);
