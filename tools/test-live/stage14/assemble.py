@@ -58,7 +58,7 @@ def dist(rows):
     vals=sorted(v['total'] for v in rows)
     return dict(n=len(rows),min=vals[0],median=statistics.median(vals),p95=vals[(95*len(vals)-1)//100],max=vals[-1],targets=sum(v['targets'] for v in rows))
 
-def main(extra,out,ui):
+def main(extra,out,ui,repair=None,preserve=False):
     original=LAB/'orig01'
     specs={}
     pairs={}
@@ -102,6 +102,35 @@ def main(extra,out,ui):
         trials[fold.name]=audit_calls(fold,accepted,expected)
     ui.checked('교사 응답 추적','원문 해시 · 최대 세 번 · 최초 통과 · 실제 화면 표시',True)
     filled,tried=allocation(extra)
+    if repair is not None:
+        from repair_prepare import KEYS,baseline
+        assert {str(k):v for k,v in filled.items()}==baseline()
+        chosen=read(repair/'set1.json')['chosen']
+        assert chosen=={k:int(k[1:]) for k in KEYS}
+        new={}
+        requested={lang+'-'+specs[rid]['task'] for rid in chosen for lang in ('java','python')}
+        trials['repair']=audit_calls(repair/'teacherset1',new,requested)
+        challenge=LAB/sys.argv[4]
+        assert read(challenge/'live.json')['ok']
+        checked_again=read(challenge/'results.json')
+        assert len(checked_again)==len(new) and {r['task'] for r in checked_again}==set(new)
+        for v in checked_again:
+            r=new[v['task']][1]
+            assert v['ok'] and v['sourceRun']==r['run'] and v['sourceHash']==r['responseHash']
+        for path in (challenge/'judge/tasks').glob('java-*/cases.tsv'):
+            for line in path.read_text(encoding='utf8').splitlines():
+                used.add(tuple(ast.literal_eval(line.split('\t')[2])))
+        assert requested<=checked
+        for t in requested:accepted.pop(t,None)
+        accepted.update(new)
+        swaps={}
+        for rid,i in chosen.items():
+            if all(lang+'-'+specs[rid]['task'] in new for lang in ('java','python')):
+                swaps[rid]=filled[i]
+                filled[i]=rid
+        write(out/'replacement.json',dict(selected=swaps,missing=sorted(set(chosen)-swaps.keys())))
+        print('new pairs',swaps,flush=True)
+        ui.checked('보완판','두 언어 새 판정 동시 통과 '+str(len(swaps))+'개 · 기존 원형 응답 재사용 없음',True)
     assert len(filled)==len(set(filled.values()))==100
     rows={k:specs[k] for k in filled.values()}
     assert len({r['behaviour'] for r in rows.values()})==100
@@ -116,6 +145,20 @@ def main(extra,out,ui):
     audit=[]
     qualified=set()
     original_inputs=len(used)
+    kept={}
+    if preserve:
+        from repair_prepare import OLD
+        prior=read(OLD/'audit.json')
+        bb,cc=[read_examples(OLD/k)[1::2] for k in 'BC']
+        for proof,b,c in zip(prior,bb,cc,strict=True):
+            tid=proof['id']
+            if tid.split('-')[2].upper()!=filled[proof['slot']]:continue
+            if not set(proof['options'])<=rows.keys():continue
+            if any(tuple(x) in used for x in proof['inputs']):continue
+            assert accepted[tid][1]['run']==proof['run']
+            kept[tid]=((b,c),proof)
+            used.update(tuple(x) for x in proof['inputs'])
+        print('retained auxiliary pairs',len(kept),flush=True)
     for slot in range(100):
         rid=filled[slot]
         for lang in ('java','python'):
@@ -123,7 +166,7 @@ def main(extra,out,ui):
             ex,r=accepted[t]
             assert ex['problem']==rows[rid]['task'] and ex['language']==lang
             qualified.add(t)
-            (b,c),proof=auxiliary(t,slot,rows,pairs,mapping,used)
+            (b,c),proof=kept[t] if t in kept else auxiliary(t,slot,rows,pairs,mapping,used)
             assert b['body']==c['body'] and b['user']!=c['user']
             code=lengths(tok,ex)
             assert code['total']==r['length'] and code['targets']==r['targets']
@@ -170,5 +213,8 @@ def main(extra,out,ui):
 if __name__=='__main__':
     out=LAB/sys.argv[2]
     out.mkdir()
-    with isolated_view('14단계 · 학습 자료 구성 및 대조','공통 코드 200건 · 보조 문항 200쌍 · 학생 토크나이저',208,out/'live.json') as ui:
-        main(LAB/sys.argv[1],out,ui)
+    preserve=len(sys.argv)==6 and sys.argv[-1]=='--preserve'
+    repair=LAB/sys.argv[3] if len(sys.argv)>=5 else None
+    assert len(sys.argv) in (3,5) or preserve
+    with isolated_view('14단계 · 학습 자료 구성 및 대조','공통 코드 200건 · 보조 문항 200쌍 · 학생 토크나이저',208+int(repair is not None),out/'live.json') as ui:
+        main(LAB/sys.argv[1],out,ui,repair,preserve)

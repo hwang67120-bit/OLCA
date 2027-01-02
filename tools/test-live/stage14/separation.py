@@ -6,7 +6,7 @@ from shared import *
 from reserve import refs_of,grams,overlap,reserves
 from collections import Counter
 
-def main(extra,data,out,ui):
+def main(extra,data,out,ui,restored=None):
     trusted=BASE/'draft-03'
     approved=read(trusted/'draft.json')
     training=check_source()
@@ -40,7 +40,8 @@ def main(extra,data,out,ui):
         fixtures={s['name']:form(s) for s in read(folder/'specs.json')}
         for r in read(folder/'manifest.json'):
             if r['axis']=='compose':compositions[r['id']]=r['rules']
-            if r['kind']=='list':continue
+            if r['kind']=='list' and not restored:continue
+            if restored and split=='train' and r['id'] in restored:continue
             registry.append((r['id'],r['kind'],[evaluate(r,x[:]) for x in X],fixtures[r['task']],grams(r['rule'])))
             words[r['id']]=r['rule']
         ui.checked(split,'봉인된 파일 해시 확인 · 오프라인 대조',True)
@@ -59,7 +60,12 @@ def main(extra,data,out,ui):
     refs=refs_of()
     sp={s['name']:form(s) for s in read(extra/'source/specs.json')}
     rows=[]
-    for m in read(extra/'source/manifest.json'):
+    candidates=read(extra/'source/manifest.json')
+    if restored:
+        candidates+=[m for m in tr if m['id'] in restored]
+        refs.update(training)
+        sp.update({s['name']:form(s) for s in read(TRAIN/'specs.json')})
+    for m in candidates:
         if m['id'] not in used:continue
         rid=m['id']
         v=[json.loads(ref(refs[m['key']],x)) for x in X]
@@ -80,7 +86,7 @@ def main(extra,data,out,ui):
     with (out/'review.csv').open('x',encoding='utf-8-sig',newline='') as f:
         w=csv.writer(f)
         w.writerow(['예비 문제','학습 요구사항','가까운 항목','문장 유사도','동작 일치율','공통 사례 수'])
-        for m in read(extra/'source/manifest.json'):
+        for m in candidates:
             if m['id'] not in used:continue
             flags=[r for r in rows if r[0]==m['id']]
             for row in (flags or [[m['id'],'없음','','','']]):
@@ -89,5 +95,7 @@ def main(extra,data,out,ui):
 if __name__=='__main__':
     out=LAB/sys.argv[3]
     out.mkdir()
+    file=LAB/sys.argv[2]/'replacement.json'
+    restored=read(file)['selected'] if file.exists() else None
     with live_job('14단계 · 학습 문제 분할 검수','격리된 로컬 대조 · 모델 요청 없음',44,out/'live.json') as ui:
-        main(LAB/sys.argv[1],LAB/sys.argv[2],out,ui)
+        main(LAB/sys.argv[1],LAB/sys.argv[2],out,ui,restored)

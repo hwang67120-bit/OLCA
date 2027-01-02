@@ -1,0 +1,88 @@
+{
+ "R0008": {
+  "java": [
+   "ACCEPT"
+  ],
+  "python": [
+   "TESTS_FAILED",
+   "TESTS_FAILED",
+   "TESTS_FAILED"
+  ]
+ },
+ "R0013": {
+  "java": [
+   "ACCEPT"
+  ],
+  "python": [
+   "ACCEPT"
+  ]
+ },
+ "R0014": {
+  "java": [
+   "ACCEPT"
+  ],
+  "python": [
+   "TESTS_FAILED",
+   "TESTS_FAILED",
+   "TESTS_FAILED"
+  ]
+ },
+ "R0018": {
+  "java": [
+   "ACCEPT"
+  ],
+  "python": [
+   "ACCEPT"
+  ]
+ },
+ "R0019": {
+  "java": [
+   "ACCEPT"
+  ],
+  "python": [
+   "ACCEPT"
+  ]
+ },
+ "R0020": {
+  "java": [
+   "ACCEPT"
+  ],
+  "python": [
+   "ACCEPT"
+  ]
+ },
+ "R0021": {
+  "java": [
+   "TESTS_FAILED",
+   "TESTS_FAILED",
+   "ACCEPT"
+  ],
+  "python": [
+   "ACCEPT"
+  ]
+ },
+ "R0024": {
+  "java": [
+   "ACCEPT"
+  ],
+  "python": [
+   "ACCEPT"
+  ]
+ },
+ "R0025": {
+  "java": [
+   "ACCEPT"
+  ],
+  "python": [
+   "ACCEPT"
+  ]
+ },
+ "R0026": {
+  "java": [
+   "ACCEPT"
+  ],
+  "python": [
+   "ACCEPT"
+  ]
+ }
+}

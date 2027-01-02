@@ -1,0 +1,47 @@
+{
+ "before": "ff5bd6a091ac22a7a0e264b35bdea8fa78408003481dfa9ff62c6a52490b32b4",
+ "after": "5a332f4c9befebd4893331f74d1658f3162b7dbc1ade2ea31850033f09af289a",
+ "coverage": {
+  "dev": {
+   "old": 4,
+   "new": 4,
+   "total": 5
+  },
+  "final": {
+   "old": 10,
+   "new": 23,
+   "total": 25
+  }
+ },
+ "missing": [
+  "R0008",
+  "R0014"
+ ],
+ "auxiliary": {
+  "identical": 166,
+  "replacedTask": 16,
+  "replacedOption": 18
+ },
+ "flags": 16,
+ "totalPrimitives": 30,
+ "outcomes": {
+  "ACCEPT": 18,
+  "TESTS_FAILED": 8
+ },
+ "displays": 26,
+ "challenge": 18,
+ "deltas": {
+  "A": {
+   "idsChanged": 16,
+   "entriesChanged": 16
+  },
+  "B": {
+   "idsChanged": 32,
+   "entriesChanged": 50
+  },
+  "C": {
+   "idsChanged": 32,
+   "entriesChanged": 48
+  }
+ }
+}

@@ -1,0 +1,167 @@
+{
+ "trials": {
+  "teacher": {
+   "calls": 354,
+   "tasks": 200,
+   "byRound": [
+    {
+     "ACCEPT": 103,
+     "TESTS_FAILED": 52,
+     "COMPILE_ERROR": 39,
+     "RULE_VIOLATION": 5,
+     "FORMAT_ERROR": 1
+    },
+    {
+     "ACCEPT": 40,
+     "TESTS_FAILED": 42,
+     "RULE_VIOLATION": 3,
+     "COMPILE_ERROR": 12
+    },
+    {
+     "TESTS_FAILED": 29,
+     "RULE_VIOLATION": 6,
+     "COMPILE_ERROR": 13,
+     "ACCEPT": 9
+    }
+   ],
+   "accepted": 152,
+   "index": "0bf87494850016fbb8009d843230e181e3010fa732fd5d42977c9decb52f793b"
+  },
+  "teacherset1": {
+   "calls": 115,
+   "tasks": 80,
+   "byRound": [
+    {
+     "TESTS_FAILED": 18,
+     "RULE_VIOLATION": 2,
+     "ACCEPT": 59,
+     "COMPILE_ERROR": 1
+    },
+    {
+     "TESTS_FAILED": 12,
+     "RULE_VIOLATION": 1,
+     "ACCEPT": 7,
+     "COMPILE_ERROR": 1
+    },
+    {
+     "TESTS_FAILED": 9,
+     "ACCEPT": 4,
+     "COMPILE_ERROR": 1
+    }
+   ],
+   "accepted": 70,
+   "index": "0459864e13900848d338de869f052356ec14eee430c8ae6d7701f3bde058be08"
+  },
+  "teacherset2": {
+   "calls": 19,
+   "tasks": 14,
+   "byRound": [
+    {
+     "ACCEPT": 10,
+     "RULE_VIOLATION": 3,
+     "TESTS_FAILED": 1
+    },
+    {
+     "ACCEPT": 3,
+     "RULE_VIOLATION": 1
+    },
+    {
+     "RULE_VIOLATION": 1
+    }
+   ],
+   "accepted": 13,
+   "index": "a5f2001102f664821ad59d397a02c900ffb7e5c4a5fb5072a3c3c462de0b4dcf"
+  },
+  "teacherset3": {
+   "calls": 2,
+   "tasks": 2,
+   "byRound": [
+    {
+     "ACCEPT": 2
+    },
+    {},
+    {}
+   ],
+   "accepted": 2,
+   "index": "720de6390486a144b335b07079e361135e5872887ad8505dc639fd7a1f6c960f"
+  },
+  "repair": {
+   "calls": 26,
+   "tasks": 20,
+   "byRound": [
+    {
+     "ACCEPT": 17,
+     "TESTS_FAILED": 3
+    },
+    {
+     "TESTS_FAILED": 3
+    },
+    {
+     "TESTS_FAILED": 2,
+     "ACCEPT": 1
+    }
+   ],
+   "accepted": 18,
+   "index": "6b894a8ee01b941dd944e19f52528a3a57c0d046ace94fbdb435e65869827f42"
+  }
+ },
+ "stats": {
+  "A": {
+   "n": 200,
+   "min": 508,
+   "median": 574.0,
+   "p95": 626,
+   "max": 712,
+   "targets": 12453
+  },
+  "B": {
+   "n": 400,
+   "min": 156,
+   "median": 384.0,
+   "p95": 612,
+   "max": 712,
+   "targets": 19697
+  },
+  "C": {
+   "n": 400,
+   "min": 145,
+   "median": 384.0,
+   "p95": 612,
+   "max": 712,
+   "targets": 19697
+  }
+ },
+ "groups": {
+  "H4": 60,
+  "H2": 60,
+  "H1": 40,
+  "H3": 40
+ },
+ "newInputs": 240,
+ "original": 68,
+ "supplement": 32,
+ "unpaired": 45,
+ "rejected": 51,
+ "uniqueInputsReserved": 6190,
+ "repeatedTargets": {
+  "A": 0,
+  "B": 10,
+  "C": 10
+ },
+ "auxB": {
+  "n": 200,
+  "min": 156,
+  "median": 203.0,
+  "p95": 244,
+  "max": 260,
+  "targets": 7244
+ },
+ "auxC": {
+  "n": 200,
+  "min": 145,
+  "median": 187.0,
+  "p95": 233,
+  "max": 260,
+  "targets": 7244
+ }
+}
